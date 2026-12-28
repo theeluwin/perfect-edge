@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-region="" class="boot">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e4f5fc">
+<title>퍼펙트 엣지</title>
+<link rel="icon" href="data:,">
+<!-- dependencies -->
+<link rel="modulepreload" href="main.mjs">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="planner.css">
+<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="keymap.css">
+<link rel="stylesheet" href="dialogs.css">
+<link rel="stylesheet" href="step.css">
+<link rel="stylesheet" href="flow.css">
+<link rel="stylesheet" href="training.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="fresh.css">
+<link rel="stylesheet" href="camera.css">
+<link rel="stylesheet" href="inputs.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="result.css">
+<link rel="stylesheet" href="badges.css">
+<link rel="stylesheet" href="compact.css">
+<link rel="stylesheet" href="tabs.css">
+<link rel="stylesheet" href="home.css">
+<body data-mode="home" inert>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol viewBox="0 0 24 24" id="pause"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="stop"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol viewBox="0 0 24 24" id="play"><path fill="currentColor" d="M6 4l14 8-14 8z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="reset"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="help"><circle cx="12" cy="12" r="9.4"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.3q-1.5.8-1.5 2.1M12 17v.1"/></symbol>
+  <symbol viewBox="0 0 24 24" id="speed"><path d="M3 18A10 10 0 1 1 21 18H3M12 15l5-7M6 11l1.2.8M11 7v1.4"/><circle fill="currentColor" cx="12" cy="15" r="1"/></symbol>
+  <symbol viewBox="0 0 24 24" id="bolt"><path fill="currentColor" d="M14 2 4 14h7l-1 8 10-13h-7z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="list"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" stroke-width="2.3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="keyboard"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.2M9.6 9h.2M14.2 9h.2M18.8 9h.2M5 12h.2M9.6 12h.2M14.2 12h.2M18.8 12h.2M8 15.5h8"/></symbol>
+  <symbol viewBox="0 0 24 24" id="timing"><path d="M2 12h5l3-9 4 18 3-9h5" stroke-width="2.2"/></symbol>
+  <symbol viewBox="0 0 24 24" id="medal"><path d="m7 14-3 7 4-1 2 2 2-6 2 6 2-2 4 1-3-7"/><circle cx="12" cy="9" r="7"/><path d="m9.1 9 1.9 2 3.9-4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="sheetIcon"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M3 8.5h18m-6.5 0v12M6.8 12.5h4m-4 4h3m7.8-4h.2m-.2 4h.2"/></symbol>
+  <symbol viewBox="0 0 24 24" id="history"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v6l3 2"/></symbol>
+  <symbol viewBox="0 0 24 24" id="x"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="down"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="orbit"><path d="M1.6 12C4 7.7 7.7 5 12 5s8 2.7 10.4 7C20 16.3 16.3 19 12 19S4 16.3 1.6 12Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+  <symbol viewBox="0 0 24 24" id="historyArrow"><path d="M4 9h10a5 5 0 1 1 0 10h-4M9 4 4 9l5 5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="back"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol viewBox="0 0 24 24" id="saveIcon"><path d="M5 3h14v18l-7-4-7 4Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="prev"><path d="M5 5v14M18 5 8 12l10 7Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="next"><path d="M19 5v14M6 5l10 7-10 7Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="bestMedal"><path d="m7 14-3 8 4-1 2 2 2-7 2 7 2-2 4 1-3-8" fill="#db9231" stroke="none"/><circle cx="12" cy="9.3" r="8.3" fill="#ffda73" stroke="#bb781b" stroke-width="1.5"/><path d="m12 3.6 1.7 3.6 4 .5-2.9 2.8.7 3.9-3.5-1.9-3.5 1.9.7-3.9-2.9-2.8 4-.5Z" fill="#92520c" stroke="none"/></symbol>
+  <symbol viewBox="0 0 24 24" id="cup"><path d="M7 3h10v5c0 5-2 7-5 7s-5-2-5-7zM7 5H3c0 5 1 6 5 7m9-7h4c0 5-1 6-5 7m-4 3v5m-5 1h10"/></symbol>
+  <symbol viewBox="0 0 24 24" id="edit"><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6m-2 10 1-4 8-8a2 2 0 0 1 3 3l-8 8zM16 5l3 3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="boot"><path d="M4 4h7l.4 3.4c.5 2.6 3.5 4.6 7.6 5.5a2.5 2.5 0 0 1 2 2.5H12l-3-1v1H4c-.8-3.5.7-5 0-11.4Z M6 16v4m10-4v4M2 20h17q2.5 0 3-2M9 8l2-.5m-.7 3 2-1"/></symbol>
+  <symbol viewBox="0 0 24 24" id="reel"><rect x="2.5" y="4" width="19" height="16" rx="4"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z"/></symbol>
+  <symbol viewBox="0 0 24 24" id="globe"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M3 12h18"/></symbol>
+  <symbol viewBox="0 0 24 24" id="house"><path d="m3 10 9-8 9 8v9a2 2 0 0 1-2 2h-4v-8H9v8H5a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="rename" viewBox="0 0 24 24"><path d="M10 3h4m-2 0v18m-2 0h4M8 7H3v10h5m8 0h5V7h-5"/></symbol>
+<symbol id="checkMark" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="2.3"/></symbol>
+<symbol id="musicNote" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="5.8" cy="17.5" rx="3.2" ry="2.7"/><ellipse cx="17.8" cy="15.5" rx="3.2" ry="2.7"/></symbol>
+<symbol id="filmIcon" viewBox="0 0 24 24"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10l-1-4 18-4 1 4zM7 5l4 3m2-4 4 3"/><path d="M10.5 13.3v4.5l4-2.25z" fill="currentColor"/></symbol>
+<symbol id="exportIcon" viewBox="0 0 24 24"><path d="M14 7V3H3v18h11v-4M9 12h13m-4.5-4.5L22 12l-4.5 4.5"/></symbol>
+<symbol id="importIcon" viewBox="0 0 24 24"><path d="M9 7V3h12v18H9v-4M2 12h13m-4.5-4.5L15 12l-4.5 4.5"/></symbol>
+</svg>
+<header>
+ <button id="goHome" class="homeAction" aria-label="시작 화면" title="시작 화면"><svg><use href="#house"/></svg></button>
+ <div id="pageName"></div>
+ <button id="backView" hidden><svg><use href="#back"/></svg><span></span></button>
+ <div id="replayTitle" hidden></div>
+ <div class="spacer"></div>
+ <div id="languages"><svg><use href="#globe"/></svg></div>
+ <button class="sq" id="soundControls" title="소리" aria-label="소리"><svg><use href="#speaker"/></svg></button>
+ <button class="sq" id="camera" aria-label="시점" title="시점" aria-controls="cameraPanel" aria-expanded="false"><svg><use href="#orbit"/></svg></button>
+ <select id="rates" aria-label="배속" title="배속"><option value="0.5">0.5×</option><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select>
+ <button id="manual" aria-label="조작법" class="sq"><svg aria-hidden="true"><use href="#help"/></svg></button>
+ <button id="exportFilm" hidden title="영상 만들기" aria-label="영상 만들기"><svg><use href="#filmIcon"/></svg><span>영상 만들기</span></button>
+ <button id="savePreview" hidden aria-live="polite"><svg><use href="#saveIcon"/></svg><span>저장</span></button>
+ <button id="freeze" class="sq" title="일시 정지" aria-label="일시 정지"><svg><use href="#pause"/></svg></button>
+
+</header>
+<section id="home">
+ <div class="titleMenu">
+  <h1><strong lang="en" translate="no">Perfect Edge</strong><span id="localTitle" hidden>퍼펙트 엣지</span></h1>
+  <nav id="mode">
+   <button class="picked" data-mode="badge"><svg aria-hidden="true"><use href="#medal"/></svg><span>뱃지 테스트</span></button>
+   <button data-mode="match"><svg aria-hidden="true"><use href="#cup"/></svg><span>경기</span></button>
+   <button data-mode="plan"><svg aria-hidden="true"><use href="#edit"/></svg><span>프로그램</span></button>
+   <button data-mode="practice"><svg aria-hidden="true"><use href="#boot"/></svg><span>연습</span></button>
+   <button data-mode="archive"><svg aria-hidden="true"><use href="#reel"/></svg><span>기록</span></button>
+  </nav>
+ </div>
+ <div id="creditLine"><span><span>제작</span> theeluwin</span><span aria-hidden="true">·</span><button id="creditsOpen">크레딧</button></div>
+</section>
+ <div id="cameraPanel" hidden>
+  <h2><svg><use href="#orbit"/></svg>시점<button id="camClose" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+  <label class="followSwitch">자동 시점<input id="autoView" type="checkbox" role="switch"></label>
+  <div class="tags"><button data-angle="0">측면</button><button data-angle="90">정면</button><button data-angle="-90">후면</button></div>
+  <label>수평각<input type="range" id="yaw" min="-180" max="180"><output id="yawOut"></output></label>
+  <label>고도각<input type="range" id="pitch" min="5" max="90"><output id="pitchOut"></output></label>
+  <label>확대<input type="range" id="magnification" min="1" max="1.8" step="0.01"><output id="magnificationOut"></output></label>
+  <button id="camReset">시점 초기화</button>
+  <p>좌우로 드래그해 회전하고 위아래로 고도를 바꿉니다. 휠이나 두 손가락으로 확대합니다.</p>
+ </div>
+<div id="badgeShelf" hidden></div>
+<main>
+ <div id="badgeDesk" hidden></div>
+
+ <div id="rink"><canvas aria-label="빙판 위에서 훈련하는 피겨 선수"></canvas></div>
+ <section id="meters">
+  <div><svg><use href="#speed"/></svg>속도 <b id="speedVal">75</b></div>
+  <div class="meter" role="meter" aria-label="속도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="speedBar"></div></div>
+  <div><svg><use href="#bolt"/></svg>체력 <b id="energyVal">100</b></div>
+  <div class="meter" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="energyBar"></div></div>
+ </section>
+ <aside>
+  <div class="sideTop">
+   <strong id="listName">기술 순서</strong>
+   <button id="mobileList" hidden aria-controls="moves" aria-expanded="false">기술 순서</button>
+   <div id="board" hidden></div>
+   <button class="guideOpen">기술표</button>
+  </div>
+  <div id="moves"></div><div id="drill" hidden><div id="badgeTrial" hidden></div></div>
+ </aside>
+ <button id="keys" title="키 설정" aria-label="키 설정"></button>
+ <div id="paused" hidden>
+  <span role="status"><svg aria-hidden="true"><use href="#pause"/></svg>일시 정지</span>
+  <button id="resume"><svg aria-hidden="true"><use href="#play"/></svg>계속하기</button>
+ </div>
+</main>
+<section id="transport" hidden>
+ <div class="deck"><button id="prevTick" aria-label="이전 프레임" title="이전 프레임"><svg><use href="#prev"/></svg></button>
+ <button id="timelinePlay" aria-label="일시 정지"><svg><use href="#pause"/></svg></button>
+ <button id="nextTick" aria-label="다음 프레임" title="다음 프레임"><svg><use href="#next"/></svg></button></div>
+ <span class="timecode"><b id="timeNow"></b> / <span id="duration"></span></span>
+ <div class="seekLane"><input type="range" aria-label="시간 이동" min="0" step="1" id="scrub"><div id="pins"></div></div>
+</section>
+<footer id="analysisPanel">
+ <section class="inputBox">
+  <h2 id="inputHeading"><svg aria-hidden="true"><use href="#keyboard"/></svg>입력 기록</h2>
+  <div id="records" role="region" aria-labelledby="inputHeading"></div><p id="hint"></p>
+ </section>
+ <section class="timeBox">
+  <h2><svg><use href="#timing"/></svg><span id="timingName">점프 타이밍</span><span id="goals"><button data-goal="1"><span>싱글</span></button><button data-goal="2"><span>더블</span></button><button data-goal="3"><span>트리플</span></button><button data-goal="4"><span>쿼드</span></button></span><button id="demo"><svg aria-hidden="true"><use href="#play"/></svg><span>시범</span></button></h2>
+  <div id="stepTrack" hidden></div>
+  <div id="spinData" hidden></div>
+  <div id="chart">
+   <div class="track"></div><div id="window"></div><div id="actual"></div>
+   <div class="cue first"><span>준비</span></div><div class="cue" id="lift"><span>도약</span></div>
+   <div class="cue" id="lock"></div><div class="cue" id="release"></div><div class="cue" id="land"></div><div id="cursor" hidden></div>
+  </div>
+  <p id="info"></p>
+ </section>
+ <section class="scoreBox">
+  <h2><svg><use href="#medal"/></svg>기술 판정<span class="spacer"></span><button id="sheetButton" aria-label="판정표" title="판정표" aria-haspopup="dialog" aria-controls="scoreView"><svg aria-hidden="true"><use href="#sheetIcon"/></svg><span>판정표</span></button></h2>
+  <div id="result" aria-live="polite"></div>
+ </section>
+</footer>
+<dialog id="badgeLesson" aria-labelledby="lessonTitle"><section>
+ <h2><span id="lessonCategory"></span><span id="lessonTitle"></span><button type="button" class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="dialogBody" id="lessonContent">
+  <div class="lessonFilm">
+   <div id="lessonIce"></div>
+   <div id="lessonReadout"></div>
+  </div>
+  <div class="lessonText">
+   <div id="lessonPage" aria-live="polite"></div>
+   <div class="sampleBar"><div class="sampleRoute drillRoute" id="lessonCues"></div></div>
+  </div>
+ </div>
+ <div class="actions">
+  <span class="pageDots" aria-hidden="true"><i></i><i></i></span>
+  <button id="lessonPrev"><svg aria-hidden="true"><use href="#back"/></svg>이전</button>
+  <button id="lessonSkip">바로 시작</button>
+  <button id="lessonNext" class="accent">다음</button>
+ </div>
+</section></dialog>
+<dialog id="badgeComplete" aria-labelledby="passTitle"><section>
+ <div class="dialogBody" id="passSummary" aria-live="polite"></div>
+ <div class="actions">
+  <button id="passContinue" class="accent" hidden>다음<svg aria-hidden="true"><use href="#back"/></svg></button>
+  <button id="passList">과제 목록</button>
+  <button id="passNext" class="accent">다음 과제</button>
+ </div>
+</section></dialog>
+<dialog id="keyView" aria-label="키 설정"><section>
+ <h2><svg><use href="#keyboard"/></svg>키 설정<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div id="keyEditor" class="dialogBody"></div>
+</section></dialog>
+<dialog id="helpView" aria-label="조작법"><section>
+ <h2><svg><use href="#keyboard"/></svg>조작법<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <section id="controlsPane" class="dialogBody">
+ <div class="skatingHelp">
+ <div id="directions" class="bindingRow"></div><div id="bindings"></div>
+ <div id="footAlias" class="roleNote footAlias"></div>
+ <div class="roleNote"><b class="moveToken upper">Pose</b><span>활주 중 방향키 없이 길게 누르면 안무를 하며 체력을 더 빨리 회복합니다.</span></div>
+ <div class="roleNote"><b class="moveToken upper">Arm</b><span>공중에서 누르면 축을 잡고 놓으면 풉니다. 자세에 따라 자유발을 잡습니다.</span></div>
+ <hr>
+ <div class="edgeKey"><b>아웃 엣지</b><b>인 엣지</b><b>양발 활주</b></div>
+ <p>같은 발 키만 다시 누르면 인과 아웃이 바뀝니다.</p>
+ <hr>
+ <dl class="resourceHelp">
+  <dt>속도</dt><dd>두 발을 번갈아 밀어 가속하세요. 빠를수록 더 높이 뜁니다.</dd>
+  <dt>체력</dt><dd>부족하면 가속과 착지가 어려워집니다. 안무로 체력을 회복하세요.</dd>
+ </dl>
+ <hr>
+ </div>
+ <h3 class="skatingHelp">단축키</h3>
+ <h3 class="playbackHelp">재생 단축키</h3>
+ <div class="shortcuts" id="shortcuts"></div>
+ <div class="playbackHelp">
+  <p>시간 막대나 기술을 선택하면 재생 상태를 유지한 채 이동합니다. 한 프레임씩 이동하면 일시 정지합니다.</p>
+  <h3>시점</h3>
+  <p>좌우로 드래그해 회전하고 위아래로 고도를 바꿉니다. 휠이나 두 손가락으로 확대합니다.</p>
+ </div>
+ <button type="button" id="keySettings"><svg><use href="#keyboard"/></svg>키 설정</button>
+ </section>
+</section></dialog>
+<dialog id="book" aria-label="기술표"><section><h2>기술표<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <input type="search" id="find" placeholder="기술 또는 커맨드 검색" aria-label="기술 검색">
+ <div id="cats" class="choiceTabs"></div><div id="entries"></div>
+</section></dialog>
+<dialog id="gameMenu" aria-labelledby="pauseTitle"><section>
+ <h2 id="pauseTitle">일시 정지</h2>
+ <div class="matchOptions">
+  <button id="continueMatch" class="accent" autofocus><svg><use href="#play"/></svg>계속하기</button>
+  <button id="liveHelp">조작법</button><button id="liveGuide">기술표</button>
+  <button id="endMatch">연기 종료</button>
+ </div>
+</section></dialog>
+<dialog id="matchView" aria-label="경기"><section><h2>경기<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="dialogBody">
+  <div id="formats" role="group" aria-label="경기 종목">
+   <button data-format="SP"><strong>SP</strong><b>쇼트 프로그램</b><em>2:40</em><small></small></button>
+   <button data-format="FS"><strong>FS</strong><b>프리 스케이팅</b><em>4:00</em><small></small></button>
+  </div>
+  <div class="scoreMusic" id="matchAudio"></div>
+ </div>
+ <div class="actions"><button class="close">취소</button><button id="start" class="accent">연기 시작</button></div>
+</section></dialog>
+<dialog id="confirmEnd" aria-label="진행 중인 경기가 있습니다."><section><h2>진행 중인 경기가 있습니다.<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <p>진행 중인 연기를 종료할까요?</p>
+ <div class="actions"><button class="close">취소</button><button id="confirmSave">저장 후 종료</button><button id="confirmContinue" class="accent">저장 없이 종료</button></div></section></dialog>
+<dialog id="scoreView" class="scoreDialog" aria-labelledby="scoreTitle"><section>
+ <h2><span id="scoreTitle">판정표</span>
+  <button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button>
+ </h2>
+ <div id="summary" class="scoreSheet dialogBody"></div>
+ <div id="reportFooter" class="reportFooter" hidden>
+  <span id="saveStatus" role="status"></span>
+  <button id="return" class="homeAction" title="시작 화면" aria-label="시작 화면"><svg><use href="#house"/></svg></button>
+  <button class="accent" id="watchResult"><svg aria-hidden="true"><use href="#play"/></svg><span>리플레이 보기</span></button>
+ </div>
+</section></dialog>
+<dialog id="archiveView" aria-label="기록"><section><h2><svg><use href="#history"/></svg>기록<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="choiceTabs filters"><button data-kind="match">경기</button><button data-kind="plan">프로그램</button></div><div class="archiveImport">
+  <button id="importReplay" aria-label="리플레이 가져오기" title="리플레이 가져오기"><svg><use href="#importIcon"/></svg>가져오기</button>
+  <input id="replayFile" type="file" accept=".yml,.yaml" hidden>
+ </div>
+ <div id="archiveList" class="dialogBody"></div><p id="archiveStatus" role="status"></p>
+</section></dialog>
+<div id="planner" hidden role="region" aria-labelledby="planTitle">
+ <section>
+  <div class="planTop">
+   <button id="exitPlanner" class="homeAction" title="시작 화면" aria-label="시작 화면"><svg><use href="#house"/></svg></button>
+   <h2 id="planTitle">프로그램 구성</h2>
+   <div class="planFiles">
+    <button id="importPlan" title="프로그램 가져오기" aria-label="프로그램 가져오기"><svg><use href="#importIcon"/></svg><span>가져오기</span></button>
+    <button id="exportPlan" title="프로그램 내보내기" aria-label="프로그램 내보내기"><svg><use href="#exportIcon"/></svg><span>내보내기</span></button>
+    <input id="planFile" type="file" accept=".yml,.yaml" hidden>
+   </div>
+   <button id="loadPreset" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 18V5h7l2 3h9v3M3 19l3-8h16l-3 8Z"/></svg>샘플 불러오기</button>
+   <button id="playPlan" class="accent"><svg><use href="#play"/></svg>미리보기</button>
+  </div>
+  <div class="planMeta">
+   <div id="planHead">
+    <div id="planFormat" role="radiogroup" aria-label="경기 종목">
+     <label title="쇼트 프로그램"><input type="radio" name="segment" id="planSP" value="SP" aria-label="쇼트 프로그램"><b>SP</b><small>2:40</small></label>
+     <label title="프리 스케이팅"><input type="radio" name="segment" id="planFS" value="FS" aria-label="프리 스케이팅"><b>FS</b><small id="freeTime">4:00</small></label>
+    </div>
+    <label id="titleField" for="planName"><span>제목</span>
+     <input type="text" id="planName" aria-label="프로그램 이름" autocomplete="off">
+    </label>
+   </div>
+   <div class="scoreMusic" id="planAudio"></div>
+   <div id="simOptions">
+    <div id="graph" role="slider" aria-label="기술 순서" aria-valuemin="1"></div>
+   </div>
+   <div class="totals" id="totals"></div>
+  </div>
+  <div id="builder">
+   <div class="palette"><div id="library"></div></div>
+   <div id="analysis">
+    <div class="lineup">
+     <h3>기술 순서</h3><button class="planHelp" data-tip="drag" aria-label="도움말" aria-expanded="false">?</button>
+     <span id="saved" role="status"></span>
+     <div class="historyTools">
+      <button id="undo" title="되돌리기" aria-label="되돌리기" aria-keyshortcuts="Control+Z Meta+Z"><svg aria-hidden="true"><use href="#historyArrow"/></svg></button>
+      <button id="redo" title="다시 실행" aria-label="다시 실행" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"><svg aria-hidden="true"><use href="#historyArrow"/></svg></button>
+     </div>
+     <button id="empty" aria-label="비우기" title="비우기"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 10h18M3 15h8M3 20h8m4-6 6 6m0-6-6 6"/></svg><span>비우기</span></button>
+    </div>
+    <div id="lineItems" role="list" aria-label="기술 순서"></div>
+   </div>
+   <section class="editFrame" aria-labelledby="editTitle"><div id="editor" hidden></div></section>
+  </div>
+ </section>
+ <div id="planTip" role="tooltip" hidden></div>
+ <dialog id="insertDialog" aria-labelledby="insertTitle">
+  <section>
+   <h2 id="insertTitle">기술 추가<button type="button" class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+   <strong data-item></strong>
+   <p data-anchor></p>
+   <div>
+    <button type="button" data-place="before">앞에 추가</button>
+    <button type="button" data-place="after" class="accent">뒤에 추가</button>
+    <button type="button" data-place="first" class="accent">추가</button>
+   </div>
+  </section>
+ </dialog>
+ <dialog id="presetDialog" aria-labelledby="presetTitle">
+  <section id="samplePicker">
+   <h2 id="presetTitle">샘플 불러오기<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+   <div id="presetTabs" class="choiceTabs">
+    <button data-preset-group="SP" title="쇼트 프로그램" aria-label="쇼트 프로그램">SP</button>
+    <button data-preset-group="FS" title="프리 스케이팅" aria-label="프리 스케이팅">FS</button>
+    <button data-preset-group="practice">연습</button>
+   </div>
+   <div id="preset"></div>
+  </section>
+  <section id="sampleConfirm" hidden>
+   <h2 id="replaceTitle">현재 구성을 바꿀까요?</h2>
+   <p id="replaceDetail"></p>
+   <p id="replaceHint">불러온 뒤에도 되돌릴 수 있습니다.</p>
+   <div class="actions"><button id="cancelSample">취소</button><button id="confirmSample" class="accent">불러오기</button></div>
+  </section>
+ </dialog>
+</div>
+<dialog id="soundView" aria-labelledby="soundHeading"><section>
+ <h2 id="soundHeading"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>소리<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="volumeMix">
+  <label for="musicVolume">음악</label>
+  <input id="musicVolume" type="range" min="0" max="10" step="1" list="volumeSteps">
+  <output id="musicVolumeOut" for="musicVolume"></output>
+  <label for="iceVolume">효과음</label>
+  <input id="iceVolume" type="range" min="0" max="10" step="1" list="volumeSteps">
+  <output id="iceVolumeOut" for="iceVolume"></output>
+ </div>
+ <datalist id="volumeSteps">
+  <option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option>
+  <option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option>
+  <option value="8"></option><option value="9"></option><option value="10"></option>
+ </datalist>
+ <label class="followSwitch">음소거<input id="muteAll" type="checkbox" role="switch"></label>
+</section></dialog>
+<dialog id="creditsView" aria-labelledby="creditsTitle"><section>
+ <h2><span id="creditsTitle">크레딧</span><button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div id="creditScroll" class="dialogBody">
+  <div class="byline"><span>제작</span><b>theeluwin</b></div>
+  <div id="creditList"></div>
+ </div>
+</section></dialog>
+<dialog id="videoView" aria-label="영상 만들기"><section>
+ <h2>영상 만들기<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="dialogBody">
+  <p id="filmInfo"></p>
+  <fieldset id="filmSettings">
+   <label>시점<select id="filmCamera"><option value="auto" selected>자동 시점</option><option value="current">현재 각도 고정</option><option value="default">기본 시점 고정</option><option value="0">측면 고정</option><option value="30">사선 고정</option></select></label>
+   <label><input id="filmMusic" type="checkbox" checked>음악</label>
+   <label><input id="filmIce" type="checkbox" checked>빙상장 소리</label>
+  </fieldset>
+ </div>
+ <div id="filmSummary"><p id="filmNote">1280 × 720 · 30 fps</p><p id="filmStatus" role="status"></p></div>
+ <div class="actions">
+  <button id="filmCancel" class="close" hidden>취소</button>
+  <progress id="filmProgress" aria-label="영상 만드는 중" value="0" max="1" hidden></progress>
+  <button id="filmGo" class="accent"><svg aria-hidden="true"><use href="#filmIcon"/></svg>영상 만들기</button>
+  <a id="filmSave" class="accent" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>직접 저장</a>
+ </div>
+</section></dialog>
+<button id="skipBow" class="sq" aria-label="건너뛰기" title="건너뛰기" hidden><svg aria-hidden="true"><use href="#next"/></svg></button>
+<section id="kiss" hidden>
+ <canvas id="bench" aria-hidden="true"></canvas>
+ <div id="kissScore"><div class="announcedScore"><span id="segment"></span><strong id="reveal"><span id="tally">0.00</span></strong><span>점</span></div>
+ <div class="recordSlot"><div id="freeVerdict" role="status" hidden></div><div id="personalBest" class="personalRecord" hidden><svg aria-hidden="true"><use href="#bestMedal"/></svg>최고 기록</div></div>
+ <button id="showReport" class="accent" aria-controls="scoreView" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sheetIcon"/></svg><span>판정표</span></button>
+ <div id="freeActions" hidden>
+  <button id="freeList"><svg aria-hidden="true"><use href="#list"/></svg>과제 목록</button>
+  <button id="freeRetry"><svg aria-hidden="true"><use href="#reset"/></svg>다시 도전</button>
+ </div></div>
+</section>
+<div id="loadingSong" hidden role="status"></div>
+<script type="module" src="main.mjs"></script>
+</body></html>

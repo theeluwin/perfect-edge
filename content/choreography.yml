@@ -1,0 +1,243 @@
+# 안무와 스텝 시퀀스 편집 한도. 최대 시간은 초, glide는 프레임 단위입니다.
+maxMoves: 10
+maxSteps: 64
+maxGlide: 180
+maxSequence: {steps: 35, choreo: 24}
+autoPhrases: {afterJump: arabesque, beforeJump: attitude, beforeSteps: extend}
+# 중립 Pose를 누르고 있을 때만 사용합니다. 시간 단위는 프레임입니다.
+heldPose:
+  reachTicks: 23
+  riseTicks: 44
+  lowRiseTicks: 63
+  releaseTicks: 30
+  # 한 구절은 동작 세 개입니다. beats는 각 동작의 상대 길이입니다.
+  # next에는 마지막 자세에서 무리 없이 이어지는 구절만 둡니다.
+  motifs:
+    glide:   {line: [arabesque, attitude, extend], beats: [10, 9, 12], next: [wing, open, sway]}
+    lift:    {line: [rise, halo, salute],          beats: [8, 13, 10], next: [arch, wing, bow]}
+    open:    {line: [reflect, bloom, fan],         beats: [9, 10, 12], next: [arch, bow, flow]}
+    sway:    {line: [current, moon, cross],        beats: [11, 12, 8], next: [spring, wing, fold]}
+    arch:    {line: [bow, dive, present],          beats: [11, 11, 9], next: [sway, spring, open]}
+    wing:    {line: [wing, butterfly, port],       beats: [12, 9, 10], next: [fold, lift, bow]}
+    bow:     {line: [pull, passe, sky],            beats: [9, 10, 12], next: [flow, fall, sway]}
+    flow:    {line: [side, tendu, turnHead],       beats: [12, 11, 8], next: [glide, arch, wing]}
+    spring:  {line: [burst, developpe, lift],      beats: [8, 13, 10], next: [sway, arch, fall]}
+    fold:    {line: [ankle, rise, fan],            beats: [10, 9, 12], next: [sway, arch, wing]}
+    fall:    {line: [fall, ankle, moon],   beats: [12, 8, 11], next: [bow, lift, open]}
+    circle:  {line: [halo, salute, current],       beats: [12, 9, 10], next: [fold, glide, bow]}
+  # 양발 또는 정지에 가까울 때는 팔과 상체가 두드러지는 동작으로 시작합니다.
+  quietBelow: 24
+  fastFrom: 64
+  openings:
+    quiet: [open, sway, arch, bow, fall, circle, wing]
+    glide: [glide, lift, open, sway, arch, wing, bow, flow, spring, fold, fall, circle]
+    fast: [wing, flow, spring, glide, circle, arch, lift, open]
+defaultSteps: [crossRoll, chasse, three, rocker, bracket, toeStep, mohawk, choctaw]
+# Open on alternating edges, check the turns, then accelerate across toe steps.
+stepPattern:
+- {k: crossRoll, glide: 30}
+- {k: crossRoll, glide: 16}
+- {k: chasse, glide: 11}
+- {k: three, glide: 22}
+- {k: bracket, glide: 19}
+- {k: counter, glide: 34}
+- {k: mohawk, glide: 21}
+- {k: twizzle, glide: 29, revs: 2}
+- {k: curve, glide: 23}
+- {k: rocker, glide: 16}
+- {k: choctaw, glide: 31}
+- {k: toeStep, glide: 9}
+- {k: toeStep, glide: 13}
+- {k: reverseCurve, glide: 38}
+- {k: twizzle, glide: 25, revs: 2, reverse: true}
+- {k: chasse, glide: 14}
+- {k: rocker, glide: 28}
+- {k: bracket, glide: 16}
+- {k: counter, glide: 31}
+- {k: choctaw, glide: 28}
+transitions:
+  flow: 바로 연결
+  stroke: 한 번 밀기
+  chasse: 샤세
+  crossRoll: 크로스 롤
+  toeStep: 토 스텝
+  push: 두 번 밀기
+  three: 쓰리턴
+  counter: 카운터
+  twizzle: 트위즐
+  reverse: 역방향 트위즐
+gazes:
+  auto: 자동
+  level: 정면
+  high: 위로
+  low: 아래로
+  L: 왼쪽
+  R: 오른쪽
+  lead: 팔을 향해
+  away: 반대 어깨로
+  sweep: 좌우로 훑기
+leads:
+  L: 왼쪽
+  auto: 자동
+  R: 오른쪽
+accents:
+  auto: 자동
+  early: 앞에 강세
+  late: 뒤에 강세
+  held: 길게 유지
+  pulse: 두 번 강조
+  gentle: 여리게
+endings:
+  auto: 자동
+  beat: 미리 마무리
+  hold: 자세 유지
+joins:
+  auto: 자동
+  soft: 길게 연결
+  snap: 짧게 연결
+  separate: 풀고 시작
+
+gestures:
+  wings: 날개 펼치기
+  crown: 머리 위로 둥글게
+  offering: 두 손 내밀기
+  diagonal: 사선으로 뻗기
+  embrace: 가슴에 모으기
+  unfurl: 가슴에서 펼치기
+  crescent: 옆으로 활 그리기
+  ripple: 팔 물결
+  arrow: 활시위 당기기
+  sweep: 낮게 쓸어 올리기
+  flutter: 나비 날갯짓
+  reach: 한 손 내밀기
+  trail: 뒤로 흘리기
+  frame: 얼굴 옆 감싸기
+  fan: 부채처럼 펼치기
+  star: 양팔 브이 자
+  circle: 양팔 원 그리기
+  hush: 낮게 모으기
+# 방향은 직접 조작의 Pose, Arm 입력과 스핀 편집기가 공유합니다.
+spinEditor:
+  maxStages: 8
+  poseLabels: {Y: Y 스핀, I: I 스핀}
+  maxTurns: 40
+  defaultTurns: 3
+  timing: {variation: 20, grip: 14, finish: 12}
+  poses: {up: ↑, low: ↓, camel: →, layback: ←, pancake: ↘, lowback: ↙, side: ↗, lean: ↖}
+  grips:
+    catch: {from: camel, grip: →}
+    donut: {from: camel, grip: →, finish: ←}
+    hair: {from: layback, grip: →}
+    biellmann: {from: layback, grip: ·, finish: ↑}
+    Y: {from: side, grip: →}
+    I: {from: side, grip: ·, finish: ↑}
+  flying: [low, camel]
+  # 편집기에서 한 종류만 선택한 경우에는 그 계열의 변형만 표시합니다.
+  groups:
+    upright: [up, scratch, attitude, aframe, side, Y, I]
+    sit: [low, pancake, lowback, broken, sitbehind]
+    camel: [camel, catch, donut, yuna, sidecamel, layover, illusion]
+    lay: [layback, lean, hair, biellmann]
+spinFamilies:
+  sit: [low, lowback, pancake, broken, sitbehind]
+  camel: [camel, catch, donut, yuna, illusion, sidecamel, layover]
+poseNames:
+  charlotte: 샬럿
+  scratch: 스크래치
+  sitbehind: 싯 비하인드
+  attitude: 애티튜드
+  sidecamel: 사이드 카멜
+  layover: 레이오버 카멜
+  yuna: 연아
+  broken: 브로큰 레그
+  illusion: 일루전
+  aframe: A프레임
+  neutral: 기본
+  up: 업라이트
+  low: 싯
+  camel: 카멜
+  layback: 레이백
+  pancake: 팬케이크
+  lowback: 싯 후굴
+  side: 옆들기
+  lean: 사이드웨이즈 리닝
+  hydro: 하이드로블레이딩
+  eagleIn: 인 이글
+  eagleOut: 아웃 이글
+  bauerL: 이나바우어 L
+  bauerR: 이나바우어 R
+  lungeL: 런지 L
+  lungeR: 런지 R
+  hair: 헤어커터
+  donut: 도넛
+  biellmann: 비엘만
+  Y: Y
+  I: I
+  catch: 캐치풋
+  bauerLayR: 레이백 이나바우어
+  bauerLayL: 레이백 이나바우어
+glideNames:
+  charlotte: 샬럿 스파이럴
+  up: 상체 세우기
+  low: 낮은 활주
+  camel: 스파이럴
+  layback: 후굴
+  pancake: 전굴
+  lowback: 낮은 후굴
+  side: 팬 스파이럴
+  lean: 측굴
+  biellmann: 비엘만 스파이럴
+  Y: Y 스파이럴
+  I: I 스파이럴
+  catch: 캐치풋 스파이럴
+paths:
+  regular: 기본
+  arc: 긴 곡선
+  turns: 턴 연결
+  quick: 짧은 스트로크
+bindings:
+  one:
+    charlotte: charlotte
+    scratch: scratch
+    sitbehind: sitbehind
+    attitude: attitude
+    sidecamel: sidecamel
+    layover: layover
+    yuna: yuna
+    broken: brokenleg
+    illusion: illusion
+    aframe: aframe
+    layback: layback
+    pancake: pancake
+    lowback: sitback
+    side: fan
+    lean: sideways
+    hydro: hydro
+    biellmann: biellmann
+    I: ispin
+  two:
+    eagleIn: eaglein
+    eagleOut: eagle
+    bauerL: bauer
+    bauerR: bauer~
+    lungeL: lunge
+    lungeR: lunge~
+    bauerLayL: bauerback
+    bauerLayR: bauerback~
+  hands:
+    catch:
+    - catchfoot
+    - catchcross
+    - catchboth
+    hair:
+    - haircut
+    - haircross
+    - hairboth
+    Y:
+    - yspin
+    - ycross
+    - yboth
+    donut:
+    - donutHold
+    - donutCross
+    - donut

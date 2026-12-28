@@ -1,0 +1,760 @@
+import {backdropClicks,icon} from './ui.mjs';
+import {controlLegend} from './control-legend.mjs';
+import {createMusicCue} from './music-cue.mjs';
+import {defaultTracks,timing} from './generated/session.mjs';
+import {markChoice} from './choices.mjs';
+import {badgeDesk} from './badges.mjs';
+import {shortcutNames as shortcuts,canonicalKeys,createKeyEditor,bindingRows} from './keymap.mjs';
+import {orbit,transport,orderPanel} from './viewer.mjs';
+import {utilityPanels} from './sound-panel.mjs';
+import {toys,bench,announcedScore} from './ceremony.mjs';
+import {judgedIcon} from './families.mjs';
+import {createScoreSheet,scoreText} from './result.mjs';
+import {lobby} from './lobby.mjs';
+import {createTrainer} from './training.mjs';
+import {coachRecord,recordGame,recordComponents,stream,stamp} from './replay.mjs';
+import {evaluatePCS} from './pcs.mjs';
+import {recordsPanel,titleOf} from './records.mjs';
+import {musicLimit} from './catalog.mjs';
+import {createAnalysisPanel,keyActive} from './analysis-panel.mjs';
+import {Game,keys,dirs} from './game.mjs';
+import {Stage,defaultAngle} from './stage.mjs';
+import {Soundtrack} from './sound.mjs';
+import {musicUI,credits,musicName} from './music-ui.mjs';
+import {film,cancelFilm} from './film.mjs';
+import {createGuidePanel} from './guide-panel.mjs';
+import {inputText,moveToken} from './inputs.mjs';
+import {FrameClock,STEP,TICKS} from './time.mjs';
+import {initialLanguage,language,t,setLocale,bindStatic,suffix} from './i18n.mjs';
+import {planner,rowLabel,elementIcon} from './builder.mjs';
+
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+const set=(id,html)=>{const el=$(id);if(el._old!==html)el.innerHTML=el._old=html};
+const saved=(k,d)=>{try{return JSON.parse(localStorage.getItem('if.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('if.'+k,JSON.stringify(v));return true}catch{return false}};
+// Never compare combined totals with personal bests from the TES-only rules.
+const bestKey=format=>'best.pcs.'+format;
+const clock60=new FrameClock();
+window.addEventListener('pointerdown',()=>document.documentElement.classList.remove('tabNav'),true);
+window.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('tabNav')},true);
+const renderLocale=bindStatic(document.documentElement,languageChange);
+setLocale(initialLanguage(saved('language',null),document.documentElement.dataset.region,
+ Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language));renderLocale();
+const rink=$('rink'),stage=new Stage(rink.querySelector('canvas'));
+stage.mount(rink);
+stage.decoration=toys;
+const sound=new Soundtrack(),soundPanel=musicUI(sound,{save,saved});
+soundPanel.onPreview=()=>refreshMusic();
+const selections={...defaultTracks};
+const {menuMusic,badgeChime,editorChime}=lobby(sound);
+const setSong=soundPanel.attach('matchAudio',id=>{selections[format]=id;matchLength()});
+function matchLength(){
+ const special=musicLimit(selections.FS);
+ const card=document.querySelector('[data-format="FS"] em');
+ card.hidden=!!special;
+}
+let editing=false,benchAge=null;
+const returnDialogs=[];
+// Taking a draft to preview (or back) can cross the home state inside a
+// single event. Only the final screen decides whether the menu track plays.
+let refreshQueued=false,booting=true;
+function refreshMusic(){
+ if(refreshQueued)return;
+ refreshQueued=true;
+ queueMicrotask(()=>{
+  refreshQueued=false;
+  menuMusic(!booting&&mode()==='home'&&!editing&&!soundPanel.previewing);
+ });
+}
+const musicCue=createMusicCue({
+ load:id=>sound.get(id),
+ resetClock(){clock60.budget=0;last=performance.now();dirty=true},
+ failed:()=>g.notify('음악 파일을 읽을 수 없습니다.'),
+ display(value,error=false){
+  const label=$('loadingSong');
+  label.classList.toggle('notice',error);
+  label.hidden=!value&&!error;
+  label.textContent=error?t('음악 파일을 읽을 수 없습니다.'):value;
+  if(+value&&!reduceMotion.matches)label.animate([
+   {opacity:.3,transform:'translate(-50%,-45%) scale(.91)'},
+   {opacity:1,transform:'translate(-50%,-50%)'}
+  ],{duration:130});
+ }
+});
+function prepareSound(id,fromHere=false){
+ sound.stop();soundPanel.silence();refreshMusic();
+ if(mode()==='home'||(!plan&&g.ended))return musicCue.cancel();
+ sound.unlock();
+ return musicCue.start(id,{count:mode()==='match'||(origin==='coach'&&!fromHere),background:mode()==='badge'});
+}
+let g=new Game(),rate=1,paused=false,modal=null,last=performance.now(),dirty=true,previous=null,plan=null,prevRate=1;
+let wasPaused=false,session=null,record=null,origin='',format='SP',latest=null,persisted=false,previewSaved=null;
+const camera=orbit(stage,()=>dirty=true,defaultAngle,showPauseMenu);
+let scrubbing=false;
+const deck=transport({scrub:on=>{scrubbing=on;last=performance.now();return !!plan&&!paused},seek,toggle:()=>togglePause(),jump:step});
+let home=true;
+const mode=()=>plan?'plan':home?'home':badges.active&&!badges.competition?'badge':g.mode;
+const utilities=utilityPanels({mode,open,camera});
+// The simulation and replay stream receive canonical controls. A physical
+// keyboard layout is local to this browser and is never baked into a replay.
+const trainer=createTrainer({saved,save,open,close,refresh:()=>refreshMode(),game:()=>g});
+function trainingProgress(){
+ if(mode()==='practice'&&!previous)trainer.update(g);
+}
+let legend=controlLegend(saved('keyboard',null)),bind=[];
+function updateShortcuts(){
+ $('shortcuts').innerHTML=legend.shortcuts(!!plan);
+ $('timelinePlay').title=t(paused?'계속하기':'일시 정지')+legend.shortcut('Pause');
+}
+function updateKeys(){
+ $('keys').innerHTML=legend.actions()+icon('keyboard');
+ $('directions').innerHTML=legend.directions();
+ $('bindings').innerHTML=bindingRows(legend.binding);
+ updateShortcuts();
+ bind=all('#keys kbd');
+ for(const [id,role] of Object.entries({manual:'Help',prevTick:'Previous',nextTick:'Next'}))
+  $(id).title=t(shortcuts[role])+legend.shortcut(role);
+ document.querySelector('.guideOpen').title=t('기술표')+legend.shortcut('Elements');
+}
+const keyEditor=createKeyEditor({dialog:$('keyView'),read:()=>legend.bindings,
+ open:()=>open('keyView'),close:dismiss,commit:map=>{
+  if(badges.active)badges.release();else if(!previous)g.clearKeys();
+  legend=controlLegend(map);const ok=save('keyboard',legend.bindings);
+  updateKeys();if(badges.active)badges.render();scene();pause(paused);
+  if(!ok)g.notify('현재 세션에서만 볼 수 있습니다.');
+  return ok;
+ }});
+const badges=badgeDesk({saved,save,home:goHome,chime:badgeChime,
+ openDialog:open,closeDialog:close,canvas:rink,binding:role=>legend.binding(role),
+ scene(run,music,loop){
+  g=run.game;clock60.budget=0;dirty=true;
+  if(loop)return;
+  home=false;previous=plan=session=record=null;origin='';stopCeremony();
+  isBest=false;matchResult=latest=persisted=null;
+  changeRate(run.rate);refreshMode();pause(false);prepareSound(music);
+ }
+});
+$('footAlias').innerHTML=moveToken('AK')+'<span>=</span>'+inputText('LK+RK');
+$('keys').onclick=$('keySettings').onclick=()=>keyEditor.show();
+updateKeys();
+function scene(){dirty=true}
+// The lesson, shelf and full rink reuse the same canvas. ResizeObserver
+// runs after animation callbacks, before paint. Fit the new projection
+// and draw it here so the previous bitmap never spans the new viewport.
+new ResizeObserver(()=>{
+ if(!stage.resize())return;
+ if(editing||benchAge!=null)dirty=true;
+ else stage.draw(g);
+}).observe(stage.canvas);
+function changeRate(n){rate=n;$('rates').value=String(n)}
+$('rates').onchange=e=>{tick(performance.now());changeRate(+e.target.value);e.target.blur()};
+function pause(next){
+ if(!next)order.reset();
+ paused=next;last=performance.now();dirty=true;
+ $('paused').hidden=!paused||!!plan||g.mode==='match';$('freeze').innerHTML=icon(paused?'play':'pause');
+ $('freeze').setAttribute('aria-label',t(paused?'계속하기':'일시 정지'));
+ $('freeze').title=$('timelinePlay').title=t(paused?'계속하기':'일시 정지')+legend.shortcut('Pause');
+}
+function editor(on){
+ editing=on;
+ $('planner').hidden=!on;
+ document.body.classList.toggle('editing',on);
+ for(const el of all('body>header,body>main,#home,body>footer,#transport'))el.inert=on;
+ if(on)$('planner').scrollTop=0;
+ last=performance.now();dirty=true;
+}
+function open(id){
+ utilities.close();
+ if(id==='planner'){
+  close();sound.stop();soundPanel.silence();editor(true);refreshMusic();return;
+ }
+ if(modal===$(id))return;
+ sound.stop();soundPanel.silence();
+ // Keep a parent dialog in the native top layer, including focus and scroll.
+ // Only the topmost dialog can receive input.
+ if(modal){
+  if(['helpView','book','keyView','soundView','confirmEnd'].includes(id)){
+   returnDialogs.push(modal);
+  }else close();
+ }
+ modal=$(id);
+ const nested=returnDialogs.length>0;
+ dialogNavigation(modal,nested);
+ modal.showModal();last=performance.now();
+ document.body.dataset.dialog=id;refreshMusic();
+}
+function dialogNavigation(dialog,nested){
+ dialog.classList.toggle('nested',nested);
+ const first=dialog.querySelector('h2 button.close');
+ if(first&&!first.hidden){
+  first.autofocus=true;
+  first.innerHTML=icon(nested?'back':'x');
+  first.title=t(nested?'이전 화면으로':'닫기');
+  first.setAttribute('aria-label',first.title);
+ }
+}
+function popDialog(){
+ const top=modal;
+ if(top.id==='badgeLesson')badges.restoreRink();
+ if(top.id==='videoView')cancelFilm();
+ modal=returnDialogs.pop()??null;
+ top.close();
+ if(modal){
+  dialogNavigation(top,false);
+  document.body.dataset.dialog=modal.id;
+ }else delete document.body.dataset.dialog;
+ last=performance.now();dirty=true;
+}
+function close(){
+ if(editing){editor(false);soundPanel.silence();refreshMusic()}
+ if(!modal)return;
+ soundPanel.silence();
+ while(modal)popDialog();
+ refreshMusic();
+}
+function dismiss(){
+ const from=modal?.id;
+ if(from==='badgeComplete'&&badges.showAward())return;
+ if(returnDialogs.length){popDialog();return}
+ close();
+ if(from==='badgeComplete'){badges.back();return}
+ if(mode()==='match'&&from!=='gameMenu'&&!g.ended)showPauseMenu();
+}
+for(const dialog of all('dialog')){
+ if(dialog.id==='insertDialog'||dialog.id==='presetDialog')continue;
+ const backdrop=backdropClicks(dialog);
+ function back(){
+  if(dialog.id==='archiveView'&&library.cancelChoice())return;
+  dismiss();
+ }
+ // Cancelling a file picker also bubbles a cancel event through its dialog.
+ dialog.addEventListener('cancel',e=>{
+  if(e.target!==dialog||dialog!==modal)return;
+  e.preventDefault();back();
+ });
+ dialog.addEventListener('close',()=>{if(dialog===modal&&!dialog.open)popDialog()});
+ dialog.addEventListener('click',e=>{
+  if(dialog!==modal)return;
+  if(backdrop(e))back();
+  else if(e.target.closest('.close'))dismiss();
+ });
+}
+// A match pin can have a label from an imported recording.
+const replayLabel=(row,compact)=>(rowLabel(row,compact)+(row.arm?' · '+t(row.arm):'')).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function replayList(){
+ return plan.rows.map((r,i)=>{
+  const duration=(r.end??r.at)-r.start;
+  const time=duration>0?Math.max(.1,duration/TICKS).toFixed(1)+suffix('초'):'';
+  const prev=plan.rows[i-1],next=plan.rows[i+1];
+  const mark=r.kind?judgedIcon(r,prev,next):elementIcon(r.item,prev?.item,next?.item);
+  const points=r.score==null||(!r.kind&&!r.score)?'':(r.score>0?'+':'')+r.score.toFixed(2);
+  return '<button data-seek="'+i+'"><small>'+stamp(r.start).slice(0,-3)+'</small><span class="elementName">'+mark+'<span>'+replayLabel(r,true)+
+   (time?' <small>'+time+'</small>':'')+'</span></span><strong class="'+(r.issue?'warn':'')+'">'+points+'</strong></button>';
+ }).join('')||'<p>'+t('아직 판정된 기술이 없습니다.')+'</p>';
+}
+function refreshMode(){
+ analysisPanel.reset();
+ utilities.close();
+ const current=mode();
+ const title=current==='home';
+ const coach=!!plan&&origin==='coach',practice=current==='practice';
+ $('pageName').textContent=practice?t('연습'):current==='badge'?t('뱃지 테스트'):'';
+ const challenge=current==='badge'&&!badges.onShelf;
+ const layout=challenge?'practice':current;
+ if(stage.layout!==layout||stage.plan!==plan){
+  stage.layout=layout;camera.start(current,plan);
+  if(title)stage.yaw=122;
+ }
+
+ document.body.classList.toggle('directing',coach);
+ document.body.classList.toggle('details',!!plan);
+
+ updateShortcuts();
+ $('camera').hidden=badges.active;
+ $('exportFilm').hidden=!plan;
+ $('savePreview').hidden=!coach;
+ $('freeze').disabled=false;
+ $('freeze').hidden=current==='match'||current==='badge'&&badges.onShelf;
+ const backToList=challenge||!!plan&&origin!=='result';
+ $('backView').hidden=!backToList;
+ $('goHome').hidden=backToList;
+ if(backToList){
+  const text=t(challenge?'과제 목록':coach?'구성 편집':'기록');
+  $('backView').querySelector('span').textContent=text;
+  $('backView').setAttribute('aria-label',text);
+  $('backView').title=text;
+ }
+ document.body.dataset.mode=layout;
+ document.body.classList.toggle('playback',!!plan);
+ $('meters').hidden=!(plan||practice||challenge);
+ $('board').hidden=!plan;
+ if(practice){
+  const demo=$('demo'),playing=!!previous;
+  demo.setAttribute('aria-pressed',String(playing));
+  demo.title=t(playing?'시범 종료':'시범');
+  demo.setAttribute('aria-label',demo.title);
+  demo.querySelector('use').setAttribute('href',playing?'#stop':'#play');
+ }
+ $('listName').textContent=plan?t('기술 순서'):challenge?t('뱃지 테스트'):trainer.title();
+ $('keys').hidden=!!plan;
+ order.reset();
+ $('moves').innerHTML=plan?replayList():'';
+ $('moves').hidden=!plan;
+ $('drill').hidden=!(practice||challenge);
+ $('mobileList').hidden=!plan;
+ $('replayTitle').hidden=!plan;
+ if(plan){
+  const total=scoreText(plan.format,evaluatePCS(plan).total);
+  set('board',total);
+  const song=record.music?musicName(record.music):'';
+  const labels=[...new Set([song,record.name].filter(Boolean))];
+  const text=labels.length?[plan.format,...labels].join(' · '):titleOf(record);
+  $('replayTitle').title=$('replayTitle').textContent=text;
+  paintSaveButton();
+ }
+ deck.configure(!!plan);
+ dirty=true;
+}
+function reset(which='practice'){
+ if(badges.active)badges.close();
+ home=which==='home';stopCeremony();
+ clock60.budget=0;previous=null;plan=null;record=null;origin='';
+ session=which==='match'?recordGame(format):null;
+ if(session){session.music=selections[format];session.game.setMusicLimit(musicLimit(session.music))}
+ g=session?session.game:new Game();
+ if(home){
+  // The title skater glides independently of training and competition.
+  Object.assign(g,{title:true,fixed:true,speed:34,foot:'L',pose:'camel',poseFrom:'camel',poseAt:-100,started:true});
+  changeRate(1);
+ }else if(which==='practice'){g.startPractice();trainer.reset(g)}
+ else {changeRate(1);isBest=false;matchResult=latest=null}
+ refreshMode();pause(false);prepareSound(session?.music);
+ redraw();
+}
+function redraw(){
+ if(editing)return;
+ stage.resize();stage.draw(g);
+ if(mode()!=='home')hud();
+ dirty=false;
+}
+function preview(next,data=null){
+ if(previous)return;
+ wasPaused=paused;previous=g;
+ previous.clearKeys();
+ prevRate=rate;plan=data;g=next;clock60.budget=0;refreshMode();pause(false);
+}
+function restore(){
+ if(!previous)return;
+ g=previous;previous=null;plan=null;record=null;origin='';
+ clock60.budget=0;changeRate(prevRate);refreshMode();pause(wasPaused);prepareSound(session?.music);
+}
+function leave(){
+ const dest=origin;
+ if(dest==='result'){reset('home');return}
+ const review=dest==='coach'&&paused&&g.now<plan.end-1e-5?g.current:undefined;
+ restore();
+ if(dest==='coach'){build.resume(review);return}
+ redraw();
+ if(dest==='archive')library.open();
+}
+function runRecord(rec,from='archive',prepared=null,at){
+ const source=prepared||stream(rec);
+ // Only a new draft picks a replacement song. Playback and video must
+ // honour a silent import, including a personal file missing on this device.
+ rec={...rec,music:soundPanel.resolve(rec.format,rec.music,'')};
+ stopCeremony();
+ close();restore();
+ if(session&&from!=='result')reset('home');
+ origin=from;record=rec;previewSaved=null;
+ preview(source.play(at),source);prepareSound(rec.music,at!=null);
+ redraw();
+}
+const library=recordsPanel({open,play:r=>switchAway(()=>runRecord(r)),edit:r=>{close();build.load(r.items,r.format,r.name,r.music)}});
+const build=planner({open,close,save,saved,soundPanel,chime:editorChime,importMatch:library.importMatch,
+ start:(a,n,m,at)=>switchAway(()=>{
+  const rec=coachRecord(a,n);rec.music=m;
+  runRecord(rec,'coach',a,at);
+ })
+});
+$('backView').onclick=()=>badges.active?badges.back():leave();
+$('exitPlanner').onclick=()=>{close();reset('home')};
+function paintSaveButton(){
+ const b=$('savePreview');
+ const title=t(previewSaved==null?'리플레이 저장':previewSaved?'기록에 저장했습니다.':'현재 세션에서만 볼 수 있습니다.');
+ b.title=title;b.setAttribute('aria-label',title);
+ b.querySelector('span').textContent=t(previewSaved==null?'저장':previewSaved?'저장 완료':'임시 저장');
+ b.querySelector('use').setAttribute('href',previewSaved?'#checkMark':'#saveIcon');
+ // After an explicit save the recording is available for video creation
+ // immediately, while Back still takes the author to the same draft.
+ const filmButton=$('exportFilm');
+ filmButton.disabled=origin==='coach'&&previewSaved==null;
+ filmButton.title=t(filmButton.disabled?'리플레이를 저장하면 영상을 만들 수 있습니다.':'영상 만들기');
+ b.disabled=previewSaved!=null;
+}
+$('savePreview').onclick=()=>{
+ if(!plan||previewSaved!=null||origin!=='coach')return;
+ previewSaved=library.savePlan(plan,record.name,record.music).ok;
+ paintSaveButton();
+};
+
+$('creditsOpen').onclick=()=>{
+ credits();
+ open('creditsView');
+ $('creditScroll').scrollTop=0;
+};
+$('exportFilm').onclick=()=>{
+ if(!plan||$('exportFilm').hidden||$('exportFilm').disabled)return;
+ open('videoView');film(plan,record,stage,sound);
+};
+// One shared list on all screens. Only narrow layouts need a disclosure.
+const order=orderPanel($('mobileList'),$('moves'),{
+ playing:()=>!paused,pause,seek:index=>seek(plan.rows[index].start)
+});
+function seek(ticks,keepPlaying=!!plan&&!paused){
+ sound.stop();
+ if(!plan)return;
+ musicCue.seek();
+ const to=Math.max(0,Math.min(plan.end,Math.round(ticks)));
+ if(to<g.now)g=plan.play(to);else g.advance(to-g.now);
+ clock60.budget=0;pause(!keepPlaying||to>=plan.end);
+}
+function step(d){
+ if(plan)seek(g.now+d*STEP,false);
+}
+function togglePause(){
+ if(badges.active&&!badges.canPause)return;
+ if(mode()==='match'&&!g.ended){showPauseMenu();return}
+ if(plan&&g.now>=plan.end-1e-5){g=plan.play();pause(false);return}
+ if(g.ended)return;
+ pause(!paused);
+}
+$('demo').onclick=()=>{
+ if(previous)return leave();
+ if(g.air)return;
+ const d=trainer.example(g);
+ if(!d){g.notify('속도와 체력을 확인하거나 목표 회전 수를 낮추세요.');return}
+ preview(d)
+};
+for(const b of $('goals').children)b.onclick=()=>{if(previous)leave();g.goal=+b.dataset.goal;trainer.goals(g.goal);dirty=true};
+$('freeze').onclick=$('resume').onclick=togglePause;
+$('manual').onclick=$('liveHelp').onclick=()=>{open('helpView');$('controlsPane').scrollTop=0};
+$('liveGuide').onclick=openGuide;
+function selectFormat(id){
+ format=id;soundPanel.silence();setSong(format,selections[format]);matchLength();
+ for(const b of all('[data-format]')){
+  const f=b.dataset.format,selected=f===format;
+  markChoice(b,selected);
+  b.querySelector('small').textContent=t('최고 점수')+'  '+Number(saved(bestKey(f),0)).toFixed(2);
+ }
+}
+for(const b of all('[data-format]'))b.onclick=()=>selectFormat(b.dataset.format);
+function showMatch(){selectFormat(format);open('matchView')}
+let afterEnd=null;
+function switchAway(run){
+ if(!session||session.game.ended||!session.game.now){close();run();return}
+ afterEnd=run;open('confirmEnd')
+}
+function endAndGo(saveReplay){
+ const run=afterEnd;afterEnd=null;
+ if(saveReplay&&session?.game.now){
+  const rec=session.snapshot();rec.music=session.music;library.save(rec);
+ }
+ close();run();
+}
+$('confirmContinue').onclick=()=>endAndGo(false);
+$('confirmSave').onclick=()=>endAndGo(true);
+$('mode').onclick=e=>{
+ const m=e.target.closest('button')?.dataset.mode;if(!m)return;
+ if(m==='practice'){close();reset()}
+ if(m==='match')showMatch();
+ if(m==='badge'){close();badges.open()}
+ if(m==='plan')build.open();
+ if(m==='archive')library.open();
+};
+$('start').onclick=()=>switchAway(()=>{close();reset('match')});
+function goHome(){switchAway(()=>{close();reset('home')})}
+$('goHome').onclick=goHome;
+function showPauseMenu(){
+ if(modal||mode()!=='match'||g.ended||g.outro)return;
+ tick(performance.now());if(g.ended||g.outro)return;
+ open('gameMenu');$('continueMatch').focus();
+}
+$('continueMatch').onclick=()=>{close();pause(false)};
+$('endMatch').onclick=()=>{
+ if(mode()!=='match'||g.outro)return;
+ if(badges.competition){close();badges.back();return}
+ if(!session)return;
+ close();musicCue.cancel();sound.stop();
+ session.stopEarly();pause(false);$('freeze').hidden=true;
+};
+let isBest=false,matchResult=null;
+const presentSheet=createScoreSheet({$,set,open,home:goHome,watch:()=>runRecord(latest,'result')});
+function showScoreSheet(){
+ presentSheet(g,{plan,result:mode()==='match'?matchResult:null,match:!!session&&g.ended&&!plan,
+  best:isBest,saved:persisted});
+}
+$('sheetButton').onclick=showScoreSheet;
+function stopCeremony(){
+ benchAge=null;
+ stage.mount(rink);
+ $('skipBow').hidden=$('kiss').hidden=true;
+ $('freeActions').hidden=$('freeVerdict').hidden=true;
+ document.body.classList.remove('ceremony');
+}
+function showBench(){
+ benchAge=0;last=performance.now();
+ $('skipBow').hidden=true;
+ $('kiss').hidden=false;
+ // Keep the skater on its original transparent drawing surface.
+ $('bench').after(stage.layer);
+ stage.layer.hidden=false;
+ const reveal=$('tally');
+ const total=matchResult?.total??g.score;
+ $('reveal').dataset.final=total.toFixed(2);
+ reveal.textContent=announcedScore(total,0,reduceMotion.matches);
+ $('personalBest').hidden=!isBest||!reduceMotion.matches;
+ $('segment').textContent=badges.competition?badges.name:g.format;
+ $('freeActions').hidden=!badges.competition;
+ if(badges.competition&&(reduceMotion.matches||!total))badges.revealResult();
+ bench($('bench'),0,reduceMotion.matches,stage,g);
+ $('showReport').focus({preventScroll:true});
+}
+$('skipBow').onclick=showBench;
+$('showReport').onclick=()=>{
+ // An early look at the sheet completes the score reveal on the bench.
+ $('tally').textContent=$('reveal').dataset.final;
+ if(badges.competition)badges.revealResult();
+ else $('personalBest').hidden=!isBest;
+ showScoreSheet();
+};
+$('freeList').onclick=badges.back;
+$('freeRetry').onclick=badges.retry;
+function saveMatchResult(){
+ latest=session.snapshot();latest.music=session.music;persisted=library.save(latest);
+ matchResult=recordComponents(latest);
+ const k=bestKey(latest.format);
+ if(g.stoppedAt==null&&matchResult.total>saved(k,0)){isBest=true;save(k,matchResult.total)}
+}
+function openGuide(){open('book');renderGuide()}
+const renderGuide=createGuidePanel({
+ tabs:$('cats'),entries:$('entries'),search:$('find'),
+ practice:()=>mode()==='practice',
+ select(index){
+  close();
+  if(previous){changeRate(prevRate);reset('practice')}
+  trainer.select(index);
+ }
+});
+document.querySelector('.guideOpen').onclick=openGuide;
+
+function languageChange(id){
+ setLocale(id);save('language',language);renderLocale();soundPanel.refresh();
+ updateKeys();scene();refreshMode();pause(paused);
+ if(modal?.id==='book')renderGuide();
+ if(modal?.id==='creditsView')credits();
+ if(modal?.id==='scoreView')showScoreSheet();
+ if(modal?.id==='matchView')selectFormat(format);
+ if(modal?.id==='archiveView')library.render();
+ if(editing)build.refresh();
+ if(badges.active)badges.render();
+ if(mode()!=='home')hud();
+}
+const analysisPanel=createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate:scene});
+function hud(){
+ if(mode()==='match')return;
+ if(badges.active){
+  const freeze=$('freeze');
+  if(freeze.disabled!==!badges.canPause)freeze.disabled=!badges.canPause;
+  badges.update();if(badges.onShelf)return;
+ }
+ if(plan)deck.update(g.now,plan.end,plan.rows,paused);
+ else for(const k of bind)k.classList.toggle('active',keyActive(g.held,k.dataset.code));
+ analysisPanel.paint(g,plan,!!previous&&!plan,badges.active?badges.instruction():null);
+}
+function tick(t){
+ if(musicCue.pending&&!modal&&!paused&&!document.hidden)musicCue.advance(t-last);
+ if(editing){last=t;return}
+ if(g.ended&&!modal&&badges.closing){
+  // A slow draw can cover the whole closing pose in one simulation step.
+  // Always give the final checkmarks their own visible dwell time.
+  badges.finish(t);last=t;return;
+ }
+ if(mode()==='match'&&g.ceremony!=null&&!modal){
+  const elapsed=Math.max(0,t-last);last=t;
+  if(document.hidden)return;
+  if(benchAge!=null){
+   // Advance only visible time. Closing a modal resumes the same pose.
+   const before=benchAge;
+   benchAge+=elapsed;
+   if(!dirty&&Math.floor(benchAge*TICKS/1000)===Math.floor(before*TICKS/1000))return;
+   dirty=false;
+   bench($('bench'),benchAge,reduceMotion.matches,stage,g);
+   const reveal=$('tally');
+   if(reveal.textContent!==$('reveal').dataset.final){
+    const value=announcedScore(matchResult?.total??g.score,benchAge,reduceMotion.matches);
+    if(reveal.textContent!==value)reveal.textContent=value;
+    if(value===$('reveal').dataset.final){
+     if(badges.competition)badges.revealResult();
+     else $('personalBest').hidden=!isBest;
+    }
+   }
+   return;
+  }
+  const before=g.ceremony;
+  g.ceremony+=elapsed*TICKS/1000;
+  if(Math.floor(before)!==Math.floor(g.ceremony))dirty=true;
+  if(g.ceremony>=timing.bowTicks)showBench();
+  return;
+ }
+ const dt=Math.max(0,t-last);last=Math.max(t,last);
+ if(mode()==='home'){
+  if(!modal&&!reduceMotion.matches){
+   const ticks=clock60.add(Math.min(dt,100),timing.lobbyRate);
+   if(ticks){g.now+=ticks;g.distance+=ticks*g.speed/100;dirty=true}
+  }
+  return;
+ }
+ // The instruction card borrows the looping demonstration, never a live trial.
+ const showingLesson=modal?.id==='badgeLesson'&&badges.onShelf;
+ if(!musicCue.pending&&!scrubbing&&(!modal||showingLesson)&&!paused&&!g.ended){
+  if(badges.active&&(!badges.running||document.hidden))return;
+  const ticks=clock60.add(dt,rate);if(!ticks)return;
+  dirty=true;
+  if(badges.active){
+   badges.advance(ticks);
+   if(!badges.competition)return;
+  }else{g.advance(ticks);trainingProgress()}
+  if(mode()==='match'&&g.outro)$('freeze').hidden=true;
+  if(plan&&g.now>=plan.end-1e-5)pause(true);
+  else if(previous&&!plan&&g.now>=g.demoEnd)leave();
+  else if(g.ended&&!plan){
+   if(session&&!latest)saveMatchResult();
+   else if(badges.competition)matchResult=g.result;
+   g.ceremony=0;document.body.classList.add('ceremony');
+   $('skipBow').hidden=false;
+  }
+ }
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function frame(now){
+ // Simulated motion already advances on a 60 Hz clock. A second independent
+ // clock can hide a freshly advanced tick on 90/120/144 Hz displays.
+ tick(now);
+ const playing=mode()!=='home'&&(!badges.active||badges.running&&!badges.onShelf)&&!musicCue.pending&&!scrubbing&&!modal&&!paused&&!g.ended&&!document.hidden;
+ sound.sync(g,g.stoppedAt==null?musicCue.buffer:null,rate,playing);
+ if(!editing&&dirty&&benchAge==null){stage.draw(g);if(mode()!=='home')hud();dirty=false}
+ requestAnimationFrame(frame);
+}
+function handle(e,down){
+ if(document.body.inert||e.defaultPrevented)return;
+ // A held Escape may close at most one layer, including editor dialogs.
+ if(down&&e.key==='Escape'&&e.repeat){e.preventDefault();return}
+ if(editing){
+  if(down&&e.key==='Escape'&&!document.querySelector('dialog[open]')){
+   e.preventDefault();$('exitPlanner').click();
+  }
+  return;
+ }
+ if(!modal&&badges.closing){if(down)e.preventDefault();return}
+ if(!modal&&mode()==='match'&&g.outro){
+  if(down&&!e.repeat&&['Escape','Enter','Space'].includes(e.code)){
+   e.preventDefault();
+   if(benchAge!=null&&badges.competition){
+    if(e.code==='Escape')badges.back();
+    else (e.target.closest?.('#kiss button')??$('showReport')).click();
+   }else if(benchAge!=null)$('showReport').click();
+   else if(g.ceremony!=null)showBench();
+  }
+  return;
+ }
+ const role=legend.roleOf(e.code,!!plan);
+ if(!modal&&mode()==='home'){
+  if(!down||e.target.matches('select')||e.altKey||e.metaKey||e.ctrlKey)return;
+  const buttons=all('#mode button'),i=buttons.findIndex(x=>x.classList.contains('picked'));
+  if(['ArrowUp','ArrowDown'].includes(e.code)){
+   e.preventDefault();
+   buttons[(i<0?(e.code==='ArrowUp'?buttons.length-1:0):(i+buttons.length+(e.code==='ArrowUp'?-1:1))%buttons.length)].focus();
+  }else if(e.code==='Enter'&&e.target===document.body){e.preventDefault();buttons[Math.max(0,i)].click()}
+  return;
+ }
+ if(e.key===canonicalKeys.Pause){
+  if(!down||modal)return;
+  e.preventDefault();
+  if(plan&&order.expanded){order.close();return}
+  if(badges.active&&!badges.canPause)badges.back();
+  else togglePause();
+  return;
+ }
+ if(!role)return;
+ const code=role==='Turn'&&e.code==='ShiftRight'?'ShiftRight':canonicalKeys[role],isKey=dirs[code]||keys[code];
+ // Space activates a focused button on keyup. Keep both halves native
+ // for keyboard navigation, but a mouse-focused button must not steal Jump.
+ if(['Space','Enter','NumpadEnter'].includes(e.code)&&e.target.matches('button')&&
+    (badges.onShelf||paused||plan||document.documentElement.classList.contains('tabNav'))&&
+    (down||!g.held.has(code)))return;
+ if(musicCue.pending&&isKey)return;
+ if(down&&(e.ctrlKey||e.altKey||e.metaKey||e.target.matches?.('select')))return;
+ if(down&&e.target.matches?.('input[type=range]')&&dirs[e.code])return;
+ if(down&&e.target.matches?.('input[type=radio],input[type=checkbox]'))return;
+ if(modal){
+  if(badges.active){if(!down&&isKey&&g.held.has(code))badges.input(code,false);return}
+  const target=!previous?g:null;
+  if(!down&&target?.held.has(code))target.input(code,false);
+  return;
+ }
+ e.preventDefault();if(e.repeat)return;
+ tick(e.timeStamp>1e12?performance.now():e.timeStamp);
+ if(isKey){
+  // Browsing a paused input trace must not buffer fresh skating actions.
+  // Still release keys that were held before the pause.
+  if(paused&&down)return;
+  if(badges.active)badges.input(code,down);
+  else if(!previous)g.input(code,down);
+  trainingProgress();dirty=true;
+ }else if(down){
+  if(role==='Previous'||role==='Next')return step(role==='Previous'?-1:1);
+  if(mode()==='match'&&(role==='Help'||role==='Elements')){
+   showPauseMenu();
+   if(modal?.id==='gameMenu')$(role==='Help'?'liveHelp':'liveGuide').click();
+   return;
+  }
+  if(role==='Help')$('manual').click();
+  else if(role==='Elements')document.querySelector('.guideOpen').click();
+ }
+}
+window.addEventListener('keydown',e=>handle(e,true));window.addEventListener('keyup',e=>handle(e,false));
+function blur(){
+ sound.stop();soundPanel.silence();
+ if(plan){deck.release();if(!modal&&!musicCue.pending)pause(true);return}
+ if(mode()==='home'||badges.onShelf||g.ended||g.outro)return;
+ if(badges.active)badges.release();
+ else if(!previous)g.clearKeys();
+ if(modal)return;
+ if(mode()==='match')showPauseMenu();
+ else if(!musicCue.pending)pause(true);
+}
+window.addEventListener('blur',blur);document.addEventListener('visibilitychange',()=>{if(document.hidden)blur();else if(musicCue.pending)last=performance.now()});
+// Prepare the UI before the first interaction. Track audio is fetched on demand.
+async function start(){
+ reset('home');
+ const fonts=document.fonts;
+ const regionFont={ja:'EdgeJP','zh-Hans':'EdgeSC','zh-Hant':'EdgeTC'}[language];
+ const assets=[
+  fonts?.load('700 16px Pretendard','Perfect Edge 퍼펙트 엣지'),
+  fonts?.load('700 16px RateMark','1×'),
+  regionFont&&fonts?.load('400 16px '+regionFont,'冰'),
+  // Only music is deferred. A broken audio device or a blocked local store
+  // must not prevent the user from entering the rink.
+  Promise.race([Promise.allSettled([sound.loadBank(),soundPanel.loaded]),new Promise(done=>setTimeout(done,12000))]),
+  import('mp4-muxer'),import('webm-muxer')
+ ];
+ await Promise.allSettled(assets);
+ await fonts?.ready;
+ redraw();
+ await new Promise(requestAnimationFrame);
+ last=performance.now();
+ document.body.inert=false;document.documentElement.classList.remove('boot');
+ booting=false;refreshMusic();
+ requestAnimationFrame(frame);
+}
+start();

@@ -1,0 +1,81 @@
+/* The entire ANSI layout stays at readable scale. Narrow windows scroll the
+   keyboard horizontally, with the active binding brought into view. */
+dialog.keymapDialog{width:min(1150px,96vw);max-width:96vw;max-height:95dvh}
+dialog.keymapDialog section{padding:clamp(14px,2vw,24px)}
+#keyEditor{--km-ice:var(--a);--km-gap:clamp(8px,1.1vw,14px);color:var(--ink)}
+#keyEditor button{font-family:inherit;letter-spacing:0;line-height:1.35}
+#keyEditor .kmGuide{margin:12px 0;font-size:14px;line-height:1.6;color:var(--sub)}
+#keyEditor .kmRoles{display:grid}
+#keyEditor .kmGroup{grid-area:1/1;min-width:0;display:flex;flex-wrap:wrap;gap:7px}
+#keyEditor .kmGroup[aria-hidden=true]{visibility:hidden}
+#keyEditor .kmRole{
+ min-width:0;display:flex;flex:1 1 0;flex-direction:column;gap:4px;
+ padding:9px 5px;border:1px solid var(--line);border-radius:14px;
+ --highlight:white;background:var(--over-fill,#ffffffa6);color:var(--sub);overflow-wrap:anywhere;font-size:14px
+}
+#keyEditor .kmRole[aria-pressed=true]{--highlight:#c7e6f5;border-color:var(--km-ice);background:var(--over-fill,#dceffa);color:var(--km-ice);box-shadow:inset 0 0 0 1px #328cca60}
+#keyEditor .kmName.moveToken{font-size:.9rem}
+#keyEditor .kmValue{
+ max-width:100%;height:auto;min-height:25px;padding:3px 6px;
+ font-size:.89rem;font-weight:750;color:var(--ink)
+}
+#keyEditor .kmRole[aria-pressed=true] .kmValue{color:var(--km-ice)}
+#keyEditor .kmViewport{
+ margin:16px 0;overflow-x:auto;overscroll-behavior-inline:contain;
+ background:#dfedf5;border:1px solid #769bbb4d;border-radius:17px;box-shadow:inset 0 2px 4px #13364a0b;
+ scrollbar-color:#80a9c9 #daeaf6;scrollbar-width:thin
+}
+#keyEditor .kmBoard{
+ min-width:988px;display:grid;grid-template-columns:15fr 3fr 4fr;
+ gap:var(--km-gap);padding:clamp(7px,1vw,11px)
+}
+#keyEditor .kmBlock{display:grid;grid-template-rows:repeat(5,clamp(49px,4.6vw,55px));min-width:0}
+#keyEditor .kmBlock:nth-child(1){grid-template-columns:repeat(60,minmax(0,1fr))}
+#keyEditor .kmBlock:nth-child(2){grid-template-columns:repeat(3,minmax(0,1fr))}
+#keyEditor .kmBlock:nth-child(3){grid-template-columns:repeat(4,minmax(0,1fr))}
+#keyEditor .kmCap,#keyEditor .kmFixed{
+ min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ margin:2px;padding:0;gap:2px;line-height:1.15;font-size:14px;font-weight:650;
+ border-radius:8px;border:1px solid #a5bfce;background:var(--over-fill,#fff);color:var(--ink);
+ box-shadow:inset 0 1px #fff,0 2px 0 #89abc09e;white-space:nowrap
+}
+#keyEditor .kmFixed{background:#deebf5;border-color:#b9d2e0;color:#4d6576;font-size:12px;font-weight:550;box-shadow:inset 0 1px #fffb}
+#keyEditor .kmBlock:nth-child(2) .kmCap,
+#keyEditor .kmCap[data-code=Backspace]{font-size:12px}
+#keyEditor .kmCap[data-code^=Arrow]{font-size:16px}
+#keyEditor .kmCap.kmBound{--highlight:#b7e3fa;background:var(--over-fill,#d1f0ff);border-color:#83b7d8;color:#0e4269}
+#keyEditor .kmMarker{font-size:12px;font-weight:700;color:var(--km-ice)}
+#keyEditor .kmMarker:empty{display:none}
+#keyEditor .kmCap[aria-pressed=true]{--highlight:#2276ad;border-color:var(--km-ice);background:var(--over-fill,#16669d);color:#fff;box-shadow:0 2px 0 #004576}
+#keyEditor .kmCap[aria-pressed=true] .kmMarker{color:inherit}
+html.tabNav #keyEditor .kmCap:focus-visible{outline:2px solid #004b77;outline-offset:0}
+#keyEditor .kmFooter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#keyEditor .kmFooter button{font-size:14px;min-height:40px;padding:8px 15px}
+#keyEditor .kmFooter .kmReset{border:1px solid var(--line);color:var(--sub)}
+#keyEditor .kmStatus{
+ display:flex;align-items:center;flex:1 1 190px;min-height:3em;margin-inline:8px;
+ color:var(--sub);line-height:1.5;font-size:14px;overflow-wrap:anywhere
+}
+#keyEditor .kmFooter .kmSave{min-width:90px;background:var(--selected);color:#fff}
+@media(max-width:1000px){
+ /* Two balanced rows per panel, even when 7 actions share the space. */
+ #keyEditor .kmRole{flex-basis:calc(50% - 7px);padding:6px 2px;gap:2px;font-size:13px}
+ #keyEditor .kmGroup:first-child .kmRole{flex-basis:calc(25% - 7px)}
+}
+@media(max-width:650px){
+ #keyEditor .kmFooter{gap:5px}
+ #keyEditor .kmFooter button{padding:7px 10px;font-size:13px}
+ #keyEditor .kmFooter .kmReset{margin-right:auto}
+ #keyEditor .kmFooter .kmSave{min-width:64px}
+ #keyEditor .kmStatus{order:-1;flex-basis:100%;margin:0 0 6px}
+ #keyEditor .kmValue{font-size:13px}
+ #keyEditor .kmViewport{margin:11px 0}
+}
+@media(max-width:410px){
+ #keyEditor .kmName.moveToken{font-size:.81rem;padding-inline:.53em}
+ #keyEditor .kmName.direction{padding-inline:.23em}
+ #keyEditor .kmValue{padding-inline:3px}
+ #keyEditor .kmFooter{display:grid;grid-template-columns:1fr 1fr}
+ #keyEditor .kmStatus,#keyEditor .kmFooter .kmReset{grid-column:1/-1;margin-inline:0}
+ #keyEditor .kmFooter .kmReset{background:transparent}
+}

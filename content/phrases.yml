@@ -1,0 +1,150 @@
+# 기존 자세와 팔, 시선, 강세를 조합합니다. id는 리플레이에도 사용됩니다.
+# held는 중립 Pose 자동 안무에만 적용합니다. support는 지지발 쪽 팔로 이끕니다.
+arabesque:
+  held: {gesture: unfurl, gaze: sweep, accent: early}
+  name: 낮은 아라베스크
+  rig: arabesque
+attitude:
+  held: {gesture: crescent, gaze: high, support: true}
+  name: 애티튜드
+  rig: attitudeGlide
+extend:
+  held: {gesture: reach, gaze: lead}
+  name: 앞으로 다리 뻗기
+  rig: shootduck
+fan:
+  held: {gesture: fan, gaze: sweep}
+  name: 옆으로 다리 뻗기
+  rig: fanGlide
+port:
+  held: {gesture: sweep, gaze: lead, support: true}
+  name: 포르 드 브라
+  rig: port
+lift:
+  held: {gesture: star, gaze: high}
+  name: 팔을 높이 뻗기
+  rig: lift
+passe:
+  held: {gesture: crown, gaze: sweep, support: true}
+  name: 파세
+  rig: passeGlide
+ankle:
+  held: {gesture: embrace, gaze: low}
+  name: 쿠드피에
+  rig: ankleGlide
+tendu:
+  held: {gesture: arrow, gaze: lead, support: true}
+  name: 앞으로 발끝 뻗기
+  rig: tenduGlide
+bow:
+  held: {gesture: wings, gaze: high}
+  name: 활처럼 뒤로 젖히기
+  rig: bowGlide
+side:
+  held: {gesture: ripple, gaze: sweep, support: true}
+  name: 옆으로 기울이기
+  rig: sideGlide
+cross:
+  held: {gesture: frame, gaze: away}
+  name: 뒤로 교차하기
+  rig: crossGlide
+rise:
+  held: {gesture: diagonal, gaze: lead, support: true}
+  name: 무릎 끌어올리기
+  rig: riseGlide
+dive:
+  held: {gesture: trail, gaze: low}
+  name: 낮게 숙이기
+  rig: diveGlide
+developpe:
+  held: {gesture: circle, gaze: high}
+  name: 데벨로페
+  rig: developpeGlide
+salute:
+  name: 한 팔로 인사하기
+  rig: crossGlide
+  gesture: reach
+  gaze: lead
+  accent: late
+wing:
+  name: 날개 펴고 활공하기
+  rig: arabesque
+  gesture: wings
+  gaze: level
+  accent: held
+moon:
+  held: {support: true}
+  name: 반달 그리기
+  rig: sideGlide
+  gesture: crescent
+  gaze: high
+  accent: held
+reflect:
+  name: 가슴을 감싸고 숙이기
+  rig: ankleGlide
+  gesture: embrace
+  gaze: low
+  accent: gentle
+bloom:
+  name: 꽃처럼 피어나기
+  rig: passeGlide
+  gesture: unfurl
+  gaze: high
+  accent: late
+pull:
+  held: {support: true}
+  name: 활 당기기
+  rig: tenduGlide
+  gesture: arrow
+  gaze: lead
+  accent: early
+current:
+  name: 물결 따라 흐르기
+  rig: port
+  gesture: ripple
+  gaze: sweep
+  accent: held
+butterfly:
+  name: 나비처럼 날아오르기
+  rig: attitudeGlide
+  gesture: flutter
+  gaze: high
+  accent: pulse
+fall:
+  name: 몸을 낮추고 팔 흘리기
+  rig: diveGlide
+  gesture: trail
+  gaze: low
+  accent: early
+turnHead:
+  held: {support: true}
+  name: 어깨 너머 돌아보기
+  rig: crossGlide
+  gesture: frame
+  gaze: away
+  accent: late
+present:
+  name: 두 손으로 건네기
+  rig: lift
+  gesture: offering
+  gaze: level
+  accent: gentle
+burst:
+  name: 대각선으로 솟아오르기
+  rig: riseGlide
+  gesture: diagonal
+  gaze: lead
+  accent: early
+halo:
+  held: {support: true}
+  name: 머리 위로 원 그리기
+  rig: developpeGlide
+  gesture: circle
+  gaze: sweep
+  accent: held
+sky:
+  name: 하늘을 향해 펼치기
+  rig: bowGlide
+  gesture: star
+  gaze: high
+  accent: late

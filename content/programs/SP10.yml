@@ -1,0 +1,103 @@
+# 에그몬트 서곡 · 베토벤
+# 서두에서는 무릎을 깊게 접는다. 쿼드 살코의 착지부터 두 팔을 들어 마지막 합주에서 가슴을 연다.
+- {k: gap, n: 1.8, phrase: pull, gesture: arrow, lead: L, gaze: lead, accent: held, join: snap}
+- {k: gap, n: 2, phrase: dive, gesture: hush, lead: R, gaze: low, accent: early}
+- {k: connect, n: 2.5}
+- {k: lunge, n: 3}
+- {k: gap, n: 1.5, phrase: fall, lead: L}
+- {k: connect, n: 1.6, path: quick}
+- {k: rocker, n: 0}
+- {k: gap, n: 1.8, phrase: reflect, gesture: embrace, lead: L, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 1.9, phrase: tendu, gesture: reach, lead: R, gaze: lead, accent: late}
+- {k: connect, n: 2.9, path: arc}
+- {k: eagle, n: 3}
+- {k: gap, n: 1.8, phrase: ankle, gesture: hush, lead: L, gaze: away, accent: early, join: soft}
+- {k: gap, n: 2, phrase: port, gesture: sweep, lead: L, gaze: low, accent: late}
+- {k: connect, n: 2.8, path: arc}
+- {k: gap, n: 2.3, phrase: cross, gesture: hush, lead: L, gaze: low, accent: held}
+- {k: three, n: 0}
+- {k: gap, n: 2.4, phrase: side, gesture: crescent, lead: R, gaze: high, accent: late, join: soft}
+- {k: gap, n: 2, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle, join: snap}
+- {k: gap, n: 3, phrase: lift, gesture: unfurl, lead: R, gaze: high, accent: early}
+- {k: connect, n: 3, path: arc}
+- {k: S, n: 4}
+- {k: gap, n: 2, phrase: burst, gesture: diagonal, lead: R, gaze: lead, accent: held}
+- {k: connect, n: 3.3, path: arc}
+- {k: gap, n: 2.3, phrase: attitude, gesture: fan, lead: L, gaze: lead, accent: late, join: soft}
+- {k: gap, n: 2.5, phrase: wing, gesture: wings, lead: R, gaze: level, accent: held}
+- k: flySit
+  n: 8
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 7, tight: true}
+      - {pose: lowback, turns: 8}
+      - {pose: low, turns: 8}
+- {k: gap, n: 1.6, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 2, phrase: cross, gesture: hush, lead: L, gaze: low, accent: early}
+- {k: connect, n: 2.9, path: quick}
+- {k: A, n: 3}
+- {k: gap, n: 2.1, phrase: salute, lead: L}
+- {k: connect, n: 2.6, path: quick}
+- {k: twizzle, n: 0}
+- {k: connect, n: 4.2, path: quick}
+- {k: hydro, n: 3}
+- {k: gap, n: 2.1, phrase: pull, lead: R, accent: early}
+- {k: connect, n: 2.3, path: quick}
+- {k: Lz, n: 3}
+- {k: T, n: 3, link: true, variant: rippon}
+- {k: gap, n: 2.2, phrase: sky, gesture: star, lead: R, gaze: high, accent: early, join: soft}
+- {k: gap, n: 2.1, phrase: port, gesture: circle, lead: L, gaze: sweep, accent: held}
+- {k: connect, n: 2.5}
+- k: changeCamel
+  n: 6
+  spin:
+    stages:
+      - {pose: camel, turns: 7}
+      - {pose: sidecamel, turns: 5, change: true, tight: true}
+      - {pose: camel, turns: 4}
+- {k: connect, n: 3.5, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 73}
+    - {k: reverseCurve, glide: 60}
+    - {k: mohawk, glide: 45}
+
+    - {k: counter, glide: 43}
+    - {k: bracket, glide: 27}
+    - {k: rocker, glide: 51}
+
+    - {k: choctaw, glide: 26}
+    - {k: chasse, glide: 26}
+    - {k: toeStep, glide: 30}
+
+    - {k: twizzle, glide: 29, revs: 2, reverse: true}
+    - {k: three, glide: 15}
+    - {k: counter, glide: 60}
+
+    - {k: curve, glide: 66}
+    - {k: crossRoll, glide: 48}
+    - {k: crossRoll, glide: 51}
+
+    - {k: bracket, glide: 30}
+    - {k: rocker, glide: 25}
+    - {k: counter, glide: 79}
+
+    - {k: chasse, glide: 28}
+    - {k: choctaw, glide: 33}
+    - {k: twizzle, glide: 49, revs: 3}
+- {k: gap, n: 1.7, phrase: wing, gesture: wings, lead: L, gaze: level, accent: held, join: soft}
+- {k: gap, n: 1.4, phrase: present, gesture: offering, lead: R, gaze: lead, accent: late}
+- {k: connect, n: 1.7, path: quick}
+- {k: bauer, n: 4}
+- {k: connect, n: 2.9, path: quick}
+- k: layoverCombo
+  n: 9
+  spin:
+    stages:
+      - {pose: layover, turns: 5}
+      - {pose: low, turns: 7}
+      - {pose: sitbehind, turns: 3, change: true, tight: true}
+      - {pose: scratch, turns: 7}
+- {k: gap, n: 4.7, phrase: sky, ending: beat, freeze: 1.9, gesture: unfurl, lead: R, gaze: high, accent: early}

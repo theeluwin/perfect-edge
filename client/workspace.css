@@ -1,0 +1,100 @@
+/* Use the same icon-only home control in the editor, rink and results. */
+:is(#planner .planTop,header,dialog,#badgeShelf,#badgeDesk) button.homeAction{
+ flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;
+ border:0;border-radius:50%;box-shadow:none;background:var(--over-fill,#fff);color:var(--over-ink,var(--ink))
+}
+:is(#planner .planTop,header,dialog,#badgeShelf,#badgeDesk) button.homeAction svg{width:21px;height:21px;stroke-width:1.8;color:inherit}
+/* Segment and music stay visible while editing. */
+#planner #planHead{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(8px,1vw,16px)}
+#planner #planFormat{
+ display:grid;grid-template-columns:1fr 1fr;gap:3px;min-width:0;
+ background:#dceaf3;padding:3px;border-radius:13px
+}
+#planner #planFormat label{
+ display:flex;flex-wrap:nowrap;position:relative;justify-content:center;align-items:center;gap:5px;
+ min-height:32px;padding:3px 10px;border-radius:10px;white-space:nowrap;
+ font-variant-numeric:tabular-nums;font-size:.9rem;line-height:1.2;
+}
+#planner #planFormat input{
+ position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;padding:0
+}
+#planner #planFormat :is(b,small){font-size:inherit;line-height:inherit}
+#planner #planFormat b{font-weight:800}
+#planner #planFormat small{font-weight:550;opacity:.9}
+#planner #planFormat label{--highlight:#edf7ff;background:var(--over-fill,transparent)}
+#planner #planFormat label:has(:checked){background:var(--action);color:white}
+html.tabNav #planner #planFormat label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:1px}
+#planner #titleField{display:flex;gap:9px;flex-wrap:nowrap;font-size:.92rem;font-weight:680}
+#titleField span{white-space:nowrap}
+#planner #titleField #planName{
+ min-width:0;height:38px;flex:1;border-radius:9px
+}
+#planner #titleField #planName::placeholder{font-weight:460;color:#607e94;opacity:1}
+body .scoreMusic>span{display:inline-flex;align-items:center;gap:6px;padding-right:3px;color:#2e506b}
+.scoreMusic>span svg{height:18px;width:18px;stroke-width:2}
+.scoreMusic>span b{font-size:.92rem;font-weight:680}
+#planner #planAudio>span{display:inline-flex}
+#planner #planAudio select{min-width:0;min-height:38px}
+#planner #planAudio button{min-height:38px;height:38px}
+#planner #planAudio .previewMusic{width:38px;border-radius:50%}
+#planner #planAudio .chooseFile{white-space:nowrap}
+/* Adapt both rows to their shared width, including the narrower desktop column. */
+@container planFields (max-width:440px){
+ #planner #planFormat small,#planner #planAudio>span b{display:none}
+ #planner #planFormat label{min-width:43px;padding-inline:7px}
+ #planner #titleField{gap:7px}
+ #planner #planAudio>span{padding:0 2px}
+}
+@container planFields (max-width:365px){
+ #planner #titleField span{font-size:.86rem}
+ #planner #planFormat label{min-width:37px;padding-inline:6px}
+ /* Leave the song title more room while retaining the accessible button name. */
+ #planner #planAudio button.chooseFile{width:40px;padding:0;font-size:0;gap:0}
+}
+#planner #sampleConfirm{padding:clamp(20px,3vw,32px)}
+#planner #presetDialog:has(#sampleConfirm:not([hidden])){width:min(440px,94vw)}
+#sampleConfirm h2{margin-bottom:10px}
+#sampleConfirm p{font-size:.96rem;line-height:1.55;word-break:keep-all;text-wrap:pretty}
+#planner #replaceDetail{color:var(--ink)}
+#planner #replaceHint{font-size:.9rem;margin-top:5px;color:var(--sub)}
+#planner #sampleConfirm .actions button{padding:10px 21px;min-height:40px;border-radius:21px}
+#planner #sampleConfirm .actions button:not(.accent){background:var(--over-fill,#e1eef5)}
+#planner .planTop .planFiles{gap:4px}
+#planner .planTop .planFiles button{font-weight:660}
+#planner .planTop .planFiles svg{width:18px;height:18px}
+#planner .planTop #loadPreset{background:var(--sky);color:#144c71}
+/* Player controls precede contextual actions. */
+body.playback header #manual{display:inline-flex;width:40px;min-width:40px;height:40px;padding:0}
+#analysisPanel>section{background:#e1eff7;box-shadow:inset 0 0 0 1px #cee4f0}
+body footer h2 button:is(#sheetButton,#demo){--highlight:white;background:var(--over-fill,#f7fcff)}
+body footer h2 #sheetButton svg{display:block;flex:none;width:17px;height:17px}
+body.playback header #savePreview{
+ background:var(--action);color:white;padding:7px 11px;gap:7px;font-weight:700;
+ width:8.1rem;transform:none
+}
+body.playback header #savePreview:disabled{background:#dcf0ed;color:#1d635f;opacity:1}
+body.playback header #exportFilm{--highlight:#f8c8d2;--highlight-ink:#802437;background:var(--over-fill,#f8dce2);color:var(--over-ink,#932d43);border:0}
+body.playback header #exportFilm:disabled{background:#edeff3;color:#607183;opacity:1}
+body.playback header #exportFilm svg{width:19px;height:19px}
+body.playback header :is(#exportFilm,#savePreview) span{display:inline}
+body.playback header #manual{margin-right:8px}
+#moves .elementName{display:flex;align-self:stretch;min-width:0;align-items:center;gap:6px}
+#moves .elementName>span:last-child{min-width:0}
+@media(max-width:960px){
+ #planner .planTop .planFiles button{width:40px;padding-inline:0}
+}
+@media(max-width:760px){
+ body.playback header #manual{margin-right:2px}
+ body.playback header #savePreview{padding:6px 8px}
+}
+@media(max-width:600px){
+ body.playback header #exportFilm span{display:none}
+ body.playback header #exportFilm{padding:5px;width:40px}
+}
+@media(max-width:680px){
+ body.playback header :is(#savePreview,#exportFilm) span{display:none}
+ body.playback header :is(#savePreview,#exportFilm){width:40px;padding:0;gap:0}
+}
+@media(max-width:420px){
+ body.playback header :is(#manual,#savePreview,#exportFilm){width:36px;min-width:36px}
+}

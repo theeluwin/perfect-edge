@@ -1,0 +1,194 @@
+# 공통 단위는 속도·체력 0~100, 시간 60틱/초, 비용·회복량은 1틱당 수치입니다.
+# 기술별 기초점은 jumps.yml, 연기 구성과 동작은 elements.yml에 둡니다.
+initial:
+  practiceSpeed: 75
+  matchSpeed: 48
+  stamina: 100
+
+# 입력 허용 시간. 마지막 방향 입력 후 버튼을 누를 때까지는 buttonTicks를 씁니다.
+input:
+  chordTicks: 4
+  # Turn과 발 바꾸기에 한해 방향키와 동작 버튼이 어긋나도 인식할 시간입니다.
+  turnChordTicks: 7
+  diagonalTicks: 6
+  directionTicks: 19
+  historyTicks: 48
+  buttonTicks: 14
+  trailingTicks: 5
+  # Jump 입력 후 도약 준비 중 눌러 둔 Arm은 이륙 시점에 적용합니다.
+  armBufferTicks: 14
+  # 직접 입력은 착지 후 45틱, 프로그램은 기존 시간표를 사용합니다.
+  linkTicks: 45
+  programLinkTicks: 42
+  # 균형을 잃어도 넘어지지 않으면 감속한 채 더 짧은 시간 안에 연결할 수 있습니다.
+  unsteadyLinkTicks: 36
+  stepLinkTicks: 78
+  choreographyHoldTicks: 10
+
+scoring:
+  # 마지막 배율은 그 이후의 모든 반복에도 적용합니다.
+  repetitions: [1, 0.65, 0.2]
+  secondHalfSlots: {SP: 1, FS: 3}
+  secondHalfBonus: 0.10
+  maxJumpChain: 3
+  combinationBonus: 0.12
+  # 쓰리턴과 다른 두 종류의 스텝을 잇는 경우 한 연기에 한 번만 적용합니다.
+  mixedStepBonus: 0.30
+  # 점프 기초점에 곱해 가감할 비율
+  grade: {perfect: 0.30, good: 0.10, warn: -0.35, bad: -0.80}
+  pose: 0.50
+  spin:
+    turn: 0.35
+    turnCap: 7
+    variation: 0.55
+    variationCap: 4
+    changeFoot: 0.60
+    hop: 0.35
+    flying: 0.75
+
+# 프로그램 구성점. 경기·리플레이·편집기·자유 연기에서 동일한 기준을 사용합니다.
+# CO, PR, SS는 각각 10점 만점입니다. 각 항목의 배점 합계가 10이 되도록 조정하세요.
+pcs:
+  factor: {SP: 1.5, FS: 3}
+  CO: {activity: 2, continuity: 1.4, links: 2.1, range: 1.3, novelty: 1.3, changes: 1, distribution: 0.9}
+  PR: {finish: 1.25, sustained: 1.15, variation: 3, motif: 0.95, contrast: 1.45, changes: 1.3, novelty: 0.9}
+  SS: {edges: 1, edgeDiversity: 1, turns: 1.2, turnDiversity: 1, feet: 1.4, directions: 1.3, sides: 1.1, flow: 1.3, skating: 0.7}
+  # 낙상 1회 = 감점 단위 1개. 균형을 잃은 경우 이 값의 stumble배를 반영합니다.
+  penalties: {CO: 0.25, PR: 0.58, SS: 0.43, stumble: 0.35}
+  # 실제 연기에서 엣지·자세·리듬 변화를 인식하는 기준. 초 단위는 실제 재생 시간입니다.
+  detection:
+    minSpeed: 8
+    poseTicks: 12
+    minEventSeconds: 0.15
+    paceSeconds: 0.45
+    bridgeGapSeconds: 1.3
+    fullBridgeSeconds: 1.4
+    motifSeconds: 0.75
+    edgeSeconds: 2
+    turnSeconds: 0.55
+
+# 프로그램 구성의 자동 연결 활주. 단위는 틱입니다.
+# 입장 직전에는 남은 시간에 맞춰 교대 스트로크로 마무리합니다.
+connector:
+  turns: {minTicks: 140, stroke: 33, afterThree: 16, afterBracket: 17}
+  quick: {minTicks: 55, count: 5, first: 27, second: 34}
+  arc: {minTicks: 152, stroke: 32, pose: 42, release: 17, return: 43}
+  glide: {minTicks: 154, doubleEvery: 3, coast: 45, return: 60}
+
+# 한 번 밀 때 체력 35 이상이면 속도 14를 얻습니다.
+stroke:
+  speedGain: 14
+  fullStamina: 35
+  exhaustedFraction: 0.45
+
+glide:
+  # 표시 속도가 이 값을 넘을 때만 진입·유지할 수 있습니다. 좌우와 변형 자세에 공통 적용합니다.
+  aboveSpeed: {eagle: 25, bauer: 30, hydro: 40}
+  delayTicks: 12
+  one: {drag: 0.022, recovery: 0.005}
+  two: {drag: 0.034, recovery: 0.010}
+  fadeTicks: 90
+  lateFraction: 0.50
+
+# 안무의 1틱 회복량은 floor + gain × 보간값입니다.
+# 속도가 slow 이하면 보간값 1, fast 이상이면 0입니다.
+recovery:
+  slow: 55
+  fast: 80
+  choreography:
+    one: {floor: 0.012, gain: 0.078}
+    two: {floor: 0.016, gain: 0.094}
+    fadeTicks: 180
+    lateFraction: 0.6666666666666666
+    durationTicks: 888
+    matchMultiplier: 1.35
+  pose:
+    one: {floor: 0.006, gain: 0.024}
+    two: {floor: 0.008, gain: 0.032}
+    fadeTicks: 180
+    lateFraction: 0.50
+    drag: 0.054
+    delayTicks: 30
+    preparationCost: 0.0075
+    minSpeed: 10
+    releaseSpeed: 2
+
+jump:
+  # 단독 및 연결 점프에서 도약 준비를 시작할 수 있는 최저 속도
+  minimumSpeed: 20
+  # 토 점프 동작만 조절합니다. 저속에서는 무릎을 벌려 짧게 찍고,
+  # fullSpeed부터는 원래 보폭을 유지합니다. 도약 조건과 점수는 그대로입니다.
+  pickReach: {compactSpeed: 12, fullSpeed: 64, kneeOut: 0.22}
+  # 도약 수직 속도(cm/s)와 회전 속도(회전/틱)
+  standing: 194
+  full: 380
+  rotationRate: 0.0822
+  standingFraction: 0.512
+  combinationLiftLoss: 0.09
+  combinationTurnLoss: 0.02
+  # 축 형성 지연 1틱당 지수 감쇠와 팔 한쪽을 들 때의 회전 속도 손실
+  axis: {graceTicks: 3, delayLoss: 0.015, armLoss: 0.004}
+  # 도약과 회전 에너지에 따른 감속. radiusCm는 회전 반경입니다.
+  energy: {lift: 0.34, inefficiency: 1.4, radiusCm: 9.9}
+  # 체력이 기준값 이상일 때의 축 형성 마감 틱. 높은 기준부터 내림차순.
+  lock:
+    double: 12
+    triple: [[75, 6], [50, 5], [25, 4], [10, 3], [0, 2]]
+    quad: [[75, 4], [0, 2]]
+  # 소모 = scale × (기술 비용 + linear × 추가 회전 + quadratic × 추가 회전²
+  #                  + raisedArm × 올린 팔 수) + difficulty × 더블 초과 회전
+  cost:
+    scale: 0.65
+    linear: 1.5
+    quadratic: 1.05
+    raisedArm: 1
+    difficulty: 1.6
+    fall: 4
+  # 착지 시 속도 손실
+  skid: {perfect: 0, good: 0.50, warn: 12, bad: 36}
+  fatigue: {fullStamina: 75, perfect: 4, other: 7}
+
+# 스핀의 속도는 초당 회전수입니다.
+spin:
+  minimumSpeed: 12
+  # 일반 스핀은 가능하지만 플라잉 진입 속도에 못 미치면 같은 자세로 빙판에서 회전합니다.
+  minimumFlyingSpeed: 35
+  flightFraction: 0.5  # 이륙 시 남는 전진 속도 비율
+  minimumStamina: 3
+  maximumTicks: 900
+  cost:
+    entry: 1.3
+    flying: 2.6
+    hop: 3
+    changeFoot: 2.4
+    open: 0.026
+    tight: 0.039
+  rotation:
+    base: 1.9
+    perSpeed: 0.018
+    open: 2.6
+    tight: 4.9
+    exhaustedFraction: 0.75
+    responseTicks: 8
+  exit:
+    base: 10
+    perRate: 3.4
+    perStamina: 0.12
+    initialFraction: 0.52
+    fullTurns: 2
+
+# 스텝 종류별 1회 소모, 감속, 점수. sequence는 악셀 직전의 특수 발 교체.
+steps:
+  turn: {cost: 0.56, drag: 0.3}
+  oneFoot: {cost: 0.56, drag: 1, score: 0.25}
+  twoFeet: {cost: 0.56, drag: 1, score: 0.20}
+  transfer: {cost: 0.48, drag: 1, score: 0.18}
+  curve: {cost: 1.2, drag: 1, score: 0.18}
+  sequence: {cost: 0.3, drag: 0.4}
+  twizzle:
+    entryCost: 1.6
+    ticksPerTurn: 27
+    costPerTick: 0.041
+    dragPerTick: 0.065
+    scorePerTurn: 0.25
+    scoredTurns: 4

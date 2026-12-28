@@ -1,0 +1,101 @@
+@font-face{font-family:EdgeJP;src:url('fonts/EdgeJP.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:EdgeSC;src:url('fonts/EdgeSC.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:EdgeTC;src:url('fonts/EdgeTC.woff2') format('woff2');font-weight:400;font-display:swap}
+:root{
+ --type:Pretendard,EdgeJP,system-ui,sans-serif;
+ --ink:#142e4b;--sub:#48657c;--a:#0067a0;--blue:#037ac4;--line:#47779b31;
+ --pane:linear-gradient(140deg,#ffffffde,#f2faffc9 58%,#e6f6ffce);
+ --glass:inset 0 1.5px 0 #fffffff5,inset 0 -1px 1px #77aac433,0 5px 16px #17446d13,0 1px 4px #1e61911c;
+ --speed-ink:#006792;--stamina-ink:#a35605;
+ --button-fill:#e9eef2;--button-hover:#dae3e9;
+ --field-border:#abc6d6;--choice-fill:#e2eff7;--choice-hover:#d6e9f4;
+ --radius:23px;--pad:clamp(16px,2.25vw,42px);
+ --navH:clamp(60px,7.8dvh,82px);--footH:clamp(180px,22dvh,227px);
+ color-scheme:light;font:500 16px/1.47 var(--type);color:var(--ink);background:#d5eaf6;
+ -webkit-tap-highlight-color:transparent;
+}
+:root:lang(ja){--type:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",EdgeJP,Pretendard,system-ui,sans-serif}
+:root:lang(zh-Hans){--type:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",EdgeSC,Pretendard,system-ui,sans-serif}
+:root:lang(zh-Hant){--type:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",EdgeTC,Pretendard,system-ui,sans-serif}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#82abc49e transparent}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;
+ display:flex;flex-direction:column;background:linear-gradient(128deg,#effaff,#c7e4f2 85%);letter-spacing:-.016em}
+main{position:relative;flex:1;min-height:0;overflow:hidden;container-type:size}
+#rink{position:relative;width:100%;height:100%;overflow:hidden}
+#rink>canvas+canvas{position:absolute;inset:0;pointer-events:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}svg{width:1.3rem;height:1.3rem;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none;pointer-events:none}
+button,select,input{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+button,select{cursor:pointer}
+/* Interaction states share the same box. Use colour and focus outlines
+   rather than moving controls under a finger or pointer. */
+/* Flex centres a short label as one unit. If it wraps, every line starts
+   at the same inset, including text following a fixed-size icon. */
+button,.moveToken,.drillKey,.personalRecord,kbd{
+ text-align:start;overflow-wrap:anywhere
+}
+button{-webkit-appearance:none;appearance:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--over-ink,inherit);background:var(--over-fill,transparent);
+ border:1px solid transparent;border-radius:13px;font-weight:660;line-height:1.32;padding:7px 12px}
+/* Every enabled button uses the same pointer feedback. Light controls supply
+   their resting fill as the fallback, and can tint the highlight locally.
+   Actions, selected controls and toolbar buttons share palette colours. */
+:where(button:enabled,#filmSave[href],#planFormat label:has(:enabled),.segments label:has(:enabled),#rates:enabled):not([inert],[aria-disabled=true]):is(:hover,:active){
+ --over-fill:var(--highlight,var(--button-hover));
+ --over-ink:var(--highlight-ink,var(--a));
+ --action:#235781;--selected:#14759c;--sky:#b6e1fa
+}
+button:disabled{opacity:.45;cursor:default}
+/* Mouse clicks should not leave outlines on the rink or in dialogs.
+   Keep a location indicator for people using Tab. */
+:is(button,input,select,a,summary,dialog):focus{outline:none}
+html.tabNav :is(button,input,select,a,summary):focus-visible,
+html.tabNav #languages:focus-within{outline:2px solid #2679a8;outline-offset:2px}
+/* Editable fields are white with an inset boundary. Choices keep the
+   disclosure arrow. Neutral actions use a solid fill with no field outline. */
+input:is(:not([type]),[type=text],[type=search],[type=number]),select{
+ padding:8px 12px;border:1px solid transparent;border-radius:12px;font-weight:590;line-height:1.42
+}
+input:is(:not([type]),[type=text],[type=search],[type=number]){
+ background-color:white;border-color:var(--field-border);cursor:text;user-select:text
+}
+@media(prefers-reduced-motion:no-preference){
+ input:is(:not([type]),[type=text],[type=search],[type=number]){transition:border-color .16s,box-shadow .16s}
+}
+input:is(:not([type]),[type=text],[type=search],[type=number]):is(:focus,:active):enabled{
+ border-color:#2486b0;box-shadow:0 0 0 3px #2486b021
+}
+input:disabled,select:disabled{cursor:default}
+select:enabled:active{background-color:var(--choice-hover)}
+@media(hover:hover){select:enabled:hover{background-color:var(--choice-hover)}}
+/* Match music, program details and sequence pickers use the same
+   inset and reserve the arrow area even when the value is truncated. */
+select{-webkit-appearance:none;appearance:none;min-width:0;background-color:var(--choice-fill);
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.42;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23395570' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.9'/%3E%3C/svg%3E");background-size:19px;background-repeat:no-repeat;background-position:right 8px center;padding-inline:12px 32px}
+input[type=range],input[type=checkbox]{accent-color:var(--blue);cursor:pointer}
+input[type=checkbox]{height:17px;width:17px;margin:0;flex:none}
+.spacer{flex:1}.warn,.bad{color:#bd353e}.good,.perfect{color:#00795d}.neutral{color:#394e5d}
+.bonus{color:#985b06;font-weight:750;white-space:nowrap}
+:is(#meters,aside,#replayTitle,#keys,#cameraPanel,#mobileList,#paused,footer>section,#goHome,#languages,#rates){
+ background:var(--pane);border:1px solid #ffffffbf;box-shadow:var(--glass);backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);border-radius:var(--radius)}
+header{display:flex;align-items:center;gap:9px;padding:0 var(--pad);height:var(--navH);flex:none;z-index:4;
+ background:linear-gradient(175deg,#fffffff7,#eff9ffdc);box-shadow:0 2px 20px #23588214}
+.sq,#goHome,#rates,#languages{height:42px;min-width:42px;border-radius:24px;font-size:.92rem;font-weight:700}
+.sq,#goHome{padding:0 10px}
+#pageName{font-weight:800;font-size:1.18rem;padding-inline-start:8px}
+#languages{position:relative;display:flex;align-items:center}
+#languages svg{position:absolute;left:15px;width:19px}
+#languages .language{padding-left:43px;font-weight:650;box-shadow:none;border:none;height:100%;background-color:transparent}
+#languages .language:focus-visible{border-radius:inherit}
+#home,body:not([data-mode=home]) #languages{display:none}
+:is([data-mode=home],[data-mode=match]) header{position:absolute;right:0;top:0;box-shadow:none;height:auto;background:none;
+ padding:clamp(18px,3.75dvh,44px) var(--pad)}
+[data-mode=home] header>:not(#languages,#manual,#soundControls),
+body[data-mode=match]>header,body[data-mode=match] #meters,
+:is([data-mode=home],[data-mode=match]) :is(aside,footer,#keys,#paused),
+[data-mode=home] main>:not(#rink){display:none}
+[data-mode=home] canvas{pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,74 @@
+/* Title and menu share the same centre on desktop. The wordmark always uses
+   the Latin face. The second line inherits the selected language's font. */
+[data-mode=home] #home{
+ display:flex;position:absolute;inset:0;z-index:2;align-items:center;pointer-events:none;
+ background:linear-gradient(99deg,#effbfff5 0%,#effbffb3 31%,#e9faff45 46%,transparent 63%)
+}
+.titleMenu{
+ width:clamp(265px,26vw,440px);margin-left:clamp(55px,13vw,250px);pointer-events:auto;
+ display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(40px,6.6dvh,70px)
+}
+#home h1{position:relative;display:grid;justify-items:center;line-height:1.16;white-space:nowrap}
+#home h1 strong{
+ font:900 clamp(32px,min(5.6vw,10.4dvh),108px)/1.22 Pretendard,system-ui,sans-serif;
+ transform:skewX(-12deg);letter-spacing:-.065em;padding-right:.12em;
+ color:#1179bb;text-shadow:0 .035em #a9e5fc,0 .059em #fff
+}
+#localTitle{
+ position:absolute;top:calc(100% + .18em);font-weight:700;letter-spacing:.09em;
+ font-size:clamp(15px,min(1.45vw,2.55dvh),24px);color:#235785
+}
+#localTitle:lang(ko){letter-spacing:.015em}
+#mode{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+#mode button{
+ display:grid;grid-template-columns:1.12em minmax(0,1fr);column-gap:.65em;
+ color:#254562;background:none;border:0;border-radius:50px;
+ min-height:clamp(49px,7.2dvh,80px);padding:.3em 8%;
+ font-weight:620;font-size:clamp(18px,1.84vw,31px);line-height:1.22;letter-spacing:-.025em
+}
+#mode button svg{width:100%;height:auto;aspect-ratio:1;stroke-width:1.8;color:inherit}
+#mode button span{min-width:0;hyphens:auto;text-wrap:pretty}
+#mode .picked{color:white;background:#154974}
+@media(max-width:950px){
+ .titleMenu{width:clamp(254px,29vw,310px);margin-left:10vw}
+}
+@media(max-width:760px) and (orientation:portrait){
+ [data-mode=home] header{left:0;justify-content:center;padding:12px 15px;gap:8px}
+ [data-mode=home] #manual{padding:0 9px}
+ [data-mode=home] #home{display:block;background:linear-gradient(#e7f8ffc9,transparent 48%,#eaf8ff7d 68%,#e4f6fcdc)}
+ .titleMenu{display:block;width:100%;margin:0}
+ #home h1{position:absolute;inset:max(52px,9dvh) 0 auto}
+ #home h1 strong{font-size:min(11.7vw,6.4dvh)}
+ #localTitle{font-size:clamp(14px,min(4.2vw,2.1dvh),20px)}
+ #mode{
+  position:absolute;width:min(76vw,350px);left:50%;transform:translateX(-50%);gap:0;
+  bottom:calc(max(1dvh,env(safe-area-inset-bottom)) + max(8dvh,48px))
+ }
+ #mode button{min-height:max(40px,7.4dvh);font-size:clamp(17px,min(5.4vw,2.6dvh),25px)}
+}
+/* Tablet: centre the logo above both skater and menu. */
+@media(min-width:761px) and (min-height:591px) and (pointer:coarse),
+ (min-width:761px) and (max-width:1024px) and (orientation:portrait),
+ (max-width:760px) and (min-height:591px) and (orientation:landscape){
+ .titleMenu{gap:0;margin-top:8dvh}
+ #home h1{position:absolute;inset:max(70px,9dvh) 0 auto}
+ #home h1 strong{font-size:min(7vw,8.2dvh)}
+}
+@media(max-height:610px) and (orientation:landscape){
+ [data-mode=home] header{padding:10px 15px}
+ .titleMenu{margin-left:9vw;gap:6dvh;width:clamp(206px,33vw,300px)}
+ #mode{gap:0}
+ #mode button{min-height:11dvh;font-size:clamp(15px,4dvh,19px);padding:.2em 8%}
+ #localTitle{font-size:14px}
+}
+@media(max-width:980px) and (max-height:590px) and (orientation:landscape){
+ body[data-mode=home] header{padding:8px;gap:4px}
+ body[data-mode=home] header :is(.sq,#languages){min-width:36px;width:36px;min-height:36px;height:36px}
+ .titleMenu{gap:0;margin-top:6dvh}
+ #home h1{position:absolute;inset:9px 0 auto}
+ #home h1 strong{font-size:min(5.6vw,9dvh)}
+}
+@media(max-width:590px) and (max-height:590px) and (orientation:landscape){
+ .titleMenu{margin-left:4vw}
+ #home h1{right:max(0px,340px - 68vw)}
+}

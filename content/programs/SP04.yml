@@ -1,0 +1,104 @@
+# 왈츠 7번 · 쇼팽
+# 반달과 원을 그리는 팔을 길게 잇는다. 살코와 토루프에서 서로 다른 손을 들어 올린다.
+- {k: gap, n: 2, phrase: reflect, lead: R, join: soft}
+- {k: gap, n: 2.2, phrase: moon, lead: R}
+- {k: connect, n: 2.9, path: arc}
+- {k: catch, n: 4}
+- {k: gap, n: 2.1, phrase: passe, gesture: crown, lead: L, gaze: lead, accent: late, join: soft}
+- {k: gap, n: 2, phrase: halo, gesture: circle, lead: R, gaze: sweep, accent: held}
+- {k: connect, n: 2}
+- {k: twizzle, n: 0}
+- {k: gap, n: 2.6, phrase: sky, lead: R, join: soft}
+- {k: gap, n: 1.4, phrase: side, gesture: crescent, lead: R, gaze: high, accent: held, join: soft}
+- {k: gap, n: 2, phrase: arabesque, gesture: wings, lead: R, gaze: level, accent: held}
+- {k: connect, n: 2.5, path: quick}
+- {k: A, n: 2}
+- {k: gap, n: 2.2, phrase: moon, gesture: crescent, lead: L, gaze: high, accent: held, join: soft}
+- {k: gap, n: 1.8, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle}
+- {k: connect, n: 2.6, path: arc}
+- {k: three, n: 0}
+- {k: gap, n: 1.9, phrase: arabesque, gesture: wings, lead: R, gaze: level, accent: held, join: soft}
+- {k: gap, n: 2.3, phrase: developpe, gesture: circle, lead: R, gaze: sweep, accent: late}
+- {k: connect, n: 3.6, path: arc}
+- {k: S, n: 3, variant: tanoR}
+- {k: gap, n: 2.3, phrase: current, lead: L, join: soft}
+- {k: gap, n: 1.7, phrase: attitude, gesture: ripple, lead: L, gaze: sweep, accent: held}
+- {k: connect, n: 3.1, path: turns}
+- {k: bauer, n: 3}
+- {k: connect, n: 3.7, path: quick}
+- k: flying
+  n: 7
+  spin:
+    flying: true
+    stages:
+      - {pose: camel, turns: 11, tight: true}
+      - {pose: catch, turns: 7}
+      - {pose: camel, turns: 8, tight: true}
+- {k: connect, n: 2.2, path: quick}
+- {k: gap, n: 1.5, phrase: salute, lead: L, join: soft}
+- {k: gap, n: 2.2, phrase: side, gesture: crescent, lead: L, gaze: high, accent: held}
+- {k: mohawk, n: 0}
+- {k: gap, n: 2, phrase: port, gesture: ripple, lead: R, gaze: sweep, accent: held}
+- {k: connect, n: 3.8, path: arc}
+- {k: gap, n: 1.7, phrase: current, gesture: ripple, lead: L, gaze: sweep, accent: held, join: soft}
+- {k: gap, n: 1.6, phrase: reflect, lead: R}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 46}
+    - {k: curve, glide: 70}
+    - {k: three, glide: 37}
+
+    - {k: rocker, glide: 34}
+    - {k: counter, glide: 39}
+    - {k: bracket, glide: 64}
+
+    - {k: mohawk, glide: 28}
+    - {k: twizzle, glide: 27, revs: 3, reverse: true}
+    - {k: chasse, glide: 25}
+
+    - {k: choctaw, glide: 27}
+    - {k: curve, glide: 51}
+    - {k: rocker, glide: 35}
+    - {k: reverseCurve, glide: 77}
+
+    - {k: toeStep, glide: 22}
+    - {k: chasse, glide: 26}
+    - {k: three, glide: 32}
+
+    - {k: bracket, glide: 27}
+    - {k: counter, glide: 73}
+    - {k: rocker, glide: 41}
+
+    - {k: mohawk, glide: 19}
+    - {k: twizzle, glide: 66, revs: 2}
+- {k: gap, n: 2, phrase: attitude, gesture: fan, lead: R, gaze: lead, accent: late}
+- {k: connect, n: 2.9, path: arc}
+- {k: gap, n: 1.9, phrase: reflect, gesture: embrace, lead: L, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 2.4, phrase: halo, gesture: circle, lead: L, gaze: high, accent: held}
+- {k: Lz, n: 3}
+- {k: T, n: 2, link: true, variant: tanoL}
+- {k: connect, n: 3.3, path: arc}
+- {k: gap, n: 1.4, phrase: wing, gesture: wings, lead: L, gaze: level, accent: held}
+- {k: connect, n: 3.1, path: arc}
+- {k: gap, n: 2.3, phrase: arabesque, gesture: wings, lead: R, gaze: level, accent: held}
+- {k: charlotte, n: 4}
+- {k: gap, n: 1.7, phrase: moon, lead: L}
+- {k: connect, n: 2.5}
+- {k: gap, n: 1.5, phrase: side, gesture: crescent, lead: R, gaze: away, accent: late}
+- k: comb
+  n: 10
+  spin:
+    stages:
+      - {pose: camel, turns: 8}
+      - {pose: low, turns: 7}
+      - {pose: up, turns: 7, change: true, tight: true}
+      - {pose: Y, turns: 3}
+- {k: connect, n: 1.5, path: quick}
+- k: lay
+  n: 4
+  spin:
+    stages:
+      - {pose: lean, turns: 5}
+      - {pose: layback, turns: 6, tight: true}
+- {k: gap, n: 5.6, phrase: ankle, gesture: embrace, lead: L, gaze: low, accent: gentle, ending: beat, freeze: 3.5}

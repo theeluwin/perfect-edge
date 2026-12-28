@@ -1,0 +1,158 @@
+import {poseFloor,enoughSpeed} from './rules.mjs';
+import {spin} from './generated/balance.mjs';
+import {practice} from './generated/session.mjs';
+import {icon} from './ui.mjs';
+import {monitor} from './practice-goals.mjs';
+import {demonstration} from './practice-demo.mjs';
+import {backflipIssue} from './backflip.mjs';
+import {guide,drills,drillHint} from './guide.mjs';
+import {position,arrows} from './game.mjs';
+import {tricks,jumpsByCode as jumpByCode} from './physics.mjs';
+import {commandLine,inputText} from './inputs.mjs';
+import {locales,language,t,msg,positionText,suffix} from './i18n.mjs';
+
+export {drills,demonstration,monitor};
+const defaultIndex=guide.findIndex(x=>x.code===practice.defaultJump);
+
+const text=key=>locales[language].practice[key];
+const $=id=>document.getElementById(id);
+function node(tag,className,content){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(content)el.textContent=content;
+ return el;
+}
+function route(d,cues){
+ const line=node('div','drillRoute');
+ const steps=cues?cues.map(c=>t(c.cmd)):t(d.cmd).split(' › ');
+ // Jumps accept any approach to their required take-off edge.
+ if(!cues&&d.variant)steps.unshift(text('lift'));
+ else if(!cues&&!d.code)steps.unshift(...d.pre.map(key=>t(key)));
+ for(const [i,s] of steps.entries()){
+  if(i)line.append(node('span','drillThen','›'));
+  const token=node('span','drillKey');
+  for(const [j,alternative] of s.split(' / ').entries()){
+   if(j)token.append(node('span','drillOr','/'));
+   const chord=node('b');chord.innerHTML=commandLine(alternative);token.append(chord);
+  }
+  line.append(token);
+ }
+ return line;
+}
+// A live reading describes what the skater is doing. Badge progress
+// belongs to the target card, independent of the athlete's current action.
+export function liveMetric(g){
+ if(g.air||g.spin)return null;
+ if(g.twizzle)return [t('트위즐'),positionText(position(g),true),Math.abs(g.twizzle.turns).toFixed(1)+suffix('바퀴'),t('트위즐')];
+ return [text('stance'),positionText(position(g)),'',msg(g.stateName)];
+}
+function metric(d,g,track){
+ const live=liveMetric(g);
+ if(!live||g.twizzle)return live;
+ if(d.pose&&!d.spin){
+  const floor=poseFloor(d.pose);
+  const hint=enoughSpeed(g.speed,floor)?live[1]:t('속도')+' > '+floor;
+  return [text('time'),(Math.floor(10*Math.min(1,track.progress))/10).toFixed(1)+' / 1.0'+suffix('초'),'',hint];
+ }
+ if(d.flying&&g.speed<spin.minimumFlyingSpeed)live[3]=t('속도')+' ≥ '+spin.minimumFlyingSpeed;
+ else if(d.spin)live[3]=text('oneFoot')+' · '+(d.pre[0]||d.route[0]);
+ return live;
+}
+function stateHint(d,g,track){
+ if(g.now-track.win<practice.confirmationTicks)return '✓ '+text('done')+' · '+t(d.name);
+ if(g.now<g.noteEnd&&g.note)return msg(g.note);
+ if(g.spin)return msg(g.stateName)+' · '+text('out');
+ if(g.twizzle)return t('트위즐')+' · '+Math.abs(g.twizzle.turns).toFixed(1)+suffix('바퀴');
+ return positionText(position(g))+(d.code?'':' · '+t(d.name));
+}
+function objective(d){
+ if(d.goal==='backflip')return t('후진');
+ if(d.code)return text('entry')+' · '+positionText(position(jumpByCode[d.code]));
+ if(d.goal==='spin')return text('rotate');
+ if(!d.spin&&d.pose)return text('hold');
+ return '';
+}
+
+// Training follows the selected row in the searchable command list.
+export function createTrainer({saved,save,game,refresh}){
+ const persisted=saved('drill',null);
+ let current=drills.find(d=>d.id===persisted?.id)||drills[defaultIndex];
+ let goal=[1,2,3,4].includes(persisted?.goal)?persisted.goal:practice.defaultTurns;
+ let watcher,trial,rendered;
+ const title=()=>text('target');
+ const persist=()=>save('drill',{id:current.id,goal});
+ const side=$('drill'),name=node('strong','drillTitle');
+ const tag=node('span','drillGroup'),heading=node('div','drillHeading'),check=node('span','drillCheck');
+ check.setAttribute('role','img');check.hidden=true;
+ check.innerHTML=icon('checkMark');
+ heading.setAttribute('aria-live','polite');heading.append(name,check);
+ const command=node('div','drillCommand'),condition=node('div','drillCondition'),detail=node('p');
+ side.append(tag,heading,command,condition,detail);
+ function pin(g){
+  if(!current.jumps||g.air)return;
+  const next=current.jumps[g.link?g.chain.length:0]||current.jumps[0];
+  g.pinned=jumpByCode[next]||tricks[0];
+ }
+ function reset(g){
+  g.goal=current.code==='Eu'?1:current.code?goal:2;
+  pin(g);
+  watcher=monitor(current,g,goal);
+  rendered=null;
+ }
+ function select(index){
+  const d=drills[Number(index)];
+  if(!d)return;
+  current=d;side.scrollTop=0;persist();reset(game());refresh();
+ }
+ function goals(n){
+  if(current.code==='Eu')return;
+  if(![1,2,3,4].includes(n))return;
+  goal=n;persist();game().goal=goal;
+  watcher=monitor(current,game(),goal);
+ }
+ function update(g){watcher?.update(g);pin(g)}
+ function example(){
+  const demo=demonstration(current,goal);
+  rendered=null;
+  trial=monitor(current,demo,goal);
+  return demo;
+ }
+ function paint(g,demo=false){
+  const watch=demo?trial:watcher;
+  if(!watch)return false;
+  const d=current,{track}=watch;
+  if(demo)watch.update(g);
+  const view=language+demo;
+  if(rendered!==view){
+   rendered=view;
+   tag.textContent=(demo?t('시범')+' · ':'')+t(d.group);name.textContent=t(d.name);
+   check.setAttribute('aria-label',text('done'));
+   command.replaceChildren(route(d,demo?g.practiceCues:null));
+   detail.innerHTML=inputText(drillHint(d),d.hint);
+   condition.textContent=objective(d);condition.hidden=!condition.textContent;
+  }
+  // Keep the mark until the target or goal changes. A demo never earns it.
+  const hideCheck=demo||!track.count;
+  if(check.hidden!==hideCheck)check.hidden=hideCheck;
+  if(demo){
+   const i=g.practiceCues.findLastIndex(c=>c.at<=g.now);
+   const row=command.children[0];
+   if(row.activeCue!==i){
+    row.activeCue=i;
+    for(let j=0;j<g.practiceCues.length;j++)row.children[2*j].classList.toggle('isCurrent',j===i);
+   }
+   condition.classList.toggle('achieved',false);
+  }else{
+   condition.classList.toggle('achieved',!!d.code&&position(g)===position(jumpByCode[d.code])||
+    !d.code&&track.progress>0||d.goal==='backflip'&&!backflipIssue(g));
+  }
+  const queued=g.queue.find(evt=>evt.args[0]==='Jump');
+  const hint=queued?t('예약')+' · '+[...(queued.args[2]||'')].map(n=>arrows[n]).join('')+'+Jump':
+   demo?t('시범')+' · '+t(d.name):stateHint(d,g,track);
+  // The drill only supplies the content that differs from playback. A live
+  // jump or spin always takes precedence over the standing exercise.
+  const measure=d.jumps||g.air||g.spin?null:metric(d,g,track);
+  return {hint,measure};
+ }
+ return {title,reset,select,goals,update,paint,example,canSetGoal:()=>!!current.code&&current.code!=='Eu'};
+}

@@ -1,0 +1,141 @@
+# 피가로의 결혼 서곡 · 모차르트
+# 오페라의 인물들이 양쪽에서 번갈아 등장한다. 고개를 돌리는 동작과 연속 토 스텝으로 빠른 대사를 주고받는다.
+- {k: gap, n: 1.8, phrase: turnHead, lead: L}
+- {k: connect, n: 2.2}
+- {k: mohawk, n: 0}
+- {k: connect, n: 5.7, path: quick}
+- {k: T, n: 4}
+- {k: gap, n: 2.1, phrase: turnHead, lead: L, join: soft}
+- {k: gap, n: 2.4, phrase: ankle, gesture: hush, lead: R, gaze: low, accent: early, join: snap}
+- {k: gap, n: 2.4, phrase: present, lead: L}
+- {k: connect, n: 3.1, path: turns}
+- {k: Lz, n: 3}
+- {k: T, n: 3, link: true}
+- {k: gap, n: 3, phrase: rise, gesture: crown, lead: R, gaze: high, accent: early}
+- {k: connect, n: 4, path: quick}
+- {k: twizzle, n: 0}
+- {k: gap, n: 1.5, phrase: passe, gesture: crown, lead: R, gaze: high, accent: pulse, join: snap}
+- {k: gap, n: 1.7, phrase: pull, lead: L}
+- {k: connect, n: 1.8, path: quick}
+- k: flyingAttitudeCombo
+  n: 7
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 4}
+      - {pose: camel, turns: 3, tight: true}
+      - {pose: sidecamel, turns: 5}
+      - {pose: attitude, turns: 5}
+- {k: gap, n: 2.8, phrase: cross, gesture: frame, lead: R, gaze: away, accent: early, join: soft}
+- {k: gap, n: 2.4, phrase: passe, gesture: crown, lead: R, gaze: lead, accent: pulse}
+- {k: connect, n: 4, path: arc}
+- {k: bracket, n: 0}
+- {k: gap, n: 3.2, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: late}
+- {k: connect, n: 4.5, path: quick}
+- {k: A, n: 3}
+- {k: gap, n: 2.2, phrase: salute, gesture: reach, lead: L, gaze: lead, accent: late, join: soft}
+- {k: gap, n: 2.5, phrase: wing, lead: R}
+- {k: connect, n: 3.5, path: quick}
+- {k: lunge, n: 3}
+- {k: gap, n: 1.8, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: late, join: soft}
+- {k: gap, n: 2.2, phrase: bloom, lead: L}
+- {k: connect, n: 2.7, path: quick}
+- {k: gap, n: 2, phrase: turnHead, lead: L}
+- {k: counter, n: 0}
+- {k: gap, n: 2.7, phrase: side, gesture: ripple, lead: R, gaze: sweep, accent: pulse, join: soft}
+- {k: gap, n: 2.9, phrase: port, gesture: offering, lead: R, gaze: lead, accent: gentle}
+- {k: connect, n: 3.8, path: arc}
+- {k: F, n: 3, variant: tanoL}
+- {k: gap, n: 2.9, phrase: salute, gesture: reach, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 3.8, path: quick}
+- k: sitbehind
+  n: 6
+  spin:
+    stages:
+      - {pose: low, turns: 10}
+      - {pose: sitbehind, turns: 7, tight: true}
+- {k: gap, n: 2.6, phrase: turnHead, gesture: frame, lead: L, gaze: away, accent: early, join: snap}
+- {k: gap, n: 2, phrase: tendu, gesture: reach, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 3.7, path: turns}
+- {k: choctaw, n: 0}
+- {k: gap, n: 1.9, phrase: pull, lead: R, accent: early}
+- {k: connect, n: 2.5, path: quick}
+- {k: Lz, n: 3}
+- {k: Eu, n: 1, link: true}
+- {k: S, n: 3, link: true}
+- {k: gap, n: 1.6, phrase: extend, gesture: sweep, lead: R, gaze: lead, accent: held}
+- {k: connect, n: 5.1, path: quick}
+- k: choreo
+  n: 12
+  moves:
+    - {k: eagle, side: L, hold: 158, join: toeStep}
+    - {k: fan, side: R, hold: 134, join: chasse}
+    - {k: Y, side: R, hold: 205, join: flow}
+    - {k: lunge, side: L, hold: 91, join: toeStep}
+    - {k: hydro, side: R, hold: 86, join: reverse}
+- {k: gap, n: 2.3, phrase: cross, gesture: frame, lead: L, gaze: away, accent: early}
+- {k: connect, n: 2.6, path: quick}
+- {k: Lo, n: 3}
+- {k: gap, n: 2.2, phrase: passe, gesture: crown, lead: R, gaze: lead, accent: pulse, join: soft}
+- {k: gap, n: 1.7, phrase: butterfly, lead: R}
+- {k: connect, n: 2.6}
+- {k: bauer, n: 4}
+- {k: gap, n: 2.3, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: late, join: soft}
+- {k: gap, n: 2.3, phrase: salute, lead: L}
+- {k: connect, n: 3.4, path: quick}
+- {k: rocker, n: 0}
+- {k: gap, n: 2.3, phrase: cross, gesture: frame, lead: L, gaze: away, accent: late, join: soft}
+- {k: gap, n: 2.2, phrase: fall, lead: R}
+- {k: connect, n: 2.8, path: quick}
+- {k: gap, n: 2.2, phrase: pull, lead: R, join: soft}
+- {k: gap, n: 2.4, phrase: present, gesture: offering, lead: L, gaze: level, accent: early}
+- {k: twizzle, n: 0}
+- {k: gap, n: 2.3, phrase: turnHead, lead: L}
+- {k: connect, n: 3.3, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 12}
+    - {k: crossRoll, glide: 23}
+    - {k: chasse, glide: 36}
+
+    - {k: rocker, glide: 52}
+    - {k: counter, glide: 27}
+    - {k: bracket, glide: 51}
+
+    - {k: choctaw, glide: 27}
+    - {k: mohawk, glide: 30}
+    - {k: twizzle, glide: 40, revs: 2}
+
+    - {k: chasse, glide: 26}
+    - {k: toeStep, glide: 15}
+    - {k: twizzle, glide: 15, revs: 3, reverse: true}
+
+    - {k: curve, glide: 29}
+    - {k: mohawk, glide: 28}
+    - {k: bracket, glide: 40}
+
+    - {k: counter, glide: 40}
+    - {k: rocker, glide: 61}
+    - {k: three, glide: 25}
+
+    - {k: toeStep, glide: 23}
+    - {k: toeStep, glide: 9}
+    - {k: twizzle, glide: 31, revs: 3}
+
+    - {k: three, glide: 17}
+    - {k: mohawk, glide: 19}
+    - {k: twizzle, glide: 12, revs: 4}
+- {k: gap, n: 2.3, phrase: bloom, lead: R, join: snap}
+- {k: gap, n: 1, phrase: lift, gesture: crown, lead: R, gaze: lead, accent: late}
+- {k: connect, n: 4.3, path: quick}
+- k: comb
+  n: 10
+  spin:
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: low, turns: 6}
+      - {pose: pancake, turns: 3, change: true}
+      - {pose: up, turns: 5}
+      - {pose: scratch, turns: 4}
+- {k: gap, n: 4.9, phrase: turnHead, lead: L, accent: early, ending: beat, freeze: 3.1}

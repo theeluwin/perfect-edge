@@ -1,0 +1,436 @@
+body[data-mode=badge]{
+ --deskW:min(1290px,94vw);--gap:clamp(12px,1.5vw,25px);
+ background:#edf6fa;--badgeInk:#087d82
+}
+body[data-mode=badge] header{padding-inline:max(3vw,calc((100vw - var(--deskW))/2));background:transparent;box-shadow:none}
+body[data-mode=badge] #pageName{font-size:clamp(1.16rem,1.58vw,1.56rem)}
+body[data-mode=badge] :is(footer,#rates,#meters,#keys,main>aside,#paused){display:none}
+body[data-mode=badge] main{
+ width:var(--deskW);margin:0 auto clamp(15px,3dvh,36px);display:grid;
+ grid-template-columns:minmax(350px,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr) auto auto;
+ gap:var(--gap);overflow:visible
+}
+body[data-mode=badge] main>#rink{
+ grid-area:1/2;min-width:0;min-height:0;border-radius:22px;align-self:stretch;
+ background:#c8e7f3
+}
+body[data-badge] canvas{cursor:default;touch-action:auto}
+#badgeDesk{display:contents}
+#badgeShelf{width:var(--deskW);margin:0 auto var(--gap);flex-shrink:0}
+.badgeStrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,.84vw,14px)}
+#badgeShelf .badgeStrip button{
+ display:flex;align-items:center;justify-content:center;gap:clamp(9px,.9vw,15px);border-radius:20px;
+ background:#ffffffc9;color:var(--ink);padding:clamp(13px,1.45dvh,26px) 7px;
+ border:2px solid transparent;min-width:0
+}
+#badgeShelf button strong{min-width:0;font-size:clamp(1rem,1.28vw,1.28rem);letter-spacing:-.035em;line-height:1.2}
+.emblem{width:clamp(48px,4.8vw,72px);height:auto;aspect-ratio:1;color:#839bad;--inkBadge:var(--badgeInk);shape-rendering:geometricPrecision}
+.badgeStrip .emblem{--inkBadge:inherit}
+.emblem .empty{stroke:#d3e1e9}
+.emblem .lit{stroke:var(--inkBadge)}
+.emblem .enamel{fill:#eef4f8}
+.emblem.earned .enamel{fill:var(--inkBadge)}
+.emblem.earned path{stroke:white}
+#badgeShelf [aria-selected=true] .emblem .empty{stroke:color-mix(in srgb,var(--inkBadge) 32%,#e8f3f7)}
+#badgeShelf [aria-selected=true] .emblem:not(.earned) .enamel{fill:white}
+#badgeShelf [aria-selected=true] .emblem:not(.earned){color:#576f83}
+
+.taskMenu{
+ grid-area:1/1/4/2;position:relative;display:grid;grid-template-rows:repeat(6,minmax(min-content,1fr));
+ border-radius:20px;background:white;min-height:0;overflow:auto;overscroll-behavior:contain;
+ padding:6px;gap:2px;scroll-padding:6px
+}
+#badgeDesk .taskMenu button{
+ display:grid;grid-template-columns:1.3em minmax(0,1fr) auto;gap:clamp(12px,1.2vw,18px);
+ align-items:center;min-width:0;min-height:0;padding:clamp(9px,1.2dvh,16px) clamp(10px,1.3vw,20px);
+ border-radius:14px;line-height:1.32
+}
+.taskMenu button{--highlight:#f0f7fb;--highlight-ink:var(--ink)}
+#badgeDesk .taskMenu button[aria-current=true]{
+ --highlight:color-mix(in srgb,var(--badgeInk) 14%,white);
+ background:var(--over-fill,color-mix(in srgb,var(--badgeInk) 9%,white))
+}
+.taskMenu .taskNo,.taskCount{font-variant-numeric:tabular-nums;font-size:.91rem;color:var(--sub)}
+.taskMenu [aria-current=true] :is(.taskNo,b){color:var(--badgeInk)}
+.taskCopy{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.taskCopy b{font-size:clamp(1rem,1.26vw,1.18rem)}
+.taskCopy small{display:block;font-size:.9rem;line-height:1.42;margin-top:4px;color:var(--sub);font-weight:500}
+.taskMenu .taskNo{justify-self:center;font-weight:660}
+.taskCount{width:1.55em;display:flex;align-items:center;justify-content:flex-end}
+.passDot{display:inline-flex;width:22px;height:22px;justify-content:center;align-items:center;
+ border-radius:50%;color:white;background:#008469}
+.passDot svg{width:16px;height:16px;stroke-width:2.5}
+.sampleBar{grid-area:2/2;min-width:0;display:grid;align-items:center;
+ background:#ffffffea;padding:7px 14px;border-radius:16px}
+#badgeDesk .mainAction{grid-area:3/2;justify-self:stretch;font-size:1.04rem}
+.sampleRoute{position:relative;flex-wrap:nowrap;align-items:center;overflow-x:auto;
+ min-width:0;gap:6px;min-height:41px;padding:2px 0;scrollbar-width:none;
+ mask-image:linear-gradient(to right,transparent,black var(--cueStart,0px),black calc(100% - var(--cueEnd,0px)),transparent)}
+.sampleRoute::-webkit-scrollbar{display:none}
+.sampleRoute .drillKey{flex:none;align-items:center;flex-wrap:nowrap;max-width:none;gap:6px;
+ padding:6px 8px;border-radius:12px;white-space:nowrap}
+.sampleRoute .isCurrent{background:var(--ink);color:white}
+.sampleRoute .isCurrent .inputPlus{color:white}
+#badgeDesk .mainAction{
+ min-height:46px;padding-inline:22px;background:var(--action);color:white;border-radius:13px
+}
+
+/* Challenges occupy the practice target card. Keep the trainer's mounted
+   nodes for when the player returns to their last practice selection. */
+body[data-badge=trial] #drill>:not(#badgeTrial),body[data-badge] #rates,
+body[data-badge=trial] #pageName{display:none}
+#badgeTrial .taskGoal{font-weight:520;color:var(--sub);font-size:.95rem;line-height:1.48;
+ margin-block:8px 12px;word-break:keep-all;overflow-wrap:anywhere}
+.taskProgress{display:flex;align-items:center;gap:8px;
+ font-variant-numeric:tabular-nums;font-weight:680;line-height:1.3}
+.taskProgress{font-size:.92rem;min-height:23px}
+
+#taskStatus{--seal:30px;--pass:#08795f}
+.taskSeals{display:flex;flex:1;align-items:center;justify-content:space-between;gap:4px;margin:9px 0 14px}
+.taskSeals span{
+ display:grid;place-items:center;border-radius:50%;width:var(--seal);height:var(--seal);
+ color:var(--sub);font-size:.85rem;font-weight:680;box-shadow:inset 0 0 0 2px #cbdfe9;
+ background:#f9fcff;position:relative
+}
+.taskSeals i{flex:1;height:3px;border-radius:2px;background:#cbdfe9}
+.taskSeals span.filled{background:var(--pass);color:white;box-shadow:none}
+.taskSeals .filled+i{background:var(--pass)}
+.taskSeals span.next{
+ color:var(--badgeInk);box-shadow:none;
+ background:radial-gradient(closest-side,#fff calc(100% - 3px),transparent calc(100% - 2px)),
+  conic-gradient(var(--pass) var(--fraction,0%),color-mix(in srgb,var(--badgeInk) 32%,#fff) 0)
+}
+.taskSeals svg{width:60%;height:60%;stroke-width:2.8}
+#taskStorage{display:block;color:var(--sub);margin-top:7px}
+#badgeTrial .drillTitle{max-width:100%}
+#badgeTrial .drillHeading{display:block}
+#badgeTrial .trialRestart{float:right;padding:5px;min-width:32px;min-height:32px;color:var(--sub);border-radius:50%;margin:-3px 0 3px 6px}
+#badgeTrial .trialRestart svg{width:17px;height:17px}
+#badgeTrial .trialRestart span{display:none}
+#badgeTrial .taskGoal{clear:both}
+#liveRoute{border-top:1px solid var(--line);padding-top:10px}
+.entryChecks{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;font-size:.8rem;font-weight:650;line-height:1.25;font-variant-numeric:tabular-nums}
+.entryChecks:empty{display:none}
+.entryChecks strong{color:var(--badgeInk);font-size:1.04rem;margin-inline-end:3px}
+.condition{display:inline-flex;align-items:center;gap:4px;background:#e4edf4;color:#48657c;padding:4px 7px;border-radius:8px;overflow-wrap:anywhere}
+.condition.met{color:#00674f;background:#d9f4e9}
+.condition.holdTime i{
+ width:13px;height:13px;border:0;margin:0;
+ background:radial-gradient(closest-side,#e4edf4 53%,transparent 60%),
+  conic-gradient(#00795d var(--held,0%),#9bb0c0 0)
+}
+.condition svg,.condition i{width:12px;height:12px;stroke-width:3;flex:none}
+.condition i{width:9px;height:9px;border:1.5px solid currentColor;border-radius:50%;margin-inline:1.5px}
+/* One row for the entire sequence, just like the lesson. The recall
+   switch overlays its translated label on the hidden strip. */
+.trialInputs{container-type:inline-size;position:relative;display:flex;align-items:center;gap:6px;min-width:0;margin-top:9px;--toggle:34px}
+#trialCues{flex:1;min-height:0;height:46px;gap:4px;font-size:.93rem}
+#trialCues[aria-hidden=true]{visibility:hidden}
+#trialCues .entryFix{display:inline-flex;gap:4px;flex:none;align-items:center;padding:3px;border-radius:10px;background:#fff0d6}
+#trialCues .drillKey{border-radius:9px;padding:5px;gap:4px;min-height:33px}
+#trialCues .drillKey.checked{color:#08735c}
+#trialCues .checked svg{width:14px;height:14px;stroke-width:3}
+#trialCues .checked .moveToken{background:#dcf3e9;color:#166857}
+#trialCues .drillKey.isCurrent{background:#204e71;color:white;box-shadow:none}
+#trialCues .isCurrent .inputPlus{color:white}
+#trialCues .isCurrent .moveToken.released{background:#e2e7eb;color:#495c68;box-shadow:none}
+#showHint{
+ flex:none;display:flex;width:var(--toggle);height:var(--toggle);padding:0;
+ font-size:.88rem;font-weight:650;line-height:1.2;background:var(--over-fill,#e0eff9);color:var(--over-ink,var(--ink))
+}
+#showHint span{position:absolute;inset-inline:calc(var(--toggle) + 7px) 0;top:50%;transform:translateY(-50%)}
+#showHint[aria-pressed=true]{--highlight:#2b648e;background:var(--over-fill,#204e71);color:#fff}
+#showHint[aria-pressed=true] span{display:none}
+#showHint svg{width:18px;height:18px}
+#badgeTrial .taskSeals span{font-variant-numeric:tabular-nums}
+#badgeTrial:has(.entryChecks strong) .taskSeals span{width:calc(var(--seal) + 7px);height:calc(var(--seal) + 7px)}
+#badgeTrial .taskSeals:has(span:only-child){justify-content:center}
+#badgeTrial .taskSeals:has(span:only-child) span{width:calc(1.15 * var(--seal));height:calc(1.15 * var(--seal))}
+@media(max-width:760px),(max-height:590px){
+ .trialInputs{--toggle:30px;grid-column:1/-1;margin-top:5px;gap:4px}
+ #showHint{font-size:.78rem}
+ #trialCues{font-size:.78rem;height:40px;gap:2px}
+ #trialCues .drillKey{min-height:28px;padding:3px}
+ .entryChecks{font-size:.72rem;gap:4px}
+ .condition{padding:4px 5px}
+ #badgeTrial .trialRestart{width:26px;height:26px;min-width:26px;min-height:26px}
+ /* Put the step to perform and entry checks above the explanatory text. */
+ body[data-badge=trial][data-mode=practice] aside:has(#drill:not([hidden])){
+  height:auto;max-height:calc(100cqh - 24px);width:min(45vw,224px)
+ }
+ body[data-badge=trial] aside .sideTop{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 3px}
+ body[data-badge=trial] aside .guideOpen{min-height:32px;padding:5px 8px;font-size:.75rem}
+ body[data-badge=trial] aside #listName{font-size:.76rem;line-height:1.2;flex:1;overflow-wrap:anywhere}
+ #badgeTrial{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #badgeTrial .drillHeading{grid-area:1/1}
+ #badgeTrial .trialRestart{grid-area:1/2;margin:0}
+ #badgeTrial :is(#taskStatus,#liveRoute,#taskStorage,.taskGoal){grid-column:1/-1}
+ #badgeTrial .taskGoal{order:1;border-top:1px solid var(--line);padding-top:6px}
+ #liveRoute{padding-top:6px}
+ #badgeTrial .condition{padding-inline:4px;gap:2px}
+ #drill #badgeTrial .drillGroup{display:none}
+ body[data-mode=practice] #meters{width:clamp(98px,29vw,134px);padding:6px 9px 9px}
+ body[data-mode=practice] #meters>div:not(.meter){font-size:.74rem;gap:3px}
+ body[data-mode=practice] #meters b{font-size:1rem}
+ #badgeTrial .taskGoal,.taskProgress{font-size:.8rem}
+ #badgeTrial .taskGoal{margin:6px 0;line-height:1.34}
+}
+/* On a small phone the active chord, including its hold cue, may
+   need a second line. Allocate it even when the hint is hidden. */
+@container (max-width:188px){
+ #trialCues{height:66px}
+ #trialCues .drillKey.isCurrent{max-width:100%;flex-wrap:wrap;gap:2px;white-space:normal}
+ #trialCues .inputChord{line-height:1.3}
+ #trialCues .entryFix{max-width:100%;overflow-x:auto;scrollbar-width:none}
+}
+@media(max-height:590px) and (orientation:landscape) and (min-width:561px){
+ body[data-mode=badge]{--gap:7px}
+ body[data-mode=badge] main{grid-template-columns:minmax(235px,42%) minmax(0,1fr);margin-bottom:7px}
+ #badgeShelf .badgeStrip button{flex-direction:row;padding:3px 2px 6px}
+ #badgeShelf .badgeStrip .emblem{width:28px}
+ #badgeShelf button strong{font-size:.8rem}
+ #badgeDesk .mainAction{font-size:.82rem;min-height:34px;padding-inline:10px}
+ .sampleBar{padding:4px 8px}
+ .sampleBar .sampleRoute{font-size:.81rem}
+}
+
+/* On small touch screens the task list, rink, input strip and action
+   share one column. Keep the rink and action visible during list scroll. */
+@media(max-width:800px) and (orientation:portrait),(max-width:560px){
+ body[data-mode=badge]{--gap:clamp(7px,1.25dvh,13px);overflow-y:auto}
+ body[data-mode=badge] main{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(142px,1fr) clamp(128px,28dvh,302px) auto auto;
+  min-height:calc(366px + 3 * var(--gap));margin-bottom:max(10px,env(safe-area-inset-bottom))
+ }
+ #badgeDesk .taskMenu{grid-area:1/1;border-radius:16px;padding:5px}
+ #badgeDesk .taskMenu button{padding:11px 10px 11px 8px;gap:12px;line-height:1.24}
+ #badgeDesk .taskCopy b{font-size:1rem}
+ #badgeDesk .taskCopy small{font-size:.86rem;line-height:1.4}
+ #badgeDesk button:not(:has(.taskCount)) .taskCopy{grid-column:2/-1}
+ body[data-mode=badge] main>#rink{grid-area:2/1;border-radius:16px}
+ #badgeDesk .sampleBar{grid-area:3/1;padding:4px 10px;font-size:.86rem;border-radius:13px}
+ #badgeDesk .sampleRoute{gap:4px;min-height:38px}
+ #badgeDesk .mainAction{grid-area:4/1;min-height:44px}
+}
+
+/* A scored free skate reveals its target and outcome only at the bench. */
+body[data-badge=free] #kissScore{width:38%;max-width:540px}
+body[data-badge=free] .announcedScore{
+ display:grid;grid-template-columns:auto auto;justify-content:center;
+ column-gap:.4em;row-gap:0
+}
+body[data-badge=free] #segment{grid-column:1/-1;white-space:normal;line-height:1.25}
+body[data-badge=free] #kissScore #personalBest[hidden]{display:none!important}
+body[data-badge=free] .recordSlot{min-height:4.1rem}
+#freeVerdict,#freeActions{
+ display:flex;gap:9px;align-items:center;justify-content:center;
+ flex-wrap:wrap;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere
+}
+#freeVerdict{color:#09694f;font-size:1.06em;font-weight:660}
+#freeVerdict[data-effect=award]{--badgeInk:#996415;color:#85540b}
+#freeVerdict .emblem{width:34px;color:var(--badgeInk)}
+#freeVerdict small{font-size:.9em;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+#freeVerdict[data-effect=retry]{color:var(--sub);font-size:1em;font-variant-numeric:tabular-nums}
+#freeActions{margin-top:12px}
+#freeActions button{padding:8px 13px;--highlight:#fff;background:var(--over-fill,#fff9);font-size:.92rem;min-height:38px}
+@media(max-aspect-ratio:102/100){
+ body[data-badge=free] #kissScore{width:96%;top:80%}
+}
+@media(max-height:680px),(max-width:600px){
+ body[data-badge=free] #kissScore{font-size:.84rem}
+ body[data-badge=free] #kissScore .recordSlot{min-height:2.85rem}
+ body[data-badge=free] #kissScore #showReport,#freeActions button{
+  min-height:32px;padding:6px 10px;font-size:.84rem
+ }
+ #freeActions{margin-top:7px;gap:6px}
+ #freeVerdict .emblem{width:24px}
+}
+
+/* The lesson and the shelf share one live rink and one cue strip. */
+#badgeLesson{width:min(1056px,95vw);background:#f5fbfe}
+#badgeLesson>section{height:min(568px,calc(94dvh - 14px))}
+#badgeLesson h2{margin-bottom:16px;gap:12px}
+#lessonCategory{color:var(--badgeInk);font-size:.96rem;letter-spacing:0;flex:none}
+/* Size the two columns independently of page text. The film and
+   synchronized commands stay put while only the explanation can scroll. */
+#lessonContent{
+ flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+ align-items:stretch;gap:clamp(16px,2.1vw,28px);overflow:hidden
+}
+.lessonFilm{position:relative;min-height:0;border-radius:18px;overflow:hidden;background:#cde9f4}
+#lessonIce{position:absolute;inset:0}
+#lessonReadout{
+ position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);height:38px;line-height:1.2;white-space:nowrap;
+ display:flex;gap:8px;align-items:center;border-radius:12px;background:#f7fcffed;
+ color:var(--ink);padding:7px 12px;font-size:.91rem;font-weight:660;pointer-events:none
+}
+#lessonReadout b{color:var(--badgeInk);font-weight:800;font-size:1rem}
+#lessonReadout :is(.bladeTag,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lessonContent .lessonText{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;gap:14px}
+#lessonPage{
+ min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+ padding:5px 6px 5px 3px;container-type:inline-size
+}
+.lessonPanel{min-width:0}
+#badgeLesson[data-page="0"] .lessonPanel:last-child,
+#badgeLesson[data-page="1"] .lessonPanel:first-child{display:none}
+#lessonPage .lessonPair .moveToken{font-size:.83rem}
+#lessonPage h3{margin:0 0 9px;font-size:1.08rem;font-weight:780;color:var(--badgeInk)}
+#lessonPage p{margin:0 0 9px;line-height:1.58;font-size:1rem;word-break:keep-all;overflow-wrap:anywhere}
+#lessonPage p:last-child{margin-bottom:0}
+#lessonPage p .moveToken,#badgeTrial .taskGoal .moveToken{
+ vertical-align:baseline;margin-inline-end:.18em;padding-block:.18em .24em;min-height:1.55em
+}
+.chainEntry{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.92em;font-weight:630;margin:0 0 9px}
+.chainEntry b{color:var(--badgeInk)}
+#lessonPage .lessonGoal{color:var(--ink);font-weight:670}
+.lessonPair,.lessonEntries>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+.lessonPair,.lessonEntries{padding:11px 13px;background:#e7f2f8;color:var(--ink);border-radius:13px;margin-block:10px 0;font-weight:660}
+.lessonPair{justify-content:flex-start}
+.lessonPair>span[aria-hidden]{color:var(--sub);line-height:1}
+.lessonPair+p,.lessonTargets+p,.lessonEntries+p{padding-top:10px}
+/* Keep requirements beside their units, independent of the badge colour. */
+.lessonTargets{
+ --half-gap:1em;display:flex;flex-wrap:wrap;align-items:baseline;width:fit-content;max-width:100%;
+ margin-top:10px;padding:9px .8em;overflow:hidden;gap:5px calc(2 * var(--half-gap));background:#e7f2f8;border-radius:12px
+}
+.lessonMetric{
+ position:relative;display:inline-flex;align-items:baseline;gap:.48em;line-height:1.35;white-space:nowrap;
+ font-size:.94rem;font-weight:650;color:var(--sub);font-variant-numeric:tabular-nums
+}
+.lessonMetric b{color:var(--ink);font-size:1rem;font-weight:780}
+#badgeLesson .lessonMetric[data-value=speed] b{color:var(--speed-ink)}
+#badgeLesson .lessonMetric[data-value=stamina] b{color:var(--stamina-ink)}
+/* On a wrapped row the divider falls outside the panel and is clipped. */
+.lessonMetric+.lessonMetric::before{
+ content:"";position:absolute;inset-block:12%;inset-inline-start:calc(-1 * var(--half-gap));
+ width:1px;background:#b7cfdd
+}
+#lessonReadout:has(.lessonMetric){
+ --half-gap:1em;height:auto;min-height:38px;flex-wrap:wrap;gap:2px calc(2 * var(--half-gap));overflow:hidden
+}
+#lessonReadout .lessonMetric{font-size:inherit}
+.lessonEntries{display:grid;gap:9px;font-size:.95rem}
+.lessonEntries b{color:var(--badgeInk)}
+.lessonBindings{display:grid;gap:11px;margin-top:20px}
+/* The same physical key + action pair is used in Controls and in lessons.
+   Give a pair its intrinsic minimum, so even Backspace wraps as a unit. */
+.lessonKeys{
+ --columns:2;--gutter:12px;
+ display:flex;flex-wrap:wrap;gap:9px var(--gutter)
+}
+.lessonKeys>span{
+ display:inline-flex;align-items:center;gap:6px;min-width:max-content;
+ flex:0 0 calc((100% + var(--gutter)) / var(--columns) - var(--gutter))
+}
+@container (min-width:410px){
+ .lessonBindings:has(.skate>span:nth-child(3)) .lessonKeys{--columns:3}
+}
+@container (max-width:409.99px){
+ .lessonKeys{--gutter:8px}
+ .lessonKeys.skate:has(>span:nth-child(3)){--columns:3}
+}
+#lessonContent .sampleBar{grid-area:auto;display:grid;padding:6px 10px;background:#e7f2f8}
+#lessonCues{font-size:.93rem}
+#badgeLesson .actions button svg,#passContinue svg{width:1.08em;height:1.08em;stroke-width:2.3}
+#badgeLesson[data-page="0"] #lessonNext svg,#passContinue svg{transform:scaleX(-1)}
+/* Reserve identical tracks on both pages, even if one label takes two lines. */
+#badgeLesson .actions{
+ display:grid;grid-template-columns:minmax(max-content,1fr) repeat(2,minmax(0,9.5rem));
+ align-items:stretch;gap:10px;padding:0
+}
+#badgeLesson .actions button{min-height:43px;font-size:.96rem;min-width:0;text-wrap:balance;overflow-wrap:anywhere}
+#lessonSkip{background:var(--over-fill,transparent);box-shadow:none;color:var(--over-ink,var(--sub))}
+.pageDots{flex:none;display:flex;gap:6px;align-items:center;margin-right:auto}
+.pageDots i{width:8px;height:8px;background:#d3e3ed;border-radius:10px}
+#badgeLesson[data-page="0"] .pageDots i:first-child,#badgeLesson[data-page="1"] .pageDots i:last-child{background:var(--badgeInk);width:18px}
+#badgeComplete{width:min(412px,94vw);background:#f5fbfe}
+#badgeComplete::backdrop{background:#17426236;backdrop-filter:blur(3px)}
+#passSummary{text-align:center;font-size:1.15rem;display:flex;flex-direction:column;align-items:center;justify-content:safe center}
+@media(min-height:480px){#passSummary{min-height:212px}}
+#passSummary>strong{font-weight:730}
+.passSeal{width:76px;height:76px;flex:none;display:grid;place-items:center;margin:9px auto 16px;color:#08785f;background:#d6f5e9;border:3px solid #0a8a6b;border-radius:50%}
+.passSeal svg{width:44px;height:44px;stroke-width:2.45}
+#passSummary .emblem{display:block;margin:2px auto 13px;width:95px;color:var(--badgeInk)}
+#passSummary .emblem .enamel{fill:#e1eef6}
+#passSummary .emblem.earned .enamel{fill:var(--inkBadge)}
+#passSummary h2{font-size:1.52rem;font-weight:800;margin:0 0 6px;color:#007259}
+#badgeComplete[data-effect=award] #passSummary{--badgeInk:#ae7411}
+#badgeComplete[data-effect=award] #passSummary h2{color:#926006}
+#passSummary p{margin:5px 0 0;font-size:1rem}
+.passField{color:var(--sub);font-size:.94rem;font-weight:640;margin:7px 0 1px}
+#badgeComplete[data-effect=award] #passSummary>strong{font-size:1.24rem;margin-top:9px}
+#badgeComplete .actions{border-top:1px solid var(--line);padding-top:18px}
+#badgeComplete .actions button{flex:1 1 7em;min-height:45px}
+/* Preserve the entire HUD under the native modal backdrop. */
+body[data-finishing=badge] :is(header,footer,main>:not(#rink)){pointer-events:none}
+body[data-finishing=badge] #taskStatus .taskSeals span{box-shadow:0 0 0 4px #08795f16}
+
+.stanceLesson,.pushLesson{display:grid;gap:9px;margin-bottom:11px}
+.stanceLesson>div,.pushLesson>div:not(.pushMeter){
+ display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;
+ gap:4px 10px;font-size:.94rem;color:var(--sub);word-break:keep-all
+}
+.stanceLesson strong,.pushLesson b{color:var(--ink);font-size:1.02rem}
+.stanceLesson small{font-weight:650;font-size:.9rem}
+.stanceLesson small b{display:inline-block;margin-inline-start:3px;font-size:.86em;white-space:nowrap;letter-spacing:0;font-variant-numeric:tabular-nums}
+.stanceLesson>div:first-child small{color:var(--badgeInk);font-weight:760}
+.stanceLesson>div:first-child{background:#fff9;padding:9px 10px;border-radius:10px}
+.pushMeter{position:relative;border-radius:10px;height:8px;background:#d3e3eb}
+.pushMeter div{height:100%;background:var(--badgeInk);border-radius:inherit}
+.pushMeter i{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink)}
+@media(max-width:760px),(max-height:590px){
+ .stanceLesson,.pushLesson{gap:6px;margin-bottom:8px}
+ .stanceLesson>div,.pushLesson>div:not(.pushMeter),.stanceLesson strong,.pushLesson b{font-size:.82rem;gap:2px 6px}
+ .stanceLesson small{font-size:.78rem}
+ .stanceLesson>div:first-child{padding:5px 6px}
+ #badgeLesson .actions{gap:7px;margin-top:12px}
+ #badgeLesson .actions button{padding:8px 11px;min-height:38px;font-size:.88rem}
+ #badgeLesson h2{margin-bottom:12px;gap:8px}
+ #lessonCategory{font-size:.88rem}
+ #lessonContent{gap:12px}
+ #lessonPage{padding:3px 2px}
+ #lessonPage p{font-size:.93rem}
+ #lessonPage h3{font-size:1rem;margin-bottom:5px}
+ #lessonPage .lessonPair,#lessonPage .lessonEntries{font-size:.9rem;margin-top:6px;padding:8px 10px}
+ #lessonPage .lessonTargets{margin-top:7px;padding:7px 10px;--half-gap:.8em}
+ #lessonPage .lessonMetric{font-size:.88rem}
+ #lessonReadout:has(.lessonMetric){min-height:32px;--half-gap:.8em}
+ #lessonContent .sampleBar{padding:4px}
+ #lessonCues{font-size:.88rem}
+ #lessonReadout{bottom:7px;left:7px;height:32px;font-size:.83rem;padding:4px 8px}
+ .lessonBindings{margin-top:12px;gap:7px}
+ #passSummary .emblem{width:76px}
+}
+@media(max-width:645px) and (orientation:portrait),(max-width:500px){
+ #badgeLesson>section{height:min(700px,calc(94dvh - 14px))}
+ /* A long lesson name may start below the category. Keep the close
+    target in its own gutter, including for a multi-line title. */
+ #badgeLesson h2{position:relative;flex-wrap:wrap;row-gap:2px;padding-inline-end:42px}
+ #badgeLesson h2 .close{position:absolute;inset-inline-end:0;top:calc(50% - 18px)}
+ #lessonCategory,#lessonTitle{max-width:100%}
+ #lessonContent{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:11px}
+ .lessonFilm{min-height:0;height:clamp(128px,25dvh,232px);border-radius:13px}
+ #lessonContent .lessonText{grid-template-rows:auto minmax(0,1fr);gap:10px}
+ #lessonReadout{max-width:90%;line-height:1.2}
+ #lessonContent .sampleBar{order:-1}
+ #badgeLesson .actions{gap:6px}
+ #badgeLesson .actions button{min-height:40px;gap:5px}
+}
+@media(max-width:360px){
+ #badgeLesson .actions button{padding-inline:5px;gap:4px;font-size:.84rem}
+ #badgeLesson .pageDots{gap:4px}
+}
+@container (max-width:282px){
+ #lessonPage .lessonTargets{padding-inline:8px;--half-gap:.66em}
+ #lessonPage .lessonMetric{gap:.34em}
+ #lessonPage .lessonMetric b{font-size:.93rem}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #badgeLesson{--inset:14px}
+ #badgeLesson h2{margin-bottom:6px}
+ #badgeLesson .actions{margin-top:8px}
+ #lessonContent .lessonText{gap:5px}
+ #passSummary .emblem,.passSeal{width:54px;height:54px;margin:0 auto 3px}
+ .passSeal svg{width:28px;height:28px}
+}

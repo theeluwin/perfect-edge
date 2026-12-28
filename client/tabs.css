@@ -1,0 +1,87 @@
+/* One baseline and a single inset indicator. Touch, hover and selection
+   never alter a tab's size. Focus is reserved for keyboard navigation. */
+.choiceTabs{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+ flex:none;align-items:stretch;border-bottom:1px solid #c5dae6;
+ --tab-ink:#0877a7
+}
+body .choiceTabs>button{position:relative;touch-action:manipulation;-webkit-touch-callout:none}
+body .choiceTabs>button{
+ min-width:0;min-height:42px;gap:5px;
+ padding:6px 4px 10px;font-size:clamp(.8rem,3.4vw,.92rem);
+ line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+ text-wrap:balance
+}
+body :is(#planner,#book,#archiveView,#keyEditor,#badgeShelf) .choiceTabs>button{
+ --highlight-ink:var(--accent,var(--inkBadge,var(--tab-ink)));
+ background:transparent;border:0;border-radius:0;box-shadow:none;
+ color:var(--over-ink,var(--sub));transform:none;transition:none
+}
+/* Selection persists after the pointer leaves. Only selection owns the underline. */
+body :is(#planner,#book,#archiveView,#keyEditor,#badgeShelf) .choiceTabs>button:is(
+ [aria-selected=true],[aria-pressed=true],:focus-visible
+){
+ color:var(--highlight-ink)
+}
+.choiceTabs>button:is([aria-selected=true],[aria-pressed=true])::after{
+ content:"";position:absolute;inset:auto 8% 0;height:3px;border-radius:3px;
+ background:currentColor;pointer-events:none
+}
+html.tabNav .choiceTabs>button:focus-visible{outline-offset:-2px}
+#book #cats{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;margin:7px 0 12px;scrollbar-width:none}
+#book #cats button{padding-inline:9px}
+#keyEditor .kmTabs{margin-bottom:10px}
+#archiveView .filters{margin-bottom:3px}
+#archiveView .archiveImport{order:1;display:flex;align-items:center;min-height:42px}
+#archiveView #importReplay{font-size:.9rem}
+#badgeShelf .badgeStrip{grid-auto-flow:row}
+#badgeShelf .badgeStrip strong{overflow-wrap:anywhere}
+/* The title absorbs line wrapping. Neither it nor the optional jump target
+   changes the position of the demonstration control. */
+body[data-mode=practice] .timeBox h2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+body[data-mode=practice] .timeBox #timingName{grid-column:1;overflow-wrap:anywhere;min-width:0}
+body[data-mode=practice] .timeBox #goals{grid-column:2;max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+body[data-mode=practice] .timeBox #goals button{white-space:nowrap;min-height:28px;flex:none}
+body[data-mode=practice] footer h2 #demo{grid-column:3;align-self:start;justify-self:end}
+body footer h2 #demo svg{display:block;width:1em;height:1em;color:inherit}
+body footer h2 #demo[aria-pressed=true]{background:var(--action);color:white}
+@media(max-width:760px),(max-height:590px) and (orientation:landscape){
+ #planner .picker button{padding-inline:1px}
+ #drill .drillKey{padding:2px 4px}
+ body[data-mode=practice] aside:has(#drill:not([hidden])){height:min(100cqh - 24px,clamp(190px,54cqh,260px))}
+ #book #cats button{padding-inline:7px}
+ #book #cats::-webkit-scrollbar,#badgeShelf .badgeStrip::-webkit-scrollbar,#planner .picker::-webkit-scrollbar{display:none}
+ #badgeShelf .badgeStrip{grid-template-columns:repeat(6,minmax(0,1fr));overflow-x:auto;scrollbar-width:none;gap:2px}
+ #badgeShelf .badgeStrip button{flex-direction:column;gap:4px;padding:5px 1px 9px}
+ #badgeShelf .badgeStrip .emblem{width:30px}
+ #badgeShelf .badgeStrip button strong{font-size:.72rem}
+ #archiveView .archiveImport{min-height:37px}
+ body[data-mode=practice] footer h2 #demo{padding-inline:8px;min-height:30px;gap:4px}
+ body[data-mode=practice] .timeBox h2:has(#goals:not([hidden])){grid-template-columns:minmax(0,1fr) fit-content(57%) auto}
+ body[data-mode=practice] #goals>button{padding-inline:6px}
+ html:not(:lang(ko),:lang(ja),:lang(zh)) body[data-mode=practice] .timeBox #demo span{display:none}
+ html:not(:lang(ko),:lang(zh)) #goals button[data-jump] span{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+ }
+ html:not(:lang(ko),:lang(zh)) #goals button[data-jump]::before{content:attr(data-jump)}
+ html:not(:lang(ko),:lang(zh)) body[data-mode=practice] #goals>button{padding-inline:6px;min-width:32px}
+ html:not(:lang(ko),:lang(ja),:lang(zh)) #planner .picker{
+  grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;scrollbar-width:none;gap:8px
+ }
+ html:not(:lang(ko),:lang(ja),:lang(zh)) #planner .picker button{padding-inline:4px}
+ html:not(:lang(ko),:lang(ja),:lang(zh)) #badgeShelf .badgeStrip{grid-template-columns:repeat(6,minmax(max-content,1fr))}
+ html:not(:lang(ko),:lang(ja),:lang(zh)) #badgeShelf .badgeStrip button{padding-inline:6px}
+}
+@media(max-width:365px){
+ body[data-mode=practice] footer h2 #demo span{display:none}
+ body[data-mode=practice] footer h2 #demo{width:30px}
+}
+
+#matchView #formats button b{overflow-wrap:anywhere}
+@media(max-width:540px){
+ #matchView #formats{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.5vw,12px)}
+ #matchView #formats button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:7px 5px;padding:14px clamp(11px,3.75vw,18px) 15px}
+ #matchView #formats button strong{grid-row:1}
+ #matchView #formats button em{grid-area:1/2}
+ #matchView #formats button :is(b,small){grid-column:1/-1;line-height:1.25;justify-self:start;font-size:.88rem}
+}

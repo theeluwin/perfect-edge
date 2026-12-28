@@ -1,0 +1,112 @@
+# 도약 동작과 게임 내 기초점. 방향은 입력 순서대로 적습니다.
+A:
+  rig: axel
+  liftBoost: 8.5
+  name: 악셀
+  motion: ↓↘→
+  back: false
+  foot: L
+  edge: 아웃
+  pick: false
+  exitFoot: R
+  efficiency: 0.946
+  cost: 13
+  base:
+  - 1.1
+  - 3.3
+  - 8
+  - 12.5
+T:
+  rig: toeloop
+  name: 토루프
+  motion: ↓↘→
+  back: true
+  foot: R
+  edge: 아웃
+  pick: true
+  exitFoot: R
+  efficiency: 1
+  cost: 7
+  base:
+  - 0.4
+  - 1.3
+  - 4.2
+  - 9.5
+S:
+  rig: salchow
+  name: 살코
+  motion: ↓↙←
+  back: true
+  foot: L
+  edge: 인
+  pick: false
+  exitFoot: R
+  efficiency: 0.997
+  cost: 8
+  base:
+  - 0.4
+  - 1.3
+  - 4.3
+  - 9.7
+Lo:
+  rig: loop
+  name: 루프
+  motion: →↓↘
+  back: true
+  foot: R
+  edge: 아웃
+  pick: false
+  exitFoot: R
+  efficiency: 0.991
+  cost: 9
+  base:
+  - 0.5
+  - 1.7
+  - 4.9
+  - 10.5
+F:
+  rig: flip
+  name: 플립
+  motion: ↓↘→
+  back: true
+  foot: L
+  edge: 인
+  pick: true
+  exitFoot: R
+  efficiency: 0.986
+  cost: 10
+  base:
+  - 0.5
+  - 1.8
+  - 5.3
+  - 11
+Lz:
+  rig: lutz
+  name: 러츠
+  motion: →↘↓↙←
+  back: true
+  foot: L
+  edge: 아웃
+  pick: true
+  exitFoot: R
+  efficiency: 0.98
+  cost: 11
+  base:
+  - 0.6
+  - 2.1
+  - 5.9
+  - 11.5
+Eu:
+  rig: loop
+  launch: {standing: 149, full: 246}
+  name: 오일러
+  motion: ↓↙←
+  back: true
+  foot: R
+  edge: 아웃
+  pick: false
+  exitFoot: L
+  efficiency: 1
+  cost: 3
+  base:
+  - 0

@@ -1,0 +1,74 @@
+id: Wizard-Waltz
+file: audio/Wizard-Waltz.m4a
+title: Wizard Waltz
+titleEn: Wizard Waltz
+shortEn: Wizard Waltz
+titleJa: Wizard Waltz
+composer: theeluwin
+composerEn: theeluwin
+composerJa: theeluwin
+surname: theeluwin
+credit: theeluwin
+sourceType: artist
+sourceUrl: https://www.youtube.com/watch?v=lXhGUXqGH5g
+licenseNote: Composer-supplied original · theeluwin
+durationSec: 48.0
+useTrackLength: true
+fps: 60
+durationFrames: 2880
+previewSec: 21.0
+integratedLUFS: -19.0
+peakDBTP: -7.4
+sha256: 3608cb2fcf1c6c5db4ef8be711a9e330156aa5cebf9a5da14266750db4755cc1
+meter: 3/4
+bpm: 130
+cues:
+- 0.212
+- 5.75
+- 11.27
+- 16.805
+- 21.884
+- 22.345
+- 27.885
+- 33.423
+- 38.96
+- 41.732
+- 43.118
+- 44.49
+markers:
+- name: opening
+  sec: 0.212
+  frame: 13
+- name: bar05
+  sec: 5.75
+  frame: 345
+- name: bar09
+  sec: 11.27
+  frame: 676
+- name: bar13
+  sec: 16.805
+  frame: 1008
+- name: pickup
+  sec: 21.884
+  frame: 1313
+- name: bar17
+  sec: 22.345
+  frame: 1341
+- name: bar21
+  sec: 27.885
+  frame: 1673
+- name: bar25
+  sec: 33.423
+  frame: 2005
+- name: bar29
+  sec: 38.96
+  frame: 2338
+- name: bar31
+  sec: 41.732
+  frame: 2504
+- name: cadence
+  sec: 43.118
+  frame: 2587
+- name: finalBass
+  sec: 44.49
+  frame: 2669

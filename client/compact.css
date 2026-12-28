@@ -1,0 +1,171 @@
+/* Insertion uses a native, dismissible dialog. Dragging uses the regular drop targets. */
+#planner #insertDialog{width:min(385px,94vw);overflow:hidden}
+#planner #insertDialog section{padding:20px}
+#planner #insertDialog h2{margin:0 0 14px;font-size:1.16rem}
+#planner #insertDialog .close{width:38px}
+#insertDialog [data-item],#insertDialog [data-anchor]{display:block;word-break:keep-all;overflow-wrap:anywhere}
+#insertDialog [data-item]{font-size:1.12rem}
+#insertDialog [data-anchor]{background:#eaf4fa;color:var(--sub);padding:12px;margin-top:12px;font-size:.95rem;border-radius:12px}
+#insertDialog [data-anchor]:empty{display:none}
+#insertDialog section>div{display:flex;gap:8px;margin-top:16px}
+#planner #insertDialog [data-place]{flex:1;min-height:44px}
+
+@media (any-pointer:coarse),(max-width:1024px){
+ /* Preserve the system picker and prevent focus zoom in iOS. */
+ #planner :is(#planHead input,#planAudio select,#editor select,#editor input:not([type=checkbox])),
+ #planner #editor :is(select,input:not([type=checkbox])),dialog :is(select,input[type=text],input[type=number]){font-size:16px}
+ #planner #planAudio select{min-height:40px;line-height:1.42;padding-block:8px;border-radius:12px}
+ #planner #planAudio button,#planner #titleField #planName{height:40px}
+ #planner #planAudio .previewMusic{width:40px}
+ #planner .planRow{
+  --action-width:38px;grid-template-columns:minmax(0,1fr) 3.4rem var(--action-width);
+  grid-template-areas:"choose points remove";padding-inline-end:0
+ }
+ #planner .planRow [data-action]{width:var(--action-width);min-height:40px}
+ #planner .planRow .points{padding-inline-end:3px}
+ #planner #library .tags button,#planner .lineup button:not(.planHelp){min-height:40px}
+ #planner .rowSelect .grip{width:29px;height:38px;padding:5px;color:#7895a9}
+ #planner .lineup .planHelp,#planner .editBar .planHelp{width:29px;min-height:29px}
+ #planner :is(#lineItems,#library),#moves,#archiveList{-webkit-overflow-scrolling:touch}
+ #planner .rowSelect,#planner [data-add],#stepList button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+ #stepList button>span{width:36px;min-height:36px;display:grid;place-items:center}
+ #stepEditor #stepList button{grid-template-columns:36px minmax(0,1fr) auto}
+ #stepEditor .stepBottom button,#stepPanel :is(button,select),#stepEditor .stepActions button{min-height:40px}
+ #archiveList .rowButtons button,body.playback aside #moves button{min-height:44px}
+ body.playback #transport .deck button{height:40px;width:40px}
+ body.playback #transport .deck{gap:5px}
+ #videoView .actions{flex-wrap:wrap}
+ #videoView .actions button,#videoView .actions a{min-height:42px}
+ #cameraPanel input[type=range],#soundView input[type=range]{min-height:30px}
+}
+@media (min-width:731px) and (min-height:541px) and (max-width:1024px), (any-pointer:coarse) and (min-width:731px) and (min-height:541px){
+ #planner .planRow .rowSelect{padding:5px 5px 5px 0;min-height:48px;grid-template-columns:29px 50px 1.18rem minmax(0,1fr) auto;column-gap:6px;--join-depth:6px}
+ #planner .planRow .rowSelect b{line-height:1.4}
+ #planner #analysis{padding:12px}
+ #planner .palette{padding-inline-start:10px}
+ #planner .palette .tags{gap:6px}
+ #planner .palette .tags button{padding-inline:10px}
+}
+@media (min-width:731px) and (max-width:900px){
+ #planner>section{padding-inline:12px}
+ #planner .palette .tags button{padding-inline:8px}
+ body.playback aside{width:33vw;padding:9px}
+ body.playback #moves button{grid-template-columns:2.45em minmax(0,1fr) auto;gap:6px;padding-inline:6px}
+ body.playback #moves .elementName{gap:4px}
+ body.playback #moves button strong{font-size:.85rem}
+ body.playback header :is(#savePreview,#exportFilm){width:42px;min-width:42px;padding:0;gap:0}
+ body.playback header :is(#savePreview,#exportFilm) span{display:none}
+ body.playback header #replayTitle{padding-inline:4px;white-space:nowrap}
+}
+@media (max-width:730px){
+ #planner{scroll-padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ #planner>section{padding-inline:12px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ #planner .planTop{padding-block:10px;box-shadow:0 5px 5px -6px #6391ac77}
+ #planner #graph svg{height:27px}
+ #planner #library .tags{grid-template-rows:repeat(2,minmax(40px,auto));gap:8px 6px}
+ #planner #library .tags:has(button:nth-child(4):last-child){grid-auto-columns:minmax(max-content,1fr)}
+ #planner #lineItems{height:clamp(175px,30dvh,325px);scroll-padding-block:5px}
+ #planner .rowSelect .grip{width:26px}
+ body.playback header #replayTitle{white-space:nowrap;text-overflow:ellipsis}
+ body.playback #transport{padding-inline:10px}
+ body.playback #transport .deck button{height:38px;width:40px}
+ body.playback .timecode{white-space:nowrap}
+ #stepEditor #stepList{max-height:clamp(108px,20dvh,178px)}
+}
+@media (max-width:730px), (max-height:540px){
+ #stepEditor .stepGrid{padding-inline-end:3px}
+ #stepEditor .stepBottom{row-gap:5px}
+}
+@media (max-width:510px){
+ /* The two file controls are narrower than the preview button below them. */
+ #planner .planTop h2{grid-row:1;grid-column:2/4;max-width:calc(100% - 104px);justify-self:start}
+ #planner .planTop .planFiles{grid-row:1}
+}
+@media (max-width:375px){
+ #planner .planRow{--action-width:34px;grid-template-columns:minmax(0,1fr) 3.15rem var(--action-width)}
+ #planner #lineItems .planRow .rowSelect{column-gap:3px;grid-template-columns:23px 42px 17px minmax(0,1fr)}
+ #planner .rowSelect .grip{width:23px}
+ #planner .lineup .planHelp{width:26px;min-height:26px}
+ #planner .lineup button:not(.planHelp){padding-inline:8px}
+ #planner .planTop .planFiles button{min-width:40px}
+ #planner .planTop h2{max-width:calc(100% - 91px)}
+ #planner .planTop :is(#playPlan,#loadPreset){padding-inline:5px}
+}
+@media (max-width:350px){
+ #planner #lineItems{margin-inline:-9px;padding-inline:3px}
+ #planner .planRow{--action-width:32px}
+ #planner #lineItems .planRow .rowSelect{grid-template-columns:21px 41px 17px minmax(0,1fr);padding-inline-end:1px}
+ #planner .rowSelect .grip{width:21px;padding:3px}
+ #planner .rowCopy b{font-size:.82rem}
+}
+@media (max-width:670px) and (max-height:540px) and (orientation:landscape){
+ #planner #analysis{scroll-margin-top:104px}
+}
+@media (max-height:540px) and (orientation:landscape) and (max-width:1024px){
+ body.playback header :is(#savePreview,#exportFilm){width:40px;min-width:40px;padding:0;gap:0}
+ body.playback header :is(#savePreview,#exportFilm) span{display:none}
+ #planner .planTop{padding-block:5px}
+ #planner #lineItems{height:clamp(156px,46dvh,247px)}
+ #planner .palette{top:60px}
+ #planner .lineup button:not(.planHelp){min-height:36px}
+}
+
+/* Keep the target legible above the command route even in a short rink. */
+@media (max-width:760px), (max-height:590px) and (orientation:landscape){
+ [data-mode=practice] #listName{font-size:.82rem;line-height:1.25}
+ #drill .drillTitle{
+  font-size:clamp(.85rem,3.75vw,1rem);line-height:1.28;text-wrap:balance;
+  word-break:keep-all;overflow-wrap:anywhere
+ }
+}
+@media (max-height:660px) and (max-width:760px), (max-height:410px) and (orientation:landscape){
+ body[data-mode=practice] #paused{left:12px;transform:none;max-width:calc(59vw - 22px);gap:7px}
+ body[data-mode=practice] #paused span{font-size:0;gap:0}
+ body[data-mode=practice] #paused button{padding-inline:8px;font-size:.82rem}
+ body[data-mode=practice] #listName{display:none}
+ body[data-mode=practice] .sideTop{padding:0}
+ body[data-mode=practice] .guideOpen{width:100%}
+ #drill .drillTitle{font-size:.84rem;line-height:1.2}
+}
+
+/* Budget two lines of jump feedback even on a short phone. Keep the
+   overflow fallback for large system text, without resizing the rink per cue. */
+@media (max-width:760px) and (orientation:portrait), (max-width:760px) and (min-height:591px){
+ body[data-mode=practice] footer{
+  min-height:calc(266px + max(10px,env(safe-area-inset-bottom)));
+  grid-template-rows:minmax(142px,1.2fr) minmax(0,1fr)
+ }
+ body[data-mode=practice] .timeBox{padding-block:8px;gap:3px}
+ body[data-mode=practice] .timeBox #info{font-size:.79rem;line-height:1.2}
+}
+@media (max-width:760px), (max-width:1050px) and (orientation:portrait), (max-height:590px) and (orientation:landscape){
+ body[data-mode=practice] .timeBox:has(#goals:not([hidden])) h2{flex-wrap:nowrap;column-gap:4px}
+ body[data-mode=practice] .timeBox #timingName{max-width:none;min-width:0;line-height:1.14;text-wrap:balance}
+ body[data-mode=practice] .timeBox #chart{min-height:54px}
+ body[data-mode=practice] #chart #release span{transform:translateX(-70%)}
+}
+@media (max-height:590px) and (orientation:landscape){
+ body[data-mode=practice] footer{min-height:139px}
+ body[data-mode=practice] .timeBox{gap:3px}
+ body[data-mode=practice] .timeBox .cue span{font-size:.74rem}
+}
+
+html:lang(ja) :is(#drill .drillTitle,#planner .rowCopy,#moves .elementName,
+ .taskMenu small,.taskGoal,#drill p,.scoreSheet td,dialog p,.roleNote,#shortcuts>span){
+ word-break:normal;line-break:strict;overflow-wrap:anywhere
+}
+
+/* The analysis footer also appears beside the rink on short, wide screens. */
+.scoreBox{container:score-box / inline-size}
+@container score-box (max-width:310px){
+ html:not(:lang(ko),:lang(ja),:lang(zh)) footer .scoreBox h2 #sheetButton span{display:none}
+ html:not(:lang(ko),:lang(ja),:lang(zh)) body footer .scoreBox h2 #sheetButton{width:32px;min-height:32px;padding:0}
+ .scoreBox h2{overflow-wrap:anywhere;line-height:1.2}
+ .scoreBox #result{gap:3px}
+ .scoreBox #result p{font-size:.77rem;line-height:1.27}
+}
+@container score-box (max-width:225px){
+ body footer .scoreBox h2 #sheetButton span{display:none}
+ body footer .scoreBox h2 #sheetButton{width:30px;min-height:30px;padding:0}
+ body footer .scoreBox h2{font-size:.81rem}
+}

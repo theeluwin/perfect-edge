@@ -1,0 +1,232 @@
+# 과제 ID는 저장 기록의 키입니다. 같은 ID의 이름과 목표 문구는 badges.yml에 있습니다.
+# start는 공통값 → 분야 → 과제 순으로 덮어씁니다. entry는 LFO 등 세 글자 또는 flat입니다.
+# 과제 ID는 분야명과 양의 정수로 만듭니다. 표기 번호와 순서는 ID와 관계없이 아래의 작성 순서를 따릅니다.
+# seconds는 초, passDelayMs는 밀리초, 그 외의 시간은 60 Hz 프레임 단위입니다.
+# demo는 [버튼을 누르는 프레임, 입력]의 목록입니다. 방향은 버튼 직전에 자동으로 입력합니다.
+# +로 동시 입력을 묶고, 길게 누를 때는 홀드와 해제를 한 쌍으로 사용합니다.
+# 일반 과제의 누적 성공 횟수입니다. 개별 required가 있으면 그 값을 사용합니다.
+required: 3
+# 기존 완료 기록을 초기화할 때만 버전을 올립니다.
+progressVersion: 4
+# 일반 과제는 체력을 고정합니다. 체력 회복과 자유 연기는 실제 소모와 회복을 적용합니다.
+start: {speed: 75, stamina: 100, entry: LFO, unlimitedStamina: true}
+# 분야별 기본값은 개별 과제에서 덮어쓸 수 있습니다.
+# guided는 처음부터 입력을 보여 줄 횟수입니다. 그 뒤에는 '입력 보기'로만 표시합니다.
+# 생략하면 두 번까지 안내하고 마지막 반복은 스스로 수행합니다. 지지발·점프 진입은 각 자세를 처음 익힐 때 안내합니다.
+# reset은 반복 사이에 시작 자세로 복귀할지 정합니다.
+fields:
+  glide: {}
+  jump: {start: {entry: flat, speed: 60}}
+  spin: {required: 2}
+  step: {}
+  pose: {start: {entry: flat, speed: 0}, reset: true, coastTicks: 42}
+  link: {required: 2, reset: true}
+timing:
+  directionTicks: 3
+  tapTicks: 2
+  demoTail: 100
+  coastExtraTicks: 20   # 교대 가속 시범은 속도를 유지하다가 반복합니다.
+  checkTicks: 33        # 착지 후 시작 자세로 복귀하기 전에 잠시 기다립니다.
+  passDelayMs: 1600     # 과제 완료 후 카드가 뜨기까지의 시간입니다.
+  # 콤비네이션에서 축발 교체가 보인 뒤 다음 키를 안내한다. 통과 조건에는 포함하지 않는다.
+  changeFootCueTurns: 2
+# 점프 시범의 진입, 방향 커맨드, Arm 타이밍은 jumps.yml과 판정 엔진에서 결정됩니다.
+jumpDemo:
+  rotations: [1, 2, 3]
+  # 직전 점프 입력 후 재진입 대기, 교대 스트로크 간격, 마지막 발 선택 후 도약까지의 틱 수
+  repeat: {settle: 104, stride: 33, approach: 48}
+  forward: {edge: 24, takeoffInput: 86}
+  backward: {turn: 24, edge: 70, takeoffInput: 132}
+tasks:
+  glide1:
+    reset: true
+    start: {speed: 36, entry: flat}
+    goal: {kind: alternate, pushes: 4, minSpeed: 80, coastTicks: 42}
+    demo: [[22, LK], [53, RK], [84, LK], [115, RK], [146, LK]]
+  glide2:
+    required: 4
+    start: {entry: flat}
+    goal: {kind: flat, seconds: 1, supports: [L, R, L, R]}
+    demo:
+      - [20, LK]
+      - [60, LK+RK]
+      - [158, RK]
+      - [198, LK+RK]
+      - [296, LK]
+      - [336, LK+RK]
+      - [434, RK]
+      - [474, LK+RK]
+  glide3:
+    start: {entry: flat}
+    goal: {kind: turn, changes: 2, seconds: 0.6}
+    demo: [[20, Turn], [98, Turn]]
+  glide4:
+    goal: {kind: edges, foot: L, edges: [인, 아웃], seconds: 0.75}
+    demo: [[20, →+LK], [98, ←+LK]]
+  glide5:
+    start: {entry: RFO}
+    goal: {kind: edges, foot: R, edges: [인, 아웃], seconds: 0.75}
+    demo: [[20, ←+RK], [98, →+RK]]
+  glide6:
+    required: 1
+    start: {entry: flat}
+    goal: {kind: entries, jumps: [A, T, F], repetitions: 2, seconds: 0.8}
+    # 매 자세를 유지한 뒤 양발 전진으로 돌아오는 시간까지 기다립니다.
+    demo:
+      - [20, ←+LK]
+      - [112, ←+LK]
+      - [204, Turn]
+      - [248, →+RK]
+      - [358, Turn]
+      - [402, →+RK]
+      - [512, Turn]
+      - [556, →+LK]
+      - [666, Turn]
+      - [710, →+LK]
+
+  # 각 단계의 도약 속도에 맞춰 Arm 타이밍을 다시 계산합니다.
+  jump1: {goal: {kind: jump, jump: T}}
+  jump2: {goal: {kind: jump, jump: S}}
+  jump3: {goal: {kind: jump, jump: Lo}}
+  jump4: {goal: {kind: jump, jump: F}}
+  jump5: {goal: {kind: jump, jump: Lz}}
+  jump6: {goal: {kind: jump, jump: A}}
+
+  # 기본 스핀은 한 자세로 6회전, 축발 교체와 콤비네이션은 총 12회전 이상.
+  spin1:
+    goal: {kind: spin, pose: up, turns: 6}
+    demo: [[35, ↓↘→+LK+RK], [202, Turn]]
+  spin2:
+    goal: {kind: spin, pose: low, turns: 6}
+    demo: [[20, ↓+Pose], [64, ↓↘→+LK+RK], [230, Turn]]
+  spin3:
+    goal: {kind: spin, pose: camel, turns: 6}
+    demo: [[20, →+Pose], [64, ↓↘→+LK+RK], [230, Turn]]
+  spin4:
+    goal: {kind: spinSpeed, turns: 8, rateDelta: 0.1}
+    demo: [[35, ↓↘→+LK+RK], [85, Arm 홀드], [156, Arm 해제], [205, Turn]]
+  spin5:
+    goal: {kind: changeFoot, pose: low, turns: 6}
+    demo: [[20, ↓+Pose], [64, ↓↘→+LK+RK], [230, RK], [398, Turn]]
+  spin6:
+    goal: {kind: combination, sequence: [camel, low, changeFoot, up], turns: 4}
+    # 교체 후 새 축발로 싯 자세가 안정된 채 3바퀴 이상 보여 준 다음 일어납니다.
+    demo: [[20, →+Pose], [60, ↓↘→+LK+RK], [178, ↓+Pose], [294, RK], [404, ↑+Pose], [524, Turn]]
+
+  step1:
+    goal: {kind: step, step: three}
+    demo: [[30, Turn]]
+  step2:
+    goal: {kind: step, step: rocker}
+    demo: [[30, ↓+Turn]]
+  step3:
+    goal: {kind: step, step: mohawk}
+    demo: [[30, ↓+Turn+RK]]
+  step4:
+    goal: {kind: step, step: chasse}
+    demo: [[30, ↑+Turn+RK]]
+  step5:
+    goal: {kind: step, step: crossRoll}
+    demo: [[30, →+Turn+RK]]
+  step6:
+    required: 2
+    goal: {kind: step, step: twizzle, turns: 2}
+    demo: [[35, ↓↘→+Turn 홀드], [80, Turn 해제]]
+
+  # preparation은 첫 동작이 끝난 즉시 진행도에 표시합니다.
+  # 활주 자세의 속도 조건은 balance.yml에서 가져옵니다. 시범은 정지 상태에서 출발해
+  # 자세 유지 중 감속까지 고려하여 필요한 만큼 교대로 밉니다.
+  pose1:
+    goal: {kind: pose, poses: [camel], feet: 1, seconds: 1}
+    demo: [[16, LK], [44, RK], [72, ←+LK], [108, →+Pose]]
+  pose2:
+    goal: {kind: pose, preparation: camel, poses: [catch], feet: 1, seconds: 1}
+    demo: [[16, LK], [44, RK], [72, ←+LK], [108, →+Pose], [149, ←+Arm 홀드], [232, Arm 해제]]
+  pose3:
+    goal: {kind: pose, poses: [eagleOut], feet: 2, seconds: 1}
+    demo: [[16, RK], [44, LK], [72, RK], [100, LK], [136, ↑+LK+RK]]
+  pose4:
+    goal: {kind: pose, poses: [bauerL, bauerR], feet: 2, seconds: 1}
+    demo: [[16, RK], [44, LK], [72, RK], [100, LK], [136, ←+LK+RK]]
+  pose5:
+    goal: {kind: pose, preparation: lowback, poses: [hydro], feet: 1, seconds: 1}
+    demo: [[16, LK], [44, RK], [72, LK], [100, RK], [128, ←+LK], [164, ↙+Pose], [205, ↖+Pose]]
+  pose6:
+    required: 2
+    start: {stamina: 48, unlimitedStamina: false}
+    # 활주 중 자유 안무에만 적용하는 초당 체력 회복량. 도약 조건은 backflip.yml과 공유합니다.
+    goal: {kind: recovery, recoveryPerSecond: 14}
+    demo: [[20, LK], [52, RK], [84, LK+RK], [110, Pose 홀드], [277, Pose 해제], [310, Turn], [342, LK], [374, RK], [406, LK], [438, RK], [470, LK], [502, RK], [534, LK], [572, ↓↑↓↑+Jump]]
+
+  link1:
+    start: {entry: RBO, speed: 90}
+    goal: {kind: axelSequence, jumps: [T, A], turns: 1}
+    demo: [[30, ↓↘→+Jump], [88, ↓+Turn+LK], [118, ↓↘→+Jump]]
+  link2:
+    goal: {kind: jumpChain, jumps: [A, Eu, F], turns: 1}
+    demo: [[30, ↓↘→+Jump], [100, ↓↙←+Jump], [156, ↓↘→+Jump]]
+  link3:
+    goal: {kind: stepChain, steps: [crossRoll, chasse, twizzle], turns: 1}
+    demo: [[24, →+Turn+RK], [64, ↑+Turn+LK], [107, ↓↘→+Turn 홀드], [127, Turn 해제]]
+  link4:
+    # 재도전할 때도 남은 속도에서 두 번 밀면 플라잉으로 진입할 수 있습니다.
+    start: {speed: 20}
+    goal: {kind: flyingSpin, sequence: [low, broken], turns: 4}
+    demo: [[16, RK], [44, LK], [80, ↓+Pose], [122, ↓↘→+LK+RK+Jump], [261, ↓↙←+Pose], [392, Turn]]
+  link5:
+    goal: {kind: spinJump, turns: 2, jump: T, jumpTurns: 2}
+    # 두 번째 시도에도 속도가 충분하도록 스핀 뒤 오른발 아웃으로 한 번 밉니다. 실제 접근 경로는 자유입니다.
+    demo: [[35, ↓↘→+LK+RK], [100, Turn], [118, →+RK], [145, ↓↘→+Jump], [161, Arm 홀드], [180, Arm 해제]]
+  link6:
+    required: 1
+    start: {speed: 48, unlimitedStamina: false}
+    goal: {kind: free, threshold: 30}
+    # Wizard Waltz의 마커, 또는 마커에서 버튼을 먼저 누를 프레임 수를 뺀 시각입니다.
+    # bar17에서 악셀이 이륙하고 finalBass에서 스핀을 마칩니다.
+    demo:
+      # 가속 → 스파이럴
+      - [opening, RK]
+      - [97, LK]
+      - [180, RK]
+      - [265, LK]
+      - [bar05, →+Pose]
+      # 카멜 → 싯 → 업라이트 → 2T
+      - [bar09-2, ↓↘→+LK+RK]
+      - [740, ↓+Pose]
+      - [829, ↑+Pose]
+      - [bar13-105, Turn]
+      - [930, LK]
+      - [960, RK]
+      - [bar13-14, ↓↘→+Jump]
+      - [1010, Arm 홀드]
+      - [1029, Arm 해제]
+      # 전진 전환 → 1A + 1T
+      - [1100, LK+RK]
+      - [1130, Turn]
+      - [1170, RK]
+      - [1200, ←+LK]
+      - [bar17-14, ↓↘→+Jump]
+      - [1412, ↓↘→+Jump]
+      # 아웃 이글 → 크로스 롤 → 샤세 → 트위즐
+      - [1490, ↑+LK+RK]
+      - [1590, ←+LK]
+      - [bar21-2, →+Turn+RK]
+      - [1715, ↑+Turn+LK]
+      - [1760, ↓↘→+Turn 홀드]
+      - [1810, Turn 해제]
+      # 2F → 이나바우어
+      - [1870, RK]
+      - [1910, →+LK]
+      - [bar25-14, ↓↘→+Jump]
+      - [2007, Arm 홀드]
+      - [2025, Arm 해제]
+      - [2130, ←+LK+RK]
+      # 레이백 → 헤어커터 → 마지막 화음에서 스핀 종료
+      - [2260, RK]
+      - [2290, ←+Pose]
+      - [bar29-2, ↓↘→+LK+RK]
+      - [bar31, Arm 홀드]
+      - [cadence, Arm 해제]
+      - [finalBass-2, Turn]
+      - [2700, Pose 홀드]
+      - [2820, Pose 해제]

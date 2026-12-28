@@ -1,0 +1,483 @@
+/* The program occupies a full screen of its own. The rink retains its
+   layout while covered so returning from a preview never resizes it. */
+body:has(#planner:not([hidden])) > :is(header,#home,main,#transport,footer){visibility:hidden}
+#planner{
+ --paper:#fff;--soft:#e6f0f6;--teal:#146a79;
+ position:fixed;inset:0;z-index:12;overflow:auto;background:#edf6fa;
+ font-variant-numeric:tabular-nums;font-size:.925rem
+}
+#planner>section{
+ display:flex;flex-direction:column;gap:16px;width:min(100%,1490px);height:100%;
+ min-height:540px;margin:auto;padding:clamp(14px,2.5dvh,28px) clamp(16px,2.6vw,38px)
+}
+#planner :is(.planTop,.lineup,.tags,label),#planner #simOptions{
+ display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap
+}
+#planner button,#planner :is(select,input:not([type=checkbox])){
+ border-radius:12px;font-size:.9rem;
+ min-height:36px;line-height:1.35;overflow-wrap:anywhere
+}
+#planner :is(select,input:not([type=checkbox])){
+ max-width:100%;text-overflow:ellipsis
+}
+#planner label{cursor:pointer;font-weight:580;color:#2e506b;gap:6px}
+#planner button{border:0;box-shadow:none;background:var(--over-fill,var(--button-fill))}
+#planner button.accent{background:var(--action);color:white}
+#planner .planTop button{min-height:40px;padding-inline:16px;border-radius:23px}
+#planner .planTop button:not(.accent){background:var(--over-fill,white)}
+#planner .planTop h2{
+ font-weight:800;font-size:clamp(1.16rem,1.65vw,1.45rem);letter-spacing:-.04em;margin-inline:5px auto
+}
+#planner :is(.historyTools,#loadPreset) svg{width:18px;height:18px}
+#planner .historyTools{display:flex;gap:4px}
+#planner .lineup .historyTools button:not(.planHelp){padding:0;width:36px}
+#planner #empty svg{display:none}
+#planner #redo svg{transform:scaleX(-1)}
+#planner #playPlan svg{width:16px}
+#planner .planFiles{display:flex;gap:2px}
+#planner .planFiles button{gap:6px;padding-inline:13px;white-space:nowrap;color:#195172}
+#planner .planFiles svg{width:17px}
+#planner #importPlan{border-radius:22px 6px 6px 22px}
+#planner #exportPlan{border-radius:6px 22px 22px 6px}
+#planner .lineup #saved.good{color:#0b7059}
+#planner .planMeta{
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+ column-gap:clamp(14px,2.1vw,32px);row-gap:10px;align-items:center
+}
+#planner :is(#planHead,#planAudio){display:grid;container:planFields / inline-size;min-width:0}
+#planner #planName{font-weight:670;width:100%}
+#planner #planAudio{grid-row:2;grid-template-columns:auto minmax(0,1fr) auto auto;flex:none}
+#planner #planAudio>select{width:100%}
+#planner #planAudio>small{grid-column:1/-1}
+#planner #simOptions{grid-column:2;grid-row:2;justify-content:end;font-size:.9rem}
+/* Each line uses its own width. Hiding resources on narrow screens
+   leaves the whole first baseline available to the score and bonus. */
+#planner .totals{
+ grid-column:2;grid-row:1;display:grid;gap:3px;min-width:0;container:planSummary / inline-size;
+ color:var(--sub);font-size:.88rem;font-weight:660;font-variant-numeric:tabular-nums
+}
+#planner .totals>div{display:flex;align-items:baseline;gap:10px;min-width:0}
+#planner .totals b{white-space:nowrap;font-size:1.35rem;line-height:1.1;color:var(--ink);font-weight:800;letter-spacing:-.03em}
+#planner .totals .clock{white-space:nowrap}
+#planner .totals .resources{display:flex;gap:14px;white-space:nowrap;margin-inline-start:auto}
+#planner .totals :is(.warn,.good,.remaining){min-width:0;margin-inline-start:auto;text-align:end;overflow-wrap:anywhere}
+#planner .totals button.warn{background:none;padding:0;min-height:0;font:inherit;color:#9a4814}
+#planner .totals button.warn:enabled:hover{text-decoration:underline}
+#planner .totals .bonus[aria-hidden=true]{visibility:hidden}
+#planner .totals .bonus{min-width:0;font-size:.86rem;white-space:normal;text-wrap:pretty;overflow-wrap:anywhere}
+#planner .totals .bonus span+span{display:none}
+@container planSummary (max-width:21rem){
+ #planner .totals .bonus span:first-child{display:none}
+ #planner .totals .bonus span+span{display:inline}
+}
+#planner .totals strong{color:var(--speed-ink)}
+#planner .totals em{color:var(--stamina-ink);font-weight:700;font-style:normal}
+#builder{
+ --side:clamp(252px,22.5vw,328px);
+ display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);
+ flex:1;gap:16px;min-height:0
+}
+#planner .palette,#analysis,#planner .editFrame{
+ background:var(--paper);border-radius:20px;min-height:0;min-width:0;
+ padding:15px clamp(12px,1.35vw,20px)
+}
+#planner .palette{display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr);overflow:hidden;padding-inline-end:6px}
+#planner #library{padding:4px 6px 4px 4px;margin:-4px 0 -4px -4px}
+#planner #library,#planner #lineItems,#planner .editBody{
+ overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px
+}
+/* A family has the same mark in the palette, editable rows and replay. */
+svg.elementIcon{width:1.18rem;height:1.18rem;vertical-align:-.22em;stroke-width:2}
+/* The stroke is split at the midpoint between rows and stays aligned
+   to the icon at any row height, including wrapped names and warnings. */
+#lineItems{--join-depth:11px}
+#moves{--join-depth:8px}
+.elementMark{display:inline-flex;align-self:stretch;align-items:center;flex:none;position:relative}
+.elementMark[data-prev]::before,.elementMark[data-next]::after{
+ content:"";position:absolute;left:50%;transform:translateX(-50%);width:2px;
+ background:#949ba3;pointer-events:none
+}
+.elementMark[data-prev]::before{top:calc(-1 * var(--join-depth));bottom:calc(50% + .82rem)}
+.elementMark[data-next]::after{bottom:calc(-1 * var(--join-depth));top:calc(50% + .82rem)}
+#planner .linkChoice .elementIcon{width:1.13rem;height:1.13rem;margin-inline:1px -2px}
+#planner .linkChoice:not(:has(:checked)) svg{opacity:.64;filter:grayscale(1)}
+#planner .picker{display:none}
+#planner h3{font-weight:790;font-size:1rem;letter-spacing:-.03em}
+#planner .paletteGroup h3{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+#planner .paletteGroup h3 .elementIcon{width:21px;height:21px}
+#planner .paletteGroup+.paletteGroup{border-top:1px solid var(--line);margin-top:16px;padding-top:15px}
+#planner .tags{gap:6px}
+#planner .tags button{
+ cursor:grab;font-size:.875rem;min-height:33px;word-break:keep-all;gap:5px;padding:6px 10px;
+ border-radius:10px;background:var(--over-fill,#edf3f7);color:#2c5069;max-width:100%;text-align:start;text-wrap:pretty;-webkit-touch-callout:none
+}
+#planner .tags [data-sequence=spin]{--highlight:#e2d9f8;background:var(--over-fill,#efeafb);color:#593790}
+#planner .tags [data-sequence=steps]{--highlight:#ffe5c6;background:var(--over-fill,#fff0df);color:#844815}
+#planner .tags :is([data-sequence=choreo],[data-add=gap]){--highlight:#f9dce7;background:var(--over-fill,#fcebf1);color:#8d3758}
+#planner .tags svg{width:16px;height:16px}
+#planner .tags [data-add=connect]{
+ --highlight:#caebeb;color:var(--teal);background:var(--over-fill,#e1f3f3)
+}
+#analysis{display:flex;flex-direction:column;gap:12px;container:order / inline-size}
+#planner .lineup{flex:none;gap:6px}
+#planner .lineup button:not(.planHelp){min-height:32px;padding:6px 11px;font-size:.875rem;border-radius:10px}
+#planner .lineup button:not(.planHelp){background:var(--over-fill,#eef4f7)}
+#planner #saved{margin-right:auto;color:#964018;font-size:.84rem;font-weight:630}
+#planner button.planHelp{
+ width:21px;height:21px;min-height:0;padding:0;border-radius:50%;font-size:.81rem;
+ color:#306086;background:var(--over-fill,#deeef6);flex:none
+}
+#planner button.planHelp[aria-expanded=true]{background:var(--selected);color:#fff}
+#planTip{
+ position:fixed;z-index:2;background:#244461;color:white;border-radius:12px;
+ padding:10px 14px;max-width:min(300px,90vw);font-size:.89rem;line-height:1.55;word-break:keep-all
+}
+#graph{flex:1;min-width:120px;cursor:pointer}
+#graph .musicTicks{stroke:#766798;stroke-width:1.6}
+#graph svg{display:block;width:100%;height:36px;stroke-linejoin:round;stroke-width:2.5}
+#graph path{vector-effect:non-scaling-stroke}
+#graph path:first-child{stroke-width:.75}
+#planner #lineItems{flex:1;min-height:88px;margin-inline:-5px;padding:4px 5px}
+#lineItems p{
+ display:grid;place-items:center;min-height:100%;padding:12px;text-align:center;
+ font-size:.94rem;color:var(--sub);border:1.5px dashed #aac7d8;border-radius:14px
+}
+#planner #lineItems.afterDrop p{border-color:#1b94be;background:#e6f6fc;color:#046b8e}
+/* Scores and actions own their columns. Only the copy grows when a name
+   wraps or a second line is needed for a call or a warning. */
+#planner .planRow{
+ --action-width:32px;
+ display:grid;grid-template-columns:minmax(0,1fr) 61px var(--action-width);
+ grid-template-areas:"choose points remove";align-items:center;
+ border-radius:12px;cursor:grab;padding-right:5px;margin-block:2px
+}
+#planner .planRow.sel{background:#ddf1fb}
+#planner .planRow:hover{background:#f2f7fa}
+#planner .planRow.sel:hover{background:#d0eaf7}
+#planner .planRow .rowSelect{
+ grid-area:choose;display:grid;grid-template-columns:16px 61px 1.18rem minmax(0,1fr) 4em;
+ width:100%;align-items:center;gap:9px;padding:10px 8px;text-align:start;cursor:grab;min-height:44px;
+ word-break:keep-all;overflow-wrap:anywhere;font-size:.92rem;background:transparent;color:var(--ink)
+}
+#planner .rowSelect .grip{width:14px;height:18px;color:#87a6ba}
+#planner .rowSelect :is(time,small){font-size:.84rem;color:var(--sub);font-weight:530}
+#planner .rowTime{display:contents}
+#planner .rowCopy{display:grid;gap:2px;align-content:center}
+#planner .rowCopy>*{min-width:0}
+#planner .rowSelect :is(time,small){white-space:nowrap}
+#planner .rowSelect .duration{grid-area:1/5;text-align:end}
+#planner .planRow .points{
+ grid-area:points;text-align:right;padding-inline-end:7px;white-space:nowrap;
+ color:#146278;font-size:.92rem;font-variant-numeric:tabular-nums
+}
+#planner .rowSelect .warn{font-size:.84rem;font-weight:650;color:#a74322}
+#planner .planRow [data-action]{padding:0;min-height:30px;width:30px;background:var(--over-fill,transparent);color:var(--over-ink,#65859b);justify-self:center}
+#planner .planRow [data-action] svg{width:17px;height:17px}
+#planner .planRow [data-action=delete]{grid-area:remove;--highlight-ink:#a8423e;--highlight:#fae7e7}
+:is(#lineItems,#stepList) :is(.beforeDrop,.afterDrop){position:relative}
+:is(#lineItems,#stepList) .beforeDrop::before,:is(#lineItems,#stepList) .afterDrop::after{
+ content:"";position:absolute;top:-2px;left:0;right:0;height:3px;background:#1b94be;
+ border-radius:3px;pointer-events:none
+}
+:is(#lineItems,#stepList) .afterDrop::after{top:auto;bottom:-2px}
+:is(#lineItems,#stepList,#library) .heldRow{opacity:.5}
+/* The order, palette and selected element have independent scroll areas.
+   Changing a choice never changes the list height or the position of Play. */
+#planner .editFrame{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#planner #editor[data-kind=""]{min-height:148px}
+#planner #editor[data-kind=""] .editBar{color:var(--sub)}
+#planner #editor{
+ --control-h:37px;--inset:13px;--input-size:.925rem;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;
+ margin-inline:-5px;padding-inline:5px;container:details / inline-size;font-size:.9rem;line-height:1.4;overflow-wrap:anywhere
+}
+#planner .editBar{
+ display:flex;align-items:center;gap:9px;min-height:32px;
+ padding-bottom:var(--inset);border-bottom:1px solid var(--line)
+}
+#planner .editBar .elementMark{align-self:center}
+#planner .editBar .elementIcon{width:21px;height:21px}
+#planner .editBar b{font-size:1rem;font-weight:770;line-height:1.4;text-wrap:pretty}
+#planner .editBody{
+ min-height:0;padding:var(--inset) 5px;margin:0 -5px;
+ overflow-x:hidden;overflow-anchor:none;scrollbar-gutter:auto
+}
+#planner .editBody>.warn:not(:empty){margin-top:9px;color:#a74322;font-weight:630}
+#planner .editTools{display:flex;gap:8px;padding-top:var(--inset);border-top:1px solid var(--line)}
+#planner #editor :is(button:not(.planHelp),select,input[type=number]){
+ border-radius:10px;min-height:var(--control-h);
+ padding-block:5px;line-height:1.3;font-size:var(--input-size)
+}
+#planner #editor select{width:100%;min-width:0;height:var(--control-h)}
+#planner #editor button[data-edit-steps]{
+ min-height:40px;gap:7px;--highlight:color-mix(in srgb,var(--family) 91%,black);
+ background:var(--over-fill,var(--family));color:white
+}
+#planner #editor button svg{width:16px;height:16px}
+#planner #editor .editTools button{
+ flex:1;gap:6px;padding-inline:7px;word-break:keep-all;text-wrap:pretty;min-height:40px;font-size:.89rem
+}
+#planner #editor .editTools [data-op=cue]{--highlight:#bedfee;background:var(--over-fill,#d4e9f5);color:#125076}
+#planner #editor .endFit:empty{display:none}
+#planner #editor [data-op=fit]{width:100%;color:var(--a);font-size:.89rem}
+/* The inspector and nested sequence dialog share the exact same controls. */
+:is(#planner #editor,#stepEditor #stepPanel) .valueTools{
+ display:flex;align-items:center;min-width:0;gap:6px
+}
+:is(#planner #editor,#stepEditor #stepPanel) .valueTools button{
+ flex:none;padding:0;width:var(--control-h);height:var(--control-h);color:#245275;
+ border-radius:10px;font-size:1.1rem;background-color:var(--over-fill,var(--button-fill))
+}
+:is(#planner #editor,#stepEditor #stepPanel) .valueTools input{
+ flex:none;width:3.7rem;padding-inline:3px;height:var(--control-h);text-align:center;appearance:textfield;
+ border-radius:10px;font-variant-numeric:tabular-nums
+}
+.valueTools input::-webkit-inner-spin-button{appearance:none}
+:is(#planner #editor,#stepEditor #stepPanel) .valueTools label{
+ margin:0 auto 0 0;font-size:.875rem;word-break:keep-all;overflow-wrap:anywhere;cursor:default
+}
+#planner #editor :is(.fields,.patternControls,.phraseControls){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:var(--inset);align-items:end;min-width:0;scroll-margin-block:8px
+}
+#planner #editor .fields:empty{display:none}
+#planner #editor .stepCount{color:#34627b;font-weight:650}
+#planner #editor .editField{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:end;
+ gap:5px;min-width:0;font-size:.875rem;line-height:1.3;font-weight:640;color:#2e506b
+}
+#planner #editor .editField>span{padding-inline:2px;text-wrap:pretty}
+/* Keep long choreography forms in one column. A select can share
+   its row with a short caption without narrowing the arm choices. */
+#planner #editor .phraseControls label.editField{
+ grid-template-columns:minmax(0,30%) minmax(0,1fr);align-items:center;gap:8px
+}
+#planner #editor .phraseControls select:has(option:checked:not([value="auto"])){color:var(--teal);font-weight:730}
+#planner #editor .linkChoice{min-height:28px;flex-wrap:nowrap;gap:8px;font-size:.9rem;line-height:1.3}
+#planner #editor .linkChoice input{width:18px;height:18px}
+#planner .segments{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;
+ background:#e9f1f7;gap:3px;border-radius:13px;padding:3px
+}
+#planner .segments[data-group=variant]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#planner .segments[data-group=lead]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#planner .segments[data-group=lead] label{hyphens:auto;text-align:center;padding-inline:3px}
+#planner .segments label{
+ position:relative;justify-content:center;padding:4px 6px;border-radius:10px;
+ min-height:calc(var(--control-h) - 4px);font-weight:640;text-wrap:pretty;
+ background:var(--over-fill,transparent);--highlight:#f8fcff
+}
+#planner .segments label:has(:checked){background:var(--action);color:white}
+#planner #editor .segments input{
+ position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;min-height:0;margin:0;padding:0
+}
+html.tabNav #planner .segments label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:1px}
+#planner #editor .radioList{display:grid;gap:2px;margin-bottom:-4px}
+#planner #editor :is(.radioList label,.autoDuration){
+ display:flex;align-items:center;gap:10px;min-height:var(--control-h);padding:3px 6px;
+ flex-wrap:nowrap;line-height:1.35;font-size:var(--input-size);font-weight:550;word-break:keep-all
+}
+#planner #editor .radioList label:has(:checked){color:var(--a);font-weight:730}
+#planner #editor .radioList input{
+ flex:none;width:17px;height:17px;min-height:0;padding:0;margin:0;cursor:pointer;accent-color:var(--blue)
+}
+@media(hover:hover){
+ #planner #editor .radioList label:hover{color:var(--blue)}
+}
+#planner #editor .scaleField{min-width:0}
+:is(#planner #editor,#stepEditor #stepPanel) .valueScale{
+ display:block;min-height:0;height:32px;width:100%;margin:2px 0 0;padding:0;background:transparent
+}
+/* Match the centres of the native end stops. Intermediate marks are
+   whole seconds or strokes, independent of the touch input resolution. */
+:is(#planner,#stepEditor) .scaleTicks{
+ display:flex;justify-content:space-between;margin:-4px 8px 0;height:22px;pointer-events:none;color:var(--sub)
+}
+:is(#planner,#stepEditor) .scaleTicks i{
+ display:flex;flex-direction:column;align-items:center;gap:2px;width:0;font-size:.8rem;font-style:normal;
+ white-space:nowrap;overflow-wrap:normal;font-weight:570;line-height:1.2;font-variant-numeric:tabular-nums
+}
+:is(#planner,#stepEditor) .scaleTicks i:before{content:"";width:1px;height:5px;background:#7798ad}
+#planner .telemetry:not(:empty){
+ display:grid;gap:8px;color:var(--sub);font-size:.875rem;font-weight:550;
+ word-break:keep-all;text-wrap:pretty;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+#planner .editBody:has(.fields:not(:empty),.warn:not(:empty)) .telemetry:not(:empty){
+ margin-top:var(--inset);padding-top:var(--inset);border-top:1px solid var(--line)
+}
+#planner .telemetry :is(.stances,.metric){display:flex;align-items:center;justify-content:space-between;gap:5px}
+#planner .telemetry .stances>span{display:flex;min-width:0}
+#planner .telemetry i{font-style:normal;color:#66839b}
+#planner .metric b{
+ display:grid;grid-template-columns:5ch 2.3em 5ch;align-items:center;white-space:nowrap;
+ text-align:right;font-weight:680;letter-spacing:normal;font-variant-numeric:tabular-nums
+}
+/* Balance the unused leading space in the right-aligned 5ch end value. */
+#planner .metric b i{text-align:center;padding-inline-start:1.1ch}
+#planner .metric b span:last-child{grid-column:3}
+#planner .metric[data-value=speed] b{color:var(--speed-ink)}
+#planner .metric[data-value=stamina] b{color:var(--stamina-ink)}
+#planner .telemetry .bonus{white-space:normal}
+@media (any-pointer:coarse),(max-width:1024px){
+ #planner #editor{--control-h:42px;--input-size:1rem}
+}
+@media(min-width:731px) and (max-height:800px){
+ #planner #editor{--inset:9px}
+ #planner .telemetry:not(:empty){gap:5px}
+}
+/* A short laptop window should fit the five spiral choices and the
+   ordinary free-choreography form, including the landing summary. */
+@media(min-width:1000px) and (max-height:780px){
+ #planner #editor{--inset:7px;--control-h:35px}
+ #planner #editor .radioList{gap:0}
+ #planner #editor .radioList label{min-height:33px}
+}
+@media(min-width:1000px) and (max-height:780px) and (any-pointer:coarse){
+ #planner #editor{--control-h:40px}
+ #planner #editor .radioList label{min-height:39px}
+}
+@container details (max-width:290px){
+ #planner #editor .valueTools{gap:4px}
+ #planner #editor .valueTools input{width:3.3rem}
+}
+#presetDialog{width:min(680px,94vw)}
+#planner #samplePicker{display:flex;flex-direction:column;max-height:94dvh;overflow:hidden}
+#planner #samplePicker h2,#planner #presetTabs{flex:none}
+#planner #presetTabs{gap:7px;margin-bottom:12px}
+#planner #preset{min-height:0;overflow:auto;max-height:61dvh;overscroll-behavior:contain;scrollbar-gutter:stable}
+#planner #preset button{
+ width:100%;display:flex;justify-content:space-between;text-align:left;background:var(--over-fill,transparent);
+ min-height:42px;gap:16px;padding:9px 12px;word-break:keep-all
+}
+#planner #preset small{text-align:right;font-size:.875rem;color:var(--sub);font-weight:500}
+@media(max-width:1090px),(max-height:750px){
+ #planner>section{gap:13px;padding:14px 16px}
+ #planner .planMeta{column-gap:14px}
+ #planner .totals{font-size:.85rem}
+ #planner .totals b{font-size:1.18rem}
+ #builder{gap:13px}
+ #analysis,#planner .palette,#planner .editFrame{padding:12px}
+ #planner .palette{padding-inline-end:5px}
+ #planner .planRow .rowSelect{font-size:.88rem;gap:6px}
+}
+@media(max-width:960px){
+ #planner .planFiles span{display:none}
+ #planner .planTop button{padding-inline:11px}
+ #planner .tags button{padding-inline:8px}
+ #planner .planRow .rowSelect{grid-template-columns:13px 56px 1.18rem minmax(0,1fr) auto}
+}
+@media(max-width:999px),(orientation:portrait) and (max-width:1090px){
+ #planner .planMeta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #planner .totals>div{gap:8px}
+ #planner .totals .resources{display:none}
+}
+/* Use a single sticky action bar in a vertically scrolling editor. */
+@media(max-width:730px),(max-height:540px){
+ #planner>section{height:auto;min-height:100%;padding:0 12px 18px;gap:12px}
+ #planner .planTop{position:sticky;top:0;z-index:1;gap:6px;background:#edf6fa;padding:9px 0}
+ #planner .planTop h2{font-size:1.04rem}
+ #planner .planTop button{padding-inline:11px;font-size:.85rem;min-height:39px}
+ #planner #lineItems{flex:none;height:clamp(188px,32dvh,340px)}
+ #planner .lineup{gap:5px}
+ #planner .lineup button:not(.planHelp){padding-inline:8px}
+ #planner #planHead :is(input,select),#planner #planAudio select,
+ #planner #editor :is(select,input:not([type=checkbox])){font-size:1rem}
+ #planner #analysis{padding:14px 10px;gap:12px}
+ #planner .fields label{max-width:100%}
+ #planner .fields select{min-width:0;max-width:100%}
+ #planner #lineItems{overscroll-behavior:auto}
+ #planner #analysis{scroll-margin-top:62px}
+}
+/* Tablets keep the side panel and use a single tabbed shelf above it. */
+@media(min-width:731px) and (max-width:999px){
+ #builder{grid-template: auto minmax(0,1fr) / minmax(0,1fr) clamp(276px,35vw,328px)}
+ #planner .palette{grid-column:1/-1}
+}
+@media(min-width:1000px) and (max-height:540px){
+ #planner .palette{max-height:max(68dvh,260px);position:sticky;top:68px}
+}
+@media(min-width:731px) and (max-height:540px){
+ #builder{align-items:start}
+ #planner #editor{grid-template-rows:auto auto auto}
+}
+@media(max-width:999px){
+ #planner .palette{display:block;padding:12px 10px;overflow:visible;min-width:0}
+ #planner #library{margin:0;padding:0;overflow:visible}
+ #planner .picker{display:grid;margin-bottom:14px}
+ #planner .paletteGroup:not(.active),#planner .paletteGroup h3{display:none}
+ #planner .paletteGroup+.paletteGroup{margin:0;padding:0;border-top:none}
+ #planner .picker .elementIcon{width:17px;height:17px}
+ #planner #library .tags{
+  display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);scroll-snap-type:x proximity;
+  grid-auto-columns:max-content;overflow-x:auto;gap:5px;scrollbar-width:thin
+ }
+ #planner #library .tags button{touch-action:pan-x;min-height:36px;scroll-snap-align:start;max-width:min(78vw,300px);word-break:keep-all}
+}
+@media(min-width:731px) and (max-width:999px) and (max-height:845px){
+ #planner #library .tags{grid-template-rows:auto}
+ #planner .picker{margin-bottom:8px}
+ #planner .palette{padding-block:6px 10px}
+}
+@media(max-width:730px) and (max-height:680px), (min-width:731px) and (max-width:999px) and (max-height:800px){
+ #planner #editor{--inset:8px;--control-h:40px}
+ #planner .telemetry:not(:empty){gap:5px}
+ #planner:lang(ko) .segments[data-group=variant],#planner:lang(zh) .segments[data-group=variant]{
+  grid-template-columns:repeat(4,minmax(0,1fr))
+ }
+ #planner .segments label{padding-inline:3px}
+}
+@container order (max-width:515px){
+ #planner #lineItems .planRow .rowSelect{
+  --join-depth:9px;grid-template-columns:26px 46px 18px minmax(0,1fr);gap:5px;padding:8px 4px 8px 0
+ }
+ #planner .rowSelect .grip{width:26px;height:34px;padding:4px;color:#6889a2}
+ #planner .rowSelect .rowTime{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:center}
+ #planner #lineItems .rowSelect .duration{grid-area:auto;text-align:start}
+ #planner .rowSelect .elementIcon{width:17px;height:17px}
+ #planner .planRow .points{font-size:.87rem;padding-inline-end:3px}
+ #planner .planRow [data-action]{width:32px;min-height:36px}
+}
+@media(max-width:730px){
+ #planner .planMeta{display:flex;flex-direction:column;align-items:stretch;gap:11px}
+ #planner #simOptions{justify-content:start;order:1}
+ #planner .totals,#planner .totals .bonus{font-size:.82rem}
+ #builder{display:flex;flex-direction:column;gap:15px}
+ #planner .editFrame{display:block;padding:14px}
+ #planner #editor{grid-template-rows:auto auto auto;scroll-margin:70px 0 18px}
+ #planner .editBody{overflow:visible;overscroll-behavior:auto}
+}
+@media(max-width:670px){
+ #planner .planTop{display:grid;grid-template-columns:39px minmax(0,1fr) calc(50% - 4px);gap:9px 8px}
+ #planner .planTop h2{white-space:normal;margin:0 0 0 3px}
+ #planner .planTop .planFiles{grid-column:3;justify-self:end}
+ #planner .planTop .planFiles button{padding-inline:10px}
+ #planner .planTop #loadPreset{grid-column:1/3}
+ #planner .planTop #playPlan{grid-column:3}
+ /* The two actions share a row, even when one translation wraps. */
+ #planner .planTop :is(#loadPreset,#playPlan){min-width:0;align-self:stretch;text-wrap:pretty}
+ #planner :is(#analysis,#editor){scroll-margin-top:116px}
+}
+@media(max-width:565px){
+ #planner .picker button{flex-direction:column;gap:3px;min-height:52px;padding:4px 1px 10px}
+}
+@media(max-width:510px){
+ #planner .planTop #playPlan svg,#planner .planTop #loadPreset svg{display:none}
+ #planner .lineup #saved{flex-basis:100%;order:5}
+ #planner .lineup #saved:empty{display:none}
+ #planner .lineup button.planHelp{margin-right:auto}
+ #planner .tags button{padding-inline:8px;font-size:.84rem}
+}
+@media(max-width:390px){
+ #planner .lineup h3{min-width:0;max-width:calc(100% - 154px);hyphens:auto;overflow-wrap:anywhere}
+ #planner .lineup #empty{width:36px;padding-inline:0}
+ #planner .lineup #empty span{display:none}
+ #planner .lineup #empty svg{display:block;width:19px;height:19px}
+ #planner .planTop .planFiles button{padding-inline:8px;gap:4px}
+ #planner .planTop h2{font-size:.95rem}
+ #planner .planTop :is(#playPlan,#loadPreset){padding-inline:5px}
+}
+@media(max-width:360px){
+ #planner .planTop h2{font-size:.88rem;margin-left:0}
+ #planner .planTop .planFiles button{min-width:46px}
+ #planner .picker button{font-size:.75rem}
+ #planner .rowSelect :is(time,small,.warn){font-size:.78rem}
+}

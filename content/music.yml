@@ -1,0 +1,928 @@
+# 배포용 음원과 출처. cues 단위는 초입니다.
+- id: SP01
+  program: SP
+  title: 전주곡 24번
+  subtitle: 라단조 · Op. 28 No. 24
+  composer: 쇼팽
+  titleEn: Prelude No. 24 in D minor, Op. 28
+  composerEn: Frédéric Chopin
+  credit: Musopen · The Complete Chopin Collection
+  file: audio/SP01.m4a
+  durationSec: 160
+  previewSec: 13.5
+  cues:
+  - 7.46
+  - 14.48
+  - 22.79
+  - 29.62
+  - 41.05
+  - 45.13
+  - 55.95
+  - 67.92
+  - 80.3
+  - 96.69
+  - 103.16
+  - 127.38
+  - 138.03
+  - 154.12
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: 74b704f28977a8981964ee849ca667e1cb17ad667a55d1bcce4a0d51d74f16c4
+  shortEn: Prelude No. 24
+  titleJa: 前奏曲第24番
+  subtitleJa: ニ短調 · Op. 28 No. 24
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -19
+  peakDBTP: -4.4
+- id: SP02
+  program: SP
+  title: 마주르카 37번
+  subtitle: 내림가장조 · Op. 59 No. 2
+  composer: 쇼팽
+  titleEn: Mazurka in A-flat major, Op. 59 No. 2
+  composerEn: Frédéric Chopin
+  credit: Xuan He
+  file: audio/SP02.m4a
+  durationSec: 160
+  previewSec: 6.3
+  cues:
+  - 4.25
+  - 14.93
+  - 25.71
+  - 32.59
+  - 61.59
+  - 77.92
+  - 85.25
+  - 96.83
+  - 105.11
+  - 111.28
+  - 121.47
+  - 133.94
+  - 139.74
+  - 148.19
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: 75c5eb0e3f269590508607d66d69860872701e2bf2500aaecf5faea238f50e91
+  shortEn: Mazurka Op. 59 No. 2
+  titleJa: マズルカ第37番
+  subtitleJa: 変イ長調 · Op. 59 No. 2
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -19.7
+  peakDBTP: -2
+- id: SP03
+  program: SP
+  title: 산왕의 궁전에서
+  subtitle: 페르 귄트 모음곡 1번 중 4곡 · Op. 46
+  composer: 그리그
+  titleEn: Peer Gynt Suite No. 1, Op. 46 — IV. In the Hall of the Mountain King
+  composerEn: Edvard Grieg
+  credit: Czech National Symphony Orchestra
+  file: audio/SP03.m4a
+  durationSec: 160
+  previewSec: 101.8
+  cues:
+  - 9.72
+  - 17.23
+  - 24.16
+  - 32.9
+  - 42.33
+  - 53.42
+  - 65.41
+  - 75.98
+  - 86.53
+  - 94.42
+  - 104.84
+  - 133.16
+  - 141.43
+  - 147.28
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: c28db31c89a0a5643c7614c6515180a5b247a32356a30041867294e17f9afd1c
+  shortEn: In the Hall of the Mountain King
+  titleJa: 山の魔王の宮殿にて
+  subtitleJa: 「ペール・ギュント」第1組曲 第4曲 · Op. 46
+  composerJa: グリーグ
+  surname: Grieg
+  integratedLUFS: -18.5
+  peakDBTP: -1.9
+- id: SP04
+  program: SP
+  title: 왈츠 7번
+  subtitle: 올림다단조 · Op. 64 No. 2
+  composer: 쇼팽
+  titleEn: Waltz in C-sharp minor, Op. 64 No. 2
+  composerEn: Frédéric Chopin
+  credit: Olga Gurevich
+  file: audio/SP04.m4a
+  durationSec: 160
+  previewSec: 0.05
+  cues:
+  - 7.09
+  - 17.45
+  - 27.18
+  - 34.84
+  - 43.73
+  - 51.83
+  - 59.2
+  - 72.31
+  - 81.78
+  - 115.86
+  - 128.28
+  - 138.37
+  - 150.25
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: fda9339df78f548d42ab05fcd751d4b647f4b92931491983e5c82efed8cbda52
+  shortEn: Waltz No. 7
+  titleJa: ワルツ第7番
+  subtitleJa: 嬰ハ短調 · Op. 64 No. 2
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -18.5
+  peakDBTP: -2.6
+- id: SP05
+  program: SP
+  title: 교향곡 40번
+  subtitle: 1악장 몰토 알레그로 · K. 550
+  composer: 모차르트
+  titleEn: Symphony No. 40 in G minor, K. 550 — I. Molto allegro
+  composerEn: Wolfgang Amadeus Mozart
+  credit: Czech National Symphony Orchestra
+  file: audio/SP05.m4a
+  durationSec: 160
+  previewSec: 0.05
+  cues:
+  - 6.42
+  - 18.11
+  - 28.68
+  - 37.19
+  - 42.35
+  - 52.59
+  - 61.28
+  - 72.81
+  - 101.19
+  - 107.56
+  - 116.31
+  - 125.89
+  - 131.88
+  - 146.06
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 0d3b474028e81eb9354f1a0d1b86949184d992872ece98d8c76888845cc9029a
+  shortEn: Symphony No. 40
+  titleJa: 交響曲第40番
+  subtitleJa: ト短調 第1楽章 モルト・アレグロ · K. 550
+  composerJa: モーツァルト
+  surname: Mozart
+  integratedLUFS: -18.5
+  peakDBTP: -2.4
+- id: SP06
+  program: SP
+  title: 골드베르크 변주곡
+  subtitle: 제1변주와 제5변주 · BWV 988
+  composer: 바흐
+  titleEn: Goldberg Variations, BWV 988 — Variations 1 & 5
+  composerEn: Johann Sebastian Bach
+  credit: Shelley Katz
+  file: audio/SP06.m4a
+  durationSec: 160
+  previewSec: 84.61
+  cues:
+  - 11.28
+  - 19.62
+  - 26.93
+  - 34.58
+  - 41.55
+  - 48.38
+  - 59.41
+  - 64.77
+  - 71.66
+  - 85
+  - 115.36
+  - 123.47
+  - 130.32
+  - 142.97
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 0e10bf5ca96fcc4672b0d244ee3c5a7b9f5af7b7ded00d0a43f6aa2303f6759e
+  shortEn: Goldberg Variations
+  titleJa: ゴルトベルク変奏曲
+  subtitleJa: 第1変奏と第5変奏 · BWV 988
+  composerJa: バッハ
+  surname: Bach
+  integratedLUFS: -18.5
+  peakDBTP: -2.6
+- id: SP07
+  program: SP
+  title: 영웅
+  subtitle: 교향곡 3번 3악장 스케르초 · Op. 55
+  composer: 베토벤
+  titleEn: Symphony No. 3 in E-flat major, Op. 55 “Eroica” — III. Scherzo
+  composerEn: Ludwig van Beethoven
+  credit: Czech National Symphony Orchestra
+  file: audio/SP07.m4a
+  durationSec: 160
+  previewSec: 43.55
+  cues:
+  - 7.3
+  - 17.39
+  - 26.65
+  - 36.7
+  - 46.22
+  - 56.35
+  - 68.66
+  - 80.98
+  - 114.2
+  - 123.95
+  - 128.5
+  - 140.91
+  - 148.3
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 38500d311d1190a1fb70012256faaf8ce5566df5fe527b0fcc822a4755418ffd
+  shortEn: Eroica
+  titleJa: 英雄
+  subtitleJa: 交響曲第3番 変ホ長調 第3楽章 スケルツォ · Op. 55
+  composerJa: ベートーヴェン
+  surname: Beethoven
+  integratedLUFS: -18.6
+  peakDBTP: -2
+- id: SP08
+  program: SP
+  title: 이탈리아
+  subtitle: 교향곡 4번 4악장 살타렐로 · Op. 90
+  composer: 멘델스존
+  titleEn: Symphony No. 4 in A major, Op. 90 “Italian” — IV. Saltarello
+  composerEn: Felix Mendelssohn
+  credit: Czech National Symphony Orchestra
+  file: audio/SP08.m4a
+  durationSec: 160
+  previewSec: 38.6
+  cues:
+  - 4.09
+  - 13.73
+  - 24.18
+  - 34.34
+  - 41.6
+  - 50.63
+  - 62.19
+  - 70.25
+  - 79
+  - 92.42
+  - 120.03
+  - 128.97
+  - 139.99
+  - 146.55
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 2acc060e8080f9be230810ac1b8cfdeae266b60dfe3f74404fb7610ccbee4f66
+  shortEn: Italian Symphony
+  titleJa: イタリア
+  subtitleJa: 交響曲第4番 イ長調 第4楽章 サルタレロ · Op. 90
+  composerJa: メンデルスゾーン
+  surname: Mendelssohn
+  integratedLUFS: -18.5
+  peakDBTP: -2.7
+- id: SP09
+  program: SP
+  title: 타란텔라
+  subtitle: 내림가장조 · Op. 43
+  composer: 쇼팽
+  titleEn: Tarantella in A-flat major, Op. 43
+  composerEn: Frédéric Chopin
+  credit: Olga Gurevich
+  file: audio/SP09.m4a
+  durationSec: 160
+  previewSec: 0.05
+  cues:
+  - 5.62
+  - 13.5
+  - 19.11
+  - 25
+  - 41.82
+  - 49.49
+  - 55.02
+  - 63.88
+  - 76.31
+  - 85.03
+  - 94.62
+  - 103.3
+  - 110.42
+  - 119.64
+  - 133
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: 3e6fc9429b8aa97c9f832ed7a406502d5a54c41df8e8873af79e226c6ac6a166
+  shortEn: Tarantella
+  titleJa: タランテラ
+  subtitleJa: 変イ長調 · Op. 43
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -18.5
+  peakDBTP: -3.6
+- id: SP10
+  program: SP
+  title: 에그몬트 서곡
+  subtitle: 바단조 · Op. 84
+  composer: 베토벤
+  titleEn: Egmont Overture in F minor, Op. 84
+  composerEn: Ludwig van Beethoven
+  credit: Czech National Symphony Orchestra
+  file: audio/SP10.m4a
+  durationSec: 160
+  previewSec: 68.61
+  cues:
+  - 6.33
+  - 12.88
+  - 19.86
+  - 32.16
+  - 43.98
+  - 55.33
+  - 70.99
+  - 76.77
+  - 81.92
+  - 90.2
+  - 99.56
+  - 109.34
+  - 138.54
+  - 146.06
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 8e3196a0dafbac62c3e939832530b8420b0bed0270ef8a96e35b0b22ec4d1071
+  shortEn: Egmont Overture
+  titleJa: エグモント序曲
+  subtitleJa: ヘ短調 · Op. 84
+  composerJa: ベートーヴェン
+  surname: Beethoven
+  integratedLUFS: -18.5
+  peakDBTP: -3.6
+- id: SP11
+  program: SP
+  title: 마주르카 16번
+  subtitle: 내림가장조 · Op. 24 No. 3
+  composer: 쇼팽
+  titleEn: Mazurka in A-flat major, Op. 24 No. 3
+  composerEn: Frédéric Chopin
+  credit: Musopen · The Complete Chopin Collection
+  file: audio/SP11.m4a
+  durationSec: 160
+  previewSec: 26.5
+  cues:
+  - 3.02
+  - 10.43
+  - 18.73
+  - 26.71
+  - 40.91
+  - 50.62
+  - 59.83
+  - 69.67
+  - 94.78
+  - 103.23
+  - 113.08
+  - 125.66
+  - 129.13
+  - 138.91
+  - 152
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: eb6a9a7df940c4084a26a87f06c05ef34310255c298d021f8ea5d8a542c50b39
+  shortEn: Mazurka Op. 24 No. 3
+  titleJa: マズルカ第16番
+  subtitleJa: 変イ長調 · Op. 24 No. 3
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -19.9
+  peakDBTP: -2.8
+- id: SP12
+  program: SP
+  title: 죽음의 무도
+  subtitle: 교향시 · Op. 40
+  composer: 생상스
+  titleEn: Danse macabre, Op. 40
+  composerEn: Camille Saint-Saëns
+  credit: Philadelphia Orchestra · Leopold Stokowski · Victor 6505 (1925)
+  file: audio/SP12.m4a
+  durationSec: 160
+  previewSec: 31
+  cues:
+  - 4.83
+  - 7.08
+  - 12.75
+  - 19.05
+  - 20.12
+  - 22.13
+  - 25.12
+  - 33.38
+  - 39.05
+  - 40.78
+  - 45.18
+  - 54.18
+  - 58.82
+  - 67.18
+  - 70.62
+  - 74.12
+  - 80.75
+  - 88
+  - 93.92
+  - 126.32
+  - 137.4
+  - 141.02
+  - 148.47
+  - 154.77
+  - 156.77
+  sourceType: historical
+  sourceUrl: https://commons.wikimedia.org/wiki/File:PhiladelphiaSymphonyOrchestra-DanseMacabre.ogg
+  sourceLabel: Wikimedia Commons · Victor 6505 · 1925
+  licenseNote: Public domain · original US recording, Victor 6505
+  sha256: 57e70035c373834804aa3619e0dc2a74b0b6f2ecc4d3384edb270cb5d8f1b897
+  shortEn: Danse macabre
+  titleJa: 死の舞踏
+  subtitleJa: 交響詩 · Op. 40
+  composerJa: サン＝サーンス
+  surname: Saint-Saëns
+  integratedLUFS: -19.27
+  peakDBTP: -2.04
+- id: FS01
+  program: FS
+  title: 현악 4중주 6번
+  subtitle: 3악장 스케르초 · 내림나장조 · Op. 18 No. 6
+  composer: 베토벤
+  titleEn: 'String Quartet No. 6 in B-flat major, Op. 18 No. 6 — III. Scherzo: Allegro'
+  composerEn: Ludwig van Beethoven
+  credit: Musopen String Quartet
+  file: audio/FS01.m4a
+  durationSec: 240
+  previewSec: 9.8
+  cues:
+  - 4.53
+  - 25.25
+  - 34.77
+  - 41
+  - 52.47
+  - 58.66
+  - 86.09
+  - 99.41
+  - 123.69
+  - 138.7
+  - 151.02
+  - 168.32
+  - 178.74
+  - 185.9
+  - 194.93
+  - 204.7
+  - 214.34
+  - 236.55
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 5b6041ae6777529aabb03c10ec5a9c2d621579315788abe0b319503e76c73f4b
+  shortEn: Quartet No. 6 · Scherzo
+  titleJa: 弦楽四重奏曲第6番
+  subtitleJa: 変ロ長調 第3楽章 スケルツォ · Op. 18 No. 6
+  composerJa: ベートーヴェン
+  surname: Beethoven
+  integratedLUFS: -19.7
+  peakDBTP: -1.8
+- id: FS02
+  program: FS
+  title: 몰다우
+  subtitle: 나의 조국 중 2곡 〈블타바〉 · JB 1:112
+  composer: 스메타나
+  titleEn: Má vlast — II. Vltava (The Moldau)
+  composerEn: Bedřich Smetana
+  credit: Czech National Symphony Orchestra
+  file: audio/FS02.m4a
+  durationSec: 240
+  previewSec: 62.39
+  cues:
+  - 7.97
+  - 18.56
+  - 28.99
+  - 47.08
+  - 66.25
+  - 78.93
+  - 88.49
+  - 98.24
+  - 119.82
+  - 147.45
+  - 163.4
+  - 173.53
+  - 208.48
+  - 225.37
+  - 234.77
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: ba4e0c0be384db4237e7078d447e01c9c3dfe62f6f6820c4bc22bb20e9d4f220
+  shortEn: The Moldau
+  titleJa: モルダウ
+  subtitleJa: 「わが祖国」第2曲「ヴルタヴァ」 · JB 1:112
+  composerJa: スメタナ
+  surname: Smetana
+  integratedLUFS: -18.5
+  peakDBTP: -2.2
+- id: FS03
+  program: FS
+  title: 아니트라의 춤
+  subtitle: 페르 귄트 모음곡 1번 중 3곡 · Op. 46
+  composer: 그리그
+  titleEn: Peer Gynt Suite No. 1, Op. 46 — III. Anitra’s Dance
+  composerEn: Edvard Grieg
+  credit: Czech National Symphony Orchestra
+  file: audio/FS03.m4a
+  durationSec: 240
+  previewSec: 12
+  cues:
+  - 7.17
+  - 16.49
+  - 24.73
+  - 35.57
+  - 46.48
+  - 57.39
+  - 68.5
+  - 80
+  - 91.86
+  - 97.17
+  - 134.61
+  - 144.92
+  - 165.03
+  - 173.28
+  - 194.95
+  - 206.34
+  - 217.21
+  - 222.39
+  - 234.3
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: befd12b566c33863f8618222b1a09a1b3735530d2379a1fe2d7396ee13ca37db
+  shortEn: Anitra’s Dance
+  titleJa: アニトラの踊り
+  subtitleJa: 「ペール・ギュント」第1組曲 第3曲 · Op. 46
+  composerJa: グリーグ
+  surname: Grieg
+  integratedLUFS: -18.7
+  peakDBTP: -1.2
+- id: FS04
+  program: FS
+  title: 교향곡 3번
+  subtitle: 3악장 포코 알레그레토 · Op. 90
+  composer: 브람스
+  titleEn: Symphony No. 3 in F major, Op. 90 — III. Poco allegretto
+  composerEn: Johannes Brahms
+  credit: Czech National Symphony Orchestra
+  file: audio/FS04.m4a
+  durationSec: 240
+  previewSec: 0.1
+  cues:
+  - 6.67
+  - 17.1
+  - 27.15
+  - 36.02
+  - 43.81
+  - 65.25
+  - 78.61
+  - 96.56
+  - 134.43
+  - 176.78
+  - 190.05
+  - 200.38
+  - 208.75
+  - 219.35
+  - 233.84
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 87c8fb81a5ca258340c002dd64a11710578500eb22c0c4116ff783b88871a4c3
+  shortEn: Symphony No. 3
+  titleJa: 交響曲第3番
+  subtitleJa: ヘ長調 第3楽章 ポコ・アレグレット · Op. 90
+  composerJa: ブラームス
+  surname: Brahms
+  integratedLUFS: -18.5
+  peakDBTP: -2.1
+- id: FS05
+  program: FS
+  title: 피가로의 결혼 서곡
+  subtitle: 프레스토 · K. 492
+  composer: 모차르트
+  titleEn: Le nozze di Figaro, K. 492 — Overture
+  composerEn: Wolfgang Amadeus Mozart
+  credit: Czech National Symphony Orchestra
+  file: audio/FS05.m4a
+  durationSec: 240
+  previewSec: 0.09
+  cues:
+  - 4
+  - 22.12
+  - 31.51
+  - 37.63
+  - 54.13
+  - 62.55
+  - 71.78
+  - 83.96
+  - 94.42
+  - 102.35
+  - 116.81
+  - 122.67
+  - 132.7
+  - 153.53
+  - 161.14
+  - 173.56
+  - 185.84
+  - 192.35
+  - 224.85
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: c021fd5a9a7b609594cdb8e9b1698000bff506a44c5f36c2bbf94b1e7c27f404
+  shortEn: Figaro Overture
+  titleJa: フィガロの結婚 序曲
+  subtitleJa: プレスト · K. 492
+  composerJa: モーツァルト
+  surname: Mozart
+  integratedLUFS: -18.5
+  peakDBTP: -2.5
+- id: FS06
+  program: FS
+  title: 아침의 기분
+  subtitle: 페르 귄트 모음곡 1번 중 1곡 · Op. 46
+  composer: 그리그
+  titleEn: Peer Gynt Suite No. 1, Op. 46 — I. Morning Mood
+  composerEn: Edvard Grieg
+  credit: Czech National Symphony Orchestra
+  file: audio/FS06.m4a
+  durationSec: 240
+  previewSec: 0.05
+  cues:
+  - 8
+  - 18.97
+  - 27.12
+  - 38.85
+  - 49.79
+  - 80.03
+  - 96.51
+  - 106.59
+  - 131.71
+  - 145.93
+  - 155.27
+  - 168.06
+  - 175.82
+  - 185.75
+  - 223.47
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: ce80219a22ae4ed2e1a78b54aff4cdc02d7460ef0b260d6eb6e2a6c7c62b4eda
+  shortEn: Morning Mood
+  titleJa: 朝
+  subtitleJa: 「ペール・ギュント」第1組曲 第1曲 · Op. 46
+  composerJa: グリーグ
+  surname: Grieg
+  integratedLUFS: -18.5
+  peakDBTP: -2
+- id: FS07
+  program: FS
+  title: 아메리카
+  subtitle: 현악 4중주 12번 3악장 · Op. 96
+  composer: 드보르자크
+  titleEn: String Quartet No. 12 in F major, Op. 96 “American” — III. Molto vivace
+  composerEn: Antonín Dvořák
+  credit: Musopen String Quartet
+  file: audio/FS07.m4a
+  durationSec: 240
+  previewSec: 0.05
+  cues:
+  - 8.3
+  - 17.19
+  - 35.74
+  - 44.5
+  - 54.97
+  - 65.31
+  - 75.38
+  - 85.21
+  - 94.09
+  - 104.8
+  - 152.42
+  - 160.88
+  - 172.06
+  - 204.39
+  - 232.67
+  - 235.06
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 083abea388ccfb6c0c3ee041ac52979a64b93235f6ebd44744f8dad666e403c3
+  shortEn: American Quartet
+  titleJa: アメリカ
+  subtitleJa: 弦楽四重奏曲第12番 ヘ長調 第3楽章 · Op. 96
+  composerJa: ドヴォルザーク
+  surname: Dvořák
+  integratedLUFS: -18.5
+  peakDBTP: -2.5
+- id: FS08
+  program: FS
+  title: 녹턴 2번
+  subtitle: 내림마장조 · Op. 9 No. 2
+  composer: 쇼팽
+  titleEn: Nocturne in E-flat major, Op. 9 No. 2
+  composerEn: Frédéric Chopin
+  credit: Aya Higuchi
+  file: audio/FS08.m4a
+  durationSec: 240
+  previewSec: 0.07
+  cues:
+  - 8.06
+  - 17.12
+  - 24.61
+  - 36.97
+  - 45.37
+  - 51.95
+  - 65.04
+  - 76.47
+  - 86.19
+  - 96.74
+  - 108.43
+  - 135.16
+  - 159.34
+  - 166.45
+  - 199.34
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: 3dae3693d7c88f5d0943b96fb922ab09cf80f32bace1ca935d79fe41e3b74a7c
+  shortEn: Nocturne No. 2
+  titleJa: 夜想曲第2番
+  subtitleJa: 変ホ長調 · Op. 9 No. 2
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -18.5
+  peakDBTP: -2.2
+- id: FS09
+  program: FS
+  title: 야상곡
+  subtitle: 현악 4중주 2번 3악장 · 라장조
+  composer: 보로딘
+  titleEn: String Quartet No. 2 in D major — III. Notturno
+  composerEn: Alexander Borodin
+  credit: Czech National Symphony Orchestra
+  file: audio/FS09.m4a
+  durationSec: 240
+  previewSec: 0.08
+  cues:
+  - 7.1
+  - 17.28
+  - 38.58
+  - 49.1
+  - 57.21
+  - 69.69
+  - 76.97
+  - 114.23
+  - 125.11
+  - 148.45
+  - 165.81
+  - 173.55
+  - 200.85
+  - 221.22
+  - 233.65
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 440dd7df190b78f8b2547b86361ad597e8b2d3203dd22c7c253c6a80271e516b
+  shortEn: Notturno
+  titleJa: ノクターン
+  subtitleJa: 弦楽四重奏曲第2番 ニ長調 第3楽章
+  composerJa: ボロディン
+  surname: Borodin
+  integratedLUFS: -18.5
+  peakDBTP: -2.4
+- id: FS10
+  program: FS
+  title: 비창
+  subtitle: 교향곡 6번 3악장 · Op. 74
+  composer: 차이콥스키
+  titleEn: Symphony No. 6 in B minor, Op. 74 “Pathétique” — III. Allegro molto vivace
+  composerEn: Pyotr Ilyich Tchaikovsky
+  credit: Czech National Symphony Orchestra
+  file: audio/FS10.m4a
+  durationSec: 240
+  previewSec: 175.8
+  cues:
+  - 5.82
+  - 11.45
+  - 32.49
+  - 39
+  - 52.58
+  - 63.63
+  - 71.94
+  - 82.05
+  - 91.54
+  - 102
+  - 116.17
+  - 138.89
+  - 148.9
+  - 165.74
+  - 179.24
+  - 211.36
+  - 219.29
+  - 225.25
+  sourceType: musopen-pd
+  sourceUrl: https://archive.org/details/musopen-lossless-dvd
+  licenseNote: Musopen public domain release · PDM 1.0
+  sha256: 61fcd5e6cbb82a822a29ae23da46e7acc51ff6dfdec5064bc6fbe4f757627f06
+  shortEn: Pathétique
+  titleJa: 悲愴
+  subtitleJa: 交響曲第6番 ロ短調 第3楽章 · Op. 74
+  composerJa: チャイコフスキー
+  surname: Tchaikovsky
+  integratedLUFS: -18.5
+  peakDBTP: -2
+- id: FS12
+  program: FS
+  title: 녹턴 20번
+  subtitle: 올림다단조 · 유작 · B. 49
+  composer: 쇼팽
+  titleEn: Nocturne in C-sharp minor, B. 49 (Op. posth.)
+  composerEn: Frédéric Chopin
+  credit: Diana Hughes
+  file: audio/FS12.m4a
+  durationSec: 240
+  previewSec: 22.6
+  cues:
+  - 2.8
+  - 11.6
+  - 23.0
+  - 34.58
+  - 41.5
+  - 58.28
+  - 66.13
+  - 72.55
+  - 84.92
+  - 109.37
+  - 122.35
+  - 132.43
+  - 141.28
+  - 146.28
+  - 158.28
+  - 189.38
+  - 196.4
+  - 212.73
+  - 223.53
+  - 230.4
+  sourceType: cc0
+  sourceUrl: https://archive.org/details/musopen-chopin
+  licenseNote: CC0 1.0
+  sha256: e7a8c820a10d52ffdd007fdc49eda70b130be63e181752be853fe42eb0aa6b97
+  shortEn: Nocturne No. 20
+  titleJa: 夜想曲第20番
+  subtitleJa: 嬰ハ短調（遺作） · B. 49
+  composerJa: ショパン
+  surname: Chopin
+  integratedLUFS: -18.25
+  peakDBTP: -1.82
+- id: FS11
+  useTrackLength: true
+  program: FS
+  file: audio/FS11.m4a
+  durationSec: 90.9
+  title: Me
+  subtitle: 스페셜 프리 스케이팅
+  composer: theeluwin
+  titleEn: Me
+  composerEn: theeluwin
+  credit: theeluwin
+  shortEn: Me
+  titleJa: Me
+  composerJa: theeluwin
+  surname: theeluwin
+  sourceType: artist
+  previewSec: 0.8
+  sha256: ae6fe9246cb5e9956a238d69f9dab65e5f7602bdd196a53582967ade875676dd
+  cues:
+  - 3.63
+  - 7.23
+  - 13.53
+  - 18.63
+  - 27.93
+  - 44.73
+  - 47.43
+  - 54.63
+  - 58.83
+  - 79.23
+  licenseNote: Composer-supplied original · theeluwin
+  sourceUrl: https://www.youtube.com/watch?v=S5P3Bl2jXy4
+  integratedLUFS: -17.7
+  peakDBTP: -8.9

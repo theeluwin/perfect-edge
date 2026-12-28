@@ -1,0 +1,54 @@
+/* Toolbar flyouts sit above the rink and the practice panel. Keep their
+   header buttons accessible when using a narrow or landscape window. */
+body :is(#cameraPanel,#soundView.flyout){
+ position:fixed;inset:var(--panelTop,70px) auto auto 0;z-index:9;
+ width:min(360px,100vw - 16px);max-width:none;max-height:calc(100dvh - var(--panelTop,70px) - 8px);
+ margin:0;padding:14px 17px;overflow:auto;overscroll-behavior:contain;
+ border-radius:var(--radius);background:#fbfdff;backdrop-filter:none;-webkit-backdrop-filter:none;
+ border:1px solid #b0cfdf;box-shadow:0 13px 36px #17395b36,0 3px 9px #17395b1c
+}
+body header :is(#soundControls,#camera):not(#exportFilm)[aria-expanded=true]{background-color:var(--action);color:#fff}
+#soundView{width:min(466px,94vw)}
+#soundView.flyout{width:min(407px,100vw - 16px)}
+#soundView.flyout>section{padding:0}
+#soundView .volumeMix{
+ display:grid;grid-template-columns:auto minmax(0,1fr) 2ch;
+ align-items:center;gap:12px 16px;margin:18px 0 0
+}
+#soundView .volumeMix label,#soundView .followSwitch{font-size:.94rem;font-weight:680}
+#soundView .volumeMix input{margin:0;width:100%;height:32px}
+#soundView .volumeMix output{text-align:right;color:var(--a);font-weight:740;font-variant-numeric:tabular-nums}
+#soundView .followSwitch{margin:18px 0 0;padding-top:15px;border-top:1px solid var(--line)}
+:is(#cameraPanel,#soundView.flyout) h2{
+ display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0;
+ font-size:1rem;font-weight:800;letter-spacing:-.025em
+}
+:is(#cameraPanel,#soundView.flyout) h2 svg{display:block;width:21px;height:21px;color:var(--a)}
+#cameraPanel button:where(:not(#camClose)){
+ background:var(--over-fill,#e2f0f8);min-height:34px;color:var(--over-ink,#224968);padding:6px 10px;font-size:.91rem;border:0;box-shadow:none;border-radius:11px
+}
+#cameraPanel #camClose,#soundView.flyout button.close{width:34px;height:34px;margin-left:auto;border-radius:50%;padding:0}
+#cameraPanel .tags{display:flex;gap:6px}
+#cameraPanel .tags button{flex:1}
+:is(#cameraPanel,#soundView) .followSwitch{justify-content:space-between;cursor:pointer}
+:is(#cameraPanel,#soundView) .followSwitch input{flex:none;appearance:none;width:39px;height:23px;padding:3px;display:flex;border-radius:20px;background:#abc1d0;border:none}
+:is(#cameraPanel,#soundView) .followSwitch input:checked{background:#1479ad}
+:is(#cameraPanel,#soundView) .followSwitch input:before{content:'';display:block;width:17px;height:17px;border-radius:50%;background:white}
+:is(#cameraPanel,#soundView) .followSwitch input:checked:before{transform:translateX(16px)}
+#cameraPanel input[type=range]{margin:0}
+#cameraPanel label:not(.followSwitch){display:grid;grid-template-columns:5.8em minmax(64px,1fr) 3.6em}
+#cameraPanel output{font-variant-numeric:tabular-nums;white-space:nowrap}
+#cameraPanel #camReset{width:100%;margin:2px 0}
+#cameraPanel p{font-size:.84rem;line-height:1.55;word-break:keep-all;margin:9px 0 1px}
+
+/* Keep the rate label optically centred without the native select's
+   arrow gutter. Scale only the multiplication sign to cap height. */
+body header #rates,body.playback header #rates{
+ background-image:none;text-align:center;text-align-last:center;
+ font:720 1.04rem/1.25 RateMark,var(--type);font-variant-numeric:tabular-nums;
+ padding:0 .45em;width:3.74em;letter-spacing:.012em
+}
+#filmSettings #filmCamera{min-width:10.25em;max-width:100%;padding-right:32px}
+@media(max-width:760px){
+ body header #rates,body.playback header #rates{font-size:.94rem;width:3.58em;padding:0 .36em}
+}

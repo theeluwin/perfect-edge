@@ -1,0 +1,136 @@
+# 생상스 · 죽음의 무도
+
+# 종소리와 두 번의 토 스텝. 시선을 내린 채 발끝을 내밀고, 로커에서 몸을 돌린다.
+- {k: gap, n: 2.6, phrase: reflect, gesture: hush, lead: L, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 2.2, phrase: turnHead, gesture: frame, lead: R, gaze: away, accent: late}
+- {k: crossRoll, n: 0}
+- {k: gap, n: 1.9, phrase: tendu, gesture: reach, lead: R, gaze: lead, accent: held}
+- {k: chasse, n: 0}
+- {k: gap, n: 1.9, phrase: passe, gesture: crown, lead: R, gaze: high, accent: pulse}
+- {k: connect, n: 3.3, path: arc}
+- {k: rocker, n: 0}
+- {k: gap, n: 2.8, phrase: side, gesture: trail, lead: L, gaze: away, accent: gentle, join: soft}
+- {k: gap, n: 3.1, phrase: wing, gesture: wings, lead: R, gaze: low, accent: late}
+- {k: toeStep, n: 0}
+- {k: gap, n: 0.7, phrase: tendu, gesture: hush, lead: R, gaze: low, accent: early}
+- {k: toeStep, n: 0}
+- {k: gap, n: 1.6, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: pulse}
+- {k: counter, n: 0}
+- {k: connect, n: 1.6, path: quick}
+- {k: Lz, n: 3}
+- {k: T, n: 3, link: true}
+- {k: gap, n: 2.6, phrase: attitude, gesture: fan, lead: R, gaze: lead, accent: held}
+- {k: gap, n: 1.4, phrase: cross, gesture: hush, lead: L, gaze: away, accent: early, join: snap}
+- {k: connect, n: 1.9, path: quick}
+- {k: three, n: 0}
+- {k: gap, n: 1.6, phrase: dive, gesture: trail, lead: L, gaze: low, accent: early}
+- {k: connect, n: 2.7, path: turns}
+- {k: Lo, n: 3}
+- {k: gap, n: 0.7, phrase: salute, gesture: reach, lead: L, gaze: lead, accent: early}
+- {k: mohawk, n: 0}
+
+# 세 번의 긴 지지 구간 사이에 발을 바꾸고 시선을 엇갈린다.
+- {k: gap, n: 1.7, phrase: port, gesture: ripple, lead: R, gaze: sweep, accent: held}
+- {k: connect, n: 2.3, path: arc}
+- {k: spiral, n: 5}
+- {k: gap, n: 2, phrase: arabesque, gesture: wings, lead: L, gaze: level, accent: gentle}
+- {k: connect, n: 1.8}
+- {k: chasse, n: 0}
+- {k: gap, n: 2.3, phrase: moon, gesture: crescent, lead: R, gaze: high, accent: late}
+- {k: connect, n: 2, path: quick}
+- {k: catch, n: 4}
+- {k: gap, n: 0.9, phrase: developpe, gesture: circle, lead: L, gaze: sweep, accent: early}
+- {k: Y, n: 3}
+- {k: rocker, n: 0}
+- {k: gap, n: 1.4, phrase: burst, gesture: diagonal, lead: R, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 1.7, phrase: turnHead, gesture: frame, lead: L, gaze: away, accent: late}
+- {k: chasse, n: 0}
+- {k: connect, n: 3.1, path: arc}
+- {k: eagle, n: 2}
+- {k: gap, n: 1.5, phrase: cross, gesture: frame, lead: L, gaze: away, accent: late}
+- {k: connect, n: 1.6, path: quick}
+- {k: A, n: 2}
+
+# 레이백에서 축을 풀었다가, 낮게 돌아 들어가는 플라잉 싯.
+- {k: gap, n: 2.5, phrase: bow, gesture: unfurl, lead: R, gaze: high, accent: late, join: soft}
+- {k: gap, n: 1.4, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 2.1, path: quick}
+- k: lay
+  n: 5
+  spin:
+    stages:
+      - {pose: lean, turns: 6, tight: true}
+      - {pose: layback, turns: 7, tight: true}
+      - {pose: hair, turns: 2}
+      - {pose: biellmann, turns: 2}
+- {k: connect, n: 0.5}
+- k: flySit
+  n: 6
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 5}
+      - {pose: broken, turns: 8, tight: true}
+      - {pose: low, turns: 8, tight: true}
+- {k: gap, n: 1.5, phrase: dive, gesture: hush, lead: L, gaze: low, accent: early}
+- {k: connect, n: 2.4, path: quick}
+
+# 한 발 연속 턴은 좌우 교대, 짝을 이루는 트위즐은 서로 반대 방향이다.
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 58}
+    - {k: chasse, glide: 20}
+    - {k: rocker, glide: 36}
+    - {k: bracket, glide: 48}
+    - {k: counter, glide: 22}
+    - {k: mohawk, glide: 19}
+    - {k: three, glide: 51}
+    - {k: twizzle, revs: 2, glide: 1}
+    - {k: mohawk, glide: 21}
+    - {k: reverseCurve, glide: 63}
+    - {k: toeStep, glide: 61}
+    - {k: toeStep, glide: 17}
+    - {k: crossRoll, glide: 20}
+    - {k: rocker, glide: 21}
+    - {k: counter, glide: 21}
+    - {k: bracket, glide: 35}
+    - {k: chasse, glide: 26}
+    - {k: choctaw, glide: 31}
+    - {k: twizzle, revs: 2, reverse: true, glide: 23}
+    - {k: curve, glide: 19}
+    - {k: three, glide: 29}
+    - {k: mohawk, glide: 18}
+    - {k: twizzle, revs: 3, glide: 30}
+
+# 끝에서 첫 두 악센트를 되받고 시작 자세로 돌아간다.
+- {k: gap, n: 1.5, phrase: fall, gesture: trail, lead: L, gaze: low, accent: held}
+- {k: gap, n: 1.2, phrase: ankle, gesture: hush, lead: L, gaze: low, accent: gentle, join: soft}
+- {k: connect, n: 3.1, path: turns}
+- {k: mohawk, n: 0}
+- {k: gap, n: 1.2, phrase: side, gesture: crescent, lead: L, gaze: away, accent: early}
+- {k: bracket, n: 0}
+- {k: gap, n: 2.2, phrase: sky, gesture: star, lead: R, gaze: high, accent: late, join: snap}
+- {k: connect, n: 1.1, path: quick}
+- {k: twizzle, n: 0}
+- {k: gap, n: 1.1, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 1.4}
+- k: layoverCombo
+  n: 7
+  spin:
+    stages:
+      - {pose: camel, turns: 2}
+      - {pose: layover, turns: 5, tight: true}
+      - {pose: low, turns: 3}
+      - {pose: sitbehind, turns: 5, tight: true}
+      - {pose: up, turns: 5, change: true, tight: true}
+      - {pose: scratch, turns: 4}
+- {k: connect, n: 0.2}
+- {k: crossRoll, n: 0}
+- {k: connect, n: 2.8, path: quick}
+- {k: gap, n: 1.7, phrase: turnHead, gesture: frame, lead: R, gaze: away, accent: late, join: snap}
+- {k: gap, n: 1.4, phrase: ankle, gesture: hush, lead: L, gaze: low, accent: early}
+- {k: toeStep, n: 0}
+- {k: gap, n: 1.6, phrase: tendu, gesture: reach, lead: R, gaze: lead, accent: early}
+- {k: toeStep, n: 0}
+- {k: gap, n: 2.8, phrase: reflect, ending: beat, freeze: 0.6, gesture: hush, lead: L, gaze: low, accent: early}

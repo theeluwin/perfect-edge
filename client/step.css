@@ -1,0 +1,118 @@
+/* Nested StSq and ChSq editor. The main program stays inert until Apply. */
+#stepEditor {
+  width: min(800px, 95vw); max-width: 95vw; max-height: 94dvh; overflow: hidden;
+  padding: 0; color: #17354b; font-variant-numeric: tabular-nums; overscroll-behavior: contain
+}
+#stepEditor::backdrop { background: #0c36513d; backdrop-filter: blur(6px) }
+#stepEditor > section {
+  display:flex; flex-direction:column; padding:clamp(14px,3vw,26px); overflow:hidden; max-height:94dvh
+}
+#stepEditor h2 { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; margin:0 }
+#stepEditor h2, #stepEditor .stepBottom { flex:none }
+#stepDuration { color: #3e6178; font-size: 15px; font-weight: 600; white-space: nowrap }
+#stepEditor button { padding: 8px 13px; min-height: 36px; font-size: 14px; white-space: normal; line-height: 1.3 }
+#stepEditor button:disabled { opacity: .4; cursor: default }
+#stepEditor .stepGrid {
+  display: grid; grid-template-columns: minmax(230px, 1fr) minmax(320px, 1fr);
+  gap: clamp(15px, 2vw, 24px); margin-block: 17px; min-height:0; overflow:auto; overscroll-behavior:contain
+}
+#stepEditor .stepOrder { min-width: 0; display: flex; flex-direction: column; gap: 9px }
+#stepEditor [data-step-op=add] { color: #006598; flex: 1 }
+/* A hidden scroller reserves the same gutter as the list on platforms
+   with classic scrollbars. Neither reserves space for overlay scrollbars. */
+#stepList, #stepEditor .stepActions {
+  padding: 2px; scrollbar-gutter: stable; scrollbar-width: thin
+}
+#stepEditor .stepActions { overflow: hidden; flex: none }
+html.tabNav #stepEditor :is(#stepList,.stepActions) button:focus-visible { outline-offset: -2px }
+#stepList {
+  display: flex; flex-direction: column; gap: 5px; overflow: auto; max-height: min(41dvh, 370px);
+  overscroll-behavior: contain
+}
+#stepList button {
+  flex: none; width: 100%; display: grid; grid-template-columns: 25px minmax(0, 1fr) auto;
+  gap: 4px 8px; align-items: center; text-align: left; padding: 9px; border-radius: 14px;
+  border: 0; background: var(--over-fill,#ffffffa8); box-shadow: none; color: #20465f
+}
+#stepList button[aria-pressed=true] {
+  --highlight:#bee3f6; background: var(--over-fill,#d9edf8); border-color: transparent;
+  color: #005a87; box-shadow: none
+}
+#stepList span {
+  grid-row: span 2; display: grid; place-items: center; width: 25px; height: 25px;
+  background: #4f8bbd17; border-radius: 50%; font-size: 13px
+}
+#stepList b { min-width: 0; overflow-wrap: anywhere }
+#stepList small { grid-column: 2/-1; font-size: 13px; color: #34607a; font-weight: 550 }
+#stepList .partScore { float: right; margin-inline-start: 6px; font-weight: 740; color: #006584 }
+#stepList time { font-size: 13px; color: #3b6177 }
+#stepPanel { min-width:0; --control-h:38px }
+#stepPanel > label:has(select), #stepPanel :is(.valueTools,.scaleField) { max-width:17rem }
+#stepPanel > label:has([data-step-field=revs],[data-step-field=side]) { max-width:11rem }
+#stepList button { cursor:grab }
+#stepEditor .stepActions, #stepEditor .stepBottom {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px
+}
+#stepEditor .stepActions button { padding-inline: 14px }
+#stepEditor .stepActions svg { width: 16px; height: 16px }
+#stepPanel > label:first-child {margin-top:0}
+#stepEditor [data-step-op=delete] { --highlight:#fbe1e5; color: #9a3649 }
+#stepPanel label { display: block; font-size: 14px; color: #284e68; font-weight: 650; margin: 10px 0 4px }
+#stepPanel :is(select,[data-spin=turns]) {
+  display: block; width: 100%; min-width: 0; margin-top: 4px; font-size: 15px; min-height: 38px
+}
+#stepPanel .stepEdges {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin-block: 7px;
+  color: #265978; font-size: 14px; line-height: 1.45
+}
+#stepPanel .stepEdges span { font-size: 13px }
+#stepPanel .stepEdges .warn { color:#963829; font-weight:650 }
+#stepEditor :is(button,select) { word-break:keep-all; overflow-wrap:anywhere }
+#stepPanel p { font-size: 14px; color: #395d73; line-height: 1.45; margin: 12px 0 0; overflow-wrap: anywhere }
+@media(any-pointer:coarse),(max-width:1024px){
+  #stepPanel{--control-h:42px}
+}
+#stepEditor .stepBottom { border-top: 1px solid #6598ba45; padding-top: 14px; justify-content: end }
+#stepEditor [data-step-op=apply] { padding-inline: 20px }
+@media(max-width: 705px) {
+  #stepEditor .stepGrid { grid-template-columns: minmax(0,1fr); gap: 10px; margin-block: 10px }
+  #stepEditor .stepOrder { gap: 5px }
+  #stepList { max-height: clamp(95px,18dvh,165px); gap: 4px }
+  #stepList button { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 3px 6px; padding: 6px 8px }
+  #stepList span { width: 22px; height: 22px }
+  #stepEditor button { padding-inline: 9px; min-height: 34px }
+  #stepEditor .stepActions, #stepEditor .stepBottom { gap: 5px }
+  #stepPanel :is(select,[data-spin=turns]), #stepGlide { font-size: 16px }
+  #stepEditor label { margin-top: 6px }
+  #stepPanel p { margin-top: 8px }
+  #stepEditor .stepBottom { padding-top: 9px }
+}
+@media(max-width: 420px) {
+  #stepEditor h2 { font-size: 18px; gap: 6px }
+  #stepEditor .stepBottom button { padding-inline: 9px }
+  #stepEditor .stepActions button { padding-inline: 5px }
+}
+
+/* Position-based spin editing shares the sequence dialog and row list. */
+#planner #editor .spinSummary{font-size:.875rem;color:#34627b;line-height:1.45;overflow-wrap:anywhere}
+#planner #editor .spinSummary b{display:block;color:#593790;margin-bottom:3px}
+#stepEditor .spinFields{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:end}
+#stepEditor #stepPanel .spinFields label{margin:0;min-width:0;overflow-wrap:anywhere}
+#stepEditor .spinOptions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-block:12px}
+#stepEditor #stepPanel .spinOptions label{display:flex;align-items:center;gap:7px;min-height:30px;margin:0;cursor:pointer}
+#stepEditor .spinOptions input{width:18px;height:18px;flex:none;margin:0;accent-color:#0b648a}
+#stepEditor #stepPanel .spinOptions label:has(:disabled){color:#647c8b;cursor:default}
+#stepEditor .spinDuration{color:#325677;font-size:14px;line-height:1.45}
+#stepEditor.spinEditor #stepPanel p{margin-top:7px;font-size:13px}
+#stepEditor.spinEditor .stepEdges{margin:12px 0 0}
+#stepEditor .spinWarning:not(:empty){
+ flex:none;font-size:14px;line-height:1.4;color:#92392d;background:#fbeceb;font-weight:650;
+ border-radius:10px;padding:8px 12px;margin-bottom:10px;text-wrap:pretty;overflow-wrap:anywhere
+}
+#stepEditor.spinEditor h2{grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;overflow-wrap:anywhere}
+#stepEditor.spinEditor #stepDuration{white-space:normal;line-height:1.25}
+#stepEditor.spinEditor #stepList button>span{touch-action:none}
+@media(max-width:705px){
+ #stepEditor .spinOptions{margin-block:9px}
+ #stepEditor.spinEditor #stepDuration{font-size:13px}
+}

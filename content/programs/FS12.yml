@@ -1,0 +1,131 @@
+# 녹턴 20번 · 쇼팽
+# 서주의 두 악구를 좌우로 마주 보게 그린다. 샬럿에서 낮춘 시선을 선율이 되돌아올 때 열고, 코다에서 다시 안는다.
+- {k: gap, n: 2.8, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle}
+- {k: toeStep, n: 0}
+- {k: gap, n: 2.3, phrase: port, gesture: ripple, lead: L, gaze: sweep, accent: late, join: soft}
+- {k: gap, n: 2.6, phrase: side, gesture: crescent, lead: L, gaze: high, accent: held}
+- {k: connect, n: 3.5, path: arc}
+- {k: rocker, n: 0}
+- {k: gap, n: 2, phrase: reflect, gesture: embrace, lead: L, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 2.5, phrase: port, gesture: ripple, lead: R, gaze: sweep, accent: late, join: soft}
+- {k: gap, n: 2.2, phrase: side, gesture: crescent, lead: R, gaze: high, accent: held}
+- {k: connect, n: 3.6, path: arc}
+- {k: Lz, n: 3}
+- {k: T, n: 3, link: true}
+- {k: gap, n: 2.9, phrase: wing, gesture: trail, lead: L, gaze: away, accent: gentle, join: soft}
+- {k: gap, n: 2.6, phrase: current, gesture: ripple, lead: R, gaze: sweep, accent: held}
+- {k: connect, n: 3.4, path: arc}
+- {k: Lo, n: 3}
+- {k: gap, n: 2.3, phrase: burst, gesture: diagonal, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 3.4, path: quick}
+- k: flyingAttitudeCombo
+  n: 8
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 5}
+      - {pose: camel, turns: 8, tight: true}
+      - {pose: sidecamel, turns: 5}
+      - {pose: attitude, turns: 4}
+- {k: gap, n: 2.5, phrase: turnHead, gesture: fan, lead: R, gaze: away, accent: early, join: soft}
+- {k: gap, n: 1.9, phrase: rise, gesture: unfurl, lead: L, gaze: high, accent: late}
+- {k: connect, n: 3.1, path: quick}
+- {k: A, n: 2, variant: rippon}
+- {k: gap, n: 4, phrase: passe, gesture: diagonal, lead: L, gaze: high, accent: late, join: snap}
+- {k: gap, n: 2.8, phrase: pull, lead: L}
+- {k: twizzle, n: 0}
+- {k: gap, n: 2.8, phrase: dive, gesture: trail, lead: L, gaze: low, accent: early}
+- {k: connect, n: 2.7, path: arc}
+- {k: eagle, n: 4}
+- {k: gap, n: 2.4, phrase: rise, gesture: unfurl, lead: L, gaze: high, accent: late, join: soft}
+- {k: gap, n: 2.1, phrase: halo, gesture: circle, lead: R, gaze: sweep, accent: held, join: soft}
+- {k: gap, n: 3.4, phrase: extend, lead: R}
+# 중간부의 긴 선율 위에서 스파이럴을 펼치고, 점차 무게중심을 내린 뒤 레이백으로 돌아온다.
+- k: choreo
+  n: 12
+  moves:
+    - {k: charlotte, side: R, hold: 229, join: flow}
+    - {k: spiral, side: R, hold: 157, join: flow}
+    - {k: fan, side: L, hold: 116, join: crossRoll}
+    - {k: Y, side: L, hold: 172, join: stroke}
+    - {k: bauer, side: L, hold: 201, join: chasse}
+    - {k: hydro, side: R, hold: 120, join: reverse}
+- {k: gap, n: 1.4, phrase: bloom, gesture: unfurl, lead: L, gaze: high, accent: gentle}
+- {k: connect, n: 2.1, path: arc}
+- k: lay
+  n: 8
+  spin:
+    stages:
+      - {pose: lean, turns: 12}
+      - {pose: layback, turns: 3, tight: true}
+      - {pose: hair, turns: 7}
+- {k: gap, n: 1.7, phrase: side, gesture: crescent, lead: R, gaze: high, accent: held}
+- {k: connect, n: 2.3, path: quick}
+- {k: F, n: 3, variant: tanoL}
+- {k: T, n: 2, link: true}
+- {k: Lo, n: 2, link: true}
+- {k: gap, n: 3.7, phrase: present, gesture: reach, lead: L, gaze: lead, accent: gentle}
+- {k: connect, n: 2.8, path: arc}
+- {k: counter, n: 0}
+- {k: gap, n: 2.5, phrase: port, gesture: ripple, lead: R, gaze: sweep, accent: held, join: soft}
+- {k: gap, n: 2, phrase: attitude, gesture: crown, lead: L, gaze: high, accent: held, join: soft}
+- {k: gap, n: 2.9, phrase: wing, lead: L}
+- {k: S, n: 3}
+- {k: gap, n: 1.8, phrase: turnHead, gesture: frame, lead: L, gaze: away, accent: early}
+- {k: connect, n: 2.2, path: arc}
+- {k: spiral, n: 4}
+- {k: gap, n: 2.3, phrase: arabesque, gesture: wings, lead: L, gaze: away, accent: gentle, join: soft}
+- {k: gap, n: 2.3, phrase: developpe, gesture: unfurl, lead: R, gaze: high, accent: late}
+- {k: connect, n: 3.2, path: quick}
+# 빠른 음형이 돌아오면 좌우 턴과 트위즐을 교차한다. 마지막 러츠 착지 후 콤비네이션 스핀에 들어간다.
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 56}
+    - {k: chasse, glide: 13}
+    - {k: rocker, glide: 36}
+    - {k: counter, glide: 27}
+    - {k: bracket, glide: 25}
+    - {k: mohawk, glide: 34}
+    - {k: twizzle, revs: 3, glide: 25}
+    - {k: toeStep, glide: 16}
+    - {k: toeStep, glide: 25}
+    - {k: three, glide: 41}
+    - {k: reverseCurve, glide: 52}
+    - {k: choctaw, glide: 26}
+    - {k: chasse, glide: 22}
+    - {k: counter, glide: 47}
+    - {k: bracket, glide: 36}
+    - {k: rocker, glide: 46}
+    - {k: mohawk, glide: 52}
+    - {k: curve, glide: 70}
+    - {k: three, glide: 36}
+    - {k: choctaw, glide: 14}
+    - {k: crossRoll, glide: 36}
+    - {k: chasse, glide: 35}
+    - {k: mohawk, glide: 40}
+    - {k: twizzle, revs: 4, reverse: true, glide: 19}
+- {k: gap, n: 2, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 2.7, path: quick}
+- {k: Lz, n: 3}
+- {k: gap, n: 3.4, phrase: burst, gesture: diagonal, lead: L, gaze: high, accent: late}
+- {k: connect, n: 2.4, path: quick}
+- k: comb
+  n: 10
+  spin:
+    stages:
+      - {pose: camel, turns: 6}
+      - {pose: low, turns: 6}
+      - {pose: up, turns: 6, change: true, tight: true}
+      - {pose: Y, turns: 6}
+# 코다에서 속도를 낮추고 마지막 화음의 여운에 맞춰 첫 자세로 돌아간다.
+- {k: gap, n: 1.8, phrase: moon, gesture: circle, lead: R, gaze: sweep, accent: held}
+- {k: connect, n: 4.2, path: quick}
+- {k: spiral, n: 5}
+- {k: gap, n: 2.8, phrase: bow, gesture: unfurl, lead: R, gaze: high, accent: late}
+- {k: connect, n: 2.8, path: arc}
+- {k: bauer, n: 4}
+- {k: gap, n: 2.4, phrase: current, gesture: ripple, lead: L, gaze: sweep, accent: gentle}
+- {k: toeStep, n: 0}
+- {k: gap, n: 2.1, phrase: wing, gesture: trail, lead: L, gaze: away, accent: gentle, join: soft}
+- {k: gap, n: 6.8, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle, ending: beat, freeze: 4.9}

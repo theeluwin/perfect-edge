@@ -1,0 +1,110 @@
+# Physical keys only. Replays store stable engine inputs, independent of these defaults.
+bindings:
+  LK: KeyD
+  RK: KeyF
+  AK: KeyG
+  Arm: KeyS
+  Pose: KeyA
+  Turn: ShiftLeft
+  Jump: Space
+  Up: ArrowUp
+  Down: ArrowDown
+  Left: ArrowLeft
+  Right: ArrowRight
+  Help: KeyH
+  Elements: KeyC
+  Previous: Comma
+  Next: Period
+
+# Initial sliders use 0–10. Each effect below is a linear gain in the mix.
+# A zero-level source is unchecked when opening the movie settings.
+audio:
+  music: 8
+  rink: 7
+  bed: {carve: 0.63, glide: 1.1, spin: 0.76, twizzle: 1, air: 0.68, room: 0.5}
+  accent: {land: 0.73, pick: 0.85, lift: 1.55, spin: 1.25, turn: 1.04, stroke: 0.74, stop: 0.76}
+
+  # UI effects. Ring duration in ms; each strike is [delay in ms, Hz, gain].
+  chimes:
+    tap:     {ring: 850, strikes: [[0, 935, 0.046]]}
+    select:  {ring: 765, strikes: [[0, 860, 0.042]]}
+    open:    {ring: 845, strikes: [[0, 737, 0.039], [88, 984, 0.043]]}
+    back:    {ring: 810, strikes: [[0, 692, 0.042]]}
+    confirm: {ring: 930, strikes: [[0, 793, 0.043], [128, 1059, 0.047]]}
+    reject:  {ring: 560, strikes: [[0, 656, 0.041], [120, 477, 0.043]]}
+    hit:     {ring: 850, strikes: [[0, 995, 0.048]]}
+    pass:    {ring: 965, strikes: [[0, 638, 0.042], [122, 804, 0.044], [263, 978, 0.046]]}
+    award:   {ring: 1110, strikes: [[0, 716, 0.042], [152, 956, 0.044], [326, 1196, 0.047]]}
+
+camera:
+  yaw: 62
+  pitch: 15
+  minPitch: 5
+  maxPitch: 90
+  maxZoom: 1.8
+  dragYaw: 0.55
+  dragPitch: 0.26
+
+# Program and badge artwork use the same 24 × 24 coordinate system.
+families:
+  glide:
+    label: 활주
+    id: glide
+    color: '#087b81'
+    first: [connect]
+    path: 'M2.5 8.5H13V3l9 9-9 9v-5.5H2.5Z'
+  jump:
+    label: 점프
+    id: jump
+    color: '#176ab0'
+    first: []
+    path: 'M5 10l7-7 7 7M12 3v13M5 21h14'
+  spin:
+    label: 스핀
+    id: spin
+    color: '#7550ad'
+    first: []
+    path: 'M12 2v11m0 7v2M7.5 7.7C4.2 8.5 2 10.1 2 12c0 2.8 4.5 5 10 5s10-2.2 10-5c0-1.9-2.2-3.5-5.5-4.3M20 5l-3.5 2.7 2.2 3.4'
+  step:
+    label: 스텝
+    id: steps
+    color: '#ad5a19'
+    first: [steps]
+    path: 'M7 11.5C7.6 5.6 11.8 .5 16.2 2.6s2.6 8.4-1.5 12.2ZM5.9 15l7.2 3-.6 1.4a3.9 3.9 0 0 1-7.2-3Z'
+  pose:
+    label: 안무
+    id: choreo
+    color: '#ac456e'
+    first: [choreo, gap]
+    path: 'M12 2Q13.5 10.5 22 12 13.5 13.5 12 22 10.5 13.5 2 12 10.5 10.5 12 2Z'
+  link:
+    label: 연결
+    id: link
+    color: '#267855'
+    first: []
+    path: 'M10 7L13.5 3.5Q16 1 18.5 3.5L20.5 5.5Q23 8 20.5 10.5L17 14Q14.5 16.5 12 14M14 17L10.5 20.5Q8 23 5.5 20.5L3.5 18.5Q1 16 3.5 13.5L7 10Q9.5 7.5 12 10M8.5 15.5L15.5 8.5'
+
+display:
+  lowStamina: 25
+
+editor:
+  defaultJump: 3
+  stepSeconds: 18
+  glidingLabels: {push: 교대 스트로크, connect: 연결 스트로크, glide: 한 발, rest: 양발 회복}
+  arms: {normal: 기본, rippon: 리폰, tanoL: 타노 L, tanoR: 타노 R}
+
+  # The first ID is the palette default. Groups are fixed when inserted.
+  # Omitted elements stay standalone. These are editing choices, not scores.
+  patterns:
+    스핀:
+      업라이트 스핀: [upright, scratch, attitude, yspin, aframe]
+      싯 스핀: [sit, flySit, pancake, broken, sitbehind]
+      카멜 스핀: [camel, flying, changeCamel, donut, yuna, sidecamel, layover, illusion]
+      레이백 스핀: [lay, biell]
+      컴비네이션 스핀: [comb, flyComb, layoverCombo, flyingAttitudeCombo]
+    스텝:
+      한 발 턴: [three, bracket, rocker, counter]
+      발 바꿈 턴: [mohawk, choctaw]
+      연결 스텝: [chasse, crossRoll, toeStep]
+    안무:
+      스파이럴: [spiral, catch, charlotte, fan, Y]

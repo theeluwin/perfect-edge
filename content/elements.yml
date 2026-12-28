@@ -1,0 +1,437 @@
+# 프로그램 구성. 스핀의 tick은 시작 후 프레임, part는 전체 길이에 대한 비율입니다.
+활주:
+  push:
+    name: 교대 활주
+    default: 5
+    max: 12
+  connect:
+    name: 연결 활주
+    min: 0.1
+    default: 3
+    max: 12
+  glide:
+    name: 한 발 활주
+    default: 2
+    max: 6
+  rest:
+    name: 양발 회복
+    default: 6
+    max: 6
+스핀:
+  upright:
+    code: USp
+    name: 업라이트 스핀
+    default: 4
+    max: 8
+    entry: ↑
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  sit:
+    code: SSp
+    name: 싯 스핀
+    default: 4
+    max: 8
+    entry: ↓
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  camel:
+    code: CSp
+    name: 카멜 스핀
+    default: 4
+    max: 8
+    entry: →
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  lay:
+    code: LSp
+    name: 레이백 스핀
+    default: 4
+    max: 8
+    entry: ←
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  comb:
+    code: CCoSp
+    name: 체인지 풋 스핀 컴비네이션
+    default: 4
+    max: 12
+    entry: →
+    actions:
+    - part: 0.3
+      action: pose
+      direction: ↓
+    - part: 0.3
+      action: hold
+      direction: ↓
+    - part: 0.65
+      action: release
+    - part: 0.65
+      action: changeFoot
+    - part: 0.65
+      action: pose
+      direction: ↑
+  biell:
+    name: 비엘만 스핀
+    default: 4
+    max: 8
+    entry: ←
+    actions:
+    - tick: 14
+      action: hold
+      direction: ·
+    - tick: 26
+      action: pose
+      direction: ↑
+    - part: 1
+      action: release
+  flying:
+    code: FCSp
+    name: 플라잉 카멜
+    default: 4
+    max: 8
+    entry: →
+    flying: true
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  flySit:
+    code: FSSp
+    name: 플라잉 싯 스핀
+    default: 4
+    max: 8
+    entry: ↓
+    flying: true
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  changeCamel:
+    code: CCSp
+    name: 체인지 풋 카멜 스핀
+    default: 4
+    max: 12
+    entry: →
+    actions:
+    - part: 0.5
+      action: changeFoot
+  flyComb:
+    code: FCCoSp
+    name: 플라잉 체인지 풋 스핀 컴비네이션
+    default: 4
+    max: 12
+    entry: →
+    flying: true
+    actions:
+    - part: 0.3
+      action: pose
+      direction: ↓
+    - part: 0.3
+      action: hold
+      direction: ↓
+    - part: 0.65
+      action: release
+    - part: 0.65
+      action: changeFoot
+    - part: 0.65
+      action: pose
+      direction: ↑
+  donut:
+    name: 도넛 스핀
+    default: 4
+    max: 8
+    entry: →
+    actions:
+    - tick: 14
+      action: hold
+      direction: →
+    - tick: 26
+      action: pose
+      direction: ←
+    - part: 1
+      action: release
+  pancake:
+    name: 팬케이크 스핀
+    default: 4
+    max: 8
+    entry: ↘
+    actions:
+    - tick: 27
+      action: hold
+      direction: ↓
+    - part: 1
+      action: release
+  yspin:
+    name: Y 스핀
+    default: 4
+    max: 8
+    entry: ↗
+    actions:
+    - tick: 14
+      action: hold
+      direction: →
+    - part: 1
+      action: release
+  yuna:
+    name: 연아 스핀
+    default: 4
+    max: 8
+    entry: →
+    change:
+      from: camel
+      motion: ↓↙←
+      pose: yuna
+    actions:
+    - tick: 20
+      action: variation
+  broken:
+    name: 브로큰 레그 스핀
+    default: 4
+    max: 8
+    entry: ↓
+    change:
+      from: low
+      motion: ↓↙←
+      pose: broken
+    actions:
+    - tick: 20
+      action: variation
+  aframe:
+    name: A프레임 스핀
+    default: 4
+    max: 8
+    entry: ↑
+    change:
+      from: up
+      motion: ↓↙←
+      pose: aframe
+    actions:
+    - tick: 20
+      action: variation
+  illusion:
+    name: 일루전 스핀
+    default: 4
+    max: 8
+    entry: →
+    change:
+      from: camel
+      motion: ↓↘→
+      pose: illusion
+    actions:
+    - tick: 20
+      action: variation
+  scratch:
+    name: 스크래치 스핀
+    default: 4
+    max: 8
+    entry: ↑
+    change: {from: up, motion: ↓↘→, pose: scratch}
+    actions:
+    - {tick: 20, action: variation}
+  sitbehind:
+    name: 싯 비하인드 스핀
+    default: 4
+    max: 8
+    entry: ↓
+    change: {from: low, motion: ↓↘→, pose: sitbehind}
+    actions:
+    - {tick: 20, action: variation}
+  attitude:
+    name: 애티튜드 스핀
+    default: 4
+    max: 8
+    entry: ↑
+    change: {from: up, motion: →↓↘, pose: attitude}
+    actions:
+    - {tick: 20, action: variation}
+  sidecamel:
+    name: 사이드 카멜 스핀
+    default: 4
+    max: 8
+    entry: →
+    change: {from: camel, motion: →↓↘, pose: sidecamel}
+    actions:
+    - {tick: 20, action: variation}
+  layover:
+    name: 레이오버 카멜 스핀
+    default: 4
+    max: 8
+    entry: →
+    change: {from: camel, motion: →↘↓↙←, pose: layover}
+    actions:
+    - {tick: 20, action: variation}
+  layoverCombo:
+    name: 레이오버 · 싯 비하인드 · 스크래치
+    default: 8
+    min: 6
+    max: 12
+    entry: →
+    actions:
+    - {part: 0.12, action: variation, target: layover}
+    - {part: 0.31, action: pose, direction: ↓}
+    - {part: 0.43, action: variation, target: sitbehind}
+    - {part: 0.62, action: changeFoot}
+    - {part: 0.69, action: pose, direction: ↑}
+    - {part: 0.79, action: variation, target: scratch}
+  flyingAttitudeCombo:
+    name: 플라잉 싯 · 사이드 카멜 · 애티튜드
+    default: 7
+    min: 5
+    max: 11
+    entry: ↓
+    flying: true
+    actions:
+    - {part: 0.24, action: pose, direction: →}
+    - {part: 0.37, action: variation, target: sidecamel}
+    - {part: 0.62, action: pose, direction: ↑}
+    - {part: 0.76, action: variation, target: attitude}
+스텝:
+  steps:
+    code: StSq
+    name: 스텝 시퀀스
+    min: 4
+    default: 0
+    max: 30
+  twizzle:
+    name: 트위즐
+  three:
+    exitEdge: opposite
+    entry: ·
+    name: 쓰리턴
+  bracket:
+    exitEdge: opposite
+    reverse: true
+    entry: ←
+    name: 브래킷
+  rocker:
+    entry: ↓
+    name: 로커
+  counter:
+    reverse: true
+    entry: ↙
+    name: 카운터
+  mohawk:
+    entry: ↓
+    switchFoot: true
+    name: 모호크
+  chasse:
+    exitEdge: opposite
+    name: 샤세
+    entry: ↑
+    switchFoot: true
+    transfer: true
+    ticks: 25
+  crossRoll:
+    exitEdge: outside
+    name: 크로스 롤
+    entry: →
+    switchFoot: true
+    transfer: true
+    ticks: 25
+  toeStep:
+    name: 토 스텝
+    entry: ←
+    switchFoot: true
+    transfer: true
+    ticks: 25
+  choctaw:
+    exitEdge: opposite
+    entry: ·
+    switchFoot: true
+    name: 촉토
+안무:
+  gap:
+    name: 안무
+    min: 0.1
+    default: 1
+    max: 12
+  choreo:
+    code: ChSq
+    name: 안무 시퀀스
+    min: 6
+    default: 12
+    max: 15
+  spiral:
+    max: 7
+    name: 스파이럴
+    default: 3
+    feet: 1
+    entry: →
+  catch:
+    max: 6
+    name: 캐치풋 스파이럴
+    default: 3
+    feet: 1
+    entry: →
+    hold: →
+  bauer:
+    rightEntry: →
+    max: 6
+    name: 이나바우어
+    default: 3
+    feet: 2
+    entry: ←
+    pose: ←
+  eagle:
+    rightEntry: ↓
+    max: 6
+    name: 스프레드 이글
+    default: 3
+    feet: 2
+    entry: ↑
+  hydro:
+    max: 6
+    name: 하이드로블레이딩
+    default: 3
+    feet: 1
+    entry: ↙
+    pose: ↖
+  lunge:
+    rightEntry: ↘
+    max: 4
+    name: 런지
+    default: 3
+    feet: 2
+    entry: ↙
+  fan:
+    max: 5
+    name: 팬 스파이럴
+    default: 3
+    feet: 1
+    entry: ↗
+  Y:
+    max: 5
+    name: Y 스파이럴
+    default: 3
+    feet: 1
+    entry: ↗
+    hold: →
+  charlotte:
+    name: 샬럿 스파이럴
+    default: 3
+    max: 5
+    feet: 1
+    entry: →
+    change: {from: camel, motion: →↘↓↙←, pose: charlotte}
+  backflip:
+    name: 백플립

@@ -1,0 +1,269 @@
+/* Dialog chrome is shared with the two editors. Their content layouts
+   have their own stylesheets, and are free to set a different --inset. */
+dialog{
+ --inset:clamp(20px,2.15vw,32px);
+ width:min(580px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;
+ padding:0;margin:auto;overflow:auto;overscroll-behavior:contain;color:var(--ink);
+ border-radius:27px;border:1px solid #ffffffed;
+ background:linear-gradient(140deg,#ffffffed,#f5fbffed 50%,#e4f4ffed);
+ -webkit-backdrop-filter:blur(28px) saturate(145%);backdrop-filter:blur(28px) saturate(145%);
+ box-shadow:inset 0 2px 0 white,inset 0 -1px 1px #bbd5e377,0 32px 92px #12385539,0 6px 18px #10385919;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+dialog::backdrop{background:#1237503d;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+dialog>section{padding:var(--inset);min-width:0}
+dialog>section>h2{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:clamp(1.18rem,2vw,1.47rem);line-height:1.3;letter-spacing:-.035em;font-weight:800}
+dialog>section>h2 svg{color:var(--a);width:1.5rem;height:1.5rem}
+dialog>section>h2 .close{flex:none;margin-inline-start:auto;padding:0;width:36px;height:36px;border-radius:50%;font-size:1rem;color:var(--sub)}
+/* A header X has a full-size target with only the icon visible.
+   Nested dialogs use a back arrow, and footer cancel actions keep their fill. */
+:is(dialog:not(.nested)>section,#cameraPanel)>h2>:is(.close,#camClose){
+ --highlight-ink:#283542;
+ padding:0;border:none;box-shadow:none;background:none;color:var(--over-ink,#64717d)
+}
+:is(dialog:not(.nested)>section,#cameraPanel)>h2>:is(.close,#camClose) svg{
+ display:block;width:24px;height:24px;stroke-width:2.2;color:inherit
+}
+dialog button{min-width:0;white-space:normal}
+dialog .actions{margin-top:20px;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+dialog .actions button{padding:10px 18px}
+dialog:where(:not(#planner,#stepEditor)) p{color:var(--sub);line-height:1.63;word-break:keep-all}
+
+/* Competition choices and the in-game pause menu. */
+#matchView{width:min(620px,96vw)}
+#formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-block:20px}
+#formats button{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;align-items:center;gap:6px 10px;padding:19px 20px;text-align:start;border-radius:20px}
+#formats strong{font-size:2rem;line-height:1.25;letter-spacing:-.045em;font-weight:850;color:inherit}
+#formats b{grid-column:1/-1;font-size:1.12rem;align-self:start;word-break:keep-all}
+#formats em{grid-area:1/2;font-style:normal;font-weight:750;padding:4px 10px;border-radius:16px;font-size:.94rem;background:#e6f3fc;color:var(--a)}
+#formats small{font-size:.88rem;font-weight:550;color:var(--sub);grid-column:1/-1}
+#matchView .actions .accent{min-width:36%}
+#gameMenu,#videoView{width:min(406px,94vw)}
+#gameMenu h2{justify-content:center;letter-spacing:-.03em;margin-block:2px 22px}
+.matchOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.matchOptions button{min-height:46px;padding:10px 8px;font-size:1rem;border-radius:14px}
+#gameMenu :is(#continueMatch,#endMatch){grid-column:1/-1}
+#gameMenu #continueMatch{min-height:50px;border-radius:15px}
+#gameMenu #endMatch{--highlight:#fbd5dc;color:#a53648;background:var(--over-fill,#f9e5e9);margin-top:7px}
+body dialog.nested::backdrop{background:#243b5630;backdrop-filter:blur(3px)}
+body dialog.nested>section>h2 .close{
+ order:-1;margin:0;background:var(--sky);border-radius:12px;color:var(--ink)
+}
+body dialog.nested>section>h2 .close svg{display:block;width:20px;height:20px}
+@media(max-height:420px){
+ #gameMenu>section{padding-block:12px}
+ #gameMenu h2{margin-bottom:10px}
+ #gameMenu .matchOptions button{min-height:36px;padding-block:7px;margin:0}
+}
+
+/* Help uses the same three groups as the key editor, split by action.
+   A key and its input label stay together even after a custom assignment. */
+#helpView{width:min(592px,96vw)}
+#helpView h3{font-size:.96rem;margin:1.25em 0 .6em;color:var(--a)}
+#helpView h3.skatingHelp{margin-top:0}
+#helpView .skatingHelp hr{margin:clamp(12px,1.8dvh,16px) 0;border:0;border-top:1px solid var(--line)}
+/* Keep the 4px focus ring inside the scrollport. On systems with a
+   classic scrollbar, reserve equal space at both edges of the help. */
+#controlsPane{margin-inline:-4px;padding:2px 4px 4px;scrollbar-gutter:stable both-edges}
+#helpView #keySettings{display:flex;width:max-content;margin:16px 0 0 auto;font-size:.88rem}
+#helpView .bindingRow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#helpView :is(.bindingRow,#shortcuts)>span{
+ display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:.95rem
+}
+#helpView .bindingRow>span{flex:1 1 0;min-width:max-content}
+@media(min-width:561px){
+ #bindings .bindingRow:last-child::after{content:"";flex:1 1 0}
+}
+:is(#helpView,#lessonPage) kbd{
+ flex:none;white-space:nowrap;min-width:29px;min-height:28px;padding:2px 7px;
+ border:1px solid #b7cfdf;border-radius:7px;background:white;color:var(--ink);
+ box-shadow:0 2px 0 #9fbacb;font:750 .88rem/1.3 var(--type)
+}
+#helpView :is(.roleNote,.edgeKey){
+ display:flex;align-items:baseline;gap:12px;line-height:1.6;word-break:keep-all;font-size:.96rem;padding:3px 0
+}
+#helpView .roleNote>.moveToken{flex:none;min-width:3.9em}
+#helpView .roleNote.footAlias{align-items:center;gap:.56em}
+#helpView .footAlias>span:not(.moveToken){color:var(--sub);font-weight:620}
+#helpView .edgeKey{flex-wrap:wrap;gap:6px 22px}
+.edgeKey b{display:flex;align-items:center;font-size:.91rem;gap:7px}
+.edgeKey b::before{content:"";width:22px;height:5px;border-radius:5px;background:#347cd6}
+.edgeKey b:nth-child(2)::before{background:#dd4b5c}
+.edgeKey b:last-child::before{background:#9db7c6}
+#helpView p{margin-top:4px;font-size:.95rem}
+#helpView .resourceHelp{
+ display:grid;grid-template-columns:fit-content(34%) minmax(0,1fr);gap:4px 12px;
+ margin:0;line-height:1.5;word-break:keep-all;font-size:.95rem
+}
+#helpView .resourceHelp dt{font-weight:750;color:#0066ad}
+#helpView .resourceHelp dt:nth-of-type(2){color:#a85500}
+#helpView .resourceHelp dd{margin:0;text-wrap:pretty}
+#helpView #shortcuts{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(10px,3vw,28px);
+ padding:14px 12px;background:#dfedf5;border-radius:15px
+}
+#helpView #shortcuts>span{min-width:0;line-height:1.32;word-break:keep-all}
+body.playback #helpView .skatingHelp,body:not(.playback) #helpView .playbackHelp{display:none}
+body.playback #helpView #shortcuts{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));gap:12px
+}
+body.playback #helpView h3.playbackHelp{margin-top:0}
+body.playback #helpView .playbackHelp p{margin-top:.7em;text-wrap:pretty}
+@media(max-width:560px){
+ #helpView .bindingRow{gap:10px 6px;margin-bottom:10px}
+ #helpView .skatingHelp hr{margin-block:12px}
+ #helpView #directions>span{gap:4px}
+ #helpView #bindings .bindingRow:first-child>span{flex-basis:42%}
+ body:not(.playback) #helpView #shortcuts{padding:12px 9px;gap:10px}
+ #helpView #shortcuts>span{font-size:.88rem}
+}
+@media(max-width:440px){
+ body:not(.playback) #helpView #shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ body:not(.playback) #helpView #shortcuts>span{flex-direction:column;gap:8px;text-align:start}
+ html:lang(en) body:not(.playback) #helpView #shortcuts{grid-template-columns:1fr 1fr 1.36fr}
+}
+@media(max-width:350px){
+ #helpView #directions kbd{min-width:26px;padding-inline:4px}
+ #helpView #directions>span{gap:3px}
+}
+
+/* Searchable element guide. */
+#book{width:min(910px,96vw)}
+#find{width:100%}
+#entries{overflow:auto;min-width:0}
+#entries article:not([hidden])~article{border-top:1px solid var(--line)}
+#entries article{display:grid;grid-template-columns:minmax(135px,23%) minmax(0,1fr) auto;gap:6px 15px;align-items:start;padding:14px 6px}
+#entries section strong{font-weight:760;color:#005d91;font-size:1.03rem;letter-spacing:0}
+#entries section p{margin-top:4px;font-size:.94rem}
+#entries button{font-size:.89rem;color:var(--a)}
+
+/* Replays share a stable scrollport. Score and duration use distinct
+   baselines, and the row always has room for the in-place title field. */
+#archiveView{width:min(768px,96vw)}
+#archiveView #importReplay{margin-inline-start:auto;color:#12577e;gap:6px}
+#archiveView #importReplay svg{width:17px}
+#archiveStatus{color:var(--a);font-size:.91rem;line-height:1.4;min-height:1.4em;margin-top:7px}
+#archiveList{
+ --record-height:74px;--action-size:42px;--action-gap:5px;--play-size:92px;
+ --button-area:calc(4 * (var(--action-size) + var(--action-gap)) + var(--play-size))
+}
+#archiveList:lang(ru),#archiveList:lang(uk){--play-size:136px}
+#archiveList:lang(de),#archiveList:lang(pt),#archiveList:lang(es){--play-size:117px}
+#archiveList article{
+ display:grid;grid-template-columns:44px minmax(0,1fr) minmax(max-content,6rem) var(--button-area);align-items:center;
+ column-gap:clamp(8px,1.2vw,14px);height:var(--record-height);padding-inline:3px 6px
+}
+#archiveList article+article{border-top:1px solid var(--line)}
+#archiveList .segment{
+ display:grid;place-items:center;background:#dceffb;color:var(--a);border-radius:12px;
+ height:38px;font-size:1rem;letter-spacing:.01em;font-weight:770
+}
+#archiveList .segment.FS{background:#e9e7fb;color:#514c9b}
+#archiveList .recordInfo,#archiveList .recordStats{display:grid;min-width:0;align-items:center}
+#archiveList .recordStats{text-align:end;white-space:nowrap;line-height:1.5;font-variant-numeric:tabular-nums}
+#archiveList .recordInfo :is(strong,small){min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#archiveList strong{font-weight:730;line-height:30px}
+#archiveList small{display:block;font-size:.87rem;line-height:20px;color:var(--sub)}
+#archiveList small:empty{display:none}
+#archiveList .recordInfo:has(.warn) strong{line-height:19px}
+#archiveList .recordInfo small.warn{
+ color:#ae3740;white-space:normal;line-height:16px;display:-webkit-box;
+ -webkit-line-clamp:2;-webkit-box-orient:vertical
+}
+#archiveList input{width:100%;height:30px;padding:3px 7px;border-radius:9px}
+/* A match has no edit command. Leave its first track empty, without a
+   focusable placeholder. The other four actions always line up. */
+#archiveList :is(.rowButtons,.rowActions){
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) var(--play-size);gap:var(--action-gap)
+}
+#archiveList :is(.rowButtons,.rowActions)>button:first-child:not(.editAction){grid-column:2}
+#archiveList :is(.rowButtons,.rowActions)>button:not(.accent) span{display:none}
+#archiveList .rowButtons{position:relative}
+#archiveList .rowButtons :focus-visible{outline-offset:0}
+#archiveList .rowButtons button{min-width:0;padding:5px;min-height:40px;white-space:nowrap;gap:5px;font-size:.9rem}
+#archiveList .rowButtons button:not(.accent):not(.warn){color:var(--over-ink,#27506e)}
+#archiveList .rowButtons button.warn{--highlight:#fad4da;color:#a43142;background:var(--over-fill,#fce4e8)}
+#archiveList .rowButtons svg{width:17px;height:17px}
+#archiveList .rowButtons button.destructive{--highlight:#fbe1e5;--highlight-ink:#ac3549}
+#archiveList .rowButtons .editAction svg{stroke-width:2}
+#archiveList .rowButtons .accent span{overflow:hidden;text-overflow:ellipsis}
+#archiveList .rowButtons .accent svg{width:15px;height:15px}
+#archiveList .rowChoice{position:absolute;inset:0;display:flex;justify-content:flex-end;gap:6px}
+#archiveList .rowChoice button{padding-inline:14px;white-space:normal;line-height:1.14;overflow-wrap:anywhere}
+#archiveList .rowActions{visibility:hidden;pointer-events:none;grid-column:1/-1}
+#archiveList .emptyRecords{
+ display:grid;place-items:center;min-height:100%;text-align:center;padding:8px 12px;color:var(--sub)
+}
+@media(max-width:680px){
+ #archiveList{--record-height:122px}
+ #archiveList article{grid-template-columns:40px minmax(0,1fr) minmax(max-content,5.6rem);row-gap:6px;padding:9px 2px}
+ #archiveList .rowButtons{grid-column:1/-1;justify-self:end;width:min(100%,max(320px,var(--button-area)))}
+ #archiveList .rowChoice button{flex:1 1 auto}
+}
+@media(max-width:415px){
+ #archiveList:lang(ru),#archiveList:lang(uk),#archiveList:lang(de),#archiveList:lang(pt),#archiveList:lang(es){--play-size:54px}
+ #archiveList:is(:lang(ru),:lang(uk),:lang(de),:lang(pt),:lang(es)) .rowButtons>button.accent span{display:none}
+}
+@media(max-width:355px){
+ #archiveList .rowButtons,#archiveList .rowActions{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #archiveList .rowButtons>button.accent span{display:none}
+}
+#entries>p{text-align:center;padding:clamp(25px,5dvh,52px) 15px;background:#e4f2fc98;border-radius:17px}
+@media(max-width:610px){
+ dialog{--inset:16px;border-radius:21px}
+ dialog>section>h2{gap:7px;margin-bottom:14px}
+ dialog .actions{margin-top:15px;gap:7px}
+ dialog .actions button{font-size:.93rem;padding:10px 13px}
+ #formats{grid-template-columns:1fr;gap:9px;margin:14px 0}
+ #formats button{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:4px 13px;padding:12px 13px}
+ #formats button strong{font-size:1.44rem;grid-row:1/-1}
+ #formats button em{grid-area:1/3/3/4;padding:3px 7px}
+ #formats button b{grid-column:2;font-size:1rem}
+ #formats button small{grid-column:2;font-size:.82rem}
+ #entries article{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #entries article section{grid-area:2/1/3/-1}
+ #entries button{padding:5px 10px}
+}
+@media(max-height:520px){
+ dialog{--inset:14px}
+ dialog>section>h2{margin-bottom:10px}
+}
+
+@media(max-width:760px),(max-height:590px){
+ #stepEditor h2{padding-block:5px}
+ #stepEditor #stepDuration{font-size:.84rem}
+ dialog #find,#archiveList input{font-size:16px}
+}
+
+/* Keep scrolling surfaces inside the rounded panel edge. */
+body dialog:modal:not(#book,#presetDialog,#stepEditor){overflow:hidden}
+body dialog:modal:not(#book,#presetDialog,#stepEditor)>section{
+ margin:6px;max-height:calc(94dvh - 14px);overflow:auto;overscroll-behavior:contain;
+ padding:calc(var(--inset) - 6px);clip-path:inset(0 round 19px)
+}
+body dialog:modal.keymapDialog>section{padding:clamp(10px,2vw,20px)}
+#keyEditor .kmViewport{clip-path:inset(0 round 17px)}
+body footer>section{clip-path:inset(0 round var(--radius))}
+
+/* The heading and actions never share a scrollport with the body.
+   Long sheets provide a narrower scrollport of their own for the rows. */
+body dialog:modal>section:has(>.dialogBody){
+ display:flex;flex-direction:column;overflow:hidden
+}
+dialog>section:has(>.dialogBody)>:not(.dialogBody){flex:none}
+.dialogBody{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+:is(#creditsView,#keyView,#archiveView) .dialogBody{scrollbar-gutter:stable}
+#creditsView .dialogBody{padding-inline-end:4px}
+#creditsView h2{margin-bottom:10px}
+#creditsView .byline{padding:4px 14px 12px 9px}
+:is(#creditList,#preset) button b{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
+:is(#creditList,#preset) button small{flex:none;white-space:nowrap}
+@media(max-width:370px){
+ #planner #preset button{padding-inline:8px;gap:9px}
+}
+
+#matchView #formats{margin-top:0}
+@media(max-height:420px){
+ #matchView .actions,#videoView .actions{margin-top:10px}
+ #filmSettings label{margin-block:9px}
+}

@@ -1,0 +1,108 @@
+# 이탈리아 · 멘델스존
+# 손목과 발끝의 짧은 악센트를 쌍으로 묶는다. 플립에서 한 손, 마지막 토루프에서 두 손을 머리 위로 올린다.
+- {k: gap, n: 1.8, phrase: burst, lead: R}
+- {k: connect, n: 2.3, path: quick}
+- {k: twizzle, n: 0}
+- {k: gap, n: 1.9, phrase: turnHead, gesture: frame, lead: R, gaze: away, accent: pulse}
+- {k: connect, n: 2.9, path: arc}
+- {k: gap, n: 1.9, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: early, join: snap}
+- {k: gap, n: 2, phrase: tendu, gesture: reach, lead: R, gaze: lead, accent: late}
+- {k: three, n: 0}
+- {k: gap, n: 2.2, phrase: passe, gesture: crown, lead: R, gaze: high, accent: pulse, join: snap}
+- {k: gap, n: 1.7, phrase: fan, gesture: fan, lead: L, gaze: lead, accent: early, join: soft}
+- {k: gap, n: 2.4, phrase: halo, lead: R}
+- {k: connect, n: 3.1, path: turns}
+- {k: F, n: 3, variant: tanoL}
+- {k: gap, n: 2.5, phrase: butterfly, gesture: flutter, lead: L, gaze: high, accent: pulse}
+- {k: connect, n: 2.5}
+- {k: gap, n: 2.2, phrase: turnHead, gesture: frame, lead: L, gaze: away, accent: early, join: snap}
+- {k: gap, n: 1.9, phrase: dive, gesture: hush, lead: R, gaze: low, accent: early}
+- {k: lunge, n: 2}
+- {k: gap, n: 1.6, phrase: passe, gesture: crown, lead: R, gaze: lead, accent: pulse}
+- {k: connect, n: 2.2, path: quick}
+- {k: A, n: 3}
+- {k: gap, n: 1.7, phrase: attitude, gesture: fan, lead: R, gaze: lead, accent: late, join: snap}
+- {k: gap, n: 2.5, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: early}
+- {k: connect, n: 3.6, path: quick}
+- k: flySit
+  n: 7
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 4}
+      - {pose: broken, turns: 12, tight: true}
+      - {pose: low, turns: 12, tight: true}
+- {k: gap, n: 1.2, phrase: tendu, gesture: reach, lead: R, gaze: lead, accent: early}
+- {k: connect, n: 3.1, path: turns}
+- {k: rocker, n: 0}
+- {k: gap, n: 2.3, phrase: ankle, gesture: hush, lead: R, gaze: low, accent: early, join: snap}
+- {k: gap, n: 2, phrase: developpe, gesture: fan, lead: L, gaze: lead, accent: late}
+- {k: connect, n: 3.4, path: arc}
+- {k: fan, n: 4}
+- {k: gap, n: 1.9, phrase: dive, gesture: sweep, lead: R, gaze: low, accent: late}
+- {k: connect, n: 2.4, path: turns}
+- k: layoverCombo
+  n: 8
+  spin:
+    stages:
+      - {pose: camel, turns: 7, tight: true}
+      - {pose: layover, turns: 4}
+      - {pose: low, turns: 4}
+      - {pose: sitbehind, turns: 3, change: true}
+      - {pose: scratch, turns: 6}
+- {k: connect, n: 2.8, path: quick}
+- {k: gap, n: 2.4, phrase: rise, gesture: crown, lead: L, gaze: high, accent: early}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 59}
+    - {k: three, glide: 44}
+    - {k: three, glide: 35}
+
+    - {k: rocker, glide: 19}
+    - {k: counter, glide: 45}
+    - {k: bracket, glide: 51}
+
+    - {k: mohawk, glide: 15}
+    - {k: twizzle, glide: 60, revs: 2}
+    - {k: chasse, glide: 23}
+
+    - {k: toeStep, glide: 35}
+    - {k: twizzle, glide: 42, revs: 2, reverse: true}
+    - {k: chasse, glide: 40}
+
+    - {k: reverseCurve, glide: 50}
+    - {k: three, glide: 33}
+    - {k: mohawk, glide: 40}
+
+    - {k: bracket, glide: 20}
+    - {k: counter, glide: 34}
+    - {k: rocker, glide: 45}
+
+    - {k: choctaw, glide: 43}
+    - {k: three, glide: 23}
+    - {k: twizzle, glide: 55, revs: 2}
+- {k: gap, n: 1.2, phrase: pull, lead: L, accent: early}
+- {k: connect, n: 2.3, path: arc}
+- {k: Lz, n: 3}
+- {k: T, n: 3, link: true, variant: rippon}
+- {k: gap, n: 2.6, phrase: sky, gesture: star, lead: R, gaze: high, accent: early, join: snap}
+- {k: gap, n: 1.9, phrase: cross, gesture: trail, lead: L, gaze: away, accent: held}
+- {k: connect, n: 2.1, path: quick}
+- {k: eagle, n: 3}
+- {k: gap, n: 2.3, phrase: side, gesture: ripple, lead: R, gaze: sweep, accent: pulse, join: snap}
+- {k: gap, n: 1.8, phrase: turnHead, lead: R}
+- {k: connect, n: 3.5, path: arc}
+- {k: mohawk, n: 0}
+- {k: gap, n: 1.6, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: early, join: snap}
+- {k: gap, n: 2.4, phrase: present, gesture: offering, lead: R, gaze: lead, accent: late}
+- {k: connect, n: 2}
+- k: biell
+  n: 7
+  spin:
+    stages:
+      - {pose: lean, turns: 8, tight: true}
+      - {pose: layback, turns: 5}
+      - {pose: biellmann, turns: 5}
+- {k: gap, n: 2, phrase: passe, gesture: crown, lead: L, gaze: high, accent: pulse, join: snap}
+- {k: gap, n: 4.2, phrase: burst, ending: beat, freeze: 1.8, gesture: diagonal, lead: R, gaze: high, accent: early}

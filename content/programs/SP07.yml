@@ -1,0 +1,102 @@
+# 영웅 · 베토벤
+# 도입부에서 왼팔로 활을 당긴다. 마지막 컴비네이션 뒤 같은 방향으로 팔을 뻗어 관악의 응답을 받는다.
+- {k: gap, n: 2.5, phrase: side, gesture: trail, lead: L, gaze: away, accent: gentle, join: snap}
+- {k: gap, n: 2.2, phrase: turnHead, lead: L}
+- {k: connect, n: 2.6, path: arc}
+- {k: eagle, n: 3}
+- {k: gap, n: 1.7, phrase: pull, gesture: arrow, lead: L, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 2.3, phrase: salute, gesture: reach, lead: L, gaze: lead, accent: held}
+- {k: connect, n: 2.6, path: arc}
+- {k: rocker, n: 0}
+- {k: gap, n: 2.9, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 1.9, phrase: lift, gesture: star, lead: R, gaze: high, accent: late}
+- {k: connect, n: 3.1, path: quick}
+- {k: A, n: 3}
+- {k: gap, n: 1.8, phrase: current, gesture: ripple, lead: R, gaze: sweep, accent: held, join: soft}
+- {k: gap, n: 2.2, phrase: cross, gesture: hush, lead: L, gaze: low, accent: early, join: snap}
+- {k: gap, n: 2.1, phrase: fall, gesture: trail, lead: R, gaze: away, accent: held}
+- {k: connect, n: 2.9, path: arc}
+- {k: hydro, n: 3}
+- {k: gap, n: 2.3, phrase: bloom, lead: L}
+- {k: connect, n: 3.4, path: turns}
+- {k: T, n: 4}
+- {k: gap, n: 2.5, phrase: wing, gesture: wings, lead: R, gaze: level, accent: held, join: soft}
+- {k: gap, n: 1.7, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: late}
+- {k: connect, n: 2.7, path: quick}
+- {k: gap, n: 1.9, phrase: salute, lead: R}
+- k: flySit
+  n: 7
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 4, tight: true}
+      - {pose: lowback, turns: 6}
+      - {pose: low, turns: 9}
+- {k: connect, n: 3.8, path: quick}
+- {k: gap, n: 1.2, phrase: turnHead, lead: L}
+- {k: lunge, n: 3}
+- {k: gap, n: 1.9, phrase: tendu, gesture: reach, lead: L, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 2.2, phrase: pull, gesture: arrow, lead: L, gaze: lead, accent: held, join: snap}
+- {k: gap, n: 1.7, phrase: burst, gesture: diagonal, lead: L, gaze: high, accent: early}
+- {k: connect, n: 3.1, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 53}
+    - {k: crossRoll, glide: 7}
+    - {k: toeStep, glide: 25}
+
+    - {k: counter, glide: 36}
+    - {k: rocker, glide: 27}
+    - {k: bracket, glide: 50}
+
+    - {k: twizzle, glide: 35, revs: 2}
+    - {k: chasse, glide: 37}
+    - {k: mohawk, glide: 37}
+
+    - {k: mohawk, glide: 36}
+    - {k: bracket, glide: 7}
+    - {k: choctaw, glide: 42}
+
+    - {k: curve, glide: 72}
+    - {k: twizzle, glide: 31, revs: 3, reverse: true}
+    - {k: toeStep, glide: 26}
+
+    - {k: counter, glide: 18}
+    - {k: bracket, glide: 36}
+    - {k: rocker, glide: 47}
+
+    - {k: chasse, glide: 14}
+    - {k: toeStep, glide: 19}
+    - {k: twizzle, glide: 61, revs: 3}
+- {k: gap, n: 2.2, phrase: reflect, lead: L, join: soft}
+- {k: gap, n: 1.5, phrase: side, gesture: trail, lead: L, gaze: away, accent: gentle}
+- {k: connect, n: 4.3, path: arc}
+- {k: gap, n: 2.3, phrase: pull, lead: L}
+- {k: Lz, n: 3}
+- {k: Lo, n: 3, link: true, variant: rippon}
+- {k: connect, n: 3.7, path: arc}
+- {k: gap, n: 1.2, phrase: wing, lead: R}
+- {k: connect, n: 2.5, path: quick}
+- {k: twizzle, n: 0}
+- {k: connect, n: 3.4, path: turns}
+- k: changeCamel
+  n: 6
+  spin:
+    stages:
+      - {pose: camel, turns: 6}
+      - {pose: camel, turns: 7, change: true}
+- {k: gap, n: 1.4, phrase: turnHead, gesture: frame, lead: R, gaze: away, accent: late, join: snap}
+- {k: gap, n: 1.7, phrase: sky, gesture: star, lead: L, gaze: high, accent: held}
+- {k: connect, n: 3.1, path: quick}
+- {k: bauer, n: 3}
+- {k: connect, n: 3.7, path: turns}
+- k: layoverCombo
+  n: 7
+  spin:
+    stages:
+      - {pose: layover, turns: 3}
+      - {pose: low, turns: 6, tight: true}
+      - {pose: sitbehind, turns: 3, change: true}
+      - {pose: scratch, turns: 8}
+- {k: gap, n: 4.5, phrase: burst, ending: beat, freeze: 1.8, gesture: diagonal, lead: L, gaze: high, accent: early}

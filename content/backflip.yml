@@ -1,0 +1,11 @@
+# 곡예 동작. 시간 단위는 60Hz 프레임입니다.
+motion: ↓↑↓↑
+# 속도가 부족하면 도약을 중단하고, 체력이 부족하면 착지할 때 넘어집니다.
+minimumSpeed: 80
+minimumStamina: 80
+cost: 24
+prep: 22
+flight: 48
+recovery: 24
+speedLoss: 18
+score: 3.5

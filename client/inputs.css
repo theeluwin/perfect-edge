@@ -1,0 +1,106 @@
+/* White raised caps represent hardware, flat labels represent actions.
+   A slightly larger bottom inset centres Latin capitals and descenders. */
+.moveToken{
+ display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ min-width:2.52em;min-height:1.72em;padding:.25em .72em .32em;border-radius:99px;
+ font:720 .9em/1.14 var(--type);letter-spacing:0;white-space:nowrap;
+ color:#104f80;background:#d2e9ff
+}
+.moveToken.skate{color:#095e5b;background:#c5ede8}
+.moveToken.skate .footPlus{padding-inline:.22em;font-weight:620}
+.moveToken.upper{color:#56418c;background:#e8e1ff}
+.moveToken.direction,#directions .direction{
+ color:#254c6b;background:#deebf4;font-size:1.03em;font-weight:800;
+ padding:.13em .23em;min-width:1.55em;min-height:1.55em;letter-spacing:0;font-variant-emoji:text
+}
+.moveToken.released{
+ color:#596773;background:transparent;box-shadow:inset 0 0 0 1.5px #88959f
+}
+#keys .moveToken,#bindings .moveToken,#lessonPage .lessonBindings .moveToken{font-size:.89rem;flex:none}
+#keys .moveToken{padding-inline:.65em}
+@media(min-width:1051px){
+ /* The legend is centered at 42% of the rink. Keep long remapped keys
+    clear of the practice panel to the right. */
+ #keys{max-width:min(82%,calc(116% - 2 * (var(--pad) + clamp(300px,24vw,390px) + 10px)))}
+}
+#records .slot{align-items:center;gap:5px}
+#records .slot>span{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:28px;max-width:100%;font-size:.875rem
+}
+#records .slot>.direction{width:28px;min-width:28px;height:28px;font-size:1.04rem}
+#records .slot small{font-variant-numeric:tabular-nums;white-space:nowrap}
+#records .blank>span{color:var(--sub)}
+.inputChord{display:inline-block;white-space:nowrap;vertical-align:middle;max-width:100%}
+.inputPlus,.inputSeparator{color:var(--sub);font-weight:600;vertical-align:middle}
+.inputPlus{display:inline-block;padding-inline:.23em;line-height:1.15}
+#entries section strong{line-height:2.05}
+#drill .drillRoute,#drill .drillKey{align-items:center;row-gap:7px}
+/* A translated instruction may wrap inside the highlighted step. Each
+   individual key or simultaneous foot input stays in a single token. */
+#drill .drillKey{min-width:0}
+#drill .inputChord{white-space:normal}
+#drill .drillKey.isCurrent .moveToken{background:#fff}
+#drill .drillKey.isCurrent .inputPlus{color:inherit}
+#drill .drillKey.isCurrent{border-radius:12px}
+:is(#entries section p,#drill p,#hint,#info,#result p) .moveToken{
+ margin-inline:.075em;vertical-align:baseline
+}
+:is(#entries section p,#drill p,#hint,#info,#result p) .moveToken:not(.direction){
+ padding:.18em .61em .24em;min-height:1.55em
+}
+:is(#entries section p,#drill p,#hint,#info,#result p) .inputPlus{vertical-align:baseline;padding-inline:.1em}
+#result em{
+ font-size:clamp(.95rem,1.16vw,1.42rem);font-weight:700;line-height:1.32;
+ letter-spacing:-.015em;overflow-wrap:anywhere;word-break:keep-all
+}
+#result>div{column-gap:9px;row-gap:3px}
+#result p:empty{display:none}
+
+/* Keep the controls in a fixed area even when filtering down to one result.
+   Selection changes colour only, never the dimensions of a category. */
+#book>section{
+ display:grid;grid-template-rows:auto auto auto minmax(0,1fr);
+ height:min(84dvh,870px)
+}
+#book #entries{max-height:none;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
+#book #entries article{padding-inline:7px 10px}
+#book #entries article b{line-height:1.55;word-break:keep-all}
+
+@media(max-width:1270px){
+ #keys .moveToken{font-size:inherit;padding-inline:.57em}
+ #keys{gap:7px}
+}
+@media(min-width:761px) and (max-width:895px){
+ /* Balance the two control rows at tablet widths. */
+ #keys{width:min(340px,calc(100% - 350px))}
+}
+@media(max-width:1050px){
+ #keys{gap:4px 7px}
+ #drill .inputPlus{padding-inline:.15em}
+}
+@media(max-width:760px),(max-height:590px){
+ #result em{font-size:.89rem}
+ #result>div{column-gap:6px}
+ #drill .drillRoute,#drill .drillKey{row-gap:4px}
+ #drill .drillKey .moveToken:not(.direction){padding-inline:.55em;font-size:.95em}
+ #book>section{height:92dvh}
+ #book #entries .inputChord{white-space:normal}
+}
+@media(max-height:590px){
+ #book>section{padding-block:12px}
+ #book h2{margin-bottom:8px}
+}
+
+/* Shared by the technique guide, lesson cards and live checks. */
+.bladeTag{display:inline-flex;align-items:center;gap:6px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.bladeTag::before{content:"";flex:none;width:.66em;height:.66em;border-radius:50%;background:#889daa}
+.bladeTag[data-edge=out]::before{background:#0958cc}
+.bladeTag[data-edge=in]::before{background:#e52f4b}
+#entries .guideName{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
+#entries .guideName small{display:inline-flex;gap:6px;align-items:center;font-size:.86rem;font-weight:630;color:var(--sub)}
+#entries .bladeTag::before{width:.6em;height:.6em}
+#entries .guideName small .bladeTag{letter-spacing:.02em;white-space:nowrap}
+@media(min-width:641px){
+ #entries .guideName small{flex-basis:100%}
+}

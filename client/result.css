@@ -1,0 +1,185 @@
+/* One score sheet and one scroll region for every mode. */
+dialog.scoreDialog{width:min(696px,96vw)}
+.scoreTotal .recent{color:var(--sub);font-size:.85rem}
+dialog.scoreDialog>section>h2{flex:none;margin-bottom:16px}
+.scoreSheet{display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.scoreSheet .totalLine{
+ display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;
+ color:var(--sub);font-size:.98rem;font-weight:670
+}
+.scoreSheet .totalLine strong{
+ color:var(--ink);font-size:clamp(1.85rem,4vw,2.35rem);
+ line-height:1.2;font-weight:830;letter-spacing:-.045em;white-space:nowrap
+}
+.scoreSheet .totalLine strong small{font-size:.52em;letter-spacing:-.025em;font-weight:680;color:#49607a}
+/* Keep the unit attached in the text. Compact just the two gaps
+   around the number, leaving localized multi-word labels alone. */
+:is(.scoreTotal strong,#board){word-spacing:-.035em}
+:is(.scoreTotal strong,#board) small{word-spacing:normal}
+:is(.scoreTotal strong,#board) small:last-child{margin-inline-start:.09em}
+.scoreSheet .scoreTotal{
+ display:grid;justify-items:end;text-align:end;gap:2px;order:1;
+ margin-inline-start:auto;padding-inline-end:var(--outer-x,15px)
+}
+.scoreSheet .totalLine .bonus{font-size:.86rem;white-space:nowrap}
+.scoreSheet dl{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;
+ padding:12px 0;background:#e1eff6;border-radius:15px;row-gap:7px
+}
+.scoreSheet dl>div{display:flex;align-items:center;justify-content:center;gap:7px}
+.scoreSheet dl>div+div{border-left:1px solid var(--line)}
+.scoreSheet dt{display:flex;align-items:center;gap:.35em;font-size:.9rem;font-weight:620;color:var(--ink)}
+.scoreSheet dt .elementIcon{width:1.2em;height:1.2em}
+.scoreSheet dd{margin:0;font-weight:780;font-size:1.05rem}
+.scoreSheet .emptySheet{margin:0;padding:2em .7em;text-align:center}
+/* Native table headers and data share column widths and the scrollbar gutter.
+   Only tbody scrolls, so fractional pixels or overscroll cannot expose rows
+   in the rounded corners above a sticky header. */
+.ledger{
+ display:flex;flex-direction:column;min-height:0;width:100%;border-spacing:0;
+ border-radius:14px;overflow:hidden;background:#ffffff8c;text-align:right;
+ font-size:.93rem;line-height:1.45
+}
+.ledger :is(thead,tbody){display:block;scrollbar-gutter:stable}
+.ledger thead{flex:none;overflow:hidden;background:#e1eff6}
+.ledger tbody{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
+.ledger tr{display:table;width:100%;table-layout:fixed}
+.ledger :is(th,td){border-bottom:1px solid var(--line);padding:11px 10px;overflow-wrap:anywhere}
+.ledger th{color:var(--sub);font-size:.87rem}
+.ledger td:last-child{font-weight:790}
+.ledger tbody tr:last-child td{border:0}
+.ledger tbody tr:hover td{background:#fff8}
+.ledger td small{display:block;font-weight:600}
+.ledger tbody:focus-visible{outline-offset:-2px}
+.scoreSheet .ledger{max-height:min(46dvh,500px)}
+.scoreDialog .scoreSheet :is(th,td){
+ min-width:0;padding:11px var(--cell-x,15px);white-space:normal;
+ word-break:keep-all;overflow-wrap:anywhere
+}
+.scoreSheet :is(th,td):first-child{width:5.5rem;white-space:nowrap;text-align:left;color:var(--sub)}
+.scoreSheet :is(th,td):nth-child(2){text-align:left;font-weight:680}
+.scoreSheet :is(th,td):nth-child(3){text-align:center;width:26%}
+.scoreSheet :is(th,td):last-child{width:21%;white-space:nowrap}
+.scoreDialog .scoreSheet .factor{display:inline;margin-right:.65em;color:var(--sub)}
+.scoreDialog .scoreSheet .bonus{font-weight:680}
+/* Anchor each half to the full cell, including any height added by another
+   column. The common mark keeps exactly the same clearance as the editor. */
+.scoreSheet tbody td:nth-child(2){position:relative;--join-depth:1px}
+.scoredElement{display:block;padding-inline-start:calc(1.18rem + .5em)}
+.scoredElement .elementMark{position:absolute;inset-block:0;inset-inline-start:var(--cell-x,15px)}
+.reportFooter{
+ flex:none;display:flex;justify-content:flex-end;align-items:center;
+ gap:8px 10px;margin-top:18px
+}
+.scoreDialog #saveStatus{margin-inline-end:auto;min-width:0;font-size:.88rem;color:#59718a;font-weight:640}
+.scoreDialog #saveStatus.warn{color:#a35300}
+.scoreDialog #watchResult{min-width:9em;padding-inline:14px 17px;gap:7px;min-height:40px}
+.scoreDialog #watchResult svg{width:1.1rem;height:1.1rem}
+.scoreDialog .personalRecord,#kissScore .personalRecord{
+ display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;text-wrap:pretty;
+ padding:4px 11px 4px 8px;background:#fff0c8;border-radius:24px;
+ color:#784311;font-weight:750;font-size:.88rem;line-height:1.35
+}
+.personalRecord svg{width:1.36em;height:1.36em}
+#kissScore .recordSlot{min-height:3.4em;max-width:100%;display:flex;align-items:center}
+#kissScore #personalBest{position:static}
+/* Reserve the translated badge's full height before the score is revealed. */
+#kissScore #personalBest[hidden]{display:inline-flex!important;visibility:hidden}
+#kissScore #showReport{margin-top:0}
+#reveal{display:grid;text-align:center}
+#reveal::before,#reveal span{grid-area:1/1}
+#reveal::before{content:attr(data-final);visibility:hidden}
+@media(max-width:680px){
+ .scoreDialog .scoreSheet{--cell-x:8px;--outer-x:13px}
+ .scoreDialog .scoreSheet .factor{display:block;margin-right:0}
+ .scoreDialog .scoreSheet :is(th,td):first-child{width:4.25rem;padding-inline-start:var(--outer-x)}
+ .scoreDialog .scoreSheet :is(th,td):last-child{padding-inline-end:var(--outer-x)}
+ .scoreSheet :is(th,td):nth-child(3){width:20%}
+ .scoreDialog .scoreSheet th:is(:first-child,:last-child){white-space:normal;overflow-wrap:anywhere}
+ .scoreSheet dl>div{gap:5px}
+}
+@media(max-width:615px){
+ .scoreSheet dl{grid-template-columns:repeat(2,minmax(0,1fr));padding-block:9px}
+ .scoreSheet dl>div:nth-child(3){border-left:0}
+ .scoreSheet .totalLine{gap:6px}
+ .scoreSheet .totalLine .bonus{font-size:.79rem}
+ .scoreDialog .scoreSheet{--cell-x:5px;--outer-x:12px}
+ .scoreDialog .scoreSheet :is(th,td){padding-block:9px;font-size:.86rem}
+ .scoreDialog .scoreSheet :is(th,td):first-child{width:3.85rem;font-size:.8rem}
+ .scoreSheet :is(th,td):nth-child(3){width:19%}
+ .scoreSheet :is(th,td):last-child{width:4rem}
+ .scoreDialog #watchResult{font-size:.91rem;padding-inline:10px 12px}
+ .scoreDialog #saveStatus{font-size:.79rem}
+ #kissScore .recordSlot{min-height:2.6em}
+}
+@media(max-width:365px){
+ .scoreDialog .scoreSheet{--cell-x:3px;--outer-x:10px}
+ .scoreDialog .scoreSheet :is(th,td){font-size:.82rem}
+ .scoreDialog .scoreSheet :is(th,td):first-child{width:3.48rem;font-size:.75rem;letter-spacing:-.035em}
+ .scoreSheet :is(th,td):last-child{width:3.55rem}
+ .scoreSheet dt{font-size:.82rem}
+ .scoredElement{padding-inline-start:1.42rem}
+}
+@media(max-height:420px) and (min-width:500px){
+ .scoreSheet dl{grid-template-columns:repeat(4,minmax(0,1fr));padding-block:5px}
+ .scoreSheet dl>div:nth-child(3){border-left:1px solid var(--line)}
+ .scoreSheet dl>div{gap:4px}
+ .scoreSheet dt{font-size:.78rem;gap:.22em}
+ .scoreSheet .scoreTotal{display:flex;flex-direction:row-reverse;align-items:baseline;gap:12px}
+ .scoreDialog .scoreSheet :is(th,td){padding-block:6px}
+}
+@media(max-height:540px){
+ .scoreSheet{gap:8px}
+ dialog.scoreDialog>section>h2{margin-bottom:6px}
+ .scoreSheet .totalLine strong{font-size:1.55rem}
+ .scoreSheet dl{padding:6px 0}
+ .scoreSheet dd{font-size:.95rem}
+ .scoreDialog .reportFooter{margin-top:10px}
+}
+
+@media(max-width:480px){
+ .reportFooter{display:grid;grid-template-columns:auto minmax(0,max-content)}
+ .scoreDialog #saveStatus{grid-column:1/-1;text-align:end}
+ .scoreDialog #watchResult{min-width:0}
+ html:not(:lang(ko),:lang(ja),:lang(zh)) .scoreDialog .scoreSheet .ledger th{
+  font-size:.775rem;line-height:1.25;letter-spacing:-.02em
+ }
+ html:not(:lang(ko),:lang(ja),:lang(zh)) .scoreSheet :is(th,td):nth-child(3){width:20.5%;padding-inline:2px}
+ .scoreSheet dt{min-width:0;overflow-wrap:anywhere}
+ .scoreSheet dt .elementIcon{flex:none}
+}
+
+/* The two factored totals precede the three unscaled component marks. */
+.scoreSheet dl.components{
+ grid-template-columns:repeat(2,minmax(0,1.23fr)) repeat(3,minmax(0,1fr));
+ padding:0;background:none;border-radius:0;font-variant-numeric:tabular-nums
+}
+.scoreSheet .components>div{gap:6px}
+.scoreSheet .components>div+div{border:0}
+.scoreSheet .components>div:nth-child(3){border-left:1px solid var(--line)}
+.scoreSheet .components dt{color:var(--sub);font-size:.8rem}
+.scoreSheet .components dd{font-size:.96rem}
+.scoreSheet .components>div:nth-child(n+3) dd{font-weight:650}
+@media(max-width:580px){
+ .scoreSheet .components>div{flex-direction:column;gap:0;line-height:1.35}
+ .scoreSheet .components dt{font-size:.72rem}
+ .scoreSheet .components dd{font-size:.87rem}
+}
+@media(max-height:420px){
+ .scoreSheet .components>div{gap:2px}
+ .scoreSheet .components dd{font-size:.82rem}
+}
+/* Allow the label above a small bonus to wrap without widening the score. */
+.scoreSheet .ledger .bonus{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+@media(max-height:420px){
+ .scoreDialog .scoreSheet{gap:5px}
+ .scoreSheet .emptySheet{padding:.5em}
+ .scoreDialog .scoreSheet dl.components>div{flex-direction:row;gap:4px}
+ .scoreDialog .scoreSheet dl:not(.components){padding-block:4px}
+ .scoreDialog .reportFooter{margin-top:6px}
+ .scoreDialog .scoreSheet .ledger{min-height:4.7rem}
+ .scoreDialog #summary{overflow-y:auto}
+}
+@media(max-height:420px) and (max-width:490px){
+ .scoreDialog .scoreSheet dl.components>div{flex-direction:column;gap:0}
+}

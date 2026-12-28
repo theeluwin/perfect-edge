@@ -1,0 +1,205 @@
+import {workspace} from './generated/session.mjs';
+// The editable format is independent of the replay rules. Only replay files
+// carry a simulation version. Files omit the archive ID and refer to music by ID only.
+import {load,dump,JSON_SCHEMA} from 'js-yaml';
+import {authored,byCode,motions,paths,presets,durationValue,gapItem,simulate} from './plan.mjs';
+import {isSpin,customSpin,maxStages,spinIssue} from './spins.mjs';
+import {MAX_STEPS,stepSpec} from './steps.mjs';
+import {maxMoves,movement} from './choreography.mjs';
+import {musicLimit,trackOf} from './catalog.mjs';
+import {LIMITS} from './game.mjs';
+import {supported,coachRecord,rejudge} from './replay.mjs';
+import {TICKS} from './time.mjs';
+
+export const MAX_BYTES=2*1024*1024;
+const programVersion=1;
+const has=Object.hasOwn;
+const extraFields={gap:' smooth phrase gesture gaze lead accent join ending freeze',steps:' steps',choreo:' moves',connect:' path'};
+const range=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+const integer=(n,a,b)=>Number.isInteger(n)&&range(n,a,b);
+const short=(s,max)=>typeof s==='string'&&s.length<=max&&!/[\u0000-\u001f\u007f]/.test(s);
+const list=(a,lo,hi)=>Array.isArray(a)&&integer(a.length,lo,hi);
+function check(ok){
+ if(!ok)throw new Error('Invalid Perfect Edge YAML');
+}
+function fields(value,allowed){
+ check(value&&Object.getPrototypeOf(value)===Object.prototype);
+ const names=allowed.split(' ');
+ check(Object.keys(value).every(key=>names.includes(key)));
+}
+function bounded(text){
+ check(typeof text==='string'&&text.length<=MAX_BYTES&&new TextEncoder().encode(text).length<=MAX_BYTES);
+ return text;
+}
+function parse(text){
+ // JSON scalar types avoid timestamps, merges and executable tags. Anchors
+ // are unnecessary for these data trees, including nested step sequences.
+ let nodes=0;
+ return load(bounded(text),{schema:JSON_SCHEMA,maxDepth:16,listener(event,state){
+  if(event==='close')check(state.anchor==null&&++nodes<=400000);
+ }});
+}
+function encode(value){
+ return bounded(dump(value,{schema:JSON_SCHEMA,noRefs:true,lineWidth:-1,
+  flowLevel:value.kind==='match'?2:4,noCompatMode:true}));
+}
+
+// Editor helpers supply defaults for hand-written items. Reject corrections
+// to explicit values before those helpers can truncate or clamp a recipe.
+function unchanged(raw,canonical){
+ check(raw&&raw.k===canonical.k);
+ check(Object.entries(raw).every(([k,v])=>typeof v!=='object'&&has(canonical,k)&&canonical[k]===v));
+}
+function element(raw){
+ const k=raw?.k;
+ check(typeof k==='string'&&(has(motions,k)||has(byCode,k)));
+ if(has(byCode,k)){
+  fields(raw,'k n link variant');
+  if(has(raw,'n'))check(integer(raw.n,1,k==='Eu'?1:4));
+  if(has(raw,'link'))check(typeof raw.link==='boolean');
+  if(has(raw,'variant'))check(['normal','tanoL','tanoR','rippon'].includes(raw.variant));
+ }else{
+  fields(raw,'k n'+(isSpin(k)?' spin':extraFields[k]||''));
+  if(has(raw,'spin')){
+   const spin=raw.spin;
+   fields(spin,'reverse flying stages');
+   check(list(spin.stages,1,maxStages));
+   const canonical=customSpin(k,spin);
+   check(!spinIssue(k,canonical));
+   for(const flag of ['reverse','flying'])if(has(spin,flag))check(spin[flag]===canonical[flag]);
+   spin.stages.forEach((stage,i)=>{
+    fields(stage,'pose turns change tight hop');
+    check(has(stage,'pose')&&has(stage,'turns'));
+    for(const [field,value] of Object.entries(stage))check(value===canonical.stages[i][field]);
+   });
+  }
+  if(has(raw,'n')){
+   check(Number.isFinite(raw.n)&&durationValue(k,raw.n)===raw.n);
+  }
+  if(has(raw,'path'))check(typeof raw.path==='string'&&has(paths,raw.path));
+  if(has(raw,'steps')){
+   check(list(raw.steps,1,MAX_STEPS));
+   for(const step of raw.steps)unchanged(step,stepSpec(step));
+  }
+  if(has(raw,'moves')){
+   check(list(raw.moves,2,maxMoves));
+   for(const move of raw.moves)unchanged(move,movement(move));
+  }
+ }
+ const item=authored(raw);
+ if(k==='gap'){
+  const gap=gapItem(item);
+  unchanged(raw,gap);
+  return gap;
+ }
+ return item;
+}
+function sequence(items){
+ check(list(items,1,workspace.maxElements));
+ return items.map(element);
+}
+function metadata(data){
+ check(data.format==='SP'||data.format==='FS');
+ const {music='',name=''}=data;
+ check(short(name,workspace.titleLength)&&short(music,96));
+ check(!music||/^local:[\w.-]+$/.test(music)||/^(SP|FS)\d{2}$/.test(music));
+ if(trackOf(music))check(trackOf(music).program===data.format);
+ return {format:data.format,name,music};
+}
+function draft(data){
+ fields(data,'kind v format name music defaultName index items');
+ check(data.kind==='program'&&data.v===programVersion);
+ const meta=metadata(data),items=sequence(data.items);
+ const {index=0,defaultName=trackOf(meta.music)?.id||'내 구성'}=data;
+ check(integer(index,0,items.length-1));
+ check(defaultName==='내 구성'||trackOf(defaultName)||presets.some(p=>p[0]===defaultName));
+ return {...meta,defaultName,index,items};
+}
+
+export function writeProgram(snapshot){
+ // Changing a final hold's length in the editor can shorten its freeze.
+ const items=snapshot.items.map(e=>e.k==='gap'?gapItem(e):e);
+ return encode({kind:'program',v:programVersion,...draft({...snapshot,items,kind:'program',v:programVersion})});
+}
+export class MatchFileError extends TypeError {}
+export class ReplayVersionError extends TypeError {}
+function checkReplayVersion(v){
+ check(Number.isInteger(v));
+ if(!supported(v))throw new ReplayVersionError('unsupported replay version');
+}
+// A replay contains exactly one playable source. Do not infer key presses
+// from the score sheet, or trust which tab was open when the file was picked.
+function readSource(text,fallbackFormat){
+ const data=parse(text);
+ if(Array.isArray(data))return draft({kind:'program',v:programVersion,format:fallbackFormat,items:data});
+ check(data&&Object.getPrototypeOf(data)===Object.prototype);
+ if(data.kind==='program'||(!has(data,'kind')&&data.v===programVersion))
+  return draft({...data,kind:'program'});
+ check(!has(data,'kind')||data.kind==='match'||data.kind==='plan');
+ checkReplayVersion(data.v);
+ const plan=has(data,'items');
+ check(plan!==has(data,'events'));
+ fields(data,'kind v date format name music limit end score '+(plan?'items':'events rows stoppedAt'));
+ const {v,date=Date.now(),end,score}=data,meta=metadata(data);
+ const limit=data.limit===undefined?musicLimit(meta.music)??LIMITS[meta.format]:data.limit;
+ check(integer(date,0,8640000000000000)&&integer(limit,1,LIMITS[meta.format]));
+ check(score===undefined||range(score,0,100000));
+ // Only an input recording needs the end clock. The player can stop before
+ // the music limit, and a final landing can run beyond the cut.
+ check(plan&&end===undefined||range(end,0,limit+(plan?0:10*TICKS)));
+ const base={v,kind:plan?'plan':'match',date,...meta,limit,end,score};
+ if(!has(data,'music'))delete base.music;
+ const judged=plan?rejudge({...base,items:sequence(data.items)}):match({...base,
+  events:data.events,rows:data.rows,stoppedAt:data.stoppedAt});
+ // Derived fields can be omitted in shared files. Verify them whenever
+ // supplied and always use the local simulation's score and timeline.
+ if(end!==undefined)check(judged.end===end);
+ if(score!==undefined)check(judged.score===score);
+ return {...judged,id:crypto.randomUUID()};
+}
+function match(data){
+ const {rows,end,stoppedAt}=data;
+ if(rows!==undefined){
+  check(list(rows,0,2048));
+  let points=0,last=0;
+  for(const row of rows){
+   fields(row,'start at score issue label');
+   check(range(row.at,last,end)&&integer(row.start,0,row.at)&&typeof row.issue==='boolean');
+   check(short(row.label,160)&&row.label.length>0&&!/[<>]/.test(row.label));
+   check(range(row.score,0,10000));
+   last=row.at;points+=row.score;
+  }
+  if(data.score!==undefined)check(Math.abs(points-data.score)<.00001);
+ }
+ const judged=rejudge(data);
+ if(stoppedAt!==undefined)check(judged.stoppedAt===stoppedAt);
+ if(rows!==undefined)check(rows.length===judged.rows.length&&judged.rows.every((pin,i)=>
+  Object.keys(pin).every(key=>pin[key]===rows[i][key])));
+ return judged;
+}
+
+export function readProgram(text,fallbackFormat='SP',{routeMatch=false}={}){
+ const data=readSource(text,fallbackFormat);
+ if(data.kind==='match'){
+  if(!routeMatch)throw new MatchFileError('match replay');
+  return data;
+ }
+ if(data.kind==='plan'){
+  const {format,name,music,items}=data;
+  return draft({kind:'program',v:programVersion,format,name,music,items});
+ }
+ return data;
+}
+
+export function writeReplay(record){
+ const {id,...data}=record;
+ checkReplayVersion(data.v);
+ return encode(data);
+}
+export function readReplay(text,fallbackFormat='SP'){
+ const data=readSource(text,fallbackFormat);
+ if(data.kind)return data;
+ const {items,format,name,music}=data;
+ const run=simulate(items,{format,limit:musicLimit(music)});
+ return {...coachRecord(run,name),music};
+}

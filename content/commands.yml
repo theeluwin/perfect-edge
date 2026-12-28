@@ -1,0 +1,854 @@
+# element는 기술표 검색에 쓰는 프로그램 구성 동작 ID입니다.
+# 표시 순서대로 기술표와 연습 대상을 만듭니다. practice.pre는 준비 입력입니다.
+# goal은 판정 방식입니다. 생략하면 점프(code 또는 jumps), 스핀(spin), 활주 자세(pose)로 구분합니다.
+# 스핀 연속기의 pattern에는 2회전씩 유지할 목표 자세와 축발 교체만 적습니다.
+# foot은 L/R, edge는 I/O, sign은 1/-1입니다. demoHold와 demoSpin은 60 Hz 기준 프레임 수입니다.
+기본기:
+- name: 교대 가속
+  cmd: LK › RK › LK › RK
+  hint: 한 발씩 번갈아 빙판을 밀어 가속합니다. 다음 두 동작까지 미리 입력할 수 있습니다.
+  practice:
+    goal: alternate
+    strokes: 4
+- name: 왼발 활주
+  cmd: LK
+  hint: 왼발로 활주합니다. 같은 발을 다시 누르면 엣지가 바뀝니다.
+  practice:
+    goal: glide
+    foot: L
+- name: 오른발 활주
+  cmd: RK
+  hint: 오른발로 활주합니다. 같은 발을 다시 누르면 엣지가 바뀝니다.
+  practice:
+    goal: glide
+    foot: R
+- name: 양발 활주
+  cmd: AK
+  hint: 양발을 동시에 눌러 활주합니다. 한 발로 활주할 때보다 체력이 조금 더 빨리 회복됩니다.
+  practice:
+    goal: bothFeet
+- name: 전후진 전환
+  cmd: Turn
+  hint: 양발 활주에서 전진과 후진을 바꿉니다.
+  practice:
+    goal: reverse
+    pre:
+    - AK
+- name: 왼발 아웃
+  cmd: ←+LK
+  hint: 전진에서 악셀, 후진에서 러츠를 준비합니다.
+  practice:
+    goal: glide
+    foot: L
+    edge: O
+- name: 왼발 인
+  cmd: →+LK
+  hint: 후진에서 살코와 플립을 준비합니다.
+  practice:
+    goal: glide
+    foot: L
+    edge: I
+- name: 오른발 아웃
+  cmd: →+RK
+  hint: 후진에서 토루프, 루프, 오일러를 준비합니다.
+  practice:
+    goal: glide
+    foot: R
+    edge: O
+- name: 오른발 인
+  cmd: ←+RK
+  hint: 전진에서 쓰리턴을 하면 후진 오른발 아웃이 됩니다.
+  practice:
+    goal: glide
+    foot: R
+    edge: I
+- name: 연결 안무
+  cmd: Pose 홀드
+  hint: 방향키 없이 길게 누르세요. 속도 {recoverySpeed} 이하로 활주할 때 체력이 가장 빠르게 회복됩니다.
+  practice:
+    goal: choreography
+    demoHold: 130
+- name: 팔 모으기
+  cmd: Arm 홀드
+  hint: Arm을 누르는 동안 양팔을 모읍니다. 자유발을 잡을 수 있는 자세에서는 ↓+Arm을 사용합니다.
+  practice:
+    goal: tuck
+- name: 팔 올리기
+  cmd: ↖+Arm / ↑+Arm / ↗+Arm
+  hint: ↖는 왼팔, ↑는 양팔, ↗는 오른팔을 올립니다. 방향키를 놓아도 Arm을 누르는 동안 유지됩니다.
+  practice:
+    goal: raise
+- name: 자유발 잡기
+  cmd: ←+Arm / →+Arm / Arm
+  hint: 스파이럴·카멜·레이백·옆들기에서 방향키를 놓고 Arm을 누르면 양손으로 잡습니다. ←는 왼손, →는 오른손입니다. Arm을 누른 채 Pose로 자세를 바꿀 수 있습니다.
+  practice:
+    goal: grab
+    pre:
+    - →+Pose
+- name: 팔 펼치기
+  cmd: Arm 해제
+  hint: Arm을 놓으면 팔을 펼치거나 잡고 있던 자유발을 놓습니다.
+  practice:
+    goal: release
+    pre:
+    - Arm
+점프:
+- name: 악셀
+  cmd: ↓↘→+Jump
+  hint: 전진 왼발 아웃에서 뛰어 후진 오른발 아웃에 착지합니다. 표기보다 반 바퀴 더 돕니다.
+  code: A
+- name: 토루프
+  cmd: ↓↘→+Jump
+  hint: 후진 오른발 아웃에서 왼발 토픽을 찍고 도약해 같은 엣지로 착지합니다. 착지 직후 바로 연결할 수 있습니다.
+  code: T
+  practice:
+    pre:
+    - ←+RK
+    - Turn
+- name: 살코
+  cmd: ↓↙←+Jump
+  hint: 후진 왼발 인에서 뛰어 후진 오른발 아웃에 착지합니다. 오일러 뒤에 같은 명령으로 이어집니다.
+  code: S
+  practice:
+    pre:
+    - ←+LK
+    - Turn
+- name: 루프
+  cmd: →↓↘+Jump
+  hint: 후진 오른발 아웃에서 토픽 보조 없이 뛰어 같은 발의 같은 엣지로 착지합니다.
+  code: Lo
+  practice:
+    pre:
+    - ←+RK
+    - Turn
+- name: 플립
+  cmd: ↓↘→+Jump
+  hint: 후진 왼발 인에서 오른발 토픽을 찍고 뛰어 후진 오른발 아웃에 착지합니다. 전진 왼발 아웃에서 쓰리턴으로 진입할 수 있습니다.
+  code: F
+  practice:
+    pre:
+    - ←+LK
+    - Turn
+- name: 러츠
+  cmd: →↘↓↙←+Jump
+  hint: 후진 왼발 아웃에서 오른발 토픽을 찍고 진입 곡선과 반대로 돌아 후진 오른발 아웃에 착지합니다.
+  code: Lz
+  practice:
+    pre:
+    - →+LK
+    - Turn
+- name: 오일러
+  cmd: ↓↙←+Jump
+  hint: 후진 오른발 아웃. Arm 없이 한 바퀴 돌고 후진 왼발 인으로 착지합니다.
+  code: Eu
+  practice:
+    pre:
+    - ←+RK
+    - Turn
+- name: 백플립
+  cmd: '{backflip.motion}+Jump'
+  hint: 후진 중 두 발로 뛰어올라 오른발로 착지합니다. 속도가 부족하면 도약을 멈추고, 체력이 부족하면 착지할 때 넘어집니다. Arm 조작은 필요 없습니다.
+  practice:
+    goal: backflip
+    id: 'backflip:Turn › {backflip.motion}+Jump'
+    pre:
+    - RK
+    - LK
+    - RK
+    - LK
+    - Turn
+- name: 축 형성 · 해제
+  cmd: Arm 홀드 › Arm 해제
+  hint: 더블 이상은 매번 도약 후 0~2f에 팔을 모으고 착지 전에 놓으세요. Jump 직후부터 Arm을 미리 눌러도 됩니다. 체력이 충분하면 3·4회전의 해제 허용 구간은 최소 3f입니다.
+  practice:
+    pre:
+    - ↓↘→+Jump
+    variant: normal
+    jumps:
+    - A
+- name: 타노
+  cmd: ↖+Arm 홀드 / ↗+Arm 홀드
+  hint: 도약 후 ↖+Arm으로 왼팔, ↗+Arm으로 오른팔을 머리 위로 뻗습니다. 착지 전에 Arm을 놓습니다.
+  practice:
+    pre:
+    - ↓↘→+Jump
+    variant: tano
+    jumps:
+    - A
+- name: 리폰
+  cmd: ↑+Arm 홀드 › Arm 해제
+  hint: 도약 후 양팔을 머리 위로 모았다가 착지 전에 풉니다.
+  practice:
+    pre:
+    - ↓↘→+Jump
+    variant: rippon
+    jumps:
+    - A
+스핀:
+- name: 제자리 스핀
+  cmd: ↓↘→+AK
+  hint: 한 발 활주에서 지지발을 축으로 돕니다. 스파이럴에서 진입하면 카멜이 됩니다.
+  practice:
+    goal: spin
+    sign: 1
+    spin: true
+- name: 역방향 스핀
+  cmd: ↓↙←+AK
+  hint: 한 발에서 같은 축발로 반대 방향 회전을 시작합니다.
+  practice:
+    goal: spin
+    sign: -1
+    spin: true
+- name: 스핀 가속
+  cmd: ↓+Arm 홀드
+  hint: 어떤 기본 자세에서도 ↓+Arm으로 팔을 모아 가속합니다. 자유발을 잡을 수 없는 자세에서는 Arm만 눌러도 됩니다.
+  practice:
+    goal: accelerate
+    pre:
+    - ↓↘→+AK
+    spin: true
+- name: 스핀 감속
+  cmd: Arm 해제
+  hint: 팔을 펼쳐 속도를 줄입니다. 스핀은 유지됩니다.
+  practice:
+    goal: slow
+    pre:
+    - ↓↘→+AK
+    - ↓+Arm
+    spin: true
+- name: 체인지 풋
+  cmd: LK / RK
+  hint: 스핀 중 반대 발을 눌러 왼발 또는 오른발로 축을 옮깁니다.
+  practice:
+    goal: changeFoot
+    demoChoice: 1
+    pre:
+    - ↓↘→+AK
+    spin: true
+- name: 스핀 종료
+  cmd: Turn
+  hint: 기본 회전에서 왼발 축은 후진 왼발 인, 오른발 축은 후진 오른발 아웃으로 나갑니다.
+  practice:
+    goal: exit
+    demoSpin: 63
+    pre:
+    - ↓↘→+AK
+    spin: true
+- name: 기본 자세 복귀
+  cmd: Pose
+  hint: 스핀 중 자유발을 놓은 뒤 상체를 기본 자세로 되돌립니다.
+  practice:
+    goal: resetPose
+    pre:
+    - ↓↘→+AK
+    - ↓+Pose
+    spin: true
+- name: 업라이트
+  element: upright
+  cmd: ↑+Pose
+  hint: 스핀 중 몸을 곧게 세웁니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: up
+    spin: true
+- name: 싯 스핀
+  element: sit
+  cmd: ↓+Pose
+  hint: 지지 다리의 허벅지가 빙판과 수평이 되거나 엉덩이가 더 낮아질 때까지 앉아 돕니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: low
+    spin: true
+- name: 카멜
+  element: camel
+  cmd: →+Pose
+  hint: 한 발로 돌며 자유 다리를 뒤로 뻗고 무릎을 골반보다 높이 듭니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: camel
+    spin: true
+- name: 레이백
+  element: lay
+  cmd: ←+Pose
+  hint: 스핀 중 상체를 뒤로 젖힙니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: layback
+    spin: true
+- name: 팬케이크
+  element: pancake
+  cmd: ↘+Pose
+  hint: 스핀 중 몸을 낮추고 상체를 앞으로 접습니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: pancake
+    spin: true
+- name: 싯 후굴
+  element: sit
+  cmd: ↙+Pose
+  hint: 스핀 중 낮게 앉아 몸을 뒤로 젖힙니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: lowback
+    spin: true
+- name: 옆들기
+  element: upright
+  cmd: ↗+Pose
+  hint: 스핀 중 몸을 세우고 자유발을 옆으로 듭니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: side
+    spin: true
+- name: 사이드웨이즈 리닝
+  element: lay
+  cmd: ↖+Pose
+  hint: 스핀 중 상체를 옆으로 기울입니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: lean
+    spin: true
+변형 스핀:
+- name: 스크래치 스핀
+  element: scratch
+  cmd: ↑+Pose › ↓↘→+AK › ↓↘→+Pose
+  hint: 업라이트 스핀에서 자유 다리를 축에 붙이고 두 팔을 모아 회전 속도를 높입니다.
+  practice: {pose: scratch, spin: true}
+- name: 애티튜드 스핀
+  element: attitude
+  cmd: ↑+Pose › ↓↘→+AK › →↓↘+Pose
+  hint: 업라이트 스핀에서 자유 무릎을 굽혀 뒤로 들고 한 팔을 올립니다.
+  practice: {pose: attitude, spin: true}
+- name: Y 스핀
+  element: yspin
+  cmd: ↗+Pose › →+Arm
+  hint: 스핀 중 옆으로 든 자유발을 한 손으로 잡아당깁니다.
+  practice:
+    hands: 1
+    pre:
+    - ↓↘→+AK
+    pose: Y
+    spin: true
+- name: I 스핀
+  element: upright
+  cmd: ↗+Pose › Arm › ↑+Pose
+  hint: 옆들기에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 다리를 위로 폅니다.
+  practice:
+    hands: 2
+    pre:
+    - ↓↘→+AK
+    pose: I
+    spin: true
+- name: A프레임 스핀
+  element: aframe
+  cmd: ↑+Pose › ↓↘→+AK › ↓↙←+Pose
+  hint: 업라이트 스핀에서 지지 다리를 펴고 상체를 깊이 접습니다.
+  practice:
+    pose: aframe
+    spin: true
+- name: 플라잉 싯
+  element: flySit
+  cmd: ↓+Pose › ↓↘→+AK+Jump
+  hint: 한 발 활주에서 뛰어 싯 스핀으로 진입합니다.
+  practice:
+    flying: true
+    pose: low
+    spin: true
+- name: 브로큰 레그 스핀
+  element: broken
+  cmd: ↓+Pose › ↓↘→+AK › ↓↙←+Pose
+  hint: 싯 스핀에서 자유 다리를 옆으로 접어 내미는 싯 사이드웨이즈 변형입니다.
+  practice:
+    pose: broken
+    spin: true
+- name: 싯 비하인드 스핀
+  element: sitbehind
+  cmd: ↓+Pose › ↓↘→+AK › ↓↘→+Pose
+  hint: 싯 스핀에서 상체를 낮추고 자유 다리를 축발 뒤로 접습니다.
+  practice: {pose: sitbehind, spin: true}
+- name: 플라잉 카멜
+  element: flying
+  cmd: →+Pose › ↓↘→+AK+Jump
+  hint: 한 발 활주에서 뛰어 카멜 스핀으로 진입합니다.
+  practice:
+    flying: true
+    pose: camel
+    spin: true
+- name: 캐치풋 카멜
+  element: camel
+  cmd: →+Pose › →+Arm
+  hint: 카멜 스핀에서 →+Arm으로 오른손, ←+Arm으로 왼손을 써서 자유발을 잡습니다.
+  practice:
+    hands: 1
+    pre:
+    - ↓↘→+AK
+    pose: catch
+    spin: true
+- name: 양손 캐치풋 카멜
+  element: camel
+  cmd: →+Pose › Arm
+  hint: 스핀 중 상체를 수평으로 유지한 채 양손으로 잡습니다.
+  practice:
+    hands: 2
+    pre:
+    - ↓↘→+AK
+    pose: catch
+    spin: true
+- name: 도넛
+  element: donut
+  cmd: →+Pose › →+Arm › ←+Pose
+  hint: 카멜에서 자유발을 잡고 Arm을 누른 채 ←+Pose로 등을 젖힙니다.
+  practice:
+    pre:
+    - ↓↘→+AK
+    pose: donut
+    spin: true
+- name: 연아 스핀
+  element: yuna
+  cmd: →+Pose › ↓↘→+AK › ↓↙←+Pose
+  hint: 스핀 중 카멜에서 상체를 옆으로 열고 자유 무릎을 굽힙니다. 벤트 레이오버 카멜의 별칭입니다.
+  practice:
+    pose: yuna
+    spin: true
+- name: 사이드 카멜 스핀
+  element: sidecamel
+  cmd: →+Pose › ↓↘→+AK › →↓↘+Pose
+  hint: 카멜 스핀에서 자유 다리를 곧게 펴고 어깨를 옆으로 엽니다.
+  practice: {pose: sidecamel, spin: true}
+- name: 레이오버 카멜 스핀
+  element: layover
+  cmd: →+Pose › ↓↘→+AK › →↘↓↙←+Pose
+  hint: 카멜 스핀에서 자유 다리를 편 채 가슴을 위로 돌립니다. 연아 스핀은 자유 무릎을 굽힙니다.
+  practice: {pose: layover, spin: true}
+- name: 일루전 스핀
+  element: illusion
+  cmd: →+Pose › ↓↘→+AK › ↓↘→+Pose
+  hint: 카멜에서 상체를 내리며 자유 다리를 높게 넘기는 윈드밀 동작입니다.
+  practice:
+    pose: illusion
+    spin: true
+- name: 헤어커터
+  element: lay
+  cmd: ←+Pose › →+Arm
+  hint: 스핀 중 레이백을 만든 뒤 한 손으로 자유발을 잡습니다.
+  practice:
+    hands: 1
+    pre:
+    - ↓↘→+AK
+    pose: hair
+    spin: true
+- name: 양손 헤어커터
+  element: lay
+  cmd: ←+Pose › Arm
+  hint: 스핀 중 레이백을 만든 뒤 양손으로 자유발을 잡습니다.
+  practice:
+    hands: 2
+    pre:
+    - ↓↘→+AK
+    pose: hair
+    spin: true
+- name: 비엘만
+  element: biell
+  cmd: ←+Pose › Arm › ↑+Pose
+  hint: 레이백에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 머리 위까지 당깁니다.
+  practice:
+    hands: 2
+    pre:
+    - ↓↘→+AK
+    pose: biellmann
+    spin: true
+- name: 점프 체인지
+  cmd: Jump
+  hint: 스핀 중 작게 뛰어오릅니다. 공중에서 다음 자세나 축발을 정합니다.
+  practice:
+    goal: hop
+    pre:
+    - ↓↘→+AK
+    spin: true
+- name: 점프 카멜 전환
+  cmd: Jump › →+Pose
+  hint: 스핀 중 뛰어올라 카멜로 바꿉니다.
+  practice:
+    goal: hopPose
+    pre:
+    - ↓↘→+AK
+    pose: camel
+    spin: true
+- name: 점프 싯 전환
+  cmd: Jump › ↓+Pose
+  hint: 스핀 중 뛰어올라 싯으로 바꿉니다.
+  practice:
+    goal: hopPose
+    pre:
+    - ↓↘→+AK
+    pose: low
+    spin: true
+- name: 점프 체인지 풋
+  cmd: Jump › RK / LK
+  hint: 스핀 중 뛰어올라 공중에서 반대쪽 축발을 선택합니다.
+  practice:
+    goal: hopFoot
+    pre:
+    - ↓↘→+AK
+    spin: true
+턴·스텝:
+- name: 쓰리턴
+  cmd: Turn
+  hint: 한 발 엣지에서 곡선을 따라 돕니다. 같은 발로 전후진과 인·아웃을 바꿉니다.
+  practice:
+    goal: turn
+    turn: three
+- name: 브래킷
+  cmd: ←+Turn
+  hint: 진입 곡선 반대로 돕니다. 같은 발로 전후진과 인·아웃을 바꿉니다.
+  practice:
+    goal: turn
+    turn: bracket
+- name: 로커
+  cmd: ↓+Turn
+  hint: 진입 곡선을 따라 돕니다. 지지발과 엣지를 유지하며 전후진을 바꿉니다.
+  practice:
+    goal: turn
+    turn: rocker
+- name: 카운터
+  cmd: ↙+Turn
+  hint: 진입 곡선 반대로 돕니다. 지지발과 엣지를 유지하며 전후진을 바꿉니다.
+  practice:
+    goal: turn
+    turn: counter
+- name: 촉토 · S 스텝
+  cmd: Turn+RK / Turn+LK
+  hint: 반대 발을 선택합니다. 지지발, 전후진, 인·아웃을 모두 바꿉니다.
+  practice:
+    goal: turn
+    turn: choctaw
+- name: 모호크 · C 스텝
+  cmd: ↓+Turn+RK / ↓+Turn+LK
+  hint: 반대 발을 선택합니다. 인·아웃은 유지하고 지지발과 전후진을 바꿉니다.
+  practice:
+    goal: turn
+    turn: mohawk
+- name: 샤세
+  cmd: ↑+Turn+RK / ↑+Turn+LK
+  hint: 반대 발을 나란히 놓고 체중을 옮깁니다. 같은 곡선을 유지하며 이전 발을 빙판에서 살짝 들어 올립니다.
+  practice:
+    goal: turn
+    turn: chasse
+- name: 크로스 롤
+  cmd: →+Turn+RK / →+Turn+LK
+  hint: 아웃 엣지에서 반대 발의 아웃 엣지로 넘어갑니다. 전진은 앞에서, 후진은 뒤에서 발을 교차합니다.
+  practice:
+    goal: turn
+    turn: crossRoll
+- name: 토 스텝
+  cmd: ←+Turn+RK / ←+Turn+LK
+  hint: 토픽에서 반대 발의 토픽으로 체중을 옮긴 뒤 날로 내려섭니다. 전후진은 바뀌지 않습니다.
+  practice:
+    goal: turn
+    turn: toeStep
+- name: 왼발 곡선 스텝
+  cmd: ↓↘→+LK
+  hint: 왼발 인으로 나갑니다.
+  practice:
+    goal: curve
+    foot: L
+    edge: I
+- name: 오른발 곡선 스텝
+  cmd: ↓↘→+RK
+  hint: 오른발 아웃으로 나갑니다.
+  practice:
+    goal: curve
+    foot: R
+    edge: O
+- name: 왼발 역곡선 스텝
+  cmd: ↓↙←+LK
+  hint: 왼발 아웃으로 나갑니다.
+  practice:
+    goal: curve
+    foot: L
+    edge: O
+- name: 오른발 역곡선 스텝
+  cmd: ↓↙←+RK
+  hint: 오른발 인으로 나갑니다.
+  practice:
+    goal: curve
+    foot: R
+    edge: I
+- name: 트위즐
+  cmd: ↓↘→+Turn 홀드
+  hint: 한 발로 이동하며 돕니다. Turn을 놓으면 돌던 한 바퀴를 마치고 활주합니다.
+  practice:
+    goal: twizzle
+    sign: 1
+    demoHold: 49
+- name: 역방향 트위즐
+  cmd: ↓↙←+Turn 홀드
+  hint: 발을 바꾸지 않고 반대 방향으로 돕니다. Turn을 놓아 끝냅니다.
+  practice:
+    goal: twizzle
+    sign: -1
+    demoHold: 49
+- name: 회전 자세 전환
+  cmd: ↓↘→+Pose
+  hint: 한 발로 한 바퀴 돌면서 몸을 세우고 원래 엣지로 돌아옵니다.
+  practice:
+    goal: twizzle
+    single: true
+활주 자세:
+- name: 자세 복귀
+  cmd: Pose
+  hint: 잡은 손을 놓은 다음 상체와 자유발을 기본 자세로 되돌립니다.
+  practice:
+    goal: resetPose
+    pre:
+    - →+Pose
+- name: 몸 세우기
+  cmd: ↑+Pose
+  hint: 한 발로 몸을 곧게 세웁니다.
+  practice:
+    pose: up
+- name: 낮은 활주
+  cmd: ↓+Pose
+  hint: 한 발로 지지 무릎을 굽혀 자세를 낮춥니다.
+  practice:
+    pose: low
+- name: 후굴
+  cmd: ←+Pose
+  hint: 상체를 뒤로 젖힙니다.
+  practice:
+    pose: layback
+- name: 깊은 전굴
+  cmd: ↘+Pose
+  hint: 상체를 앞으로 깊이 숙입니다.
+  practice:
+    pose: pancake
+- name: 낮은 후굴
+  cmd: ↙+Pose
+  hint: 낮게 앉은 채로 등을 뒤로 젖힙니다.
+  practice:
+    pose: lowback
+- name: 측굴
+  cmd: ↖+Pose
+  hint: 상체를 옆으로 기울입니다.
+  practice:
+    pose: lean
+- name: 스파이럴
+  cmd: →+Pose
+  hint: 한 발로 활주하며 자유 다리를 뒤로 뻗고 무릎과 발을 골반보다 높이 듭니다.
+  practice:
+    pose: camel
+- name: 샬럿 스파이럴
+  cmd: →+Pose › →↘↓↙←+Pose
+  hint: 스파이럴에서 상체를 지지 다리 쪽으로 깊게 숙이고 자유 다리를 수직으로 뻗습니다.
+  practice: {pose: charlotte}
+- name: 캐치풋 스파이럴
+  cmd: →+Pose › →+Arm
+  hint: →+Arm으로 오른손을, ←+Arm으로 왼손을 써서 뒤로 뻗은 자유발을 잡습니다.
+  practice:
+    hands: 1
+    pose: catch
+- name: 양손 캐치풋 스파이럴
+  cmd: →+Pose › Arm
+  hint: 뒤로 뻗은 자유발을 양손으로 잡습니다.
+  practice:
+    hands: 2
+    pose: catch
+- name: 비엘만 스파이럴
+  cmd: →+Pose › Arm › ↑+Pose
+  hint: 스파이럴에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 머리 위까지 당깁니다.
+  practice:
+    hands: 2
+    pose: biellmann
+- name: 팬 스파이럴
+  cmd: ↗+Pose
+  hint: 한 발로 활주하며 자유발을 옆으로 높이 듭니다.
+  practice:
+    pose: side
+- name: Y 스파이럴
+  cmd: ↗+Pose › →+Arm
+  hint: 옆으로 든 자유발을 한 손으로 잡습니다.
+  practice:
+    hands: 1
+    pose: Y
+- name: I 스파이럴
+  cmd: ↗+Pose › Arm › ↑+Pose
+  hint: 옆들기에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 다리를 위로 폅니다.
+  practice:
+    hands: 2
+    pose: I
+- name: 하이드로블레이딩
+  cmd: ↙+Pose › ↖+Pose
+  hint: 한 발로 낮게 앉은 채 상체를 빙판 가까이 기울입니다.
+  practice:
+    pose: hydro
+양발 기술:
+- name: 아웃 스프레드 이글
+  cmd: ↑+AK
+  hint: 두 발을 벌리고 같은 곡선에서 아웃엣지로 활주합니다.
+  practice:
+    twoFeet: true
+    pose: eagleOut
+- name: 인 스프레드 이글
+  cmd: ↓+AK
+  hint: 두 발을 벌리고 같은 곡선에서 인엣지로 활주합니다.
+  practice:
+    twoFeet: true
+    pose: eagleIn
+- name: 왼발 앞 이나바우어
+  cmd: ←+AK
+  hint: 왼발을 앞에 두고 양발로 평행한 두 궤적을 그립니다.
+  practice:
+    twoFeet: true
+    pose: bauerL
+- name: 오른발 앞 이나바우어
+  cmd: →+AK
+  hint: 오른발을 앞에 두고 양발로 평행한 두 궤적을 그립니다.
+  practice:
+    twoFeet: true
+    pose: bauerR
+- name: 레이백 이나바우어
+  cmd: ←+AK › ←+Pose
+  hint: 왼발 앞 자세에서 등을 젖힙니다. 오른발 앞은 →+AK로 시작합니다.
+  practice:
+    twoFeet: true
+    pose: bauerLay
+- name: 팔 올린 이나바우어
+  cmd: →+AK › ←+Pose › ↑+Arm
+  hint: 상체를 뒤로 젖히고 양팔을 올립니다.
+  practice:
+    raised: true
+    twoFeet: true
+    pose: bauerLay
+- name: 왼발 런지
+  cmd: ↙+AK
+  hint: 왼쪽 무릎을 굽히고 오른발을 뒤로 뻗습니다.
+  practice:
+    twoFeet: true
+    pose: lungeL
+- name: 오른발 런지
+  cmd: ↘+AK
+  hint: 오른쪽 무릎을 굽히고 왼발을 뒤로 뻗습니다.
+  practice:
+    twoFeet: true
+    pose: lungeR
+- name: 양발 자세 풀기
+  cmd: AK
+  hint: 양발 활주로 돌아갑니다. 원하는 발과 엣지를 바로 지정해도 됩니다.
+  practice:
+    goal: releaseBoth
+    pre:
+    - ↑+AK
+연속기:
+- name: 쓰리턴 · 플립
+  cmd: ←+LK › Turn › ↓↘→+Jump
+  hint: 전진 왼발 아웃에서 후진 왼발 인으로 전환합니다.
+  practice:
+    entryTurn: three
+    jumps:
+    - F
+- name: 로커 · 러츠
+  cmd: ←+LK › ↓+Turn › →↘↓↙←+Jump
+  hint: 전진 왼발 아웃에서 엣지를 유지하고 후진합니다.
+  practice:
+    entryTurn: rocker
+    jumps:
+    - Lz
+- name: 악셀 · 토루프
+  cmd: ←+LK › ↓↘→+Jump › ↓↘→+Jump
+  hint: 두 도약 모두 Arm을 눌렀다 놓습니다. 첫 착지 뒤 발을 그대로 둡니다.
+  practice:
+    jumps:
+    - A
+    - T
+- name: 러츠 · 토루프
+  cmd: →+LK › Turn › →↘↓↙←+Jump › ↓↘→+Jump
+  hint: 도약마다 Arm을 눌렀다 놓습니다. 러츠 착지 뒤 후진 오른발 아웃을 유지합니다.
+  practice:
+    jumps:
+    - Lz
+    - T
+- name: 플립 · 루프
+  cmd: ←+LK › Turn › ↓↘→+Jump › →↓↘+Jump
+  hint: 두 도약 모두 Arm을 눌렀다 놓습니다. 착지 뒤 턴 없이 루프로 연결합니다.
+  practice:
+    jumps:
+    - F
+    - Lo
+- name: 러츠 · 오일러 · 살코
+  cmd: →+LK › Turn › →↘↓↙←+Jump › ↓↙←+Jump › ↓↙←+Jump
+  hint: 러츠와 살코에서만 Arm을 눌렀다 놓습니다. 오일러 착지로 지지발이 바뀝니다.
+  practice:
+    jumps:
+    - Lz
+    - Eu
+    - S
+- name: 악셀 · 오일러 · 플립
+  cmd: ←+LK › ↓↘→+Jump › ↓↙←+Jump › ↓↘→+Jump
+  hint: 악셀과 플립에서만 Arm을 눌렀다 놓습니다. 오일러가 후진 왼발 인을 만듭니다.
+  practice:
+    jumps:
+    - A
+    - Eu
+    - F
+- name: 점프 시퀀스
+  cmd: ↓+Turn+LK › ↓↘→+Jump
+  hint: 후진 오른발 아웃에서 전진 왼발 아웃으로 바로 옮겨 악셀을 뜁니다. 클린 착지는 {linkTicks}f, 흔들린 착지는 {unsteadyLinkTicks}f 안에 연결하세요. ↓를 누른 채 ↘→+Jump로 이어도 됩니다. 두 입력 모두 공중에서 예약할 수 있습니다.
+  practice:
+    sequence: true
+    pre:
+    - ↓↘→+Jump
+    jumps:
+    - '*'
+    - A
+- name: 토루프 · 모호크 · 악셀
+  cmd: ←+RK › Turn › ↓↘→+Jump › ↓+Turn+LK › ↓↘→+Jump
+  hint: 도약마다 Arm을 눌렀다 놓습니다. 모호크로 전진 왼발 아웃을 만듭니다.
+  practice:
+    sequence: true
+    jumps:
+    - T
+    - A
+- name: 이나바우어 · 악셀
+  cmd: ←+AK › ←+Pose › Pose › ←+LK › ↓↘→+Jump
+  hint: 전진에서 등을 세운 뒤 왼발 아웃으로 체중을 옮깁니다.
+  practice:
+    entryPose: bauerLay
+    jumps:
+    - A
+- name: 카멜 · 싯 · 업라이트
+  element: comb
+  cmd: →+Pose › ↓↘→+AK › ↓+Pose › RK › ↑+Pose › Turn
+  hint: 왼발 카멜과 싯, 오른발 업라이트를 각각 2회전 이상 유지합니다. 후진 오른발 아웃으로 나갑니다.
+  practice:
+    goal: spinCombo
+    foot: L
+    pattern: [camel, low, changeFoot, up]
+    demoSpin: 63
+    spin: true
+- name: 레이오버 · 싯 비하인드 · 스크래치
+  element: layoverCombo
+  cmd: →+Pose › ↓↘→+AK › →↘↓↙←+Pose › ↓+Pose › ↓↘→+Pose › RK › ↑+Pose › ↓↘→+Pose › Turn
+  hint: 왼발에서 레이오버와 싯 비하인드를 거쳐 오른발에서 스크래치로 돕니다. 세 자세를 각각 2회전 이상 유지합니다.
+  practice:
+    goal: spinCombo
+    foot: L
+    pattern: [layover, sitbehind, changeFoot, scratch]
+    demoSpin: 57
+    spin: true
+- name: 플라잉 싯 · 사이드 카멜 · 애티튜드
+  element: flyingAttitudeCombo
+  cmd: ↓+Pose › ↓↘→+AK+Jump › →+Pose › →↓↘+Pose › ↑+Pose › →↓↘+Pose › Turn
+  hint: 플라잉 싯, 사이드 카멜, 애티튜드를 같은 발로 각각 2회전 이상 유지합니다.
+  practice:
+    goal: spinCombo
+    pattern: [low, sidecamel, attitude]
+    flying: true
+    demoSpin: 63
+    spin: true

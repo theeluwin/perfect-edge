@@ -1,0 +1,68 @@
+/* Flat colour planes over translucent ice. Text and grouping carry hierarchy. */
+:root{--ink:#183151;--sub:#49647b;--a:#08658a;--blue:#087fa9;--radius:19px;
+ --glass:none;--pane:#f4fcffcf;
+ --action:#173960;--selected:var(--a);--sky:#d1edff}
+header,footer,#transport{background:#eff8fb;box-shadow:none;border:0}
+body :is(aside,#meters,#replayTitle,#keys,#cameraPanel,#mobileList,#paused,footer>section,.sq,#goHome,#languages,#rates){border:0;box-shadow:none}
+header .sq,header #goHome,header #rates{background-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-mode=home] header #soundControls{display:flex}
+:is([data-mode=home],[data-mode=match]) header :is(.sq,#languages){background:#f5fdffc2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+header #exportFilm{font-size:.89rem;min-height:36px;border-radius:22px;padding-inline:14px}
+header #exportFilm{background:var(--action);color:white}
+[data-mode=plan] #freeze{display:none}
+#meters svg,.meter::after,footer h2>svg{display:none}
+#meters{background:#f1fcffdb}
+.meter{height:8px;box-shadow:none}
+#speedBar{background:#178abd}#energyBar{background:#ef9935}
+aside .guideOpen{border:0;background:#fbffffba}
+footer>section{backdrop-filter:none}
+footer>section h2{font-size:.95rem}
+body dialog{background:#f5fbfdf5;border:0;box-shadow:0 20px 85px #14315626;border-radius:26px}
+body dialog::backdrop{background:#243b5645;backdrop-filter:blur(8px)}
+body dialog h2{letter-spacing:-.045em}
+body dialog h2>svg{display:none}
+body dialog button,body #planner :is(.tags button,#editor,#lineItems button){
+ border-color:transparent;box-shadow:none}
+body dialog button{background-color:var(--over-fill,var(--button-fill))}
+body dialog button.accent,body #stepEditor button.accent,#filmSave{
+ border:0;background:var(--action);color:white;border-radius:24px;box-shadow:none;font-weight:650}
+#formats button{--highlight:#e0f0f7;background:var(--over-fill,#e6eff4a8);box-shadow:none}
+#formats button small{font-weight:500}
+#formats button:focus-visible{background:#e0f0f7;color:var(--a)}
+#formats button[aria-pressed=true]{--highlight:#c7e6f5;color:var(--a);background:var(--over-fill,#d6edf6);box-shadow:inset 0 0 0 2px #438ab5}
+#formats button[aria-pressed=true] em{background:#fff9;color:var(--ink)}
+.scoreMusic{display:flex;align-items:center;gap:6px;min-width:0;flex:1;flex-wrap:wrap}
+.scoreMusic span{font-weight:650;padding-right:8px}
+.scoreMusic select{min-width:0;flex:1;text-overflow:ellipsis}
+.scoreMusic small{flex-basis:100%;font-weight:500;line-height:1.45;color:var(--sub)}
+.scoreMusic button{min-height:38px;color:var(--over-ink,#1b4969)}
+.scoreMusic .previewMusic{width:40px;height:40px;flex:none;border-radius:50%;padding:0}
+/* Keep the stroke-only pause glyph legible even on touch devices with sticky hover. */
+:is(#matchAudio,#planAudio) button.previewMusic[aria-pressed=true]{color:#fff;background:var(--selected)}
+#creditsView{width:min(600px,94vw)}
+#creditsView .byline{display:flex;align-items:center;justify-content:space-between;padding-block:12px}
+.byline b{font-size:1.4rem;letter-spacing:-.045em}
+#creditsView a{display:inline-block;color:#086482;margin:6px 12px 6px 0}
+#soundView .followSwitch,#filmSettings label{display:flex;gap:15px;align-items:center;margin-block:18px;font-weight:600}
+#filmSettings{margin:0;border:0;padding:0;min-width:0}
+#filmSettings:disabled :is(select,input){cursor:default}
+#filmSummary{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:.92rem}
+#filmStatus{font-weight:650;color:var(--a)}
+#filmProgress{flex:1;min-width:0;width:0;accent-color:var(--a)}
+#videoView .actions :is(a,button){min-height:44px}
+#filmSave{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;line-height:1.32;padding:10px 18px}
+#videoView .actions svg{width:1.12em;height:1.12em}
+#loadingSong{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:var(--action);color:white;padding:14px 24px;border-radius:28px;z-index:5}
+@media(max-width:890px){
+ [data-mode=plan] header{gap:4px;padding-inline:8px}
+ header #exportFilm span{display:none}
+ header #exportFilm{padding:8px}
+}
+@media(max-width:760px){
+ .scoreMusic>span{display:none}
+ #formats button{padding:13px 10px}
+ #formats b{font-size:.95rem}
+ #formats em{font-size:.81rem;padding:4px}
+ #formats strong{font-size:1.55rem}
+}
+button[inert],#formats[inert],select[inert]{opacity:.46;pointer-events:none}
