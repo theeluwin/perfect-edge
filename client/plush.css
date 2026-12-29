@@ -1,0 +1,146 @@
+/* Keep the two personal controls and three utilities on a single row. */
+.plushOpen,.plushTile{position:relative}
+.plushOpen svg{width:23px;height:23px}
+.plushDot::after{
+ content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;
+ background:#ec4358;border-radius:50%;pointer-events:none
+}
+.kissActions{display:flex;align-items:stretch;justify-content:center;gap:9px;max-width:100%}
+#matchPlush{
+ flex:none;width:45px;min-height:45px;padding:0;border-radius:50%;color:#154a73;
+ background:var(--over-fill,#cee7f7);--highlight:#b5dbf5
+}
+@media(max-width:760px) and (orientation:portrait){
+ body[data-mode=home] header{padding-inline:8px;gap:clamp(2px,2vw,8px)}
+ body[data-mode=home] header :is(.sq,#languages){width:min(16vw,44px);min-width:0;height:44px}
+ body[data-mode=home] #home h1{top:max(61px,9dvh)}
+}
+@media(max-width:750px) and (max-height:590px) and (orientation:landscape){
+ body[data-mode=home] #home h1{right:max(0px,440px - 60vw)}
+}
+@media(max-width:530px) and (orientation:landscape){
+ body[data-mode=home] #home h1{right:auto;left:4vw}
+ body[data-mode=home] #home h1 strong{font-size:min(7.5vw,8.4dvh)}
+}
+
+#plushView{width:min(940px,96vw);background:#f7fcff;--inset:clamp(15px,2vw,28px)}
+body #plushView:modal>section{
+ height:min(688px,calc(92dvh - 12px));overflow:hidden;display:flex;flex-direction:column
+}
+#plushView h2{margin:0 0 clamp(10px,2dvh,20px);gap:13px;color:#143c61}
+#plushCount{font-weight:700;letter-spacing:0;font-size:1rem;color:#0878b3;white-space:nowrap}
+#plushView .plushAlbum{
+ display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ gap:clamp(14px,2.2vw,26px);flex:1;overflow:hidden;container-type:size
+}
+/* Anchor the portrait and caption to the panel, independent of how many
+   lines the translated achievement needs beneath the divider. */
+.plushDetails{
+ display:flex;flex-direction:column;min-width:0;min-height:0;align-items:center;
+ padding:clamp(14px,50cqh - 222px,55px) 14px 14px;background:#e3f3fc;border-radius:21px;text-align:center;
+ overflow:auto;overscroll-behavior:contain
+}
+.plushPortrait{
+ position:relative;flex:0 0 auto;width:min(88%,41cqh,222px);aspect-ratio:1;margin-bottom:1rem;
+ background:#f8fcff;border-radius:50%
+}
+#plushView canvas{width:100%;height:100%;cursor:inherit;pointer-events:none;touch-action:pan-y}
+.plushCaption{min-width:0;width:100%;overflow-wrap:anywhere;line-height:1.35}
+#plushEdition,#plushState,.plushTask span{font-size:.9rem;font-weight:610;color:#4b6982}
+#plushName{font-size:clamp(1.2rem,2vw,1.62rem);margin:.12em 0 .28em;line-height:1.22;letter-spacing:-.04em}
+#plushState{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.85rem;text-wrap:balance}
+#plushState.owned{color:#066f60}
+#plushState svg{width:1rem;height:1rem}
+.plushTask{margin-top:clamp(12px,3dvh,24px);border-top:1px solid #c6dfef;padding-top:clamp(10px,2dvh,19px)}
+.plushTask strong{display:block;margin-top:5px;color:#105e90;word-break:keep-all;text-wrap:balance;line-height:1.42}
+.plushTask small{display:block;margin-top:3px;font-size:.88rem;font-weight:530;color:#586979;text-wrap:balance}
+.plushTask small:empty{display:none}
+.plushShelf{display:flex;flex-direction:column;min-width:0;min-height:0}
+#plushTabs{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+#plushTabs button{padding-inline:9px;white-space:nowrap}
+#plushGrid{
+ flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:start;grid-auto-rows:max-content;align-items:start;
+ gap:clamp(5px,.8vw,11px);overflow:auto;overscroll-behavior:contain;margin-top:12px;
+ padding:3px 5px 3px 3px;scroll-padding:5px;min-height:0;scrollbar-gutter:stable
+}
+#plushGrid .plushTile{
+ position:relative;width:100%;aspect-ratio:1;min-height:auto;
+ padding:4px;border:2px solid transparent;border-radius:clamp(10px,1.35vw,16px);
+ background:var(--over-fill,#eaf2f8);--highlight:#dbedfa
+}
+.plushThumb{
+ display:block;width:100%;aspect-ratio:1;pointer-events:none;
+ background-image:var(--plush-sheet,none),radial-gradient(ellipse 27% 4.1% at 50% 91%,#36689924 91%,transparent);
+ background-size:var(--plush-size,auto) var(--plush-size,auto),100% 100%;background-repeat:no-repeat
+}
+.plushTile:not(.owned) .plushThumb{opacity:.77}
+#plushGrid .plushTile.owned{background:var(--over-fill,#dcf4f2)}
+#plushGrid .plushTile:is(:hover,:focus-visible,[aria-pressed=true]) .plushThumb{opacity:1}
+#plushGrid .plushTile[aria-pressed=true]{border-color:#1183c1;background:#dff3ff}
+.plushTile svg{
+ position:absolute;bottom:3px;right:3px;width:clamp(13px,1.12vw,16px);height:auto;aspect-ratio:1;
+ color:#667e94;z-index:1
+}
+.plushTile.owned svg{color:white;background:#118779;border-radius:50%;padding:2px}
+.plushTile.plushDot::after{top:6px;right:6px}
+#plushView .plushNote,#plushNotice{font-size:.9rem;line-height:1.42;overflow-wrap:anywhere;margin-top:14px;text-align:center}
+#plushNotice{margin-top:5px;color:#924914}
+@media(max-width:810px){
+ #plushGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #plushTabs button{padding-inline:7px}
+}
+@media(max-width:680px) and (orientation:portrait){
+ #plushView{--inset:15px}
+ body #plushView:modal>section{height:min(820px,calc(94dvh - 16px))}
+ #plushView h2{margin:0 0 8px}
+ #plushView .plushAlbum{
+  grid-template-columns:100%;grid-template-rows:min(var(--summary-height,11.5rem),36dvh) minmax(0,1fr);gap:6px
+ }
+ #plushView:is(:lang(ko),:lang(ja),:lang(zh)){--summary-height:10.5rem}
+ .plushDetails{
+  flex-direction:row;align-items:flex-start;text-align:start;gap:12px;
+  padding:14px 12px 8px;border-radius:16px
+ }
+ .plushPortrait{width:min(32%,16dvh);margin:0;align-self:center}
+ .plushCaption{width:auto;flex:1}
+ #plushName{font-size:1.16rem;margin:.08em 0 .15em}
+ #plushState{justify-content:flex-start;font-size:.81rem}
+ .plushTask{margin-top:6px;padding-top:6px}
+ .plushTask strong{margin-top:2px;font-size:.94rem;line-height:1.25;text-wrap:pretty}
+ .plushTask small{margin-top:2px;font-size:.82rem;line-height:1.28}
+ #plushEdition,.plushTask span{display:block;font-size:.83rem;line-height:1.25}
+ #plushView .plushNote,#plushNotice{font-size:.82rem;margin-top:8px;text-wrap:pretty}
+ #plushGrid{margin-top:6px;scrollbar-gutter:auto}
+ #plushGrid .plushTile{padding:2px}
+ .plushTile svg{bottom:1px;right:1px}
+}
+@media(max-width:380px) and (orientation:portrait){
+ #plushView{--summary-height:12rem}
+ .plushDetails{padding:10px;gap:9px}
+ .plushPortrait{width:30%}
+ .plushTask{margin-top:5px;padding-top:5px}
+}
+@media(max-width:420px){
+ #plushGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #plushView{--inset:12px}
+ #plushView h2{margin-bottom:3px;font-size:1.15rem}
+ #plushView .plushAlbum{grid-template-columns:34% minmax(0,1fr);gap:10px}
+ #plushView .plushNote,#plushNotice{font-size:.8rem;margin-top:5px}
+ .plushDetails{padding:8px;justify-content:flex-start;border-radius:14px}
+ .plushPortrait{width:min(70%,calc(60dvh - 115px));margin-bottom:5px}
+ #plushName{font-size:1.05rem;margin:.05rem 0}
+ .plushTask{margin-top:5px;padding-top:4px}
+ .plushTask strong{margin-top:1px;font-size:.91rem}
+ .plushTask small{margin-top:1px;font-size:.81rem}
+ #plushEdition,#plushState,.plushTask span{font-size:.8rem}
+ #plushTabs button{min-height:34px;padding-block:4px 7px}
+ #plushGrid{margin-top:6px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ #plushView .plushAlbum{grid-template-columns:35% minmax(0,1fr)}
+ .plushPortrait{width:clamp(46px,calc(70dvh - 166px),78px)}
+ .plushCaption,.plushTask strong{line-height:1.25}
+ .plushTask{margin-top:4px;padding-top:3px}
+}

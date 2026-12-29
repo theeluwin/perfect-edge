@@ -4,6 +4,47 @@
 # Keep prose, placeholders and units (f, s, rev, pts) in their original case.
 name: English
 messages:
+  "{n}회전 이상": "At Least {n} rev"
+  "{n}초 이상": "At Least {n} s"
+  "각 자세 {n}회전 이상": "At Least {n} rev in Each Position"
+  "각 발 {n}회전 이상": "At Least {n} rev on Each Foot"
+  "인형 도감": "Plush Collection"
+  "경기를 마치면 성공한 기술에 따라 인형을 받습니다.": "Finish a competition to earn plushies for the elements you complete successfully."
+  "이번 경기": "This Competition"
+  "새 인형": "New Plushie"
+  "수집 완료": "Collected"
+  "미수집": "Not Collected"
+  "획득 조건": "How to Earn"
+  "목도리": "Scarf"
+  "나비넥타이": "Bow Tie"
+  "털모자": "Beanie"
+  "메달": "Medal"
+  "호랑이": "Tiger"
+  "곰": "Bear"
+  "토끼": "Rabbit"
+  "펭귄": "Penguin"
+  "판다": "Panda"
+  "고양이": "Cat"
+  "병아리": "Chick"
+  "물범": "Seal"
+  "여우": "Fox"
+  "강아지": "Puppy"
+  "코알라": "Koala"
+  "수달": "Otter"
+  "다람쥐": "Squirrel"
+  "라쿤": "Raccoon"
+  "고슴도치": "Hedgehog"
+  "늑대": "Wolf"
+  "햄스터": "Hamster"
+  "쥐": "Mouse"
+  "돼지": "Pig"
+  "소": "Cow"
+  "양": "Sheep"
+  "사슴": "Deer"
+  "코끼리": "Elephant"
+  "사자": "Lion"
+  "레서판다": "Red Panda"
+  "기타": "Other"
   "선수 꾸미기": "Customize Skater"
   "선수 프리셋": "Skater Presets"
   "선수 1": "Skater 1"
@@ -27,7 +68,7 @@ messages:
   "레깅스": "Leggings"
   "치마": "Skirt"
   "상의 색상": "Top Color"
-  "하의 색상": "Bottom Color"
+  "하의 색상": "Bottoms Color"
   "치마 색상": "Skirt Color"
   "레깅스 색상": "Leggings Color"
   "팔찌": "Bracelet"
@@ -473,7 +514,7 @@ messages:
   플립 · 루프: Flip · Loop
   두 도약 모두 Arm을 눌렀다 놓습니다. 착지 뒤 턴 없이 루프로 연결합니다.: Hold and release Arm on both jumps. Go straight into the Loop without turning.
   러츠 · 오일러 · 살코: Lutz · Euler · Salchow
-  러츠와 살코에서만 Arm을 눌렀다 놓습니다. 오일러 착지로 지지발이 바뀝니다.: Use Arm only on the Lutz and Salchow. The Euler changes the landing foot.
+  러츠와 살코에서만 Arm을 눌렀다 놓습니다. 오일러 착지로 지지발이 바뀝니다.: Hold and release Arm only on the Lutz and Salchow. The Euler changes your landing foot.
   악셀 · 오일러 · 플립: Axel · Euler · Flip
   악셀과 플립에서만 Arm을 눌렀다 놓습니다. 오일러가 후진 왼발 인을 만듭니다.: Use Arm only on the Axel and Flip. The Euler lands on left back inside.
   토루프 · 모호크 · 악셀: Toe Loop · Mohawk · Axel
@@ -766,7 +807,7 @@ messages:
   키스 앤 크라이: Kiss & Cry
   단축키: Shortcuts
   연결 안무: Linking Choreo
-  방향키 없이 길게 누르세요. 속도 {recoverySpeed} 이하로 활주할 때 체력이 가장 빠르게 회복됩니다.: Hold without pressing an arrow key. Stamina recovers fastest when you glide at a speed of {recoverySpeed} or less.
+  방향키 없이 길게 누르세요. 속도 {recoverySpeed} 이하로 활주할 때 체력이 가장 빠르게 회복됩니다.: Hold Pose without pressing a direction key. Stamina recovers fastest when you glide at a speed of {recoverySpeed} or less.
   교대 스트로크: Alternating Strokes
   연결 스트로크: Linking Strokes
   한 발: One Foot
@@ -792,7 +833,7 @@ messages:
   기본 시점 고정: Fixed · Default View
   측면 고정: Fixed · Side View
   사선 고정: Fixed · Three-Quarter View
-  활주 중 방향키 없이 길게 누르면 안무를 하며 체력을 더 빨리 회복합니다.: While gliding, hold without pressing an arrow key to perform choreo and recover stamina faster.
+  활주 중 방향키 없이 길게 누르면 안무를 하며 체력을 더 빨리 회복합니다.: While gliding, hold Pose without pressing a direction key to perform choreo and recover stamina faster.
   Pose 홀드: Hold Pose
   파세: Passé
   쿠드피에: Cou-De-Pied
@@ -909,7 +950,7 @@ palette:
   steps: Step Seq
   choreo: Choreo Seq
 keymap:
-  guide: Choose an action, then select a key. Selecting an assigned key swaps the two actions.
+  guide: Choose an action, then a key. If both actions have assigned keys, the keys swap.
   actions: Skating
   shortcuts: Shortcuts
   layout: US Keyboard

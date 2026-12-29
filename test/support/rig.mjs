@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {near} from './assertions.mjs';
 import {createCharacter,METRES} from '../../client/rig/model.mjs';
 import {createPerformance} from '../../client/performance.mjs';
 import {floorContact} from '../../client/rig/rig-poses.mjs';
@@ -14,11 +15,13 @@ export function motionRig({joints,snapshotHair=true,hair=false}={}){
  const at=name=>bones[name].getWorldPosition(new Vector3()).multiplyScalar(METRES);
  const rotation=name=>bones[name].getWorldQuaternion(new Quaternion());
  const gap=side=>floorContact(bones,1,side)*METRES;
+ const onIce=(side,epsilon=1e-6,label='')=>
+  near(gap(side),0,epsilon,(label?label+' | ':'')+side+' blade gap in metres');
  const snapshot=()=>names.flatMap(key=>bones[key].matrixWorld.elements);
  const contact=({distance=0,speed=0}={})=>trackSample(bones,{
   x:0,z:distance*.1,yaw:0,speed:speed*.06,vx:0,vz:speed*.06
  });
- return {bones,draw,at,rotation,gap,snapshot,contact};
+ return {bones,draw,at,rotation,gap,onIce,snapshot,contact};
 }
 
 export function samePose(expected,actual,label=''){

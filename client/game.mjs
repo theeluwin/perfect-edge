@@ -113,6 +113,7 @@ export class Game{
   if(p===this.pose)return;
   if(!this.air)rememberForm(this);
   this.poseFrom=this.pose;this.pose=p;this.poseAt=this.now;this.choreoAt=this.now;
+  this.glideCall=null;
   if(this.spin)this.spin.poses.add(p);
  }
  // Only free practice locks the gauge. Drills and badges use their own setup.
@@ -123,6 +124,7 @@ export class Game{
  award(name,score,tip,kind='step'){
   const r={label:name,kind,score,quality:'good',verdict:'성공',tip};
   if(kind==='step')creditStep(this,r);
+  if(kind==='glide'){r.pose=this.pose;this.glideCall=r}
   this.add(r);
  }
  chordDeadline(p){chordDeadline(this,p)}
@@ -444,7 +446,9 @@ export class Game{
   const changed=s.changes&&!combination;
   const name=(s.flying?'플라잉 ':'')+(changed&&spinFamily(p)==='camel'?'체인지 풋 카멜 스핀':
     core+(changed?' · 체인지 풋':''));
-  this.add({label:name,kind:'spin',score:pts,verdict:n+'회전',quality:pts?'good':'warn',tip:pts?v+'개 자세 · 축발 교체 '+s.changes+'회 · '+position(this):'두 바퀴 이상 유지하세요.'});
+  // The last label alone cannot identify which positions were actually held.
+  this.add({label:name,kind:'spin',segments:s.segments,flying:s.flying,score:pts,
+   verdict:n+'회전',quality:pts?'good':'warn',tip:pts?v+'개 자세 · 축발 교체 '+s.changes+'회 · '+position(this):'두 바퀴 이상 유지하세요.'});
   this.spin=null;this.grip=null;this.setPose('neutral');this.idle=0;
  }
  startTwizzle(sign,single=false){
@@ -511,6 +515,12 @@ export class Game{
     const fast=enoughSpeed(this.speed,poseFloor(this.pose));
     if(this.choreoAt!==Infinity&&this.now+dt-this.choreoAt>=TICKS&&fast){
      this.award(glides[this.pose],scoring.pose,position(this)+' · 자세 1초 유지','glide');this.choreoAt=Infinity;
+    }
+    // TES still scores once at one second. Record the longest uninterrupted
+    // glide on this call. A twizzle can exit back into the very same pose.
+    if(this.glideCall){
+     const from=Math.max(this.poseAt,this.stepRun?.exit??0);
+     this.glideCall.heldTicks=Math.max(this.glideCall.heldTicks??0,this.now+dt-from);
     }
     const slow=this.speed<=recovery.pose.releaseSpeed||(!fast&&glide.aboveSpeed[this.pose]!=null);
     if(this.stamina<=0||slow){

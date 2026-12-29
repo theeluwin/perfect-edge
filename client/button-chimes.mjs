@@ -12,18 +12,16 @@ function mode(samples,omega,level,damping){
  }
 }
 
-// The fundamental fades into a lightly detuned pair. Bring the higher
-// modes in gradually so even a short selection rings without a click.
+// A fixed pitch with two short, bright bar resonances. Let these die
+// away first so the glassy ring is almost entirely the fundamental.
 function strike(wave,rate,ring,[delay,hz,level]){
  const start=Math.round(delay*rate/1000),length=Math.round(ring*rate/1000);
  const samples=new Float32Array(length),omega=2*Math.PI*hz/rate;
- mode(samples,omega,.43,6.4);
- mode(samples,omega,.59,3.65);
- mode(samples,omega*1.00145,.16,3.65);
- mode(samples,omega*2.08,.115,10);
- mode(samples,omega*2.81,.045,10);
+ mode(samples,omega,1.06,5.5);
+ mode(samples,omega*2.69,.14,18);
+ if(hz*4<rate/2)mode(samples,omega*4,.13,33);
  for(let i=0;i<length;i++){
-  const attack=Math.min(1,i/(.012*rate));
+  const attack=Math.min(1,i/(.011*rate));
   const envelope=attack*attack*(3-2*attack)*Math.min(1,(length-i-1)/(.12*rate));
   wave[start+i]+=level*envelope*samples[i];
  }
@@ -31,7 +29,8 @@ function strike(wave,rate,ring,[delay,hz,level]){
 
 // Reflections diffuse through a short stereo delay network. Bake the
 // complete tail into the cached buffer so rapid clicks cost one voice each.
-function render(ctx,{ring,strikes}){
+function render(ctx,kind){
+ const {ring,strikes}=audio.chimes[kind];
  const rate=ctx.sampleRate;
  const dry=new Float32Array(Math.ceil((strikes.at(-1)[0]+ring)*rate/1000));
  for(const hit of strikes)strike(dry,rate,ring,hit);
@@ -43,11 +42,11 @@ function render(ctx,{ring,strikes}){
   const wet=new Float32Array(out.length);
   for(const delay of taps){
    const n=Math.round(rate*delay);
-   const decay=Math.pow(.001,delay/.66);
+   const decay=Math.pow(.001,delay/.72);
    wet.fill(0,0,n);
    for(let i=0;i<dry.length;i++)wet[i+n]=dry[i]+wet[i]*decay;
    for(let i=dry.length+n;i<wet.length;i++)wet[i]=wet[i-n]*decay;
-   for(let i=n;i<out.length;i++)out[i]+=.09*wet[i];
+   for(let i=n;i<out.length;i++)out[i]+=.07*wet[i];
   }
   const fade=Math.round(rate*.05);
   for(let i=1;i<=fade;i++)out[out.length-i]*=(i-1)/fade;
@@ -84,7 +83,7 @@ export function buttonChimes(ctx,sound){
   bus.gain.setTargetAtTime(level,ctx.currentTime,.006);
  }
  function play(kind){
-  if(!bank.has(kind))bank.set(kind,render(ctx,audio.chimes[kind]));
+  if(!bank.has(kind))bank.set(kind,render(ctx,kind));
   const src=ctx.createBufferSource();
   src.buffer=bank.get(kind);
   src.connect(bus);src.start();

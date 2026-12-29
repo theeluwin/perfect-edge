@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import {targets,tricks} from '../../client/physics.mjs';
 
-// Physical times are fractional. Tech marks are recorded to two decimal
-// places per element, so compare ledger totals in integer hundredths.
-export const near=(actual,expected,epsilon=1e-6)=>
- assert.ok(Math.abs(actual-expected)<epsilon,actual+' != '+expected);
+// Tech marks are recorded to two decimal places per element.
 export const cents=value=>Math.round(value*100+1e-8);
 export function checkLedger(run,game,label){
  assert.equal(game.score,run.score,label);

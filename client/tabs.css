@@ -12,13 +12,13 @@ body .choiceTabs>button{
  line-height:1.25;white-space:normal;overflow-wrap:anywhere;
  text-wrap:balance
 }
-body :is(#planner,#book,#archiveView,#keyEditor,#badgeShelf) .choiceTabs>button{
+body :is(#planner,#book,#archiveView,#keyEditor,#badgeShelf,#plushView) .choiceTabs>button{
  --highlight-ink:var(--accent,var(--inkBadge,var(--tab-ink)));
  background:transparent;border:0;border-radius:0;box-shadow:none;
  color:var(--over-ink,var(--sub));transform:none;transition:none
 }
 /* Selection persists after the pointer leaves. Only selection owns the underline. */
-body :is(#planner,#book,#archiveView,#keyEditor,#badgeShelf) .choiceTabs>button:is(
+body :is(#planner,#book,#archiveView,#keyEditor,#badgeShelf,#plushView) .choiceTabs>button:is(
  [aria-selected=true],[aria-pressed=true],:focus-visible
 ){
  color:var(--highlight-ink)

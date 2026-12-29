@@ -98,8 +98,8 @@ header{display:flex;align-items:center;gap:9px;padding:0 var(--pad);height:var(-
 #home,body:not([data-mode=home]) #languages{display:none}
 :is([data-mode=home],[data-mode=match]) header{position:absolute;right:0;top:0;box-shadow:none;height:auto;background:none;
  padding:clamp(18px,3.75dvh,44px) var(--pad)}
-body:not([data-mode=home]) #customize,
-[data-mode=home] header>:not(#customize,#languages,#manual,#soundControls),
+body:not([data-mode=home]) :is(#customize,#homePlush),
+[data-mode=home] header>:not(#homePlush,#customize,#languages,#manual,#soundControls),
 body[data-mode=match]>header,body[data-mode=match] #meters,
 :is([data-mode=home],[data-mode=match]) :is(aside,footer,#keys,#paused),
 [data-mode=home] main>:not(#rink){display:none}

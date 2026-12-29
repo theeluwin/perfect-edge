@@ -86,7 +86,7 @@ html.tabNav .fitDrag:focus-visible{outline:2px solid #2679a8;outline-offset:-4px
  body.fitting{--top:43dvh;--gutter:max(18px,calc(50vw - 205px))}
  body.fitting>main{inset:0 0 auto;height:var(--top)}
  #wardrobe{grid-template:"view" var(--top) "pane" minmax(0,1fr) / 1fr}
- .fitPane{padding:12px 0 max(10px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+ .fitPane{padding:12px 0 max(10px,env(safe-area-inset-bottom));border-radius:0;box-shadow:none}
  .fitHeading{margin-bottom:5px}
  .fitPane h2{font-size:19px}
  .fitNav button{padding:9px 0}

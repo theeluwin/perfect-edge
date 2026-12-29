@@ -9,7 +9,8 @@ import {badgeDesk} from './badges.mjs';
 import {shortcutNames as shortcuts,canonicalKeys,createKeyEditor,bindingRows} from './keymap.mjs';
 import {orbit,transport,orderPanel} from './viewer.mjs';
 import {utilityPanels} from './sound-panel.mjs';
-import {toys,bench,announcedScore} from './ceremony.mjs';
+import {toys,bench,announcedScore,presentPlushes} from './ceremony.mjs';
+import {plushAlbum} from './plush-album.mjs';
 import {judgedIcon} from './families.mjs';
 import {createScoreSheet,scoreText} from './result.mjs';
 import {lobby} from './lobby.mjs';
@@ -45,7 +46,6 @@ setLocale(initialLanguage(saved('language',null),document.documentElement.datase
 const skaters=new SkaterPresets(saved('appearance',null));
 const rink=$('rink'),stage=new Stage(rink.querySelector('canvas'),{look:skaters.look});
 stage.mount(rink);
-stage.decoration=toys;
 const sound=new Soundtrack(),soundPanel=musicUI(sound,{save,saved});
 soundPanel.onPreview=()=>refreshMusic();
 const selections={...defaultTracks};
@@ -98,6 +98,8 @@ const deck=transport({scrub:on=>{scrubbing=on;last=performance.now();return !!pl
 let home=true;
 const mode=()=>plan?'plan':home?'home':badges.active&&!badges.competition?'badge':g.mode;
 const utilities=utilityPanels({mode,open,camera});
+const plushes=plushAlbum({$,saved,save,open});
+stage.decoration=(view,game,layer)=>toys(view,game,layer,plushes.drawGift);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const dressing=wardrobe({stage,skaters,screen:$('wardrobe'),trigger:$('customize'),save,redraw,invalidate:scene,reduceMotion});
 $('customize').onclick=()=>{
@@ -204,6 +206,7 @@ function dialogNavigation(dialog,nested){
 }
 function popDialog(){
  const top=modal;
+ if(top.id==='plushView')plushes.dismiss();
  if(top.id==='badgeLesson')badges.restoreRink();
  if(top.id==='videoView')cancelFilm();
  modal=returnDialogs.pop()??null;
@@ -505,6 +508,7 @@ function showScoreSheet(){
 $('sheetButton').onclick=showScoreSheet;
 function stopCeremony(){
  benchAge=null;
+ plushes.reset();
  stage.mount(rink);
  $('skipBow').hidden=$('kiss').hidden=true;
  $('freeActions').hidden=$('freeVerdict').hidden=true;
@@ -539,6 +543,8 @@ $('showReport').onclick=()=>{
 $('freeList').onclick=badges.back;
 $('freeRetry').onclick=badges.retry;
 function saveMatchResult(){
+ const gifts=plushes.finish(session,g);
+ if(gifts)presentPlushes(g,gifts.items.map(item=>item.art));
  latest=session.snapshot();latest.music=session.music;persisted=library.save(latest);
  matchResult=recordComponents(latest);
  const k=bestKey(latest.format);
@@ -559,6 +565,7 @@ document.querySelector('.guideOpen').onclick=openGuide;
 
 function languageChange(id){
  setLocale(id);save('language',language);renderLocale();soundPanel.refresh();
+ plushes.refresh();
  updateKeys();scene();refreshMode();pause(paused);
  if(modal?.id==='book')renderGuide();
  if(modal?.id==='creditsView')credits();
@@ -681,7 +688,10 @@ function handle(e,down){
    if(benchAge!=null&&badges.competition){
     if(e.code==='Escape')badges.back();
     else (e.target.closest?.('#kiss button')??$('showReport')).click();
-   }else if(benchAge!=null)$('showReport').click();
+   }else if(benchAge!=null){
+    const action=e.code==='Escape'?null:e.target.closest?.('#kiss button');
+    (action??$('showReport')).click();
+   }
    else if(g.ceremony!=null)showBench();
   }
   return;
@@ -766,7 +776,7 @@ async function start(){
   // Only music is deferred. A broken audio device or a blocked local store
   // must not prevent the user from entering the rink.
   Promise.race([Promise.allSettled([sound.loadBank(),soundPanel.loaded]),new Promise(done=>setTimeout(done,12000))]),
-  import('mp4-muxer'),import('webm-muxer')
+  import('mp4-muxer'),import('webm-muxer'),plushes.preload()
  ];
  await Promise.allSettled(assets);
  await fonts?.ready;

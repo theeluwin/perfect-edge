@@ -26,11 +26,12 @@ audio:
 
   # UI effects. Ring duration in ms; each strike is [delay in ms, Hz, gain].
   chimes:
-    tap:     {ring: 850, strikes: [[0, 935, 0.046]]}
-    select:  {ring: 765, strikes: [[0, 860, 0.042]]}
-    open:    {ring: 845, strikes: [[0, 737, 0.039], [88, 984, 0.043]]}
-    back:    {ring: 810, strikes: [[0, 692, 0.042]]}
-    confirm: {ring: 930, strikes: [[0, 793, 0.043], [128, 1059, 0.047]]}
+    # Single strokes for everyday controls. Reserve repeat strikes for results.
+    tap:     {ring: 860, strikes: [[0, 988, 0.047]]}
+    select:  {ring: 795, strikes: [[0, 880, 0.043]]}
+    open:    {ring: 895, strikes: [[0, 1047, 0.046]]}
+    back:    {ring: 750, strikes: [[0, 659, 0.042]]}
+    confirm: {ring: 935, strikes: [[0, 1175, 0.049]]}
     reject:  {ring: 560, strikes: [[0, 656, 0.041], [120, 477, 0.043]]}
     hit:     {ring: 850, strikes: [[0, 995, 0.048]]}
     pass:    {ring: 965, strikes: [[0, 638, 0.042], [122, 804, 0.044], [263, 978, 0.046]]}
