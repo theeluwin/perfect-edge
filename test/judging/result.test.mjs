@@ -60,8 +60,9 @@ test('results count jump elements, spins, steps and choreography with a chronolo
  assert.deepEqual([...sheet.matchAll(/class="elementMark"([^>]*)/g)].map(m=>m[1].trim()),
   ['data-next','data-prev','','','','','','']);
  assert.match(sheet,/class="scoreTotal"><strong>.*?<\/strong><small class="bonus">후반 가산점/);
- assert.match(sheet,/×0\.65/);
- assert.match(sheet,/후반 가산점 \+1\.59/);
+ // The first Lutz was in combination, so the later solo keeps its full value.
+ assert.doesNotMatch(sheet,/class="factor"/);
+ assert.match(sheet,/후반 가산점 \+1\.80/);
  assert.match(sheet,/href="#bestMedal"/);
  assert.match(sheet,/착지 불안정/);
  assert.doesNotMatch(sheet,/속도|체력|축 형성|해제|체공|클린 .*회/);

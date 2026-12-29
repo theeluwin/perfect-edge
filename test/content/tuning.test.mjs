@@ -95,6 +95,7 @@ test('the compiler rejects invalid physics, timings and unaffordable jumps',t=>{
   [b=>b.spin.minimumFlyingSpeed=0,/spin\.minimumFlyingSpeed/],
   [b=>b.spin.flightFraction=1.1,/spin\.flightFraction/],
   [b=>b.spin.cost.entry=-1,/spin\.cost\.entry/],
+  [b=>b.scoring.soloRepeat=1.1,/scoring\.soloRepeat/],
   [b=>b.jump.cost.scale=null,/jump\.cost\.scale/],
   [b=>b.jump.lock.quad=[[75,4]],/jump\.lock\.quad/],
   [b=>b.input.turnChordTicks=1,/input\.turnChordTicks/],

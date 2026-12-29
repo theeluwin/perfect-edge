@@ -88,6 +88,13 @@ export class SecondHalf {
   this.start=duration/2;this.slots=scoring.secondHalfSlots[format]??scoring.secondHalfSlots.SP;
   this.passes=[];this.total=0;
  }
+ // A later link can restore the opening jump's full base in the same slot.
+ updateBonus(r){
+  const previous=r.bonus??0;
+  r.bonus=cleanLanding(r)?round(scoring.secondHalfBonus*r.base*r.repeat):0;
+  r.score=round(r.score+r.bonus-previous);
+  this.total=round(this.total+r.bonus-previous);
+ }
  include(r){
   if(!this.slots)return 0;
   let removed=0;
@@ -103,10 +110,9 @@ export class SecondHalf {
    this.passes.push([]);
   }
   if(!this.passes.length)return 0;
-  r.bonus=cleanLanding(r)?round(scoring.secondHalfBonus*r.base*r.repeat):0;
-  r.score=round(r.score+r.bonus);
   this.passes.at(-1).push(r);
-  this.total=round(this.total+r.bonus-removed);
+  this.total=round(this.total-removed);
+  this.updateBonus(r);
   return round(removed);
  }
 }

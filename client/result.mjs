@@ -33,7 +33,8 @@ function elementRow(row,index,rows){
  const arm=row.arm?' · '+t(row.arm):'';
  const seq=jump&&row.chain?.endsWith(' + SEQ')?' · '+t('점프 시퀀스'):'';
  const call=msg(row.verdict==='착지 체력 부족'?'착지 불안정':row.verdict);
- const repeat=row.repeat<1?'<small class="factor">×'+row.repeat+'</small>':'';
+ const repeat=row.rep?'<small class="factor" title="BV ×'+row.repeat+'">+REP</small>':
+  row.repeat<1?'<small class="factor">×'+row.repeat+'</small>':'';
  const bonus=row.stepBonus?'<small class="bonus">StSq +'+row.stepBonus.toFixed(2)+'</small>':row.bonus?'<small class="bonus" title="'+t('후반 가산점')+'">+'+row.bonus.toFixed(2)+'</small>':'';
  return '<tr><td>'+clockTenths(row.at)+'</td><td><span class="scoredElement">'+mark+'<span>'+html(name+arm+seq)+'</span></span></td>'+
   '<td class="'+verdictTone(row)+'">'+html(call)+'</td>'+

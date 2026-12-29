@@ -36,6 +36,7 @@ def validate_balance(data):
             "input.unsteadyLinkTicks")
     require(timing["trailingTicks"] <= timing["buttonTicks"] <= timing["historyTicks"], "input.buttonTicks")
     score = group("scoring", "secondHalfBonus combinationBonus mixedStepBonus pose")
+    group("scoring", "soloRepeat", 0, 1)
     group("scoring", "maxJumpChain", 1, 8, integer=True)
     factors = score.get("repetitions")
     require(type(factors) is list and factors and factors[0] == 1

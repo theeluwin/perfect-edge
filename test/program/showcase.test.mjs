@@ -37,7 +37,7 @@ function checkScores(run,jumps,id){
  const doubleLink=jumps.some(r=>r.link&&r.item.n===2);
  const [minTES,maxTES,minTotal,maxTotal]=run.format==='SP'?
   (quads?[53,60,92,101]:doubleLink?[36,41,74,82]:[42,54,80,94]):
-  quads>=3?[95,105,170,185]:quads?[79,90,155,170]:[62,81,138,162];
+  quads>=3?[95,105,170,185]:quads?[79,90,155,170]:[68,82,145,162];
  const {tes,total}=evaluatePCS(run);
  assert.ok(tes>=minTES&&tes<=maxTES,id+' TES '+tes);
  assert.ok(total>=minTotal&&total<=maxTotal,id+' total '+total);
@@ -134,6 +134,7 @@ for(const [id,items] of Object.entries(showcases)){
   assert.equal(jumps.filter(r=>!r.link).length,special?5:short?3:6,id);
   assert.equal(jumps.filter(r=>r.link).length,short?1:3,id);
   assert.ok(jumps.every(r=>r.quality==='perfect'&&r.item.link===r.link),id);
+  assert.ok(jumps.every(r=>!r.repeatLoss),id+' all repeated jumps qualify for full value');
   checkScores(run,jumps,id);
   const spinRows=rows.filter(r=>r.spinStart!=null);
   assert.equal(spinRows.length,3,id);

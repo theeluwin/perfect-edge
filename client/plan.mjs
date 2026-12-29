@@ -274,7 +274,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   }
  }
  for(const [index,e] of items.entries()){
-  const k=e.k,t=byCode[k],start=g.now,before=g.score,bonusBefore=g.secondHalf.total;
+  const k=e.k,t=byCode[k],start=g.now,before=g.score;
   const firstCall=g.log.length;
   const r={index,start,item:{...e},label:title(e),cmd:[],issue:'',before:g.speed,energy:g.stamina,at:position(g)};
   rows.push(r);
@@ -379,7 +379,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
     }
     wait(Math.max(0,Math.ceil(a.lift+a.jump.frames-g.now)));
     if(g.last?.lift===a.lift){
-     r.judged=g.last;r.lift=g.last.lift;r.landing=g.last.at;r.rotations=g.last.rotations;
+     r.lift=g.last.lift;r.landing=g.last.at;r.rotations=g.last.rotations;
      r.actual=g.last.label;r.quality=g.last.quality;r.verdict=g.last.verdict;
      if(!cleanLanding(r))r.issue=r.issue||r.verdict;
      else if(g.last.turns!==e.n)r.issue=r.issue||'회전 오차';
@@ -421,7 +421,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    if(!g.foot){act('AK');wait(13)}else body(5);
   }
   r.exit=position(g);
-  recordRow(g,r,firstCall,before,bonusBefore);
+  recordRow(g,r,firstCall);
   // A closing free passage can fill the remaining music. Keep the warning
   // for an unreachable accent, a scored element or any skipped rows.
   const fillsEnd=k==='gap'&&index===items.length-1&&g.now>start&&

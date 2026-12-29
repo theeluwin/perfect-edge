@@ -8,7 +8,7 @@ import {MAX_STEPS,stepSpec} from './steps.mjs';
 import {maxMoves,movement} from './choreography.mjs';
 import {musicLimit,trackOf} from './catalog.mjs';
 import {LIMITS} from './game.mjs';
-import {supported,coachRecord,rejudge} from './replay.mjs';
+import {supported,coachRecord,rejudge,stream} from './replay.mjs';
 import {TICKS} from './time.mjs';
 
 export const MAX_BYTES=2*1024*1024;
@@ -154,9 +154,36 @@ function readSource(text,fallbackFormat){
  // Derived fields can be omitted in shared files. Verify them whenever
  // supplied and always use the local simulation's score and timeline.
  if(end!==undefined)check(judged.end===end);
- if(score!==undefined)check(judged.score===score);
+ verifyPoints(judged,score,data.rows);
  return {...judged,id:crypto.randomUUID()};
 }
+
+// Earlier v21 exports pinned the flat repeat scale. On a mismatch, verify
+// the entire old set of pins against the same landings and bonus slots.
+// Never import those points or combine pins from two different results.
+function verifyPoints(judged,score,rows){
+ if((score===undefined||score===judged.score)&&
+    (!rows||rows.every((row,i)=>row.score===judged.rows[i].score)))return;
+ check(judged.v===21);
+ const run=stream(judged),g=run.play(run.end);
+ const counts=new Map(),jumps=new Map(),cents=x=>Math.round(x*100);
+ let total=cents(judged.score);
+ for(const call of g.log.slice().reverse()){
+  if(call.kind!=='jump')continue;
+  const n=counts.get(call.label)??0;
+  counts.set(call.label,n+1);
+  const factor=n===0?1:n===1?.65:.2;
+  const old=cents(call.raw*factor)+(call.bonus?cents(.1*call.base*factor):0);
+  total+=old-cents(call.score);
+  jumps.set(call.at,{label:call.label,score:old/100});
+ }
+ if(score!==undefined)check(score===total/100);
+ if(rows)check(rows.every((row,i)=>{
+  const jump=jumps.get(row.at);
+  return row.score===(jump?.label===row.label?jump.score:judged.rows[i].score);
+ }));
+}
+
 function match(data){
  const {rows,end,stoppedAt}=data;
  if(rows!==undefined){
@@ -174,7 +201,7 @@ function match(data){
  const judged=rejudge(data);
  if(stoppedAt!==undefined)check(judged.stoppedAt===stoppedAt);
  if(rows!==undefined)check(rows.length===judged.rows.length&&judged.rows.every((pin,i)=>
-  Object.keys(pin).every(key=>pin[key]===rows[i][key])));
+  Object.keys(pin).every(key=>key==='score'||pin[key]===rows[i][key])));
  return judged;
 }
 
