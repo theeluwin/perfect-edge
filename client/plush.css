@@ -64,8 +64,8 @@ body #plushView:modal>section{
  padding:3px 5px 3px 3px;scroll-padding:5px;min-height:0;scrollbar-gutter:stable
 }
 #plushGrid .plushTile{
- position:relative;width:100%;aspect-ratio:1;min-height:auto;
- padding:4px;border:2px solid transparent;border-radius:clamp(10px,1.35vw,16px);
+ position:relative;width:100%;aspect-ratio:1;min-height:auto;gap:0;
+ padding:7.5px;border:2px solid transparent;border-radius:clamp(10px,1.35vw,16px);
  background:var(--over-fill,#eaf2f8);--highlight:#dbedfa
 }
 .plushThumb{
@@ -111,7 +111,7 @@ body #plushView:modal>section{
  #plushEdition,.plushTask span{display:block;font-size:.83rem;line-height:1.25}
  #plushView .plushNote,#plushNotice{font-size:.82rem;margin-top:8px;text-wrap:pretty}
  #plushGrid{margin-top:6px;scrollbar-gutter:auto}
- #plushGrid .plushTile{padding:2px}
+ #plushGrid .plushTile{padding:5.5px}
  .plushTile svg{bottom:1px;right:1px}
 }
 @media(max-width:380px) and (orientation:portrait){
