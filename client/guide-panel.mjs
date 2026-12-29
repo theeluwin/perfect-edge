@@ -25,7 +25,7 @@ const aliases=guide.map(({name,code,element})=>{
 
 // Keep source indices stable when filtering. The command shown as LK+RK must
 // also be searchable by the convenient AK binding and by its original code.
-export function guideRows(practice){
+export function guideRows(practice,legend){
  return guide.map(({name,cmd,hint,group,code,element},index)=>{
   const drill=drills[index],jump=jumps[code];
   const base=patternOf(element??drill.turn);
@@ -38,21 +38,22 @@ export function guideRows(practice){
   const entry=jump?'<small title="'+stance+'">'+bladeTag(jump.edge,edgeCode(jump))+'</small>':'';
   const heading='<div class="guideName"><b>'+label+(code?' · '+code:'')+'</b>'+entry+'</div>';
   const markup='<article>'+heading+'<section><strong>'+
-   commandLine(command)+'</strong><p>'+inputText(detail,hint)+'</p></section>'+
+   commandLine(command,legend?.hint)+'</strong><p>'+inputText(detail,hint)+'</p></section>'+
    (practice?'<button data-drill="'+index+'">'+t('연습')+'</button>':'')+'</article>';
   return {markup,group,search:normalize([title,command,detail,stance,expandFeet(cmd),code,base&&t(base.label),aliases[index]].join(' '))};
  });
 }
 
-export function createGuidePanel({tabs,entries,search,practice,select}){
- let category=0,locale,canPractice,rows;
+export function createGuidePanel({tabs,entries,search,practice,select,controls}){
+ let category=0,locale,canPractice,rows,legend;
  function render(){
-  const enabled=practice();
-  if(locale!==language||canPractice!==enabled){
+  const enabled=practice(),layout=controls?.();
+  if(locale!==language||canPractice!==enabled||layout!==legend){
    // A localized query from the previous language can hide every technique.
    if(locale&&locale!==language)search.value='';
    locale=language;canPractice=enabled;
-   rows=guideRows(enabled);
+   legend=layout;
+   rows=guideRows(enabled,legend);
    tabs.replaceChildren(...categories.map((key,i)=>{
     const button=document.createElement('button');
     button.dataset.category=i;button.textContent=t(key);

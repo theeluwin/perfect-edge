@@ -18,7 +18,9 @@ def coverage():
         primary = set(base.getBestCmap())
     used = {ord(c) for path in paths for c in path.read_text(encoding='utf-8') if ord(c) > 32}
     # Retain the regional forms even if Pretendard has its own glyph.
-    return {u for u in used if u not in primary or 0x3000 <= u < 0xa000}
+    # Thai is supplied separately with all of its mark-positioning tables.
+    return {u for u in used if not 0x0e00 <= u <= 0x0e7f and
+            (u not in primary or 0x3000 <= u < 0xa000)}
 
 
 def write_font(source, region, letters):

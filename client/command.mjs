@@ -3,9 +3,22 @@
 import {input} from './generated/balance.mjs';
 import {jumps,sections,backflip} from './generated/elements.mjs';
 
-export const dirs={ArrowUp:8,ArrowLeft:4,ArrowDown:2,ArrowRight:6};
+export const dirs={
+ ArrowUp:8,ArrowLeft:4,ArrowDown:2,ArrowRight:6,
+ ArrowUpLeft:7,ArrowUpRight:9,ArrowDownLeft:1,ArrowDownRight:3
+};
 export const keys={KeyD:'LK',KeyF:'RK',KeyG:'AK',KeyS:'Arm',KeyA:'Pose',ShiftLeft:'Turn',ShiftRight:'Turn',Space:'Jump'};
 export const arrows='·↙↓↘←·→↖↑↗';
+// A dedicated diagonal is one held key and one replay event. Combine its
+// axes with other holds before cancelling opposites, never as two presses.
+export function heldDirection(held){
+ if(!held.size)return 5;
+ const ul=held.has('ArrowUpLeft'),ur=held.has('ArrowUpRight');
+ const dl=held.has('ArrowDownLeft'),dr=held.has('ArrowDownRight');
+ const x=(held.has('ArrowRight')||ur||dr)-(held.has('ArrowLeft')||ul||dl);
+ const y=(held.has('ArrowUp')||ul||ur)-(held.has('ArrowDown')||dl||dr);
+ return 5+x+3*y;
+}
 export const GRACE=input.diagonalTicks;
 const diagonals={26:3,62:3,24:1,42:1};
 const acceptable=(a,b)=>b.at-a.at<=input.directionTicks+1e-6;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {resolveObjectURL} from 'node:buffer';
 import {installGlobal,documentFixture,StubElement} from './support/browser.mjs';
 import {Stage} from '../client/stage.mjs';
+import {defaultLook} from '../client/appearance.mjs';
 import {t as translate} from '../client/i18n.mjs';
 import {film,cancelFilm} from '../client/film.mjs';
 import {exportVideo,videoSupported,ExportAudioError} from '../client/export-video.mjs';
@@ -221,11 +222,12 @@ test('film checkboxes reflect zero-level sources and ignore the live monitor mut
 function exportDialog(t,prepareExport=async()=>null){
  codecs(t,true);
  const get=documentFixture(t,class extends StubElement{getContext(){return null}});
- t.mock.method(Stage.prototype,'draw',()=>{});
+ const look={...defaultLook,hair:'pony',top:'skating',bottom:'skirt'};
+ t.mock.method(Stage.prototype,'draw',function(){assert.deepEqual(this.look,look)});
  get('filmMusic').parentElement={};
  get('filmCamera').value='default';
  const plan={end:2,play:()=>({now:0,advance(){}})};
- film(plan,{format:'SP',name:'Ice/Rink'},null,{stop(){},prepareExport});
+ film(plan,{format:'SP',name:'Ice/Rink'},{look},{stop(){},prepareExport});
  t.after(cancelFilm);
  return get;
 }

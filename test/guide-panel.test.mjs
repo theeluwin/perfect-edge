@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {controlLegend} from '../client/control-legend.mjs';
 import {guide} from '../client/guide.mjs';
 import {guideRows,createGuidePanel} from '../client/guide-panel.mjs';
 import {locales,setLocale,t} from '../client/i18n.mjs';
@@ -107,4 +108,25 @@ test('the localized takeoff row shows only a marker and an edge code, with its f
   assert.equal(jumps.length,7);
   for(const {markup} of jumps)assert.match(markup,/<small title="[^"]+"><span class="bladeTag" data-edge="(in|out)">[LR][FB][IO]<\/span><\/small>/,locale);
  }
+});
+
+test('the command list refreshes physical key hints after saving a layout without losing its search',ctx=>{
+ ctx.after(()=>setLocale('en'));
+ setLocale('zh-Hans');
+ const get=documentFixture(ctx),tabs=get('cats'),entries=get('entries'),search=get('find');
+ let layout=controlLegend(),markup;
+ Object.defineProperty(entries,'innerHTML',{set(html){
+  markup=html;
+  this.replaceChildren(...guide.map(()=>new StubElement()),new StubElement());
+ }});
+ const render=createGuidePanel({tabs,entries,search,practice:()=>true,controls:()=>layout});
+ render();
+ search.value='1Lo';search.oninput();
+ assert.ok(markup.includes('title="→ › ↓ › ↓ + → + Space"'));
+ layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
+ render();
+ assert.equal(search.value,'1Lo');
+ assert.ok(markup.includes('title="D › S › S + D + J"'));
+ assert.ok(!markup.includes('title="→ › ↓ › ↓ + → + Space"'));
+ assert.equal(entries.children[guide.findIndex(row=>row.code==='Lo')].hidden,false);
 });

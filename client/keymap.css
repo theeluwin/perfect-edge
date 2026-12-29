@@ -50,17 +50,21 @@ dialog.keymapDialog section{padding:clamp(14px,2vw,24px)}
 #keyEditor .kmCap[aria-pressed=true] .kmMarker{color:inherit}
 html.tabNav #keyEditor .kmCap:focus-visible{outline:2px solid #004b77;outline-offset:0}
 #keyEditor .kmFooter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#keyEditor .kmRole.kmAim .kmName,
+#keyEditor .kmRole.kmDown .kmValue{background:#087bc4;color:white}
 #keyEditor .kmFooter button{font-size:14px;min-height:40px;padding:8px 15px}
 #keyEditor .kmFooter .kmReset{border:1px solid var(--line);color:var(--sub)}
 #keyEditor .kmStatus{
- display:flex;align-items:center;flex:1 1 190px;min-height:3em;margin-inline:8px;
+ display:flex;align-items:center;gap:8px;flex:1 1 190px;min-width:0;min-height:3em;margin-inline:8px;
  color:var(--sub);line-height:1.5;font-size:14px;overflow-wrap:anywhere
 }
+#keyEditor .kmStatus .kmUnbind{flex:none;max-width:50%;padding-inline:9px;color:var(--km-ice)}
+#keyEditor .kmCap[aria-disabled=true]{cursor:not-allowed;opacity:.62}
 #keyEditor .kmFooter .kmSave{min-width:90px;background:var(--selected);color:#fff}
 @media(max-width:1000px){
  /* Two balanced rows per panel, even when 7 actions share the space. */
  #keyEditor .kmRole{flex-basis:calc(50% - 7px);padding:6px 2px;gap:2px;font-size:13px}
- #keyEditor .kmGroup:first-child .kmRole{flex-basis:calc(25% - 7px)}
+ #keyEditor .kmGroup:not(:last-child) .kmRole{flex-basis:calc(25% - 7px)}
 }
 @media(max-width:650px){
  #keyEditor .kmFooter{gap:5px}

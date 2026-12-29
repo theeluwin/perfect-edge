@@ -22,7 +22,7 @@ function node(tag,className,content){
  if(content)el.textContent=content;
  return el;
 }
-function route(d,cues){
+function route(d,cues,legend){
  const line=node('div','drillRoute');
  const steps=cues?cues.map(c=>t(c.cmd)):t(d.cmd).split(' › ');
  // Jumps accept any approach to their required take-off edge.
@@ -33,11 +33,28 @@ function route(d,cues){
   const token=node('span','drillKey');
   for(const [j,alternative] of s.split(' / ').entries()){
    if(j)token.append(node('span','drillOr','/'));
-   const chord=node('b');chord.innerHTML=commandLine(alternative);token.append(chord);
+   const chord=node('b');chord.innerHTML=commandLine(alternative,legend?.hint);token.append(chord);
   }
   line.append(token);
  }
  return line;
+}
+// A short drill gets a second line of physical keys. Keep long routines
+// compact and give each of their individual commands its own tooltip.
+function practiceKeys(d,legend){
+ const steps=legend?.keySteps(d.cmd);
+ if(!steps?.length||!/[↖↗↙↘]/.test(d.cmd))return [];
+ const row=node('div','practiceKeys');
+ for(const [i,keys] of steps.entries()){
+  if(i)row.append(node('span','drillThen','›'));
+  const group=node('span','heldKeys');
+  for(const [j,key] of keys.entries()){
+   if(j)group.append(node('span','inputPlus','+'));
+   group.append(node('kbd','',key));
+  }
+  row.append(group);
+ }
+ return [row];
 }
 // A live reading describes what the skater is doing. Badge progress
 // belongs to the target card, independent of the athlete's current action.
@@ -74,11 +91,11 @@ function objective(d){
 }
 
 // Training follows the selected row in the searchable command list.
-export function createTrainer({saved,save,game,refresh}){
+export function createTrainer({saved,save,game,refresh,controls}){
  const persisted=saved('drill',null);
  let current=drills.find(d=>d.id===persisted?.id)||drills[defaultIndex];
  let goal=[1,2,3,4].includes(persisted?.goal)?persisted.goal:practice.defaultTurns;
- let watcher,trial,rendered;
+ let watcher,trial,rendered,legend;
  const title=()=>text('target');
  const persist=()=>save('drill',{id:current.id,goal});
  const side=$('drill'),name=node('strong','drillTitle');
@@ -122,12 +139,12 @@ export function createTrainer({saved,save,game,refresh}){
   if(!watch)return false;
   const d=current,{track}=watch;
   if(demo)watch.update(g);
-  const view=language+demo;
-  if(rendered!==view){
-   rendered=view;
+  const view=language+demo,layout=controls?.();
+  if(rendered!==view||layout!==legend){
+   rendered=view;legend=layout;
    tag.textContent=(demo?t('시범')+' · ':'')+t(d.group);name.textContent=t(d.name);
    check.setAttribute('aria-label',text('done'));
-   command.replaceChildren(route(d,demo?g.practiceCues:null));
+   command.replaceChildren(route(d,demo?g.practiceCues:null,legend),...practiceKeys(d,legend));
    detail.innerHTML=inputText(drillHint(d),d.hint);
    condition.textContent=objective(d);condition.hidden=!condition.textContent;
   }

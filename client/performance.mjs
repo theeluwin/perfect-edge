@@ -11,6 +11,7 @@ import {heldPose} from './phrases.mjs';
 import {SHORTAGE_TICKS} from './game.mjs';
 import {glideArms,checkAttempt} from './gestures.mjs';
 import {HairPhysics} from './rig/physics.mjs';
+import {updateSkirt} from './rig/skirt.mjs';
 import {METRES} from './rig/model.mjs';
 import {groundPose,armMask} from './rig/move-bindings.mjs';
 import {applyClearance,quats,setQuats} from './rig/poses.mjs';
@@ -126,7 +127,7 @@ export function createPerformance(model,{hair=true}={}){
  const {bones:b}=model;
  const unit=b.Head.position.length()/45;
  const bank=commonBank??=cacheKeys(b),profile=launchProfiles(bank);
- const solver=hair&&b['Tail0.L']?new HairPhysics(b,unit):null;
+ const solver=hair&&(b['Tail0.L']||b['Tail0.C'])?new HairPhysics(b,unit):null;
  const expression=(model.parts||[]).filter(p=>p.morphTargetInfluences?.length);
  const joints=Object.keys(bank.glide);
  const arms=joints.filter(k=>upperArmChain.test(k));
@@ -675,6 +676,18 @@ export function createPerformance(model,{hair=true}={}){
 
  function solve(g,history,index){
   b.Root.position.set(0,0,0);b.Root.quaternion.identity();
+  // Keep the hands clear of the skirt while inspecting the full outfit.
+  if(g.fitting){
+   setQuats(b,bank.rest);
+   const breath=sin(g.now/41);
+   b.Spine.rotateX(.008*breath);b.Head.rotateY(.048*sin(g.now/63));
+   for(const side of ['L','R']){
+    const s=sideSign(side);
+    b['UpperArm.'+side].rotateZ(s*(.18+.01*breath));
+    b['Forearm.'+side].rotateX(-.07);
+   }
+   return placeSkater(b,unit,{key:'rest',angle:0,kind:'still',spin:0});
+  }
   let state;
   const last=g.last;
   const recovery=last?.fall?60:last?.trick?.code==='BF'?backflip.recovery:32;
@@ -702,6 +715,7 @@ export function createPerformance(model,{hair=true}={}){
   b.Root.rotation.set(0,state.angle,0);
   b.Root.position.copy(state.position);
   b.Root.updateWorldMatrix(true,true);
+  updateSkirt(model,state.spin);
   const now=g.now+(g.ceremony||0);
   const elapsed=now-lastTick;
   if(solver){
@@ -712,10 +726,14 @@ export function createPerformance(model,{hair=true}={}){
     // input. This keeps the twin tails lifted when seeking into a spin.
     const sign=g.spin?.sign??g.twizzle?.sign??1;
     const delta=state.spin*sign*TAU/60;
-    const steps=delta?14:4;
+    // On the title spiral the resting tail starts against the back. Let
+    // contacts settle offscreen at this pose, without advancing game time.
+    const steps=delta?14:g.title?40:4;
     for(let i=steps;i>=0;i--){
-     b.Root.rotation.set(0,state.angle-i*delta,0);
-     b.Root.updateWorldMatrix(true,true);
+     if(delta){
+      b.Root.rotation.set(0,state.angle-i*delta,0);
+      b.Root.updateWorldMatrix(true,true);
+     }
      if(i===steps)solver.reset();
      else solver.update(1/60);
     }

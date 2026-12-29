@@ -1,0 +1,113 @@
+/* The rink is the preview, including both its canvas layers. */
+body.fitting{--side:clamp(380px,35vw,530px);--gutter:clamp(24px,3.4vw,56px)}
+body.fitting>#home,body.fitting>header{display:none}
+body.fitting>main{position:absolute;inset:0 var(--side) 0 0}
+#wardrobe{position:absolute;inset:0;z-index:3;display:grid;grid-template:"view pane" 1fr / minmax(0,1fr) var(--side)}
+.fitPane{
+ grid-area:pane;display:flex;flex-direction:column;min-width:0;min-height:0;z-index:1;
+ background:linear-gradient(160deg,#fbfeff 14%,#f0f9fe 78%);box-shadow:-6px 0 32px #24516d0d;
+ padding:clamp(24px,6dvh,88px) 0 clamp(20px,5dvh,64px)
+}
+.fitHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 var(--gutter) clamp(14px,3dvh,32px)}
+.fitPane h2{font-size:clamp(24px,2.3vw,36px);
+ line-height:1.16;letter-spacing:-.035em;color:#153f63;overflow-wrap:anywhere}
+.fitPresets{display:flex;gap:6px;flex:none}
+.fitPresets button{padding:5px 10px;min-height:40px;gap:5px;font-weight:710;color:#395676;
+ background:var(--over-fill,#edf4fa);border:2px solid transparent;--highlight:#dfedf8}
+.fitPresets button[aria-pressed=true]{background:#dff3ff;border-color:#1685c7;color:#005f93}
+.fitPresets svg{width:25px;height:25px;stroke:#12324d42;stroke-width:1.4}
+.fitNav,.fitBar,.fitHair,.fitSwatches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.fitNav{margin:0 var(--gutter);border-bottom:1px solid #d4e4ef;gap:4px}
+#wardrobe button{text-align:center;line-height:1.23;hyphens:auto}
+.fitNav button{position:relative;color:var(--over-ink,#547286);border:0;padding:12px 3px;font-weight:660;
+ border-radius:10px 10px 0 0;--highlight:#eaf5fb}
+.fitNav button[aria-pressed=true]{color:#006da9;font-weight:780}
+.fitNav button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;inset-inline:0;height:3px;background:#1182c4;border-radius:4px}
+.fitScroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3.6dvh,42px) var(--gutter) 16px}
+.fitScroll [data-page]{display:grid;gap:clamp(17px,3.2dvh,40px)}
+.fitLabel{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px;font-weight:680;overflow-wrap:anywhere}
+.fitLabel strong{color:#0773ae;font-size:.93em;text-align:right}
+.fitBar{padding:4px;background:#e0edf5;border-radius:15px;gap:3px}
+.fitBar button{padding:8px 5px;min-height:38px;font-size:.95rem;color:var(--over-ink,#33526b);border-radius:11px;--highlight:#f2f9ff}
+.fitBar button[aria-pressed=true]{background:var(--action,#174e79);color:white}
+.fitEmblems svg{width:26px;height:26px;stroke:none;fill:currentColor}
+.fitHair{gap:clamp(4px,.54vw,10px)}
+.fitHair button{padding:3px;aspect-ratio:.9;background:var(--over-fill,#e8f2f9);border:2px solid transparent;--highlight:#d8ebf8}
+.fitHair button[aria-pressed=true]{background:#dff3ff;border-color:#1685c7}
+.fitHair svg{width:100%;height:auto;fill:var(--hair);stroke:none;overflow:visible}
+.fitSwatches{margin-inline:-4px}
+.fitSwatches button{background:none;min-height:38px;position:relative;padding:0;border:0}
+.fitSwatches button::before{content:"";width:min(74%,36px);aspect-ratio:1;border-radius:100%;
+ background:var(--dye);box-shadow:inset 0 0 0 1px #16355317}
+.fitSwatches button:hover::before{outline:2px solid #a9cbde;outline-offset:2px}
+.fitSwatches button[aria-pressed=true]::before{outline:2px solid #0b76b5;outline-offset:2px}
+.fitSwatches button svg{display:none;position:absolute;color:var(--mark);width:52%;max-width:22px}
+.fitSwatches button[aria-pressed=true] svg{display:block}
+.fitSwitch{min-height:42px;background:none;padding:3px 0;justify-content:space-between;font-weight:690}
+.fitSwitch span{display:flex;align-items:center;flex:none;width:46px;height:26px;border-radius:25px;padding:3px;background:#96afc1}
+.fitSwitch span::after{content:"";width:20px;height:20px;border-radius:50%;background:white}
+.fitSwitch[aria-checked=true] span{background:#097cb9;justify-content:flex-end}
+.fitActions{display:flex;margin:0 var(--gutter);gap:8px;padding-top:clamp(12px,2.5dvh,26px);border-top:1px solid #d4e4ef}
+.fitActions button{min-height:44px;background:var(--over-fill,#e0edf5);flex:1;padding:8px}
+.fitActions [data-action=reset]{flex:1.3;background:none;color:var(--over-ink,#45667e);padding-left:0;justify-content:flex-start}
+.fitActions [data-action=save]{background:var(--action,#174e79);color:white}
+.fitView{grid-area:view;position:relative;display:flex;align-items:center;flex-direction:column;justify-content:space-between;
+ gap:8px;padding:clamp(15px,3dvh,40px) 12px;min-width:0;min-height:0}
+.fitDrag{position:absolute;inset:0;touch-action:none;cursor:grab}
+.fitDrag:focus{outline:none}
+html.tabNav .fitDrag:focus-visible{outline:2px solid #2679a8;outline-offset:-4px}
+.fitDrag:active{cursor:grabbing}
+.fitTip{display:flex;align-items:center;gap:6px;font-size:.92rem;font-weight:590;color:#335873;
+ pointer-events:none;text-align:center}
+.fitTip svg{width:19px}
+.fitPoses{position:relative;background:#ffffffbf;width:min(100%,350px);box-shadow:0 2px 12px #2453740d;border-radius:26px}
+.fitPoses button{border-radius:23px}
+.fitNotice{position:absolute;bottom:6%;align-self:center;padding:10px 18px;border-radius:24px;z-index:8;background:#174e79;color:white}
+@media(max-width:960px){body.fitting{--side:clamp(305px,40vw,380px);--gutter:21px}}
+@media(max-height:740px),(max-width:760px){
+ .fitPane{padding:18px 0 14px}
+ .fitHeading{margin-bottom:10px}
+ .fitPane h2{font-size:23px}
+ .fitPresets button{min-height:34px;padding:3px 7px;gap:4px;border-radius:10px}
+ .fitPresets svg{width:21px;height:21px}
+ .fitEmblems svg{width:22px;height:22px}
+ .fitNav button{font-size:.94rem;padding:9px 1px}
+ .fitScroll{padding-top:15px;padding-bottom:12px}
+ .fitScroll [data-page]{gap:12px}
+ .fitLabel{margin-bottom:4px;font-size:.94rem}
+ .fitSwatches button::before{width:min(72%,30px)}
+ .fitBar button{padding:5px 2px;font-size:.88rem;min-height:32px}
+ .fitHair button{aspect-ratio:1}
+ .fitActions{padding-top:10px}
+ .fitActions button{min-height:39px;font-size:.93rem;padding:6px}
+ .fitTip{font-size:.82rem}
+}
+@media(max-width:760px) and (orientation:portrait),(max-width:490px){
+ body.fitting{--top:43dvh;--gutter:max(18px,calc(50vw - 205px))}
+ body.fitting>main{inset:0 0 auto;height:var(--top)}
+ #wardrobe{grid-template:"view" var(--top) "pane" minmax(0,1fr) / 1fr}
+ .fitPane{padding:12px 0 max(10px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+ .fitHeading{margin-bottom:5px}
+ .fitPane h2{font-size:19px}
+ .fitNav button{padding:9px 0}
+ .fitActions{padding-top:8px}
+ .fitView{padding:10px 15px}
+ .fitPoses{max-width:295px}
+ .fitTip{font-size:.8rem}
+ .fitScroll [data-page=clothes]{gap:9px}
+ .fitScroll :is([data-group=top],[data-group=bottom]){display:grid;grid-template-columns:19% 1fr;gap:4px;align-items:center}
+ .fitScroll :is([data-group=top],[data-group=bottom]) .fitLabel{margin-bottom:0}
+ .fitHair button{max-height:63px;aspect-ratio:auto}
+ .fitHair svg{max-height:52px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body.fitting{--side:min(48vw,355px);--gutter:15px}
+ .fitPane{padding:9px 0}
+ .fitPane h2{font-size:18px}
+ .fitHeading{margin-bottom:2px}
+ .fitActions{padding-top:6px}
+ .fitView{padding:8px}
+ .fitNav button,.fitActions button{font-size:.85rem}
+ .fitPoses button{min-height:28px;font-size:.82rem}
+ .fitTip{font-size:.76rem}
+}

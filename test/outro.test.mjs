@@ -6,6 +6,7 @@ import {recordGame,stream} from '../client/replay.mjs';
 import {windowFor} from '../client/physics.mjs';
 import {Color,Scene,Vector3} from 'three';
 import {createCharacter} from '../client/rig/model.mjs';
+import {gold} from '../client/rig/simple-palette.mjs';
 import {assemble} from '../client/rig/assemble.mjs';
 import {applyPose} from '../client/rig/poses.mjs';
 import {sit} from '../client/seated.mjs';
@@ -235,26 +236,27 @@ test('gifts stay out of the replay and film, and each score reveal renders witho
  assert.ok(draws>first);
 });
 
-test('the hair ties, left skate and right bracelet share gold on the ice and on the bench',()=>{
- const model=assemble(createCharacter()),{parts,names}=model,swatch=new Color();
+test('the hair ties, left trouser hem and right bracelet share gold on the ice and on the bench',()=>{
+ const model=assemble(createCharacter()),{parts,names}=model,swatch=new Color(),metal=new Color(gold);
  function goldBones(name){
   const {color,skinIndex,skinWeight}=parts.find(p=>p.name===name).geometry.attributes;
   const bones=new Set();
   for(let i=0;i<color.count;i++){
-   if(swatch.fromBufferAttribute(color,i).getHex()!==0xffbf47)continue;
+   if(swatch.fromBufferAttribute(color,i).getHex()!==metal.getHex())continue;
    for(let j=i*4;j<i*4+4;j++)if(skinWeight.array[j])bones.add(names[skinIndex.array[j]]);
   }
   return [...bones].sort();
  }
  assert.deepEqual(goldBones('Shirt'),['Forearm.R']);
- assert.deepEqual(goldBones('Skates'),['Foot.L','Shin.L']);
+ assert.deepEqual(goldBones('Trousers'),['Shin.L']);
+ assert.deepEqual(goldBones('Skates'),[]);
  assert.deepEqual(goldBones('Twintails'),['Head']);
  const shirt=parts.find(p=>p.name==='Shirt'),{color,position}=shirt.geometry.attributes;
  const band=[];
  for(let i=0;i<color.count;i++){
   swatch.fromBufferAttribute(color,i);
   // Remove the bracelet's baked lighting to include the rim and underside.
-  if(swatch.r>0&&swatch.multiplyScalar(1/swatch.r).getHex()===0xffbf47)band.push(i);
+  if(swatch.r>0&&swatch.multiplyScalar(metal.r/swatch.r).getHex()===metal.getHex())band.push(i);
  }
  const joint=key=>model.bones[key+'.R'].getWorldPosition(new Vector3());
  for(const pose of ['salute','jump','camel',0,1.5,3]){

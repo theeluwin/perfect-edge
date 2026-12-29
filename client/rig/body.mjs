@@ -246,14 +246,14 @@ export function body({ bone, mesh }, cut) {
     g.done()
   }
 
-  const shirt = part('Shirt • oxford')
+  const shirt = part(cut.shirtName ?? 'Shirt • oxford')
   function shirtWeight([x, y]) {
     const arm = tag(Math.sign(x)),
       t = smooth(28, 76, abs(x)) * smooth(794, 860, y)
     return blend(trunk(y), 'Shoulder' + arm, t)
   }
-  shirt.loft(cut.shirtRows, 48, shirtWeight, white, null, 2)
-  cut.dressFront({ part, shirtWeight, neckWeight, blend, smooth })
+  shirt.loft(cut.shirtRows, 48, shirtWeight, cut.shirtTint ?? white, cut.shirtShape, 2)
+  cut.dressFront?.({ part, shirtWeight, neckWeight, blend, smooth })
   for (const s of sides) {
     const side = tag(s),
       shoulder = 'Shoulder' + side,
@@ -262,8 +262,8 @@ export function body({ bone, mesh }, cut) {
       hand = 'Hand' + side
 
     const armW = ([x, y]) => blend(fore, hand, smooth(619, 582, y - 0.22 * (abs(x) - 146)))
-    cut.sleeve({ part, s, side, shoulder, upper, fore, bind, lerp })
     const h = part('Arm & fingers' + side, s)
+    cut.sleeve({ part, s, side, shoulder, upper, fore, bind, lerp })
     cut.finishSleeve({ part, fore, side, s })
     const arms = [
       ...cut.bare,
@@ -355,7 +355,8 @@ export function body({ bone, mesh }, cut) {
       blade = part('Steel blade' + side, s)
     const arch = (z) => 19.6 * smooth(48, -4, z) + 2.3 * smooth(73, 94, z)
     const rows = [
-      [127, 0, 19, 24, 0],
+      // Allow the tilted shin to enter the boot without breaking through its inner rim.
+      [127, 0, 23, 24, 0],
       [118, 0, 21, 26, 0],
       [108, 0, 22.5, 28, 0],
       [98, 0, 23, 30, 0],

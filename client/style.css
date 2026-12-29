@@ -1,6 +1,8 @@
 @font-face{font-family:EdgeJP;src:url('fonts/EdgeJP.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:EdgeSC;src:url('fonts/EdgeSC.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:EdgeTC;src:url('fonts/EdgeTC.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:EdgeTH;src:url('fonts/EdgeTH.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:EdgeTH;src:url('fonts/EdgeTH-Bold.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0E00-0E7F}
 :root{
  --type:Pretendard,EdgeJP,system-ui,sans-serif;
  --ink:#142e4b;--sub:#48657c;--a:#0067a0;--blue:#037ac4;--line:#47779b31;
@@ -17,6 +19,9 @@
 :root:lang(ja){--type:"Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",EdgeJP,Pretendard,system-ui,sans-serif}
 :root:lang(zh-Hans){--type:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",EdgeSC,Pretendard,system-ui,sans-serif}
 :root:lang(zh-Hant){--type:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",EdgeTC,Pretendard,system-ui,sans-serif}
+:root:lang(th){--type:EdgeTH,Pretendard,EdgeJP,system-ui,sans-serif}
+:root:lang(th) body{letter-spacing:normal}
+#languages option[value=th]{font-family:EdgeTH,system-ui,sans-serif}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#82abc49e transparent}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;
  display:flex;flex-direction:column;background:linear-gradient(128deg,#effaff,#c7e4f2 85%);letter-spacing:-.016em}
@@ -93,7 +98,8 @@ header{display:flex;align-items:center;gap:9px;padding:0 var(--pad);height:var(-
 #home,body:not([data-mode=home]) #languages{display:none}
 :is([data-mode=home],[data-mode=match]) header{position:absolute;right:0;top:0;box-shadow:none;height:auto;background:none;
  padding:clamp(18px,3.75dvh,44px) var(--pad)}
-[data-mode=home] header>:not(#languages,#manual,#soundControls),
+body:not([data-mode=home]) #customize,
+[data-mode=home] header>:not(#customize,#languages,#manual,#soundControls),
 body[data-mode=match]>header,body[data-mode=match] #meters,
 :is([data-mode=home],[data-mode=match]) :is(aside,footer,#keys,#paused),
 [data-mode=home] main>:not(#rink){display:none}

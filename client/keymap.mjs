@@ -1,6 +1,7 @@
 import {markChoice} from './choices.mjs';
 import {language,locales,t} from './i18n.mjs';
 import {tokenClass} from './inputs.mjs';
+import {dirs,heldDirection} from './command.mjs';
 
 import {bindings} from './generated/interface.mjs';
 
@@ -9,6 +10,7 @@ export const defaultKeys=Object.freeze(bindings);
 export const canonicalKeys=Object.freeze({
  LK:'KeyD', RK:'KeyF', AK:'KeyG', Arm:'KeyS', Pose:'KeyA', Turn:'ShiftLeft', Jump:'Space',
  Up:'ArrowUp', Down:'ArrowDown', Left:'ArrowLeft', Right:'ArrowRight',
+ UpLeft:'ArrowUpLeft', UpRight:'ArrowUpRight', DownLeft:'ArrowDownLeft', DownRight:'ArrowDownRight',
  Pause:'Escape', Help:'KeyH', Elements:'KeyC', Previous:'Comma', Next:'Period'
 });
 
@@ -17,13 +19,15 @@ export const directionRoles={'←':['Left'],'↙':['Down','Left'],'↓':['Down']
 
 // Keep foot combinations together and use the same order in the editor.
 const skatingRows=[['Pose','Arm','Turn','Jump'],['LK','RK','AK']];
+export const directionOrder=Object.freeze(['Left','Up','Down','Right']);
+export const diagonalOrder=Object.freeze(['UpLeft','UpRight','DownLeft','DownRight']);
 export const skatingRoles=Object.freeze(skatingRows.flat());
 export const bindingRows=render=>skatingRows.map(row=>
  '<div class="bindingRow">'+row.map(render).join('')+'</div>'
 ).join('');
 const groups=[
  skatingRoles,
- ['Left','Up','Down','Right'],
+ [...directionOrder,...diagonalOrder],
  ['Help','Elements','Previous','Next']
 ];
 export const shortcutNames=Object.freeze({
@@ -38,6 +42,7 @@ const legend={
  Escape:'Esc',
  Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',
  Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',ShiftLeft:'Shift',ShiftRight:'R Shift',
+ ArrowUpLeft:'↖',ArrowUpRight:'↗',ArrowDownLeft:'↙',ArrowDownRight:'↘',
  ArrowLeft:'←',ArrowUp:'↑',ArrowRight:'→',ArrowDown:'↓',PageUp:'PgUp',PageDown:'PgDn',
  NumpadDivide:'Num /',NumpadMultiply:'Num *',NumpadSubtract:'Num −',NumpadAdd:'Num +',
  NumpadEnter:'Num ↵',NumpadDecimal:'Num .'
@@ -73,15 +78,20 @@ const layout=[
  ]
 ];
 const available=new Set(layout.flat().map(k=>k.code).filter(Boolean));
-const roles=Object.keys(defaultKeys);
+// Resolve required actions first so a corrupt optional binding cannot displace them.
+const roles=[...Object.keys(defaultKeys),...diagonalOrder];
 const owner=(map,code)=>roles.find(role=>map[role]===code);
 
-// Always move the displaced action into the selected action's old slot. This also
-// repairs partial settings without leaving an unbound key after an app update.
+// Only optional roles can be empty. Do not swap an empty slot with a required key.
 export function assignKey(map,role,code){
- if(!Object.hasOwn(defaultKeys,role)||!available.has(code))return map;
+ if(code===null&&diagonalOrder.includes(role)){
+  const next={...map};
+  delete next[role];
+  return next;
+ }
+ if(!roles.includes(role)||!available.has(code))return map;
  const other=owner(map,code);
- if(other===role)return map;
+ if(other===role||other&&!map[role])return map;
  return other?{...map,[role]:code,[other]:map[role]}:{...map,[role]:code};
 }
 export function cleanKeys(saved){
@@ -106,7 +116,8 @@ export function createKeyEditor({dialog,read,commit,open,close}){
  const copy=()=>locales[language].keymap;
  function roleName(role){
   if(groups[0].includes(role))return role;
-  if(groups[1].includes(role))return copy()[role.toLowerCase()];
+  if(directionOrder.includes(role))return copy()[role.toLowerCase()];
+  if(diagonalOrder.includes(role))return keyLabel(canonicalKeys[role]);
   return t(shortcutNames[role]);
  }
  const caption=role=>groups[0].includes(role)?role+' · '+copy()[role]:roleName(role);
@@ -123,8 +134,35 @@ export function createKeyEditor({dialog,read,commit,open,close}){
   return el;
  }
  const guide=node('p','kmGuide'),tabs=node('div','kmTabs choiceTabs'),choices=node('div','kmRoles');
+ const pressed=new Set();
+ // Highlight both the actual keys held and their combined direction in place.
+ function highlight(){
+  const aim=heldDirection(pressed);
+  for(const el of choices.children[1].children){
+   const key=canonicalKeys[el.dataset.role];
+   el.classList.toggle('kmDown',pressed.has(key));
+   el.classList.toggle('kmAim',dirs[key]===aim);
+  }
+ }
+ function clearProbe(){
+  pressed.clear();
+  highlight();
+ }
+ function testKey(code,down){
+  if(group!==1)return false;
+  const role=owner(draft,code);
+  if(!groups[1].includes(role))return false;
+  const key=canonicalKeys[role];
+  if(down)pressed.add(key);else pressed.delete(key);
+  highlight();
+  return true;
+ }
  const viewport=node('div','kmViewport'),board=node('div','kmBoard');
- const footer=node('div','kmFooter'),status=node('div','kmStatus');
+ const footer=node('div','kmFooter'),status=node('div','kmStatus'),message=node('span','kmMessage');
+ const unbind=button('kmUnbind','',()=>{
+  draft=assignKey(draft,selected,null);
+  update();
+ });
  const reset=button('kmReset','',()=>{
   draft={...defaultKeys};
   update(copy().reset);
@@ -132,8 +170,9 @@ export function createKeyEditor({dialog,read,commit,open,close}){
  });
  const cancel=button('kmCancel','',()=>close());
  const save=button('kmSave','',()=>{commit({...draft});close()});
- status.setAttribute('role','status');
- status.setAttribute('aria-live','polite');
+ message.setAttribute('role','status');
+ message.setAttribute('aria-live','polite');
+ status.append(message,unbind);
  board.setAttribute('role','group');
  footer.append(reset,status,cancel,save);
  viewport.append(board);
@@ -156,6 +195,7 @@ export function createKeyEditor({dialog,read,commit,open,close}){
   board.append(sectionEl);
  });
  function pan(){
+  if(!draft[selected])return;
   const active=caps.get(draft[selected]).el.getBoundingClientRect();
   const box=viewport.getBoundingClientRect();
   if(active.left<box.left||active.right>box.right){
@@ -164,11 +204,16 @@ export function createKeyEditor({dialog,read,commit,open,close}){
  }
  function choose(code){
   const other=owner(draft,code);
+  if(other&&!draft[selected])return update(t('이미 사용 중인 키입니다. 다른 키를 선택하세요.'));
   draft=assignKey(draft,selected,code);
-  update(other&&other!==selected?copy().swap+' · '+binding(selected)+'  /  '+binding(other):binding(selected));
+  update(other&&other!==selected?copy().swap+' · '+binding(selected)+'  ·  '+binding(other):binding(selected));
  }
- function binding(role){return roleName(role)+' → '+keyLabel(draft[role])}
- function update(message){
+ const value=role=>keyLabel(draft[role])||'—';
+ function binding(role){return roleName(role)+' = '+value(role)}
+ function update(feedback){
+  clearProbe();
+  unbind.hidden=!diagonalOrder.includes(selected);
+  unbind.disabled=!draft[selected];
   for(const [i,tab] of [...tabs.children].entries()){
    markChoice(tab,i===group);
    const panel=choices.children[i];
@@ -178,8 +223,8 @@ export function createKeyEditor({dialog,read,commit,open,close}){
   for(const panel of choices.children)for(const el of panel.children){
    const role=el.dataset.role;
    el.setAttribute('aria-pressed',String(role===selected));
-   el.lastElementChild.textContent=keyLabel(draft[role]);
-   el.setAttribute('aria-label',caption(role)+' · '+keyLabel(draft[role]));
+   el.lastElementChild.textContent=value(role);
+   el.setAttribute('aria-label',caption(role)+' · '+value(role));
   }
   for(const [code,{el,marker}] of caps){
    const role=owner(draft,code);
@@ -187,11 +232,14 @@ export function createKeyEditor({dialog,read,commit,open,close}){
    el.setAttribute('aria-pressed',String(active));
    el.classList.toggle('kmBound',!!role);
    const name=keyLabel(code)+(role?' · '+caption(role):'');
-   el.title=name+(role&&!active?' · '+copy().swap+' → '+keyLabel(draft[selected]):'');
+   const blocked=!!role&&!draft[selected];
+   el.setAttribute('aria-disabled',String(blocked));
+   el.title=name+(blocked?' · '+t('이미 사용 중인 키입니다. 다른 키를 선택하세요.'):
+    role&&!active?' · '+copy().swap+' → '+keyLabel(draft[selected]):'');
    el.setAttribute('aria-label',el.title);
    marker.textContent=!role?'':groups[0].includes(role)?role:groups[1].includes(role)?keyLabel(canonicalKeys[role]):'●';
   }
-  status.textContent=message||copy().saved+' · '+binding(selected);
+  message.textContent=feedback||copy().saved+' · '+binding(selected);
  }
  // All panels share one grid cell. Even a hidden tab contributes its
  // natural height, including wrapped labels and remapped key captions.
@@ -212,6 +260,7 @@ export function createKeyEditor({dialog,read,commit,open,close}){
  }
  function refresh(){
   const strings=copy();
+  unbind.textContent=t('키 지정 해제');
   guide.textContent=strings.guide;
   reset.textContent=strings.reset;
   save.textContent=t('저장');
@@ -238,5 +287,5 @@ export function createKeyEditor({dialog,read,commit,open,close}){
   viewport.scrollLeft=0;
   pan();
  }
- return {show,refresh};
+ return {show,refresh,testKey,clearProbe};
 }

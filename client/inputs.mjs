@@ -31,11 +31,13 @@ export function inputText(text,source=text,released=false){
   return (plus?'<span class="inputPlus">+</span>':'')+token;
  });
 }
-export function commandLine(text){
+export function commandLine(text,hint){
  // Chords stay together. A sequence may wrap between distinct inputs.
  const release=t('Arm 해제');
- return text.split(/( › | \/ )/).map((part,i)=>i%2?
-  '<span class="inputSeparator">'+part+'</span>':
-  '<span class="inputChord">'+inputText(part,part,part===release)+'</span>'
- ).join('');
+ return text.split(/( › | \/ )/).map((part,i)=>{
+  if(i%2)return '<span class="inputSeparator">'+part+'</span>';
+  const keys=hint?.(part);
+  const title=keys?' title="'+escape(keys)+'"':'';
+  return '<span class="inputChord"'+title+'>'+inputText(part,part,part===release)+'</span>';
+ }).join('');
 }

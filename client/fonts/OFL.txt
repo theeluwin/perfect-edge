@@ -2,6 +2,10 @@ Noto Sans CJK subset for the Perfect Edge interface, JP / SC / TC.
 Source: https://github.com/notofonts/noto-cjk
 Copyright: 2010-2012, Google Corporation
 
+Noto Sans Thai Regular and Bold (EdgeTH.woff2 and EdgeTH-Bold.woff2).
+Source: https://github.com/notofonts/noto-fonts
+Copyright 2016 Google Inc. All Rights Reserved.
+
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------

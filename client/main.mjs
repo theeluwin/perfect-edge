@@ -1,4 +1,6 @@
 import {backdropClicks,icon} from './ui.mjs';
+import {SkaterPresets} from './appearance.mjs';
+import {wardrobe} from './wardrobe.mjs';
 import {controlLegend} from './control-legend.mjs';
 import {createMusicCue} from './music-cue.mjs';
 import {defaultTracks,timing} from './generated/session.mjs';
@@ -40,7 +42,8 @@ window.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.
 const renderLocale=bindStatic(document.documentElement,languageChange);
 setLocale(initialLanguage(saved('language',null),document.documentElement.dataset.region,
  Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language));renderLocale();
-const rink=$('rink'),stage=new Stage(rink.querySelector('canvas'));
+const skaters=new SkaterPresets(saved('appearance',null));
+const rink=$('rink'),stage=new Stage(rink.querySelector('canvas'),{look:skaters.look});
 stage.mount(rink);
 stage.decoration=toys;
 const sound=new Soundtrack(),soundPanel=musicUI(sound,{save,saved});
@@ -95,9 +98,15 @@ const deck=transport({scrub:on=>{scrubbing=on;last=performance.now();return !!pl
 let home=true;
 const mode=()=>plan?'plan':home?'home':badges.active&&!badges.competition?'badge':g.mode;
 const utilities=utilityPanels({mode,open,camera});
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const dressing=wardrobe({stage,skaters,screen:$('wardrobe'),trigger:$('customize'),save,redraw,invalidate:scene,reduceMotion});
+$('customize').onclick=()=>{
+ if(mode()!=='home'||modal||stage.preview||editing)return;
+ utilities.close();dressing.show();
+};
 // The simulation and replay stream receive canonical controls. A physical
 // keyboard layout is local to this browser and is never baked into a replay.
-const trainer=createTrainer({saved,save,open,close,refresh:()=>refreshMode(),game:()=>g});
+const trainer=createTrainer({saved,save,open,close,refresh:()=>refreshMode(),game:()=>g,controls:()=>legend});
 function trainingProgress(){
  if(mode()==='practice'&&!previous)trainer.update(g);
 }
@@ -538,6 +547,7 @@ function saveMatchResult(){
 function openGuide(){open('book');renderGuide()}
 const renderGuide=createGuidePanel({
  tabs:$('cats'),entries:$('entries'),search:$('find'),
+ controls:()=>legend,
  practice:()=>mode()==='practice',
  select(index){
   close();
@@ -611,7 +621,7 @@ function tick(t){
   if(!modal&&!reduceMotion.matches){
    const ticks=clock60.add(Math.min(dt,100),timing.lobbyRate);
    if(ticks){g.now+=ticks;g.distance+=ticks*g.speed/100;dirty=true}
-  }
+  }else if(!modal&&stage.preview?.advanceSpin(Math.min(dt,100)))dirty=true;
   return;
  }
  // The instruction card borrows the looping demonstration, never a live trial.
@@ -635,7 +645,6 @@ function tick(t){
   }
  }
 }
-const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now){
  // Simulated motion already advances on a 60 Hz clock. A second independent
  // clock can hide a freshly advanced tick on 90/120/144 Hz displays.
@@ -649,11 +658,21 @@ function handle(e,down){
  if(document.body.inert||e.defaultPrevented)return;
  // A held Escape may close at most one layer, including editor dialogs.
  if(down&&e.key==='Escape'&&e.repeat){e.preventDefault();return}
+ if(stage.preview){
+  if(down&&e.key==='Escape'){e.preventDefault();dressing.cancel()}
+  return;
+ }
  if(editing){
   if(down&&e.key==='Escape'&&!document.querySelector('dialog[open]')){
    e.preventDefault();$('exitPlanner').click();
   }
   return;
+ }
+ if(modal?.id==='keyView'&&(!down||!(e.ctrlKey||e.altKey||e.metaKey))){
+  // Keyboard navigation still needs Space and Enter to activate the focused button.
+  const activate=['Space','Enter','NumpadEnter'].includes(e.code)&&document.documentElement.classList.contains('tabNav');
+  if((!down||!activate)&&keyEditor.testKey(e.code,down)&&down){e.preventDefault();return}
+  // Let a release reach the game if the key was already held on opening.
  }
  if(!modal&&badges.closing){if(down)e.preventDefault();return}
  if(!modal&&mode()==='match'&&g.outro){
@@ -724,6 +743,7 @@ function handle(e,down){
 }
 window.addEventListener('keydown',e=>handle(e,true));window.addEventListener('keyup',e=>handle(e,false));
 function blur(){
+ if(modal?.id==='keyView')keyEditor.clearProbe();
  sound.stop();soundPanel.silence();
  if(plan){deck.release();if(!modal&&!musicCue.pending)pause(true);return}
  if(mode()==='home'||badges.onShelf||g.ended||g.outro)return;

@@ -1,15 +1,14 @@
-// A continuous swept hairline and two solid ribbon-like locks.
+// A continuous swept hairline, with optional tied locks.
 // Coordinates are in the common rig's bind space, +Z toward the face.
 import { Vector3 } from 'three'
-import { gold, skin } from './simple-palette.mjs'
+import { eyeColor, gold, skin } from './simple-palette.mjs'
 
 const { sin, cos, PI, acos, sqrt, abs, min, max, floor } = Math
 const tau = 2 * PI
 const V = (p) => new Vector3(...p)
 const clip = (x, lo = 0, hi = 1) => min(hi, max(lo, x))
 const mix = (a, b, t) => a + (b - a) * t
-const blue = '#7784e9',
-  ink = '#232138'
+const blue = '#7784e9'
 const xyz = (v, s = 1) => [s * v.x, v.y, v.z]
 
 // Uniform Catmull-Rom interpolation on a short control polygon.
@@ -78,14 +77,14 @@ function ball(mesh, name, center, radii, color, n = 16, m = 9) {
   )
 }
 const front = (x, y) => 6 + 75 * sqrt(max(0, 1 - (x / 76) ** 2 - ((y - 1019) / 80) ** 2))
-function face({ mesh, bone }) {
-  if (mesh) ball(mesh, 'Face.Oval', [0, 1019, 6], [76, 80, 75], skin, 40, 20)
+function face({ mesh, bone }, complexion) {
+  if (mesh) ball(mesh, 'Face.Oval', [0, 1019, 6], [76, 80, 75], complexion, 40, 20)
   for (const s of [1, -1]) {
     const side = s > 0 ? 'L' : 'R',
       eye = 'Eye.' + side
     bone(eye, 'Head', [s * 29, 1007, 72])
     if (!mesh) continue
-    ball(mesh, 'Ear.' + side, [s * 75, 1000, 4], [12, 16, 12], skin)
+    ball(mesh, 'Ear.' + side, [s * 75, 1000, 4], [12, 16, 12], complexion)
     // Fit the dark eye ovals to the head surface during the blink.
     strip(
       mesh,
@@ -102,7 +101,7 @@ function face({ mesh, bone }) {
         const y = 1007 + dy * (blink ? 1.3 : 11) + (blink ? 1.9 * (1 - dx * dx) : 0)
         return [x, y, front(x, y) + 0.82 + z * (blink ? 0.52 : 1.77)]
       },
-      ink,
+      eyeColor(complexion),
       eye,
       false,
       ['Blink_' + side],
@@ -143,13 +142,29 @@ const hem = [
   [143, 950],
   [180, 946],
 ]
-function cap(mesh) {
+// A cropped nape reveals both ears. The bob drops past the ears, then
+// curls towards the jaw. The same upper cap joins its longer lower rings.
+const cropped = [
+  [-180, 966], [-162, 968], [-157, 973], [-150, 969], [-134, 978], [-115, 997],
+  [-101, 1014], [-84, 1019], [-73, 1018], [-65, 1001], [-61, 1024], [-53, 1040],
+  [-48, 1033], [-39, 1043], [-25, 1058], [-17, 1053], [-5, 1042], [14, 1032],
+  [16, 1045], [36, 1038], [48, 1043], [59, 1025], [65, 1001], [73, 1017],
+  [84, 1019], [101, 1014], [115, 997], [135, 977], [140, 975], [146, 977],
+  [155, 971], [170, 966], [180, 966],
+]
+const bob = [
+  [-180, 934], [-127, 935], [-94, 941], [-74, 940], [-62, 946], [-56, 951],
+  [-54, 1026], [-34, 1027], [-6, 1026], [2, 1034], [4, 1026], [31, 1027],
+  [54, 1026], [56, 951], [62, 946], [74, 940], [94, 941], [127, 935], [180, 934],
+]
+function cap(mesh, style, color) {
+  const hemline = style === 'bob' ? bob : style === 'short' ? cropped : hem
   const outline = []
-  for (let i = 0; i < hem.length - 1; i++) {
-    const n = max(2, Math.round(abs(hem[i + 1][0] - hem[i][0]) / 5))
+  for (let i = 0; i < hemline.length - 1; i++) {
+    const n = max(2, Math.round(abs(hemline[i + 1][0] - hemline[i][0]) / 5))
     for (let j = 0; j < n; j++) {
-      const [, h] = curve(hem, i + j / n)
-      outline.push([mix(hem[i][0], hem[i + 1][0], j / n), h])
+      const [, h] = curve(hemline, i + j / n)
+      outline.push([mix(hemline[i][0], hemline[i + 1][0], j / n), h])
     }
   }
   const n = outline.length
@@ -164,16 +179,30 @@ function cap(mesh) {
         [deg, height] = outline[Math.round((a * n) / tau) % n]
       const phi =
         mix(a - PI, (deg * PI) / 180, v * v * v) + 0.29 * sin(PI * (v - 1)) * max(0, cos((deg * PI) / 180))
+      if (style === 'bob') {
+        // Arc length along the crown continues vertically at the equator.
+        const arc = mix(0.015, PI / 2 + (1037 - height) / 96, v)
+        const t = max(0, arc - PI / 2)
+        const radius = sin(min(arc, PI / 2)) + .07 * t - 1.4 * max(0, t - .71) ** 2
+        const trim = j <= 13 ? 0 : [3, 10, 23][j - 14]
+        const y = 1037 + 96 * (t ? -t : cos(arc)) + trim * .3
+        return [(92 * radius - trim) * sin(phi), y, -4 + (94 * radius - trim) * cos(phi)]
+      }
       const back = max(0, -cos(phi)) ** 1.8
       const ry = 96 + 17 * back * max(0, -cos(PI * v)) ** 2
       const theta = mix(0.015, acos((height - 1037) / ry), v)
-      const trim = j <= 13 ? 0 : [3, 11, 25][j - 14]
+      const trim = (j <= 13 ? 0 : [3, 11, 25][j - 14]) + (style === 'short' ? 5 : 0)
       const x = (89 - trim) * sin(theta) * sin(phi) + 3 * cos(theta) ** 2 * max(0, cos(theta))
       const y = 1037 + (ry - trim) * cos(theta) + 3.7 * sin(phi + 0.7) * sin(theta) * cos(theta)
       const z = -4 + (92 - trim) * sin(theta) * cos(phi)
+      // Tuck only the lower back edge in toward the neck, keeping the round crown.
+      if (style === 'short' && y < 1025) {
+        const taper = back * ((1025 - y) / 65) ** 1.3
+        return [x - 2.5 * sin(phi) * taper, y, z + 13 * taper]
+      }
       return [x, y, z]
     },
-    blue,
+    color,
     'Head',
     true,
   )
@@ -181,7 +210,7 @@ function cap(mesh) {
 
 // High crown, narrow tie, then a smooth, slightly outward bent taper. Last
 // joint reaches the shoulder line at rest, without resting on the shirt.
-const lock = [
+const twin = [
   [51, 1080, -56, 14, 14],
   [88, 1104, -82, 22, 21],
   [116, 1092, -93, 25, 24],
@@ -195,10 +224,32 @@ const lock = [
   [143, 913, -114, 11, 12],
   [129, 890, -121, 0.47, 0.47],
 ]
-function twin({ bone, mesh }, s) {
-  const tag = s > 0 ? '.L' : '.R',
+// A single high ponytail arcs over the nape, with enough space to flex
+// behind the shoulders in a spiral. Its rest curve lies in the sagittal plane.
+const pony = [
+  [0, 1086, -63, 17, 17],
+  [0, 1112, -105, 24, 23],
+  [0, 1106, -143, 29, 26],
+  [0, 1079, -156, 29, 28],
+  [0, 1052, -156, 28, 27],
+  [0, 1024, -149, 26, 25],
+  [0, 996, -142, 25, 24],
+  [0, 968, -142, 25, 24],
+  [0, 940, -149, 23, 21],
+  [0, 912, -160, 20, 18],
+  [0, 885, -167, 13, 12],
+  [0, 860, -155, .47, .47],
+]
+function tail({ bone, mesh }, side, color, tie) {
+  const single = side === 'C', lock = single ? pony : twin
+  const s = side === 'R' ? -1 : 1
+  const tag = '.' + side,
     id = (i) => 'Tail' + i + tag
-  for (let j = 0; j < lock.length; j++) bone(id(j), j ? id(j - 1) : 'Head', xyz(V(lock[j]), s))
+  // Pivot the centre lock and its tie around the crown in a high catch.
+  for (let j = 0; j < lock.length; j++) {
+    const point = single && j === 0 ? [0, 1037, 0] : xyz(V(lock[j]), s)
+    bone(id(j), j ? id(j - 1) : 'Head', point)
+  }
   if (!mesh) return
   const frames = new Map()
   const at = (t) => {
@@ -207,7 +258,7 @@ function twin({ bone, mesh }, s) {
       tangent = V(curve(lock, t + 0.01))
         .sub(V(curve(lock, t - 0.01)))
         .normalize()
-    const axis = new Vector3(0, 0, 1).cross(tangent).normalize()
+    const axis = single ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1).cross(tangent).normalize()
     const normal = tangent.clone().cross(axis).normalize()
     // Keep the hair tie and chain length fixed. Widen through the belly of the lock.
     const fullness = 1 + 0.235 * Math.min(1, Math.max(0, (t - 0.45) / 2.0))
@@ -223,7 +274,7 @@ function twin({ bone, mesh }, s) {
     (a, v) => {
       const t = 11 * v * (0.56 + 0.44 * v),
         { p, axis, normal, w, d } = at(t)
-      const inward = 1 - 0.255 * Math.exp(-(((t - 1.3) / 0.66) ** 2)) * max(0, -cos(a))
+      const inward = single ? 1 : 1 - 0.255 * Math.exp(-(((t - 1.3) / 0.66) ** 2)) * max(0, -cos(a))
       return xyz(
         p
           .clone()
@@ -232,7 +283,7 @@ function twin({ bone, mesh }, s) {
         s,
       )
     },
-    blue,
+    color,
     (v) => {
       const t = 11 * v * (0.56 + 0.44 * v),
         i = min(10, floor(t))
@@ -262,13 +313,18 @@ function twin({ bone, mesh }, s) {
         s,
       )
     },
-    gold,
-    'Head',
+    tie,
+    single ? id(0) : 'Head',
     s < 0,
   )
 }
 export function simpleHead(api) {
-  face(api)
-  if (api.mesh) cap(api.mesh)
-  for (const s of [1, -1]) twin(api, s)
+  const { hair = 'twins', hairColor = blue, accentColor = gold, skinColor = skin } = api.look ?? {}
+  face(api, skinColor)
+  if (api.mesh) {
+    cap(api.mesh, hair, hairColor)
+    if (hair === 'bun') ball(api.mesh, 'Hair.Bun', [0, 1121, -73], [49, 45, 46], hairColor, 28, 16)
+  }
+  if (hair === 'pony') tail(api, 'C', hairColor, accentColor)
+  if (hair === 'twins') for (const side of ['L', 'R']) tail(api, side, hairColor, accentColor)
 }

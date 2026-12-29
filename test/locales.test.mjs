@@ -104,14 +104,26 @@ test('language preference takes priority over country, zone and device locale',(
  assert.equal(initialLanguage(null,'','Europe/Paris','ko-KR'),'fr');
  assert.equal(initialLanguage(null,'CA','Asia/Seoul','fr-CA'),'fr');
  assert.equal(initialLanguage(null,'BR'),'pt-BR');
+ assert.equal(initialLanguage(null,'','UTC','th-TH'),'th');
+ assert.equal(initialLanguage(null,'','Asia/Bangkok','en-US'),'th');
+ assert.equal(initialLanguage(null,'TH','UTC','en-US'),'th');
+ assert.equal(initialLanguage('ko','TH','Asia/Bangkok','th-TH'),'ko');
  assert.equal(initialLanguage(),'en');
 });
 
 test('all translations retain command order, simultaneous presses and input names',()=>{
  const tokens=s=>s.match(/\b(?:LK|RK|AK|Arm|Pose|Turn|Jump)\b|[↖↑↗←→↙↓↘+›/]/gu)??[];
+ const directions=s=>s.match(/[↖↑↗←→↙↓↘]/gu)??[];
+ const frames=s=>(s.match(/(?:\d+|\{\w+\})f/g)??[]).sort();
  for(const id of Object.keys(locales)){
   setLocale(id);
-  for(const item of guide)assert.deepEqual(tokens(t(item.cmd)),tokens(item.cmd),id+' '+item.name);
+  for(const item of guide){
+   assert.deepEqual(tokens(t(item.cmd)),tokens(item.cmd),id+' '+item.name);
+   assert.deepEqual(directions(t(item.hint)),directions(item.hint),id+' '+item.name);
+  }
+  for(const [key,value] of Object.entries(locales[id].messages)){
+   assert.deepEqual(frames(value),frames(key),id+' '+key);
+  }
   assert.ok(t('Arm 해제').includes('Arm'));
   if(id==='fr')assert.equal(positionText('후진 오른발 아웃'),'Droite Arrière Dehors');
  }
@@ -242,7 +254,7 @@ test('shipped languages, countries, locale detection and badge translations stay
 
 test('jump names use local word order, compound spelling and rotation counters',()=>{
  const doubles={ko:'더블 악셀',en:'Double Axel',ja:'2回転アクセル',fi:'Kaksoisaxel',
-  sv:'Dubbelaxel',de:'Doppel-Axel',ru:'Двойной аксель',vi:'Axel hai vòng',
+  sv:'Dubbelaxel',de:'Doppel-Axel',ru:'Двойной аксель',vi:'Axel hai vòng',th:'ดับเบิล แอ็กเซล',
   'zh-Hans':'两周阿克塞尔跳','zh-Hant':'兩周艾克索跳'};
  for(const [lang,expected] of Object.entries(doubles)){
   setLocale(lang);

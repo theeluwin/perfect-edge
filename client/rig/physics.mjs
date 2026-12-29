@@ -1,5 +1,5 @@
 /**
- * Secondary motion for the high twin tails.
+ * Secondary motion for one centre ponytail or two side locks.
  *
  * The simulation lives in the rotating head frame, in the same units as the
  * model. We integrate translation, angular acceleration, centrifugal force,
@@ -12,18 +12,25 @@ import { Vector3, Quaternion, Matrix4 } from 'three'
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
-const start = 3 // links 0-1 and 1-2 stay in bind pose
+const start = 3 // links 0-1 and 1-2 form a rigid arch
 const substep = 1 / 180
 const radius = [14, 23, 29, 32, 31, 29, 28, 30, 27, 22, 15, 1]
+const ponyRadius = [17, 24, 35, 36, 35, 32, 31, 31, 29, 25, 16, 1]
 const margin = 3.25
-const maxRadius = Math.max(...radius)
+const vertical = V(0, 1, 0)
 const cap = (v, max) => (v.lengthSq() > max * max ? v.setLength(max) : v)
 const sizeFactor = (v) => (Number.isFinite(v) ? clamp(v, 0.05, 4) : 1)
 
 class Strand {
   constructor(bones, side, unit) {
-    this.sign = side === 'L' ? 1 : -1
+    this.sign = side === 'C' ? 0 : side === 'L' ? 1 : -1
+    const sections = this.sign ? radius : ponyRadius
     this.nodes = []
+    if (!this.sign) {
+      this.arch = new Quaternion()
+      this.first = V()
+      this.offset = V()
+    }
     let rest = V()
     for (let i = 0; bones['Tail' + i + '.' + side]; ++i) {
       let joint = bones['Tail' + i + '.' + side]
@@ -38,7 +45,7 @@ class Strand {
         v: V(),
         dir: joint.position.clone().normalize(),
         length: joint.position.length() / unit,
-        radius: radius[i] ?? 2,
+        radius: sections[i] ?? 2,
         k: 1.43 * (100 + 425 * Math.pow(Math.max(0, 1 - t), 3)),
         // Radius for aerodynamic loads, measured from the spinning head.
         lever: V(rest.x, rest.y - 62, rest.z * 0.48),
@@ -50,7 +57,26 @@ class Strand {
     if (this.nodes.length <= start) throw Error('Missing hair chain ' + side)
     this.reset()
   }
+  // A high catch brings the raised shin through the centre of the fixed
+  // arch. Sweep the ponytail to the opposite side as the skate approaches,
+  // keeping the tie attached and the rest of the lock free to swing.
+  deflect(shins) {
+    let yaw = 0
+    for (const c of shins) {
+      const delta = this.offset.subVectors(this.nodes[2].rest, c.a)
+      delta.addScaledVector(c.d, -clamp(delta.dot(c.d) / (c.lenSq || 1), 0, 1))
+      const t = clamp((165 - delta.length()) / 115, 0, 1)
+      yaw += c.side * 0.76 * t * t * (3 - 2 * t)
+    }
+    this.arch.setFromAxisAngle(vertical, yaw)
+    this.first.copy(this.nodes[start].dir).applyQuaternion(this.arch)
+    for (let i = 0; i < start; i++) {
+      const n = this.nodes[i]
+      n.p.copy(n.rest).applyQuaternion(this.arch)
+    }
+  }
   reset() {
+    this.arch?.identity()
     for (const n of this.nodes) {
       n.p.copy(n.rest)
       n.prev.copy(n.rest)
@@ -67,9 +93,11 @@ class Strand {
 const cell = x => clamp((x + 512) >> 6, 0, 15)
 class ColliderSet {
   constructor(bones, unit) {
+    this.maxRadius = Math.max(...(bones['Tail0.C'] ? ponyRadius : radius))
     this.unit = unit
     this.ends = []
     this.segments = []
+    this.shins = []
     this.xBands = new Int32Array(16)
     this.yBands = new Int32Array(16)
     this.mid = { p: V(), radius: 0 }
@@ -110,7 +138,15 @@ class ColliderSet {
       add(elbow, cuff, 31)
       add(cuff, wrist, 22)
       add(wrist, end('Hand.' + side, s * 7, -76, 2), 19)
-      add(end('Thigh.' + side), end('Shin.' + side), 42)
+      const shin = end('Shin.' + side)
+      add(end('Thigh.' + side), shin, 42)
+      if (bones['Tail0.C'] && shin && bones['Foot.' + side]) {
+        add(shin, end('Foot.' + side), 35)
+        const raised = this.segments.at(-1)
+        raised.side = s
+        this.shins.push(raised)
+        add(end('Foot.' + side, 0, -30, -27), end('Foot.' + side, 0, -50, 85), 37)
+      }
     }
     if (this.segments.length > 32) throw Error('Hair collider mask overflow')
   }
@@ -134,7 +170,7 @@ class ColliderSet {
     this.yBands.fill(0)
     let bit = 1
     for (const c of this.segments) {
-      const pad = c.r + margin + maxRadius
+      const pad = c.r + margin + this.maxRadius
       c.lenSq = c.d.subVectors(c.b, c.a).lengthSq()
       c.x0 = Math.min(c.a.x, c.b.x) - pad
       c.x1 = Math.max(c.a.x, c.b.x) + pad
@@ -268,14 +304,15 @@ export class HairPhysics {
   constructor(bones, unit = bones.Head.position.length() / 45) {
     // Support both the authoring units and the equivalent uniformly rescaled
     // rig baked into glTF. The whole rig may also have uniform scaling.
-    if (!bones['Tail0.L'] && bones.Tail0L) {
+    if (bones.Tail0L || bones.Tail0C) {
       bones = { ...bones }
       for (const key in bones)
-        if (/[LR]$/.test(key)) bones[key.slice(0, -1) + '.' + key.slice(-1)] = bones[key]
+        if (/[LRC]$/.test(key)) bones[key.slice(0, -1) + '.' + key.slice(-1)] = bones[key]
     }
     this.unit = unit
     this.head = bones.Head
-    this.strands = ['L', 'R'].map((s) => new Strand(bones, s, unit))
+    this.strands = ['L', 'R', 'C'].filter((s) => bones['Tail0.' + s]).map((s) => new Strand(bones, s, unit))
+    if (!this.strands.length) return
     this.contacts = new ColliderSet(bones, unit)
     this.stiffness = 1
     this.damping = 1
@@ -311,6 +348,7 @@ export class HairPhysics {
   }
   reset() {
     // Call after the pose has been written. This method also handles teleports.
+    if (!this.strands.length) return
     for (const s of this.strands) s.reset()
     this.head.updateWorldMatrix(true, false)
     this.sample(true)
@@ -386,14 +424,14 @@ export class HairPhysics {
       const r = n.radius
       this.contacts.project(n, s.sign)
       // Keep the two proximal sections outside the face on their own side.
-      if (i <= 5 && p.x * s.sign < (6 - i) * 12) p.x = s.sign * (6 - i) * 12
+      if (s.sign && i <= 5 && p.x * s.sign < (6 - i) * 12) p.x = s.sign * (6 - i) * 12
       if (this.height < 560) {
         const y = p.dot(this.up) + this.height
         if (y < r) p.addScaledVector(this.up, r - y)
       }
       if (final) {
         const dir = this.a.subVectors(p, left.p).normalize()
-        const axis = i === start ? n.dir : this.b.subVectors(left.p, N[i - 2].p).normalize()
+        const axis = i === start ? (s.first ?? n.dir) : this.b.subVectors(left.p, N[i - 2].p).normalize()
         if (dir.lengthSq() < 0.5) dir.copy(axis)
         coneClamp(dir, axis, n.cos, n.sin)
         p.copy(left.p).addScaledVector(dir, n.length)
@@ -419,6 +457,7 @@ export class HairPhysics {
     // singularity when a tail passes vertical, and no artificial axial twist.
     const N = s.nodes,
       q = this.spin.identity()
+    if (s.arch) N[0].joint.quaternion.copy(q.copy(s.arch))
     for (let i = start; i < N.length; i++) {
       const parent = N[i - 1],
         n = N[i]
@@ -430,7 +469,7 @@ export class HairPhysics {
     N[0].joint.updateMatrixWorld(true)
   }
   update(dt) {
-    if (!(dt > 0)) return
+    if (!this.strands.length || !(dt > 0)) return
     if (dt > 0.15) {
       this.reset()
       return
@@ -458,7 +497,10 @@ export class HairPhysics {
       this.g.copy(this.up).multiplyScalar(-6900 * gravity)
       // A compensating preload preserves the upright, styled bind shape at 1g.
       this.preload = 6900 * Math.min(gravity, 1) * Math.max(0, this.up.y)
-      for (const s of this.strands) this.integrate(s, h)
+      for (const s of this.strands) {
+        if (s.arch) s.deflect(this.contacts.shins)
+        this.integrate(s, h)
+      }
       for (let pass = 0; pass < 5; pass++) {
         for (const s of this.strands) {
           const N = s.nodes
@@ -469,7 +511,7 @@ export class HairPhysics {
             for (let i = start; i < N.length; i++) this.contacts.midpoint(N[i - 1], N[i], s.sign, i === start)
           }
         }
-        separate(this.strands[0].nodes, this.strands[1].nodes)
+        if (this.strands.length === 2) separate(this.strands[0].nodes, this.strands[1].nodes)
       }
       for (const s of this.strands) {
         this.project(s, true, h)

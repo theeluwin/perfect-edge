@@ -235,6 +235,10 @@ export class SoftwareRenderer {
     }
     return f
   }
+  resetModel() {
+    // Rebuild references to the active geometry on the next draw.
+    this.layers = this.skeleton = this.pelvis = null
+  }
   render(scene, camera) {
     if (!this.layers) {
       this.layers = []

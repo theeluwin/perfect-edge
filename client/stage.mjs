@@ -13,18 +13,14 @@ import {defaultAngle,orbit} from './orbit.mjs';
 const up=new T.Vector3(0,1,0);
 export {defaultAngle};
 export class Stage{
- constructor(canvas,{film=false}={}){
+ constructor(canvas,{film=false,look}={}){
   this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});
   this.film=film;this.ice=new LiveIce();
   [this.yaw,this.pitch]=defaultAngle;this.magnification=1;
   this.layout=film?'match':'practice';
   this.camera=new T.OrthographicCamera(-1,1,1,-1,1,15000);
   this.hip=new T.Vector3();this.scene=new T.Scene();this.center={value:0};
-  const model=this.model=assemble(createCharacter());
-  this.scene.add(model.root);
-  for(const m of model.parts)flatSurface(m,this.center);
-  this.sample=createPerformance(model);
-  this.reflect=steelReflections(model);
+  this.setLook(look);
   const layer=this.layer=document.createElement('canvas');
   // On systems with only emulated WebGL, use the same rig with the CPU rasterizer.
   const gl=layer.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance',
@@ -32,6 +28,31 @@ export class Stage{
   this.renderer=gl?new T.WebGLRenderer({canvas:layer,context:gl,alpha:true,antialias:true}):new SoftwareRenderer(layer);
   this.renderer.setClearColor(0,0);
   this.resize();
+ }
+ setLook(look){
+  const model=assemble(createCharacter({look}));
+  // The same cut has the same vertex order. Copy only its new dyes into
+  // the live buffers so the skeleton, hair velocities and blade cue survive.
+  if(this.look&&look&&['hair','top','bottom','emblem','bracelet','legBand'].every(k=>this.look[k]===look[k])){
+   for(const [i,part] of this.model.parts.entries()){
+    if(part.name==='Runners')continue;
+    const {color}=part.geometry.attributes;
+    color.array.set(model.parts[i].geometry.attributes.color.array);
+    color.needsUpdate=true;
+   }
+   this.look=look;
+   this.renderer?.resetModel?.();
+   return;
+  }
+  for(const m of model.parts)flatSurface(m,this.center);
+  this.sample=createPerformance(model);
+  this.reflect=steelReflections(model);
+  if(this.model)this.removeModel();
+  this.look=look;
+  this.model=model;
+  this.scene.add(model.root);
+  this.ice.reset();
+  this.renderer?.resetModel?.();
  }
  mount(rink){
   this.layer.setAttribute('aria-hidden','true');
@@ -50,15 +71,21 @@ export class Stage{
   this.renderer.setSize(w,h,false);
   return true;
  }
- dispose(){
+ removeModel(){
+  this.scene.remove(this.model.root);
   this.model.skeleton.dispose();
   for(const part of this.model.parts){part.geometry.dispose();part.material.dispose()}
+ }
+ dispose(){
+  this.removeModel();
   this.renderer.dispose?.();this.renderer.forceContextLoss?.();
  }
  draw(g){
   const {camera,model,c,w,h,d,canvas}=this;
   if(!w||!h)return;
   const home=this.layout==='home';
+  const preview=home&&this.preview;
+  if(preview)g=preview.frame(g);
   const state=this.sample(g);
   // Heading and lens rotation are independent transforms.
   const heading=g.track?.heading;
@@ -68,11 +95,11 @@ export class Stage{
    root.rotateY(heading);
    root.updateWorldMatrix(true,true);
   }
-  this.updateView?.(g);
-  const C=orbit(this.yaw,this.magnification,this.pitch);
-  const frame=framing(g,w,h,false,C,this.layout,this.lift);
+  if(!preview)this.updateView?.(g);
+  const C=preview?orbit(preview.yaw,1,preview.pitch):orbit(this.yaw,this.magnification,this.pitch);
+  const frame=preview?preview.framing(w,h):framing(g,w,h,false,C,this.layout,this.lift);
   let {scale,x,y}=frame;
-  if(home){scale*=w<=760&&w<=h?.96:1.06}
+  if(home&&!preview){scale*=w<=760&&w<=h?.96:1.06}
   else if(this.film&&!this.updateView){
    // Manual exports use a fixed lens. Auto exports inherit the tracked
    // competition framing above, centred for the full 16:9 canvas.

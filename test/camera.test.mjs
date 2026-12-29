@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {documentFixture} from './support/browser.mjs';
+import {documentFixture,memoryStorage} from './support/browser.mjs';
+import {SkaterPresets} from '../client/appearance.mjs';
+import {archive,recordGame,coachRecord,stream} from '../client/replay.mjs';
+import {readReplay,writeReplay,readProgram,writeProgram} from '../client/exchange.mjs';
 import {orbit} from '../client/orbit.mjs';
 import {framing} from '../client/rink.mjs';
 import {Game} from '../client/game.mjs';
@@ -218,7 +221,7 @@ test('ice detail fades without an infinite inverse projection or an artificial h
  }
 });
 
-test('the live skater shares the rink but only ceremonies and movies need a composite',t=>{
+function stageFixture(t){
  const get=documentFixture(t);
  const build=()=>{
   const node={width:320,height:180,clientWidth:320,clientHeight:180,hidden:false,
@@ -238,6 +241,44 @@ test('the live skater shares the rink but only ceremonies and movies need a comp
   return node;
  };
  document.createElement=build;
+ return {build,get};
+}
+
+test('replays and programs use the selected skater, even after import and seeking',t=>{
+ const {build}=stageFixture(t),skaters=new SkaterPresets();
+ skaters.look={...skaters.look,hair:'short'};
+ const stage=new Stage(build(),{look:skaters.look});
+ t.after(()=>stage.dispose());
+ const match=recordGame('SP');
+ match.game.input('KeyF',true);match.game.advance(30);match.game.clearKeys();
+ const items=[entry('push',3),entry('T',2)],program=simulate(items,{format:'SP'});
+ const storage=memoryStorage(),library=archive(storage);
+ for(const record of [match.snapshot(),coachRecord(program,'Test')]){
+  assert.equal(library.save(record),true);
+  assert.doesNotMatch(storage.getItem('if.replay.'+record.id),/"(?:appearance|look|skater|hair|topColor)"/);
+ }
+ const draft=writeProgram({format:'SP',items});
+ const saved=archive(storage).list();
+ assert.equal(saved.length,2);
+ const sources=[program,simulate(readProgram(draft).items,{format:'SP'}),stream(readReplay(draft))];
+ for(const record of saved)sources.push(stream(record),stream(readReplay(writeReplay(record))));
+ for(const slot of [1,0]){
+  skaters.active=slot;
+  stage.setLook(skaters.look);
+  const model=stage.model;
+  assert.equal(model.parts.some(p=>p.name==='Skirt'),slot===1);
+  for(const source of sources){
+   for(const at of [source.end/2,0]){
+    stage.draw(source.play(at));
+    assert.equal(stage.model,model);
+    assert.equal(stage.look,skaters.look);
+   }
+  }
+ }
+});
+
+test('the live skater shares the rink but only ceremonies and movies need a composite',t=>{
+ const {build,get}=stageFixture(t);
  const rink=get('rink');
  rink.append=node=>{node.parentElement=rink};
  const g=new Game(),live=new Stage(build());

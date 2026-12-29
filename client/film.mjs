@@ -70,7 +70,7 @@ export function film(plan,record,stage,sound){
    preparing=false;
    if(signal.aborted)return;
    const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
-   rink=new Stage(canvas,{film:true});
+   rink=new Stage(canvas,{film:true,look:stage?.look});
    filmView(rink,plan,$('filmCamera').value,stage);
    let game=plan.play();
    const render=seconds=>{

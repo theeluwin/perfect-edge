@@ -4,7 +4,7 @@ import { simpleHead } from './simple-head.mjs'
 import { simpleBody } from './simple-body.mjs'
 export const METRES = 0.00145
 // rigOnly skips every surface while preserving the bind matrices and joint order.
-export function createCharacter({ scale = 1, rigOnly = false } = {}) {
+export function createCharacter({ scale = 1, rigOnly = false, look } = {}) {
   const root = new T.Group()
   root.name = projectSlug
   const bones = {},
@@ -81,7 +81,7 @@ export function createCharacter({ scale = 1, rigOnly = false } = {}) {
     pending.push([m, w])
     return m
   }
-  const api = { bone, mesh: rigOnly ? null : mesh }
+  const api = { bone, look, mesh: rigOnly ? null : mesh }
   bone('Root', null, [0, 0, 0])
   simpleBody(api)
   bone('Head', 'Neck', [0, 965, 0])

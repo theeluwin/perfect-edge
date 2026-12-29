@@ -1,3 +1,6 @@
+import {controlLegend} from '../client/control-legend.mjs';
+import {canonicalKeys} from '../client/keymap.mjs';
+import {recordInputs} from '../client/match-input.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {documentFixture} from './support/browser.mjs';
@@ -157,4 +160,38 @@ test('combo practice checks two turns per named position on the intended feet, e
  assert.equal(routine(75,75,75,{swap:false}),0);
  assert.equal(routine(75,75,75,{step:false}),1);
  assert.equal(routine(75,75,75),1);
+});
+
+test('changing bindings updates the selected drill without resetting its target or progress',ctx=>{
+ const get=documentFixture(ctx),g=new Game();
+ let layout=controlLegend();
+ const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){},controls:()=>layout});
+ trainer.select(named('루프').index);
+ const command=get('drill').children.find(el=>el.className==='drillCommand');
+ const read=()=>{
+  trainer.paint(g);
+  return command.children[1].children.filter(el=>el.className==='heldKeys').map(group=>
+   group.children.filter(el=>el.className!=='inputPlus').map(el=>el.textContent));
+ };
+ assert.deepEqual(read(),[['→'],['↓'],['↓','→','Space']]);
+ layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
+ assert.deepEqual(read(),[['D'],['S'],['S','D','J']]);
+ assert.equal(g.pinned.code,'Lo');
+ trainer.select(named('팔 올리기').index);trainer.paint(g);
+ assert.equal(command.children.length,1);
+});
+
+test('a loop uses the same final diagonal and canonical replay events across keyboard layouts',()=>{
+ for(const layout of [controlLegend(),controlLegend({Left:'KeyA',Up:'KeyW',Down:'KeyS',Right:'KeyD',Jump:'KeyJ'}),
+  controlLegend({Down:'Slash',Right:'Numpad6',Jump:'NumpadEnter'})]){
+  const g=Object.assign(new Game(),{foot:'R',back:true,edge:'아웃',goal:1});
+  const events=recordInputs(g);
+  const {Right,Down,Jump}=layout.bindings;
+  for(const [code,down] of [[Right,true],[Right,false],[Down,true],[Right,true],[Jump,true],[Jump,false],[Right,false],[Down,false]]){
+   g.input(canonicalKeys[layout.roleOf(code,false)],down);g.advance(1);
+  }
+  assert.equal(g.air?.trick.code,'Lo');
+  assert.deepEqual(events.map(([,code])=>code),['ArrowRight','ArrowRight','ArrowDown','ArrowRight','Space','Space','ArrowRight','ArrowDown']);
+  assert.equal(g.held.size,0);
+ }
 });

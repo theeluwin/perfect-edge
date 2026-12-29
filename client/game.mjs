@@ -11,7 +11,7 @@ export {mixedStepBonus,practiceLogLimit} from './technical-score.mjs';
 import {rememberForm} from './form-mark.mjs';
 import {quantize,TICKS} from './time.mjs';
 import {tricks,jumpsByMotion,launch,evaluate,targets,windowFor} from './physics.mjs';
-import {arrows,maxInputSlots} from './command.mjs';
+import {arrows,heldDirection,maxInputSlots} from './command.mjs';
 import {readInput,chordDeadline,queuedJump,dispatch,buffer,flush,transferTicks} from './game-input.mjs';
 export {keys,dirs,arrows,GRACE} from './command.mjs';
 import {advanceFlyingEntry,SPIN_HOP_TICKS} from './spin-flight.mjs';
@@ -77,11 +77,7 @@ export class Game{
   this.limit=Math.min(LIMITS[this.format],Math.max(1,Math.ceil(ticks)));
   this.secondHalf=new SecondHalf(this.format,this.limit);
  }
- get dir(){
-  const held=this.held;
-  const x=held.has('ArrowRight')-held.has('ArrowLeft'),y=held.has('ArrowUp')-held.has('ArrowDown');
-  return 5+x+3*y;
- }
+ get dir(){return heldDirection(this.held)}
  get turnHeld(){return this.held.has('ShiftLeft')||this.held.has('ShiftRight')}
  get busy(){return !!this.motion||this.recovery>this.now+eps}
  get moving(){return this.motion?.kind==='stroke'}

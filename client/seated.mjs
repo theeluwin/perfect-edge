@@ -2,6 +2,7 @@
 import {Vector3,Quaternion,Matrix4,OrthographicCamera} from 'three';
 import {grip} from './rig/poses.mjs';
 import {HairPhysics} from './rig/physics.mjs';
+import {updateSkirt} from './rig/skirt.mjs';
 
 const {sin,cos,PI,min,max,sqrt}=Math;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -78,6 +79,7 @@ export function sit(model,t){
  }
  b.Root.rotation.y=.29;
  b.Root.updateWorldMatrix(true,true);
+ updateSkirt(model);
  const blink=max(ramp((t-.76)/.1)*(1-ramp((t-1.04)/.14)),ramp(1-Math.abs(t%4.25-3.68)/.10));
  for(const part of model.parts)part.morphTargetInfluences?.fill(blink);
 }
@@ -85,11 +87,11 @@ export function sit(model,t){
 export function seated(stage,ctx,t,w,h,x,y,scale){
  const {model,scene,layer,renderer,center}=stage;
  let setup=scenes.get(stage);
- if(!setup){
+ if(setup?.model!==model){
   const camera=new OrthographicCamera(-1,1,1,-1,1,15000);
   camera.position.set(0,627+1227,4000);
   camera.lookAt(0,627,0);camera.updateMatrixWorld();
-  setup={camera,hair:new HairPhysics(model.bones),last:-1};
+  setup={model,camera,hair:new HairPhysics(model.bones),last:-1};
   scenes.set(stage,setup);
  }
  const {camera,hair,last}=setup;

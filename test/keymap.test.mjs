@@ -81,6 +81,12 @@ test('English key names distinguish the two shifts, keypad and punctuation',()=>
 // Minimal node interface for exercising the click flow with no browser globals.
 function editorFixture(){
  class KeyElement extends StubElement {
+  active=new Set();
+  classList={
+   add:name=>this.active.add(name),
+   toggle:(name,on)=>on?this.active.add(name):this.active.delete(name),
+   contains:name=>this.active.has(name)
+  };
   addEventListener(type,listener){assert.equal(type,'click');this.click=listener}
   getBoundingClientRect(){return {left:0,right:100}}
  }
@@ -95,6 +101,8 @@ function editorFixture(){
  });
  return {
   ...editor,all:cls=>all(root).filter(el=>el.className===cls),
+  aim:()=>all(root).find(el=>el.classList.contains('kmAim'))?.children[0].textContent??'·',
+  held:()=>all(root).filter(el=>el.classList.contains('kmDown')).map(el=>el.dataset.role),
   get current(){return current},get isOpen(){return open}
  };
 }
@@ -114,7 +122,7 @@ test('key panels share the layout while only the selected panel is interactive',
  const editor=editorFixture();
  editor.show();
  const panels=editor.all('kmGroup');
- assert.deepEqual(panels.map(panel=>panel.children.length),[7,4,4]);
+ assert.deepEqual(panels.map(panel=>panel.children.length),[7,8,4]);
  for(const index of [1,2,0]){
   editor.all('kmTab')[index].click();
   editor.all('kmGroup').forEach((panel,i)=>{
@@ -186,4 +194,126 @@ test('replay shortcuts release physical skating keys for native scrolling and bu
  assert.equal(swapped.roleOf('KeyD',true),'Previous');
  assert.equal(swapped.roleOf('Enter',true),undefined);
  assert.equal(swapped.roleOf('Enter',false),'Jump');
+});
+
+test('the direction tab tries the unsaved map, cancels opposites and clears held keys on blur or edit',()=>{
+ const editor=editorFixture();
+ const {aim}=editor;
+ const choose=(role,code)=>{
+  editor.all('kmRole').find(el=>el.dataset.role===role).click();
+  editor.all('kmCap').find(el=>el.dataset.code===code).click();
+ };
+ editor.show();
+ assert.equal(editor.testKey('ArrowDown',true),false);
+ editor.all('kmTab')[1].click();
+ assert.equal(editor.all('kmProbe').length,0);
+ choose('Down','KeyS');choose('Right','KeyD');
+ assert.equal(editor.testKey('ArrowDown',true),false);
+ for(const [code,down,arrow] of [
+  ['KeyS',true,'↓'],['KeyD',true,'↘'],['KeyD',true,'↘'],['ArrowLeft',true,'↓'],
+  ['KeyS',false,'·'],['ArrowLeft',false,'→']
+ ]){
+  assert.ok(editor.testKey(code,down));assert.equal(aim(),arrow);
+ }
+ editor.clearProbe();assert.equal(aim(),'·');
+ editor.testKey('KeyS',true);
+ choose('Down','Numpad2');assert.equal(aim(),'·');
+ assert.equal(editor.testKey('KeyS',true),false);
+ editor.testKey('Numpad2',true);editor.testKey('KeyD',true);
+ assert.equal(aim(),'↘');
+ assert.deepEqual(editor.held(),['Down','Right']);
+ editor.all('kmTab')[0].click();
+ assert.deepEqual(editor.held(),[]);
+ assert.equal(aim(),'·');
+ editor.all('kmCancel')[0].click();
+ assert.deepEqual(editor.current,defaultKeys);
+});
+
+test('physical steps follow swapped keys, not the printed arrows',()=>{
+ const map=controlLegend({Left:'KeyA',Up:'KeyW',Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
+ assert.equal(map.hint('→↓↘+Jump'),'D › S › S + D + J');
+ assert.equal(map.hint('↓↘→+Jump'),'S › S + D › D + J');
+ assert.equal(map.hint('↗+Arm'),'W + D + ↓');
+ assert.equal(map.hint('↘+Pose'),'S + D + ←');
+ assert.equal(map.hint('↖+Arm / ↗+Arm'),'');
+ assert.equal(map.hint('↙+Pose › ↖+Pose'),'');
+ for(const [arrow,pair] of [['↖','WA'],['↗','WD'],['↙','SA'],['↘','SD']]){
+  const [a,b]=pair;
+  assert.deepEqual(map.keySteps(arrow),[[a,b]]);
+ }
+ const shifted=controlLegend({Down:'Slash',Right:'Numpad6',Jump:'Quote'});
+ assert.deepEqual(shifted.keySteps('→↓↘+Jump'),[['Num 6'],['/'],['/','Num 6',"'"]]);
+});
+
+test('diagonal roles are optional, distinct and never replace an occupied key with an empty slot',()=>{
+ const raw={UpLeft:'Numpad7',UpRight:'Numpad9',DownLeft:'Numpad1',DownRight:'Numpad3'};
+ const map=cleanKeys(raw);
+ assert.deepEqual(map,{...defaultKeys,...raw});
+ assert.deepEqual(cleanKeys({UpLeft:'KeyD',DownLeft:'Escape',DownRight:'Tab'}),defaultKeys);
+ assert.deepEqual(cleanKeys({UpLeft:'Numpad7',DownLeft:'Numpad7'}),{...defaultKeys,UpLeft:'Numpad7'});
+ assert.equal(assignKey(defaultKeys,'UpLeft','KeyA'),defaultKeys);
+ assert.equal(assignKey(map,'Left',null),map);
+ const swapped=assignKey(map,'DownRight','KeyD');
+ assert.equal(swapped.DownRight,'KeyD');
+ assert.equal(swapped.LK,'Numpad3');
+ assert.deepEqual(cleanKeys(swapped),swapped);
+ const controls=controlLegend(map);
+ assert.equal(controls.directions(),controlLegend().directions());
+ assert.equal(controls.hint('→↓↘+Jump'),'→ › ↓ › Num 3 + Space');
+ assert.equal(controls.hint('↗+Arm'),'Num 9 + S');
+ for(const [role,key] of Object.entries(raw)){
+  assert.equal(controls.roleOf(key,false),role);
+  assert.equal(controls.roleOf(key,true),undefined);
+ }
+ assert.equal(controlLegend(assignKey(map,'DownRight',null)).hint('↘+Pose'),'↓ + → + A');
+});
+
+test('all four diagonals start visible and empty, and support individual edits, preview and reset',()=>{
+ const ui=editorFixture(),button=name=>ui.all(name)[0];
+ const role=name=>ui.all('kmRole').find(el=>el.dataset.role===name);
+ const cap=code=>ui.all('kmCap').find(el=>el.dataset.code===code);
+ const open=()=>{ui.show();ui.all('kmTab')[1].click()};
+ open();
+ assert.equal(button('kmToggle'),undefined);
+ assert.ok(button('kmUnbind').hidden);
+ const directions=ui.all('kmGroup')[1].children;
+ assert.deepEqual(directions.map(el=>el.dataset.role),
+  ['Left','Up','Down','Right','UpLeft','UpRight','DownLeft','DownRight']);
+ assert.deepEqual(directions.map(el=>el.lastElementChild.textContent),
+  ['←','↑','↓','→','—','—','—','—']);
+ role('DownRight').click();
+ assert.equal(button('kmUnbind').hidden,false);
+ assert.equal(button('kmUnbind').disabled,true);
+ assert.equal(cap('Space')['aria-disabled'],'true');
+ cap('Space').click();
+ assert.equal(role('DownRight').lastElementChild.textContent,'—');
+ cap('Numpad3').click();
+ assert.equal(ui.testKey('Numpad3',true),true);
+ assert.equal(button('kmUnbind').disabled,false);
+ assert.equal(ui.aim(),'↘');
+ assert.deepEqual(ui.held(),['DownRight']);
+ ui.testKey('ArrowDown',true);ui.testKey('Numpad3',false);
+ assert.equal(ui.aim(),'↓');
+ ui.testKey('ArrowDown',false);
+ button('kmSave').click();
+ assert.deepEqual(ui.current,{...defaultKeys,DownRight:'Numpad3'});
+ open();
+ assert.equal(role('DownRight').lastElementChild.textContent,'Num 3');
+ role('DownRight').click();
+ button('kmUnbind').click();
+ assert.equal(ui.testKey('Numpad3',true),false);
+ button('kmCancel').click();
+ assert.equal(ui.current.DownRight,'Numpad3');
+ open();
+ assert.equal(role('DownRight').lastElementChild.textContent,'Num 3');
+ role('DownRight').click();
+ button('kmUnbind').click();
+ button('kmSave').click();
+ assert.deepEqual(ui.current,defaultKeys);
+ open();role('UpLeft').click();cap('KeyQ').click();
+ button('kmReset').click();
+ assert.equal(role('UpLeft').lastElementChild.textContent,'—');
+ assert.equal(ui.all('kmGroup')[1].children.length,8);
+ button('kmSave').click();
+ assert.deepEqual(ui.current,defaultKeys);
 });

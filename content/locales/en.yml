@@ -4,6 +4,54 @@
 # Keep prose, placeholders and units (f, s, rev, pts) in their original case.
 name: English
 messages:
+  "선수 꾸미기": "Customize Skater"
+  "선수 프리셋": "Skater Presets"
+  "선수 1": "Skater 1"
+  "선수 2": "Skater 2"
+  "헤어": "Hair"
+  "의상": "Outfit"
+  "장식": "Accessories"
+  "헤어스타일": "Hairstyle"
+  "숏컷": "Short"
+  "단발": "Bob"
+  "올림머리": "Bun"
+  "포니테일": "Ponytail"
+  "트윈테일": "Twin Tails"
+  "머리색": "Hair Color"
+  "피부색": "Skin Tone"
+  "상의": "Top"
+  "셔츠": "Shirt"
+  "경기복": "Skating Top"
+  "하의": "Bottoms"
+  "바지": "Pants"
+  "레깅스": "Leggings"
+  "치마": "Skirt"
+  "상의 색상": "Top Color"
+  "하의 색상": "Bottom Color"
+  "치마 색상": "Skirt Color"
+  "레깅스 색상": "Leggings Color"
+  "팔찌": "Bracelet"
+  "발찌": "Anklet"
+  "가슴 장식": "Chest Emblem"
+  "장식 없음": "No Emblem"
+  "별": "Star"
+  "눈꽃": "Snowflake"
+  "초승달": "Crescent Moon"
+  "하트": "Heart"
+  "장식 색상": "Accent Color"
+  "스케이트 부츠": "Skating Boots"
+  "아이보리": "Ivory"
+  "남색": "Navy"
+  "연보라": "Lavender"
+  "하늘색": "Sky Blue"
+  "비취색": "Jade Green"
+  "살구 골드": "Apricot Gold"
+  "벚꽃 핑크": "Cherry Blossom Pink"
+  "체리 레드": "Cherry Red"
+  "기본값": "Defaults"
+  "선수를 드래그해 회전하세요.": "Drag to rotate the skater."
+  "키 지정 해제": "Unbind Key"
+  "이미 사용 중인 키입니다. 다른 키를 선택하세요.": "This key is already in use. Choose another key."
   "다시 실행": "Redo"
   "남은 시간 {time}": "{time} Left"
   "이 기기에 음원이 없어 기본 곡을 선택했습니다.": "Track unavailable on this device. The default track is selected."
@@ -26,7 +74,7 @@ messages:
   "왼발 → 양발, 오른발 → 양발 순서로 반복하세요.": "Repeat the sequence left foot → both feet → right foot → both feet."
   "엣지 색은 경기에서 보이지 않습니다.": "Edge colors are hidden in competition."
   "입력 보기": "Show Inputs"
-  "싱글은 Arm 없이, 더블부터는 속도와 Arm 해제 타이밍을 맞춰 보세요.": "Skip Arm for singles. For doubles and triples, build speed and time your Arm release."
+  "싱글은 Arm 없이, 더블부터는 속도와 Arm 해제 타이밍을 맞춰 보세요.": "Skip Arm for singles. For doubles and above, build speed and time your Arm release."
   "도전하기": "Start"
   "과제 목록": "Task List"
   "성공 횟수": "Successes"
@@ -73,8 +121,8 @@ messages:
   ←+Arm 홀드: Hold ←+Arm
   Turn으로 스핀을 마치세요.: Use Turn to exit the spin.
   한 손만 사용해 자유발을 잡으세요.: Catch the free foot with one hand only.
-  "토루프가 뜨면 모호크와 악셀을 미리 입력하세요. 두 점프 모두 Arm은 쓰지 않습니다.": "Queue the Mohawk and Axel while the Toe Loop is in the air. Leave Arm released for both jumps."
-  "악셀의 착지 엣지에서 오일러를 뛰면 플립의 진입 엣지로 착지합니다. 세 점프 모두 Arm을 누르지 마세요.": "The Euler takes off from the Axel’s landing edge and lands on the Flip’s takeoff edge. Keep Arm released for all three jumps."
+  "토루프가 뜨면 모호크와 악셀을 미리 입력하세요. 두 점프 모두 Arm은 쓰지 않습니다.": "Queue the Mohawk and Axel while the Toe Loop is in the air. Do not press Arm on either jump."
+  "악셀의 착지 엣지에서 오일러를 뛰면 플립의 진입 엣지로 착지합니다. 세 점프 모두 Arm을 누르지 마세요.": "Take off for the Euler from the Axel landing edge and land on the Flip takeoff edge. Do not press Arm on any of the three jumps."
   스텝 사이의 간격을 줄이세요.: Shorten the gap between steps.
   "스핀을 마친 뒤 속도가 부족하면 다시 가속하세요.": "If you need more speed, build it up again after the spin."
   "뱃지 테스트": "Badge Tests"
@@ -137,7 +185,7 @@ messages:
   리플레이의 경기 탭에 추가했습니다. 음원은 이 기기에 없습니다.: Added to the Competition tab in Replays. The track is unavailable on this device.
   리플레이를 불러왔습니다.: Replay imported.
   프로그램을 불러왔습니다.: Program imported.
-  이 기기에 없는 음원은 무음으로 재생됩니다.: Track unavailable on this device. Music is off.
+  이 기기에 없는 음원은 무음으로 재생됩니다.: This track is unavailable on this device. Playback will continue without music.
   기술을 원하는 위치에 끌어다 놓으세요. 순서를 바꾸려면 손잡이를 끌어 옮기세요.: Drag an element into place. To reorder it, drag its handle.
   기본 시점: Default View
   진행 중: Live
@@ -245,7 +293,7 @@ messages:
   왼발 활주: Left-Foot Glide
   오른발 활주: Right-Foot Glide
   양발 활주: Two-Foot Glide
-  양발을 동시에 눌러 활주합니다. 한 발로 활주할 때보다 체력이 조금 더 빨리 회복됩니다.: Press both foot inputs together to glide. Stamina recovers a little faster on two feet than on one.
+  양발을 동시에 눌러 활주합니다. 한 발로 활주할 때보다 체력이 조금 더 빨리 회복됩니다.: Press both skate keys together to glide. Stamina recovers a little faster on two feet than on one.
   전후진 전환: Change Direction
   양발 활주에서 전진과 후진을 바꿉니다.: Switch between forward and backward while gliding on two feet.
   왼발 아웃: Left Outside Edge
@@ -259,7 +307,7 @@ messages:
   팔 모으기: Pull In
   Arm을 누르는 동안 양팔을 모읍니다. 자유발을 잡을 수 있는 자세에서는 ↓+Arm을 사용합니다.: Hold Arm to pull both arms in. Use ↓+Arm in a position that allows a catch.
   팔 올리기: Raise Arms
-  ↖는 왼팔, ↑는 양팔, ↗는 오른팔을 올립니다. 방향키를 놓아도 Arm을 누르는 동안 유지됩니다.: Raise the left arm with ↖, both arms with ↑ or the right arm with ↗. Release the arrows and keep holding Arm.
+  ↖는 왼팔, ↑는 양팔, ↗는 오른팔을 올립니다. 방향키를 놓아도 Arm을 누르는 동안 유지됩니다.: Raise the left arm with ↖, both arms with ↑ or the right arm with ↗. You can release the direction key while holding Arm.
   자유발 잡기: Catch the Free Foot
   스파이럴·카멜·레이백·옆들기에서 방향키를 놓고 Arm을 누르면 양손으로 잡습니다. ←는 왼손, →는 오른손입니다. Arm을 누른 채 Pose로 자세를 바꿀 수 있습니다.: In a spiral, camel, layback or side leg lift, release the arrows and hold Arm for both hands. Use ← for the left hand or → for the right. Keep holding Arm while changing position with Pose.
   팔 펼치기: Open Arms
@@ -279,7 +327,7 @@ messages:
   오일러: Euler
   후진 오른발 아웃. Arm 없이 한 바퀴 돌고 후진 왼발 인으로 착지합니다.: Take off from the right back outside edge. Rotate once without pressing Arm and land on the left back inside edge.
   축 형성 · 해제: Pull In and Open
-  "더블 이상은 매번 도약 후 0~2f에 팔을 모으고 착지 전에 놓으세요. Jump 직후부터 Arm을 미리 눌러도 됩니다. 체력이 충분하면 3·4회전의 해제 허용 구간은 최소 3f입니다.": "For each double or higher, pull in 0–2f after takeoff and release before landing. You can hold Arm right after pressing Jump. With enough stamina, triples and quads allow at least 3f to release."
+  "더블 이상은 매번 도약 후 0~2f에 팔을 모으고 착지 전에 놓으세요. Jump 직후부터 Arm을 미리 눌러도 됩니다. 체력이 충분하면 3·4회전의 해제 허용 구간은 최소 3f입니다.": "For doubles and above, pull in 0–2f after each takeoff and open before landing. You can hold Arm right after pressing Jump. With enough stamina, triples and quads allow at least 3f to release."
   타노: Tano
   도약 후 ↖+Arm으로 왼팔, ↗+Arm으로 오른팔을 머리 위로 뻗습니다. 착지 전에 Arm을 놓습니다.: After takeoff, hold ↖+Arm for the left arm overhead or ↗+Arm for the right. Release Arm before landing.
   리폰: Rippon
@@ -523,7 +571,7 @@ messages:
   시간 종료: Time Up
   넘어짐: Fall
   클린: Clean
-  왼발 인엣지 착지 · 살코나 플립으로 연결하세요.: Left back inside landing · Link to a Salchow or Flip.
+  왼발 인엣지 착지 · 살코나 플립으로 연결하세요.: Land on the left back inside edge to link a Salchow or Flip.
   착지 최소 4f 전에 팔을 풀어 주세요.: Open at least 4f before landing.
   싱글은 축을 잡지 않아도 됩니다.: Keep your arms open for singles.
   싱글은 팔을 펴고, 더블은 축을 더 오래 유지하세요.: Keep your arms open for a single. For a double, keep them pulled in longer.
@@ -648,7 +696,7 @@ messages:
   업라이트 스핀에서 지지 다리를 펴고 상체를 깊이 접습니다.: In an upright spin, straighten the skating leg and fold the torso forward.
   카멜에서 상체를 내리며 자유 다리를 높게 넘기는 윈드밀 동작입니다.: From a camel spin, dip the torso while sweeping the free leg high in a windmill motion.
   재생 단축키: Playback Shortcuts
-  시간 막대나 기술을 선택하면 재생 상태를 유지한 채 이동합니다. 한 프레임씩 이동하면 일시 정지합니다.: Select a time or an element to jump there without changing playback. Stepping one frame pauses playback.
+  시간 막대나 기술을 선택하면 재생 상태를 유지한 채 이동합니다. 한 프레임씩 이동하면 일시 정지합니다.: Select a time or element to jump to it. Playback stays paused or continues as before. Stepping one frame pauses playback.
   후반 가산점: Second-Half Bonus
   "후반 가산점 (짧게)": "2nd-Half Bonus"
   이탈 속도: Exit Speed
@@ -681,7 +729,7 @@ messages:
   크레딧: Credits
   제작: Created by
   미리듣기: Preview Music
-  곡이 끝나면 남은 구간은 음악 없이 진행됩니다.: The program continues after the music ends.
+  곡이 끝나면 남은 구간은 음악 없이 진행됩니다.: If the track ends early, the program continues without music.
   경기 종료 시 음악도 끝납니다.: Music stops when the program ends.
   현재 세션에서만 사용할 수 있습니다.: Available only for this session.
   음악 파일을 읽을 수 없습니다.: Unable to load this audio file.
@@ -693,7 +741,7 @@ messages:
   영상을 만들 수 없습니다. 음원과 브라우저 지원을 확인하세요.: Could not export. Check the audio file and browser support.
   이 브라우저에서는 영상을 만들 수 없습니다.: This browser cannot export video.
   영상 만드는 중: Rendering Video
-  스케이트 날은 아웃 엣지에서 파란빛, 인 엣지에서 붉은빛을 띱니다. 플랫과 양발 활주에서는 은색입니다.: The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat or a two-foot glide.
+  스케이트 날은 아웃 엣지에서 파란빛, 인 엣지에서 붉은빛을 띱니다. 플랫과 양발 활주에서는 은색입니다.: The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat edge or when gliding on two feet.
   리플레이 저장: Save Replay
   진행 중인 연기를 종료할까요?: End this performance?
   저장 없이 종료: End without Saving

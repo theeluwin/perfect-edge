@@ -8,6 +8,12 @@
 #drill .drillCheck{display:inline-flex;color:#00795d;flex:none}
 #drill .drillCheck svg{width:1.18rem;height:1.18rem}
 #drill .drillCommand{margin-block:12px 9px}
+#drill .practiceKeys,#drill .heldKeys{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#drill .practiceKeys{margin:7px 5px 12px;gap:7px;color:var(--sub)}
+#drill .heldKeys{gap:2px;min-width:0}
+#drill .heldKeys kbd{white-space:nowrap}
+#drill .heldKeys .inputPlus{padding:0}
+.inputChord[title]{cursor:help}
 .drillRoute,.drillKey{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px}
 .drillRoute{color:var(--a);font-size:1rem;line-height:1.5}
 .drillKey{max-width:100%;padding:2px 5px}

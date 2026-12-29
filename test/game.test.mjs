@@ -70,6 +70,49 @@ test('all seven strict motions resolve by direction, foot and edge, independentl
     assert.deepEqual(stance(g),[true,euler?'L':'R',euler?'인':'아웃']);
   }
 });
+test('each dedicated diagonal enters and leaves in one change without extra cardinal inputs',()=>{
+ for(const [key,direction,arrow] of [
+  ['ArrowUpLeft',7,'↖'],['ArrowUpRight',9,'↗'],['ArrowDownLeft',1,'↙'],['ArrowDownRight',3,'↘']
+ ]){
+  const g=new Game();
+  g.input(key,true);g.input(key,true);
+  assert.equal(g.dir,direction);
+  g.input(key,false);
+  assert.equal(g.dir,5);
+  assert.deepEqual(g.events.map(e=>e.key),[arrow]);
+  assert.deepEqual(g.moves.map(m=>m.key),[String(direction)]);
+ }
+});
+test('overlapping diagonals share axes and release only their own directions',()=>{
+ const g=new Game();
+ for(const [code,down,expected] of [
+  ['ArrowDown',true,2],['ArrowDownRight',true,3],['ArrowDown',false,3],
+  ['ArrowUpLeft',true,5],['ArrowUpLeft',false,3],['ArrowDownLeft',true,2],
+  ['ArrowRight',true,2],['ArrowDownRight',false,2],['ArrowDownLeft',false,6]
+ ]){
+  g.input(code,down);assert.equal(g.dir,expected);
+ }
+ assert.deepEqual(g.events.map(e=>e.key),['↓','↘','↘','↓','→']);
+ g.clearKeys();
+ assert.equal(g.dir,5);
+});
+test('236 and 623 jumps accept a single diagonal key, even outside the assist window',()=>{
+ for(const [jump,path,arrows] of [
+  ['A',['ArrowDown','ArrowDownRight','ArrowRight'],'↓↘→'],
+  ['Lo',['ArrowRight','ArrowDown','ArrowDownRight'],'→↓↘']
+ ])for(const gap of [STEP,GRACE+STEP]){
+  const g=aligned(tricks.find(t=>t.code===jump));
+  for(const [i,key] of path.entries()){
+   g.input(key,true);
+   if(i<path.length-1){g.input(key,false);g.advance(gap)}
+  }
+  tap(g,'Jump');g.input(path.at(-1),false);
+  assert.deepEqual(g.events.slice(-4).map(e=>e.key),[...arrows,'Jump']);
+  assert.equal(g.air?.trick.code,jump);
+  if(gap>GRACE)assert.equal(g.air.assisted,false);
+  assert.equal(land(g,1).label,'1'+jump);
+ }
+});
 test('automatic diagonal assistance expires after six frames',()=>{
   assert.equal(GRACE,6*STEP);
   for(const [gap,ok] of [[0,true],[GRACE,true],[GRACE+STEP,false]]){

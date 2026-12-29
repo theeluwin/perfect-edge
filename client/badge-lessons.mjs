@@ -10,7 +10,7 @@ import {position} from './game.mjs';
 import {resourceUnits} from './rules.mjs';
 import {backflip} from './backflip.mjs';
 import {inputText,commandLine,tokenClass} from './inputs.mjs';
-import {skatingRoles} from './keymap.mjs';
+import {directionOrder,directionRoles,skatingRoles} from './keymap.mjs';
 import {entryJump,bladeCommand,jumpCommand} from './badge-goals.mjs';
 import {sitChangeTicks} from './rig/continuity.mjs';
 
@@ -66,6 +66,7 @@ function facts(r){
 function controls(r,tape,binding){
  const roles=new Set();
  for(const {cmd} of tape.cues){
+  for(const arrow of cmd)for(const role of directionRoles[arrow]??[])roles.add(role);
   for(const key of cmd.match(/Jump|Turn|Pose|Arm|[LR]K/g)??[])roles.add(key);
   if(cmd.includes('LK+RK'))roles.add('AK');
  }
@@ -73,7 +74,7 @@ function controls(r,tape,binding){
  if(r.kind==='free'||!roles.size)return '';
  // Group the physical keys by the same action families as their labels.
  const groups=new Map();
- for(const key of skatingRoles){
+ for(const key of [...directionOrder,...skatingRoles]){
   if(!roles.has(key))continue;
   const family=tokenClass(key);
   if(!groups.has(family))groups.set(family,[]);

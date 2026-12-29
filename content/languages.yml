@@ -63,6 +63,10 @@ zh-Hant:
   country: Taiwan
   regions: ["TW", "HK", "MO"]
   zones: ["Asia/Hong_Kong", "Asia/Macau", "Asia/Taipei", "Hongkong", "ROC"]
+th:
+  country: Thailand
+  regions: ["TH"]
+  zones: ["Asia/Bangkok"]
 uk:
   country: Ukraine
   regions: ["UA"]

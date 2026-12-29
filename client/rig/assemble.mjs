@@ -2,8 +2,13 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 // Assemble coherent editable panels and batch GPU draws. Keep weights and shape keys.
 export function assemble(model) {
-  const sets = new Map()
+  const sets = new Map(), out = []
   for (const piece of model.parts) {
+    // The hem is animated in bind space and needs its own vertex buffer.
+    if (piece.name === 'Skirt') {
+      out.push(piece)
+      continue
+    }
     const n = piece.name
     const key = piece.morphTargetInfluences?.length
       ? 'Expression'
@@ -25,7 +30,6 @@ export function assemble(model) {
     if (!sets.has(key)) sets.set(key, [])
     sets.get(key).push(piece)
   }
-  const out = []
   for (const [name, list] of sets) {
     const keys = [...new Set(list.flatMap((a) => Object.keys(a.morphTargetDictionary || {})))]
     const geos = list.map((a) => {

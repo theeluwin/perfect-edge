@@ -69,6 +69,23 @@ for(const format of ['SP','FS']){
   });
 }
 
+test('a dedicated diagonal survives replay seek, overlapping holds and clearing',()=>{
+ const live=recordGame('SP'),g=live.game;
+ g.input('ArrowDownRight',true);g.advance(1);
+ g.input('ArrowRight',true);g.advance(1);
+ g.input('ArrowDownRight',false);g.advance(1);g.clearKeys();
+ const tape=roundTrip(live.snapshot());
+ assert.deepEqual(tape.events,[[0,'ArrowDownRight',1],[1,'ArrowRight',1],[2,'ArrowDownRight',0],[3,'clear']]);
+ const replay=stream(tape);
+ const end=replay.play(3);
+ assert.deepEqual(state(end),state(g));
+ assert.deepEqual(end.events.map(e=>e.key),['↘','→']);
+ const middle=replay.play(1);
+ assert.equal(middle.dir,3);
+ assert.deepEqual([...middle.held],['ArrowDownRight','ArrowRight']);
+ middle.advance(1);assert.equal(middle.dir,6);
+ middle.advance(1);assert.equal(middle.dir,5);
+});
 test('match timeline uses separate jump labels, exact takeoff preparations and individual scores',()=>{
  const live=recordGame('SP'),g=live.game;
  roll(g);g.advance(20);roll(g);g.advance(115);
