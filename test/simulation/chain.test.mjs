@@ -226,10 +226,10 @@ test('a late FS 4A + 3Lo at 32 stamina is possible on real keys and survives rep
  near(g.stamina,32);
  near(g.speed,100);
  roll(g,{interval:1});down(g,'KeyS');g.advance(PRE+41);up(g,'KeyS');
- // Enter →↓↘+Jump and Arm during the first landing.
+ // Enter →↘↓+Jump and Arm during the first landing.
  down(g,'ArrowRight');g.advance(1);down(g,'ArrowDown');g.advance(1);
- up(g,'ArrowRight');g.advance(1);down(g,'ArrowRight');tap(g,'Space');
- up(g,'ArrowRight');up(g,'ArrowDown');down(g,'KeyS');
+ up(g,'ArrowRight');g.advance(1);tap(g,'Space');
+ up(g,'ArrowDown');down(g,'KeyS');
  g.advance(40);assert.equal(g.air.trick.code,'Lo');
  advanceTo(g,Math.round(g.air.lift+30));up(g,'KeyS');g.advance(45);
  const replay=stream(take.snapshot());

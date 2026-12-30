@@ -65,6 +65,29 @@ test('two-foot commands teach the chord while the key alias remains available',(
  }
 });
 
+test('touch cues name the AK pad without collapsing distinct taps or the help legend',ctx=>{
+ const get=documentFixture(ctx);
+ document.body=get('body');
+ document.body.classList.contains=key=>key==='touchDevice';
+ const plain=cmd=>commandLine(cmd).replace(/<[^>]+>/g,'');
+ assert.equal(plain('↓↘→+LK+RK+Jump › AK'),'↓↘→+AK+Jump › AK');
+ assert.equal(plain('LK › RK / RK › LK'),'LK › RK / RK › LK');
+ assert.match(inputText('LK+RK'),/footPlus/);
+ document.body.classList.contains=()=>false;
+ assert.equal(plain('↓↘→+AK+Jump'),'↓↘→+LK+RK+Jump');
+});
+
+test('a bare Jump stays in the trace without a reminder, a wrong entry keeps its correction',()=>{
+ const g=new Game();
+ g.input('Space',true);g.input('Space',false);
+ assert.equal(g.events.at(-1).key,'Jump');
+ assert.equal(g.note,'');
+ assert.equal(g.air,null);
+ g.act('Jump',2,'632');
+ assert.match(g.note,/루프 진입 · 후진 오른발 아웃/);
+ assert.equal(g.air,null);
+});
+
 test('release styling follows the translated command, not the position of Arm',()=>{
  for(const locale of ['ko','en','ja']){
   setLocale(locale);
@@ -114,6 +137,19 @@ test('input strip keeps one recent window with intervals on resize, seek and rep
  assert.equal(g.events.length,maxInputSlots+1);
  view.history(g.events,maxInputSlots);
  assert.equal(box.innerHTML.match(/5f/g).length,maxInputSlots);
+});
+
+test('touch history keeps the full trace in order and restores frame counts even without another input',ctx=>{
+ const {get,view,writes}=readoutsFixture(ctx),box=get('records');
+ const events=[{key:'Turn+LK',at:9},{key:'AK',at:12},{key:'Arm 해제',at:15}];
+ view.history(events,5,true);
+ assert.match(box.innerHTML,/padInputs.*>Turn<.*>LK<.*>AK<.*upper released.*>Arm</);
+ assert.doesNotMatch(box.innerHTML,/small|blank/);
+ view.history(events,5,true);
+ assert.deepEqual(writes,['records']);
+ view.history(events,5,false);
+ assert.match(box.innerHTML,/3f.*slot blank/);
+ assert.doesNotMatch(box.innerHTML,/padInputs/);
 });
 
 test('changing language relabels an existing backflip and tired landing in the result box',ctx=>{

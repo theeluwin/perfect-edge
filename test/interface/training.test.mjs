@@ -107,6 +107,18 @@ test('a selected target persists while physical stance, log and score are untouc
  }
 });
 
+test('saved spin and combination routes still select the same drill after the Loop change',t=>{
+ documentFixture(t);
+ const g=new Game();
+ for(const d of drills.filter(d=>d.id.includes('→↘↓+'))){
+  const id=d.id.replaceAll('→↘↓+','→↓↘+');
+  let saved;
+  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>({id,goal:3}),save:(_,value)=>saved=value});
+  trainer.goals(4);
+  assert.equal(saved.id,d.id);
+ }
+});
+
 test('an exhausted jump example can finish without a reachable release window',()=>{
  const g=demonstration(named('악셀'),4,{stamina:0,fixed:false});
  g.advance(g.demoEnd);
@@ -174,25 +186,28 @@ test('changing bindings updates the selected drill without resetting its target 
   return command.children[1].children.filter(el=>el.className==='heldKeys').map(group=>
    group.children.filter(el=>el.className!=='inputPlus').map(el=>el.textContent));
  };
- assert.deepEqual(read(),[['→'],['↓'],['↓','→','Space']]);
+ assert.deepEqual(read(),[['→'],['↓','→'],['↓','Space']]);
  layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
- assert.deepEqual(read(),[['D'],['S'],['S','D','J']]);
+ assert.deepEqual(read(),[['D'],['S','D'],['S','J']]);
  assert.equal(g.pinned.code,'Lo');
  trainer.select(named('팔 올리기').index);trainer.paint(g);
  assert.equal(command.children.length,1);
 });
 
-test('a loop uses the same final diagonal and canonical replay events across keyboard layouts',()=>{
+test('a loop rolls from right through down-right to down across keyboard layouts',()=>{
  for(const layout of [controlLegend(),controlLegend({Left:'KeyA',Up:'KeyW',Down:'KeyS',Right:'KeyD',Jump:'KeyJ'}),
   controlLegend({Down:'Slash',Right:'Numpad6',Jump:'NumpadEnter'})]){
   const g=Object.assign(new Game(),{foot:'R',back:true,edge:'아웃',goal:1});
   const events=recordInputs(g);
   const {Right,Down,Jump}=layout.bindings;
-  for(const [code,down] of [[Right,true],[Right,false],[Down,true],[Right,true],[Jump,true],[Jump,false],[Right,false],[Down,false]]){
+  for(const [code,down] of [[Right,true],[Down,true],[Right,false],[Jump,true],[Jump,false],[Down,false]]){
    g.input(canonicalKeys[layout.roleOf(code,false)],down);g.advance(1);
   }
   assert.equal(g.air?.trick.code,'Lo');
-  assert.deepEqual(events.map(([,code])=>code),['ArrowRight','ArrowRight','ArrowDown','ArrowRight','Space','Space','ArrowRight','ArrowDown']);
+  assert.deepEqual(events,[
+   [0,'ArrowRight',1],[1,'ArrowDown',1],[2,'ArrowRight',0],
+   [3,'Space',1],[4,'Space',0],[5,'ArrowDown',0]
+  ]);
   assert.equal(g.held.size,0);
  }
 });

@@ -1,0 +1,65 @@
+/* The compact results podium uses the same steps and label order as the ceremony. */
+.seasonPodium{
+ position:relative;isolation:isolate;container-type:inline-size;
+ width:100%;overflow:hidden;background:#d5ebf7;border-radius:17px;color:var(--ink)
+}
+.seasonPodium::before{
+ content:"";position:absolute;inset:54% -14% -30%;z-index:-1;
+ border-radius:50% 50% 0 0;background:#e6f5fc
+}
+.seasonPodium ol{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;
+ list-style:none;padding:9px 4% 11px;margin:0
+}
+.seasonPodium .podiumPlace{
+ grid-row:1;grid-column:2;text-align:center;min-width:0;
+ --step:48px;--figure:76px;--base:#203f64;--metal:#daeefa
+}
+.seasonPodium .podiumPlace:nth-child(2){grid-column:1;--step:36px;--figure:68px}
+.seasonPodium .podiumPlace:nth-child(3){grid-column:3;--step:28px;--figure:68px}
+.seasonPodium [data-place="1"]{--base:#ffd06c;--metal:#173659}
+.seasonPodium [data-place="3"]{--metal:#ffc6a4}
+.seasonPodium .podiumFigure{
+ position:relative;width:min(100%,var(--figure));aspect-ratio:1;margin:0 auto -6px
+}
+.seasonPodium .podiumFigure svg{display:block;width:100%;height:100%}
+.seasonPodium .podiumBlock{
+ position:relative;display:grid;place-items:center;height:var(--step);background:var(--base);
+ color:var(--metal);font-size:1.22rem;font-weight:760;line-height:1
+}
+.seasonPodium .podiumPlace:first-child .podiumBlock{font-size:1.64rem}
+.seasonPodium .podiumName{
+ display:grid;align-items:center;min-height:2.4em;padding-inline:3px;margin-top:5px;
+ font-size:.93rem;font-weight:680;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance
+}
+.seasonPodium .podiumPlayer .podiumName{color:#00699b}
+.seasonPodium .podiumScore{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--sub);font-weight:560}
+@container (max-width:460px){
+ .seasonPodium ol{padding:8px 2% 9px}
+ .seasonPodium .podiumName{font-size:.82rem}
+ .seasonPodium .podiumScore{font-size:.81rem}
+}
+@media(max-height:800px),(max-width:520px){
+ .seasonPodium .podiumFigure{max-width:58px}
+ .seasonPodium .podiumBlock{height:calc(var(--step)*.84)}
+ .seasonPodium .podiumName{margin-top:4px}
+}
+@media(max-height:540px){
+ .seasonPodium ol{padding-block:4px 6px}
+ .seasonPodium .podiumFigure{max-width:53px}
+ .seasonPodium .podiumBlock{height:calc(var(--step)*.8);font-size:.97rem}
+ .seasonPodium .podiumPlace:first-child .podiumBlock{font-size:1.32rem}
+ .seasonPodium .podiumName{margin-top:2px;font-size:.81rem}
+ .seasonPodium .podiumScore{font-size:.78rem}
+}
+@media(max-height:460px){
+ .seasonPodium .podiumFigure{display:none}
+ .seasonPodium .podiumBlock{height:calc(var(--step)*.72)}
+ .seasonPodium .podiumName{min-height:1.2em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .seasonPodium .podiumPlace{animation:podiumRise .42s ease-out both}
+ .seasonPodium .podiumPlace:nth-child(2){animation-delay:.07s}
+ .seasonPodium .podiumPlace:first-child{animation-delay:.14s}
+}
+@keyframes podiumRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}

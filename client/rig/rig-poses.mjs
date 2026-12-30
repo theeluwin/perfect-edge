@@ -21,7 +21,9 @@ export function info(k) {
 }
 const opposite = (s) => (s === 'L' ? 'R' : 'L')
 const assisted = (k) => ['flip', 'lutz', 'toeloop'].includes(k)
-export const groundSide = (k) => (assisted(k) ? opposite(info(k).support) : info(k).support)
+// The Euler's named pose is airborne. On entry it shares the loop's RBO edge.
+const entrySide = (k) => (k === 'euler' ? info('loop').support : info(k).support)
+export const groundSide = (k) => (assisted(k) ? opposite(entrySide(k)) : entrySide(k))
 function invertPose(qs) {
   const res = {}
   for (const [k, r] of Object.entries(qs)) {
@@ -44,14 +46,14 @@ function buildProfiles(b, bank) {
   for (const kind in liftKeys) {
     const jumpKeys =
       kind === 'load' || kind === 'launch'
-        ? ['axel', 'salchow', 'loop', 'toeloop', 'lutz', 'flip']
+        ? ['axel', 'salchow', 'loop', 'euler', 'toeloop', 'lutz', 'flip']
         : ['land', 'inside']
     for (const k of [...jumpKeys, ...liftKeys[kind]]) {
       const q = shape(b, bank, k, kind, floorContact)
       for (const key of legKeys) b[key].quaternion.copy(q[key])
       updateLegs(b)
       const y = -floorContact(b, unit) / unit
-      const side = kind === 'launch' ? groundSide(k) : info(k).support
+      const side = kind === 'launch' ? groundSide(k) : entrySide(k)
       const axis = axisOf(b, side, unit).multiplyScalar(1 / unit)
       const gap = floorContact(b, unit, opposite(side)) / unit + y
       const pick = assisted(k) ? pickPoint(b, groundSide(k), unit).divideScalar(unit) : null
@@ -107,7 +109,7 @@ export function jumpFrame(b, bank, state) {
   const lib = profiles.get(bank)
   const A = source ? lib[source + a].q : bank[a]
   const B = dest ? lib[dest + c].q : bank[c]
-  const freeSuffix = '.' + opposite(info(event.take).support)
+  const freeSuffix = '.' + opposite(entrySide(event.take))
   const axel = event.take === 'axel'
   const scoop = event.take === 'salchow'
   const strike = assisted(event.take)
@@ -150,13 +152,15 @@ export function jumpFrame(b, bank, state) {
   }
   if (source === 'launch' || dest === 'touch') {
     const wave = wide(mix)
+    const t = source === 'launch' ? event.take : null
     for (const s of [1, -1]) {
       const side = '.' + sideOf(s)
-      b['Thigh' + side].quaternion.premultiply(
+      // A loop already leaves the ice with one boot leading the other.
+      // Draw straight into the axis without reopening the skates first.
+      if (t !== 'loop') b['Thigh' + side].quaternion.premultiply(
         X(s * (source === 'launch' ? -4 : -5) * wave).multiply(Z(s * 6.5 * wave)),
       )
-      const t = source === 'launch' ? event.take : null
-      const pitch = t === 'axel' ? -5 : t === 'salchow' || t === 'toeloop' ? -4 : t === 'loop' ? -2.5 : 0
+      const pitch = t === 'axel' ? -5 : t === 'salchow' || t === 'toeloop' ? -4 : t === 'loop' || t === 'euler' ? -2.5 : 0
       b['UpperArm' + side].quaternion.premultiply(X(s * wave * pitch).multiply(Z(s * 4 * wave)))
     }
   }

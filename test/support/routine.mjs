@@ -14,7 +14,10 @@ function checkRoutine(run){
  assert.equal(tail.item.ending,'beat');
  assert.equal(tail.end-tail.start,Math.round(tail.item.n*TICKS),'truncated closing passage');
  const g=run.play();
- for(const {item,start,end,parts,lift,landing,spinStart} of run.rows){
+ for(const {item,start,end,parts,lift,landing,spinStart,cmd,spinParts=[]} of run.rows){
+  // Only teach the cardinal finish, including the individual spin stages.
+  for(const key of [...cmd,...spinParts.flatMap(p=>p.cmd)])
+   assert.doesNotMatch(key,/[↑↗→↘↓↙←↖][↗↘↙↖](?![↑↗→↘↓↙←↖])/u,item.k);
   // A valid score alone does not prove that the requested entry was
   // executed. Inspect the actual replay cursor at takeoff and contact.
   const jump=jumps[item.k];

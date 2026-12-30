@@ -51,7 +51,7 @@ S:
 Lo:
   rig: loop
   name: 루프
-  motion: →↓↘
+  motion: →↘↓
   back: true
   foot: R
   edge: 아웃

@@ -261,7 +261,7 @@
     default: 4
     max: 8
     entry: ↑
-    change: {from: up, motion: →↓↘, pose: attitude}
+    change: {from: up, motion: →↘↓, pose: attitude}
     actions:
     - {tick: 20, action: variation}
   sidecamel:
@@ -269,7 +269,7 @@
     default: 4
     max: 8
     entry: →
-    change: {from: camel, motion: →↓↘, pose: sidecamel}
+    change: {from: camel, motion: →↘↓, pose: sidecamel}
     actions:
     - {tick: 20, action: variation}
   layover:

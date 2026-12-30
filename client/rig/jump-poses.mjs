@@ -8,7 +8,9 @@ export const sideOf = (s) => (s === 1 ? 'L' : 'R')
 // Distinct wind-up, push-off, first contact and deceleration silhouettes.
 // Build once in the same local bind frames as the editor. Lengths never scale.
 const att = (x = 0, y = 0, z = 0) => Y(y).multiply(Z(z)).multiply(X(x))
-export function shape(b, bank, k, kind, floorContact) {
+export function shape(b, bank, key, kind, floorContact) {
+  const euler = key === 'euler'
+  const k = euler ? 'loop' : key
   const q = { ...bank[k] },
     world = { Root: new Quaternion() }
   const unit = b.Head.position.length() / 45
@@ -173,7 +175,9 @@ export function shape(b, bank, k, kind, floorContact) {
     } else if (k === 'loop') {
       torso(22, -26, 9, 3, -6)
       leg(-1, -47, 73, 10, 0, 10)
-      leg(1, -68, 64, -4, 18, 4, -8)
+      // Control point for the loop's continuous heel fold through compression.
+      if (euler) leg(1, 24, 47, 9, 80, 2, -4)
+      else leg(1, -46, 138, 28, 42, 4, -2)
       arm(1, 78, 43, 19, 2)
       arm(-1, 73, -48, 15, 5)
     } else {
@@ -210,8 +214,11 @@ export function shape(b, bank, k, kind, floorContact) {
       arm(-1, 54, 38, 64, 39)
     } else if (k === 'loop') {
       torso(7, 6, 3, -4, 0)
-      leg(-1, -18, 29, 6, 23, 6)
-      leg(1, -70, 78, -4, 21, 3, -7)
+      // Stack the loop's bent free leg in front of the skating leg.
+      // The Euler collects the previous landing extension from behind.
+      leg(-1, euler ? -18 : -15, 29, 6, 23, 6)
+      if (euler) leg(1, -9, 60, 8, 63, 2, -3)
+      else leg(1, -48, 63, -1, 19, 2, 6)
       arm(1, 52, 22, 58, 22)
       arm(-1, 61, 63, 55, 33)
     } else {

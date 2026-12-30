@@ -2,6 +2,8 @@
 // the containing button supplies the accessible name.
 export const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 
+export const recordBadge=label=>'<span class="personalRecord">'+icon('bestMedal')+label+'</span>';
+
 // A scrollbar hit and a drag ending outside a dialog can both deliver a
 // click to the dialog itself. Dismiss only a press and release on its backdrop.
 export function backdropClicks(dialog){

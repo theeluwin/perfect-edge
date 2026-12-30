@@ -1,17 +1,18 @@
 import {workspace} from './generated/session.mjs';
 import {evaluatePCS} from './pcs.mjs';
-import {recordInputs,applyEvent,matchPlayer} from './match-input.mjs';
+import {recordInputs,applyEvent,matchPlayer,replayGame} from './match-input.mjs';
 import {Game,LIMITS,PRE,keys,dirs} from './game.mjs';
 import {tricks} from './physics.mjs';
 import {simulate} from './plan.mjs';
 import {TICKS} from './time.mjs';
 import {replayVersion} from './rules.mjs';
 export {replayVersion};
-export const supported=v=>v===replayVersion;
+// v21 and v22 retain their original Loop input rules.
+export const lastRetiredVersion=20;
+export const supported=v=>Number.isInteger(v)&&v>lastRetiredVersion&&v<=replayVersion;
 function validateHeader(record){
  if(!supported(record?.v)||!Object.hasOwn(LIMITS,record.format))throw Error('Unknown replay format');
 }
-export const lastRetiredVersion=replayVersion-1;
 
 export const stamp=t=>{
  const n=Math.max(0,Math.floor(t+1e-7)),two=v=>String(v).padStart(2,'0');
@@ -96,8 +97,7 @@ function matchTimeline(record,project=row=>({...row})){
  if(!Number.isInteger(limit)||limit<1||limit>LIMITS[format]||
   !Number.isFinite(end)||end<0||end>limit+10*TICKS||
   !Array.isArray(events)||events.length>65536)throw Error('Invalid match recording');
- const g=new Game('match',format,{analysisOnly:true}),rows=observeScores(g);
- g.setMusicLimit(limit);
+ const g=replayGame(record,true),rows=observeScores(g);
  let last=0;
  for(const event of events){
   if(!validEvent(event,last,Math.min(limit,end)))throw Error('Invalid replay event');
@@ -115,7 +115,7 @@ function matchTimeline(record,project=row=>({...row})){
 // Derive scores and pins from the source, without modifying the recording.
 export function rejudge(record,{components=false}={}){
  const run=stream(record);
- const judged={...record,v:replayVersion,end:run.end,score:run.score};
+ const judged={...record,end:run.end,score:run.score};
  if(record.kind==='match'){
   judged.stoppedAt=run.stoppedAt;
   judged.rows=run.rows.map(pin);
@@ -131,7 +131,7 @@ export function stream(record){
  if(record.kind!=='match')throw Error('Unknown replay kind');
  const {format,limit}=record;
  const {rows,end,score,stoppedAt}=matchTimeline(record);
- const play=matchPlayer({format,limit,end,events:record.events},{
+ const play=matchPlayer({...record,end},{
   after(g){g.current=rows.findLastIndex(r=>r.start<=g.now)}
  });
  return {format,limit,end,rows,play,stoppedAt,musicEnd:Math.min(stoppedAt??limit,end),score};

@@ -234,7 +234,7 @@ test('the direction tab tries the unsaved map, cancels opposites and clears held
 
 test('physical steps follow swapped keys, not the printed arrows',()=>{
  const map=controlLegend({Left:'KeyA',Up:'KeyW',Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
- assert.equal(map.hint('→↓↘+Jump'),'D › S › S + D + J');
+ assert.equal(map.hint('→↘↓+Jump'),'D › S + D › S + J');
  assert.equal(map.hint('↓↘→+Jump'),'S › S + D › D + J');
  assert.equal(map.hint('↗+Arm'),'W + D + ↓');
  assert.equal(map.hint('↘+Pose'),'S + D + ←');
@@ -245,7 +245,7 @@ test('physical steps follow swapped keys, not the printed arrows',()=>{
   assert.deepEqual(map.keySteps(arrow),[[a,b]]);
  }
  const shifted=controlLegend({Down:'Slash',Right:'Numpad6',Jump:'Quote'});
- assert.deepEqual(shifted.keySteps('→↓↘+Jump'),[['Num 6'],['/'],['/','Num 6',"'"]]);
+ assert.deepEqual(shifted.keySteps('→↘↓+Jump'),[['Num 6'],['/','Num 6'],['/',"'"]]);
 });
 
 test('diagonal roles are optional, distinct and never replace an occupied key with an empty slot',()=>{
@@ -262,7 +262,7 @@ test('diagonal roles are optional, distinct and never replace an occupied key wi
  assert.deepEqual(cleanKeys(swapped),swapped);
  const controls=controlLegend(map);
  assert.equal(controls.directions(),controlLegend().directions());
- assert.equal(controls.hint('→↓↘+Jump'),'→ › ↓ › Num 3 + Space');
+ assert.equal(controls.hint('→↘↓+Jump'),'→ › Num 3 › ↓ + Space');
  assert.equal(controls.hint('↗+Arm'),'Num 9 + S');
  for(const [role,key] of Object.entries(raw)){
   assert.equal(controls.roleOf(key,false),role);

@@ -1,5 +1,6 @@
 """Strict YAML input and module emission for the offline content compiler."""
 import json
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -36,6 +37,12 @@ def read(stem):
 def check(valid, label):
     if not valid:
         raise ValueError(label)
+
+
+def check_motion_end(command, label):
+    # A lone diagonal is an eight-way pose, arm, turn or skate chord.
+    for path in re.findall(r"[↙↓↘←→↖↑↗]{2,}", command):
+        check(path[-1] in "↑↓←→", f"{label}: motion must end on a cardinal direction ({path})")
 
 
 class Modules:

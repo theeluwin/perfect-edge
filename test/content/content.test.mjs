@@ -55,6 +55,17 @@ test('the compiler rejects duplicate authoring keys and missing translation vari
  compile({phrases:'sampleLine: {}\nsampleLine: {}\n'},/Duplicate.*sampleLine/);
 });
 
+test('multi-direction motions in techniques, practice and badge demos require cardinal finishes',t=>{
+ const {rejects}=contentFixture(t),error=/motion must end on a cardinal direction/;
+ rejects('jumps',[[data=>data.Lo.motion='→↓↘',error]]);
+ rejects('elements',[[data=>data['스핀'].attitude.change.motion='↓←↙',error]]);
+ rejects('commands',[
+  [data=>data['연속기'][0].cmd='←+LK › Turn › →↑↗+Jump',error],
+  [data=>data['스핀'][0].practice={pre:['←↑↖+Pose']},error]
+ ]);
+ rejects('badge-rules',[[data=>data.tasks.spin1.demo[0][1]='→↓↘+LK+RK',error]]);
+});
+
 test('practice exercises receive the same authoring checks as music programs',t=>{
  contentFixture(t).rejects('presets',[
   [p=>p[0].items=[{k:'T',n:3,link:true}],/presets\.yml .*: link/],

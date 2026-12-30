@@ -27,6 +27,10 @@
 <link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="wardrobe.css">
 <link rel="stylesheet" href="plush.css">
+<link rel="stylesheet" href="season.css">
+<link rel="stylesheet" href="season-podium.css">
+<link rel="stylesheet" href="season-victory.css">
+<link rel="stylesheet" href="touch-pad.css">
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NPW7W4RC"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -173,6 +177,15 @@
   <div id="result" aria-live="polite"></div>
  </section>
 </footer>
+<section id="touchPad" aria-label="조작법" hidden>
+ <div class="padDisc"></div>
+ <div class="padActions" translate="no">
+  <button data-role="LK">LK</button><button data-role="RK">RK</button><button data-role="AK">AK</button>
+  <button data-role="Turn">Turn</button><button data-role="Jump">Jump</button>
+  <button data-role="Pose">Pose</button><button data-role="Arm">Arm</button>
+ </div>
+</section>
+<button id="padPause" aria-label="일시 정지" title="일시 정지"><svg aria-hidden="true"><use href="#pause"/></svg></button>
 <dialog id="badgeLesson" aria-labelledby="lessonTitle"><section>
  <h2><span id="lessonCategory"></span><span id="lessonTitle"></span><button type="button" class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
  <div class="dialogBody" id="lessonContent">
@@ -208,6 +221,7 @@
  <h2><svg><use href="#keyboard"/></svg>조작법<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
  <section id="controlsPane" class="dialogBody">
  <div class="skatingHelp">
+ <p class="padHelp">왼쪽 방향판을 누르거나 드래그하세요. 오른쪽 버튼은 동시에 누르거나 길게 누를 수 있습니다. 연습 중 일시 정지하면 분석과 시범을 볼 수 있습니다.</p>
  <div id="directions" class="bindingRow"></div><div id="bindings"></div>
  <div id="footAlias" class="roleNote footAlias"></div>
  <div class="roleNote"><b class="moveToken upper">Pose</b><span>활주 중 방향키 없이 길게 누르면 안무를 하며 체력을 더 빨리 회복합니다.</span></div>
@@ -246,14 +260,27 @@
  </div>
 </section></dialog>
 <dialog id="matchView" aria-label="경기"><section><h2>경기<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
- <div class="dialogBody">
-  <div id="formats" role="group" aria-label="경기 종목">
-   <button data-format="SP"><strong>SP</strong><b>쇼트 프로그램</b><em>2:40</em><small></small></button>
-   <button data-format="FS"><strong>FS</strong><b>프리 스케이팅</b><em>4:00</em><small></small></button>
-  </div>
-  <div class="scoreMusic" id="matchAudio"></div>
+ <div id="matchTabs" class="choiceTabs" role="group" aria-label="경기">
+  <button id="standardTab" aria-pressed="true">일반</button>
+  <button id="seasonTab" aria-pressed="false">시즌</button>
  </div>
- <div class="actions"><button class="close">취소</button><button id="start" class="accent">연기 시작</button></div>
+ <div class="dialogBody" id="matchPanels">
+  <div id="standardBody">
+   <div id="formats" role="group" aria-label="경기 종목">
+    <button data-format="SP"><strong>SP</strong><b>쇼트 프로그램</b><em>2:40</em><small></small></button>
+    <button data-format="FS"><strong>FS</strong><b>프리 스케이팅</b><em>4:00</em><small></small></button>
+   </div>
+   <div class="scoreMusic" id="matchAudio"></div>
+  </div>
+  <div id="seasonBody" hidden></div>
+ </div>
+ <div class="actions" id="standardActions"><button id="start" class="accent">연기 시작</button></div>
+ <div class="actions" id="seasonActions" hidden></div>
+</section></dialog>
+<dialog id="seasonView" aria-labelledby="seasonHeading"><section>
+ <h2><span id="seasonHeading"></span><button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="dialogBody" id="seasonContent"></div>
+ <div class="actions" id="seasonControls"></div>
 </section></dialog>
 <dialog id="confirmEnd" aria-label="진행 중인 경기가 있습니다."><section><h2>진행 중인 경기가 있습니다.<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
  <p>진행 중인 연기를 종료할까요?</p>
@@ -424,11 +451,13 @@
 </section></dialog>
 <button id="skipBow" class="sq" aria-label="건너뛰기" title="건너뛰기" hidden><svg aria-hidden="true"><use href="#next"/></svg></button>
 <section id="kiss" hidden>
+ <div id="victory" hidden></div>
  <canvas id="bench" aria-hidden="true"></canvas>
  <div id="kissScore"><div class="announcedScore"><span id="segment"></span><strong id="reveal"><span id="tally">0.00</span></strong><span>점</span></div>
  <div class="recordSlot"><div id="freeVerdict" role="status" hidden></div><div id="personalBest" class="personalRecord" hidden><svg aria-hidden="true"><use href="#bestMedal"/></svg>최고 기록</div></div>
  <div class="kissActions">
-  <button id="showReport" class="accent" aria-controls="scoreView" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sheetIcon"/></svg><span>판정표</span></button>
+  <button id="seasonResult" class="accent" aria-controls="seasonView" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#list"/></svg><span>순위표</span></button>
+  <button id="showReport" aria-label="판정표" title="판정표" class="accent" aria-controls="scoreView" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sheetIcon"/></svg><span>판정표</span></button>
   <button id="matchPlush" class="plushOpen" title="인형 도감" aria-label="인형 도감" aria-controls="plushView" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#plushIcon"/></svg></button>
  </div>
  <div id="freeActions" hidden>

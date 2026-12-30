@@ -2,11 +2,13 @@
 [data-mode=practice] aside:has(#drill:not([hidden])){width:clamp(300px,24vw,390px)}
 #drill{min-height:0;overflow:auto;padding:8px 7px 4px;overscroll-behavior:contain}
 #drill .drillGroup{display:block;font-size:.89rem;color:var(--sub);font-weight:560;margin-bottom:8px}
-#drill .drillHeading{display:flex;align-items:center;gap:5px}
-/* Leave one check's width free so a pass never reflows the command list. */
-#drill .drillTitle{min-width:0;max-width:calc(100% - 1.18rem - 5px)}
+/* On phones a one-line title can be shorter than the check. Reserve both axes. */
+#drill .drillHeading{
+ --check-size:1.18rem;display:flex;align-items:center;gap:5px;min-height:var(--check-size)
+}
+#drill .drillTitle{min-width:0;max-width:calc(100% - var(--check-size) - 5px)}
 #drill .drillCheck{display:inline-flex;color:#00795d;flex:none}
-#drill .drillCheck svg{width:1.18rem;height:1.18rem}
+#drill .drillCheck svg{width:var(--check-size);height:var(--check-size)}
 #drill .drillCommand{margin-block:12px 9px}
 #drill .practiceKeys,#drill .heldKeys{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 #drill .practiceKeys{margin:7px 5px 12px;gap:7px;color:var(--sub)}

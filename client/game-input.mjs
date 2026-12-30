@@ -7,6 +7,7 @@ import {sections} from './generated/elements.mjs';
 
 const eps=1e-6, CHORD=input.chordTicks;
 const steps=sections['스텝'];
+const motion=(g,action)=>recognize(g.moves,g.now,action,g.replayVersion,!!g.spin);
 export const queuedJump=entry=>entry.args[0]==='Jump';
 const skate=k=>k==='LK'||k==='RK';
 const stepChord=(acts,key)=>acts.size===1&&(acts.has('Turn')&&skate(key)||key==='Turn'&&(acts.has('LK')||acts.has('RK')));
@@ -42,7 +43,7 @@ export function readInput(g,code,down){
   const p=g.pending;
   if(!p)return;
   if(p.acts.has('Jump')){
-   const match=recognize(g.moves,g.now,'Jump');
+   const match=motion(g,'Jump');
    if(match){p.seq=match.seq;p.assisted=match.assisted}
   }else if(down&&!p.seq){
    // Shift may beat an arrow, or fall between the two halves of ↙.
@@ -89,7 +90,7 @@ export function readInput(g,code,down){
   return;
  }
  if(p)g.flush();
- const m=recognize(g.moves,g.now,key);
+ const m=motion(g,key);
  // Allow slight skew on a held Turn and an incoming blade. Do not
  // delay neutral strokes, twizzles with a finished roll, or spin exits.
  const step=!g.spin&&!g.air&&!g.link&&g.foot&&!m&&
@@ -139,7 +140,7 @@ export function flush(g){
   else if(p.step&&g.turnHeld){
    // A held Turn can arrive just before the final arrow. On a tap
    // keep the original chord: releasing ↓ from ↙ also produces ←.
-   const roll=recognize(g.moves,g.now,'Turn');
+   const roll=motion(g,'Turn');
    if(roll?.seq==='236'||roll?.seq==='214')p.seq=roll.seq;
   }
   if(p.lateDir)p.dir=p.lateDir;

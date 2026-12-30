@@ -55,6 +55,7 @@ function render(ctx,kind){
 }
 
 function action(control){
+ if(control.closest('#touchPad'))return null;
  // The planner handles both clicks and drops after checking capacity.
  // Ignore the synthetic click browsers can dispatch after a pointer drop.
  if(control.matches('[data-add],[data-place]'))return null;

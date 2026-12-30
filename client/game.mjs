@@ -241,7 +241,7 @@ export class Game{
    const t=ts.find(t=>t.back===this.back&&t.foot===this.foot&&t.edge===this.edge);
    if(!t){
     const near=ts.find(t=>t===this.pinned)||ts.find(t=>t.back===this.back&&t.foot===this.foot)||ts[0];
-    this.notify(near?near.name+' 진입 · '+position(near):'도약 전에 방향 커맨드를 입력하세요.');
+    if(near)this.notify(near.name+' 진입 · '+position(near));
     return;
    }
    this.beginJump(t,assisted);return;

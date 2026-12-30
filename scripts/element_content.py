@@ -1,11 +1,12 @@
 """Compile playable inputs and their shared program editor vocabulary."""
-from content_io import ARROWS, DIRECTIONS, check, expand, read
+from content_io import ARROWS, DIRECTIONS, check, check_motion_end, expand, read
 from tuning import validate_jump
 
 
 def inputs(motion):
     check(isinstance(motion, str) and motion and all(c in DIRECTIONS for c in motion),
           f"Unknown direction in {motion!r}")
+    check_motion_end(motion, "motion")
     return "".join(str(DIRECTIONS[c]) for c in motion)
 
 
@@ -186,6 +187,9 @@ def practice_commands(flip, jumps):
             label = f"commands.yml / {group}.{i+1}"
             check(all(row.get(k) for k in ("name", "cmd", "hint")), label)
             practice = row.get("practice", {})
+            check_motion_end(row["cmd"], label)
+            for command in practice.get("pre", []):
+                check_motion_end(command, label)
             check(practice.get("foot", "L") in ("L", "R"), label)
             check(practice.get("edge", "O") in ("I", "O"), label)
             check(practice.get("sign", 1) in (-1, 1), label)

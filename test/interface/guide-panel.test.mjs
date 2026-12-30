@@ -124,11 +124,11 @@ test('the command list refreshes physical key hints after saving a layout withou
  const render=createGuidePanel({tabs,entries,search,practice:()=>true,controls:()=>layout});
  render();
  search.value='1Lo';search.oninput();
- assert.ok(markup.includes('title="→ › ↓ › ↓ + → + Space"'));
+ assert.ok(markup.includes('title="→ › ↓ + → › ↓ + Space"'));
  layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
  render();
  assert.equal(search.value,'1Lo');
- assert.ok(markup.includes('title="D › S › S + D + J"'));
- assert.ok(!markup.includes('title="→ › ↓ › ↓ + → + Space"'));
+ assert.ok(markup.includes('title="D › S + D › S + J"'));
+ assert.ok(!markup.includes('title="→ › ↓ + → › ↓ + Space"'));
  assert.equal(entries.children[guide.findIndex(row=>row.code==='Lo')].hidden,false);
 });

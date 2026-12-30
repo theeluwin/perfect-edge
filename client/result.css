@@ -75,7 +75,7 @@ dialog.scoreDialog>section>h2{flex:none;margin-bottom:16px}
 .scoreDialog #saveStatus.warn{color:#a35300}
 .scoreDialog #watchResult{min-width:9em;padding-inline:14px 17px;gap:7px;min-height:40px}
 .scoreDialog #watchResult svg{width:1.1rem;height:1.1rem}
-.scoreDialog .personalRecord,#kissScore .personalRecord{
+.scoreDialog .personalRecord,#kissScore .personalRecord,.seasonBanner .personalRecord{
  display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;text-wrap:pretty;
  padding:4px 11px 4px 8px;background:#fff0c8;border-radius:24px;
  color:#784311;font-weight:750;font-size:.88rem;line-height:1.35

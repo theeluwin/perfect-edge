@@ -22,17 +22,18 @@ export function heldDirection(held){
 export const GRACE=input.diagonalTicks;
 const diagonals={26:3,62:3,24:1,42:1};
 const acceptable=(a,b)=>b.at-a.at<=input.directionTicks+1e-6;
-// Sharing the command table lets a new jump or spin variant use a new
-// motion. Preserve the rolling shortcut for the down-right finish.
+// Jump and spin variations share one motion table.
 const motions=new Set(['236','214',...Object.values(jumps).map(t=>t.seq),
  ...Object.values(sections).flatMap(group=>Object.values(group).flatMap(t=>t.change?[t.change.seq]:[]))]);
-const paths=[...motions].map(seq=>[seq,seq]);
-if(motions.has('623'))paths.push(['6323','623']);
-// Acrobatic input is scoped to Jump. It must not consume an edge
-// toggle, turn or posture following rapid changes of direction.
-const jumpPaths=[...paths,[backflip.seq,backflip.seq]];
-export function recognize(moves,time,action=''){
-  const candidates=action==='Jump'?jumpPaths:paths;
+const paths=[...motions,backflip.seq].map(seq=>[seq,seq]);
+// Replays store raw transitions. v21 preferred the old Loop over 236 and
+// did not accept 632. v22 used the published paths alone.
+const oldLoop=['623','6323'];
+const recorded21=paths.filter(([seq])=>seq!=='632').concat(oldLoop.map(seq=>[seq,'632',2]));
+const compatible=paths.concat(oldLoop.map(seq=>[seq,'632',0]));
+export function recognize(moves,time,action='',version,spinning=false){
+  const standard=version===21?recorded21:paths;
+  const allowOld=(version==null||version>=23)&&(action==='Jump'||spinning&&action==='Pose');
   const recent=moves.filter(m=>time-m.at<=input.historyTicks+1e-6);
   if(!recent.length)return null;
   const all=[];
@@ -51,13 +52,17 @@ export function recognize(moves,time,action=''){
     if(age>input.buttonTicks+1e-5)break;
     if(end<all.length&&age>input.trailingTicks+1e-5&&!last.synthetic)continue;
     if(last.synthetic&&end!==all.length-1)continue;
-    for(const [pattern,motion] of candidates){
+    // An alias must end on an actual ↘. Never truncate 63236 to 6323,
+    // or use the diagonal interpolated in a quick 626. Standard paths win.
+    const candidates=allowOld&&end===all.length&&!last.synthetic?compatible:standard;
+    for(const [pattern,motion,priority] of candidates){
       if(!seq.endsWith(pattern,end))continue;
-      if(motion===backflip.seq&&end!==all.length)continue;
+      // Backflip must be the final input and cannot consume other actions.
+      if(motion===backflip.seq&&(action!=='Jump'||end!==all.length))continue;
       const m=all.slice(end-pattern.length,end);
       if(m[0].synthetic||!m.every((x,i)=>!i||acceptable(m[i-1],x)))continue;
       if(end<all.length && all.slice(end).some(x=>x.down&&!last.synthetic))continue;
-      const rank=motion.length>3?motion.length-2:motion==='623'?2:1;
+      const rank=priority??Math.max(1,motion.length-2);
       if(!best||rank>best.rank)best={seq:motion,rank,assisted:m.some(x=>x.synthetic)};
     }
   }

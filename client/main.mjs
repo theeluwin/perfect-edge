@@ -2,6 +2,7 @@ import {backdropClicks,icon} from './ui.mjs';
 import {SkaterPresets} from './appearance.mjs';
 import {wardrobe} from './wardrobe.mjs';
 import {controlLegend} from './control-legend.mjs';
+import {createPadInput,touchPad} from './touch-pad.mjs';
 import {createMusicCue} from './music-cue.mjs';
 import {defaultTracks,timing} from './generated/session.mjs';
 import {markChoice} from './choices.mjs';
@@ -18,6 +19,8 @@ import {createTrainer} from './training.mjs';
 import {coachRecord,recordGame,recordComponents,stream,stamp} from './replay.mjs';
 import {evaluatePCS} from './pcs.mjs';
 import {recordsPanel,titleOf} from './records.mjs';
+import {seasonDesk} from './season-view.mjs';
+import {mountVictory} from './season-victory.mjs';
 import {musicLimit} from './catalog.mjs';
 import {createAnalysisPanel,keyActive} from './analysis-panel.mjs';
 import {Game,keys,dirs} from './game.mjs';
@@ -56,7 +59,7 @@ function matchLength(){
  const card=document.querySelector('[data-format="FS"] em');
  card.hidden=!!special;
 }
-let editing=false,benchAge=null;
+let editing=false,benchAge=null,victory=null;
 const returnDialogs=[];
 // Taking a draft to preview (or back) can cross the home state inside a
 // single event. Only the final screen decides whether the menu track plays.
@@ -96,9 +99,14 @@ const camera=orbit(stage,()=>dirty=true,defaultAngle,showPauseMenu);
 let scrubbing=false;
 const deck=transport({scrub:on=>{scrubbing=on;last=performance.now();return !!plan&&!paused},seek,toggle:()=>togglePause(),jump:step});
 let home=true;
+let seasonRun=null,seasonResult=null,seasonReveal=false;
 const mode=()=>plan?'plan':home?'home':badges.active&&!badges.competition?'badge':g.mode;
 const utilities=utilityPanels({mode,open,camera});
 const plushes=plushAlbum({$,saved,save,open});
+const season=seasonDesk({$,saved,save,open,look:()=>skaters.look,
+ silence:()=>soundPanel.silence(),back:returnSeason,
+ launch(attempt){close();reset('match',attempt)}
+});
 stage.decoration=(view,game,layer)=>toys(view,game,layer,plushes.drawGift);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const dressing=wardrobe({stage,skaters,screen:$('wardrobe'),trigger:$('customize'),save,redraw,invalidate:scene,reduceMotion});
@@ -129,6 +137,7 @@ function updateKeys(){
 }
 const keyEditor=createKeyEditor({dialog:$('keyView'),read:()=>legend.bindings,
  open:()=>open('keyView'),close:dismiss,commit:map=>{
+  resetInputs();
   if(badges.active)badges.release();else if(!previous)g.clearKeys();
   legend=controlLegend(map);const ok=save('keyboard',legend.bindings);
   updateKeys();if(badges.active)badges.render();scene();pause(paused);
@@ -145,6 +154,60 @@ const badges=badgeDesk({saved,save,home:goHome,chime:badgeChime,
   changeRate(run.rate);refreshMode();pause(false);prepareSound(music);
  }
 });
+$('padPause').onclick=showPauseMenu;
+// A laptop with a touch screen can still have a mouse as its primary
+// pointer. Choose at the menu, never in the middle of a performance.
+const fine=matchMedia('(pointer: fine)').matches;
+let usePad;
+function selectControls(touch){
+ usePad=touch;
+ document.body.classList.toggle('touchDevice',usePad);
+ stage.touchControls=usePad;
+}
+selectControls(!fine&&(navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches));
+if(fine&&navigator.maxTouchPoints>0)window.addEventListener('pointerdown',e=>{
+ if(home||badges.onShelf)selectControls(e.pointerType==='touch'||e.pointerType==='pen');
+},true);
+const pad=touchPad($('touchPad'),(id,code,time)=>{
+ if(!padVisible||modal||paused||editing||musicCue.pending||document.hidden||g.outro||g.ended)return;
+ if(time!=null)tick(time>1e12?performance.now():time);
+ if(!padVisible||modal||g.outro||g.ended)return;
+ inputs.set(id,code,time);
+});
+matchMedia('(orientation: landscape)').addEventListener('change',()=>pad.release());
+const inputs=createPadInput((code,down)=>{
+ if(usePad)pad.mark(code,down);
+ if(badges.active)badges.input(code,down);
+ else if(!previous)g.input(code,down);
+ trainingProgress();dirty=true;
+});
+let padVisible=false,inputGame=null;
+function resetInputs(){
+ inputs.reset();
+ if(usePad)pad.reset();
+}
+// On short screens the badge title, next input and progress must all fit
+// above the action keys. Move the existing guide button into the free header.
+const shortRink=matchMedia('(orientation: landscape) and (max-height: 460px)');
+const guideButton=document.querySelector('.guideOpen'),guideSlot=guideButton.parentElement;
+function placeGuide(){
+ if(shortRink.matches&&padVisible&&document.body.dataset.badge==='trial'){
+  $('backView').after(guideButton);
+ }else if(guideButton.parentElement!==guideSlot)guideSlot.append(guideButton);
+}
+shortRink.addEventListener('change',placeGuide);
+function syncPad(){
+ if(g!==inputGame){inputGame=g;resetInputs()}
+ if(!usePad)return;
+ const show=!home&&!previous&&!plan&&!badges.onShelf&&!paused&&!editing&&
+  (badges.closing||!g.outro&&!g.ended);
+ if(show===padVisible)return;
+ padVisible=show;
+ if(!show)pad.release();
+ $('touchPad').hidden=!show;
+ document.body.classList.toggle('touchPlay',show);
+ placeGuide();
+}
 $('footAlias').innerHTML=moveToken('AK')+'<span>=</span>'+inputText('LK+RK');
 $('keys').onclick=$('keySettings').onclick=()=>keyEditor.show();
 updateKeys();
@@ -160,9 +223,11 @@ new ResizeObserver(()=>{
 function changeRate(n){rate=n;$('rates').value=String(n)}
 $('rates').onchange=e=>{tick(performance.now());changeRate(+e.target.value);e.target.blur()};
 function pause(next){
+ if(next)pad.release();
  if(!next)order.reset();
  paused=next;last=performance.now();dirty=true;
- $('paused').hidden=!paused||!!plan||g.mode==='match';$('freeze').innerHTML=icon(paused?'play':'pause');
+ syncPad();
+ $('paused').hidden=!paused||!!plan||mode()==='match';$('freeze').innerHTML=icon(paused?'play':'pause');
  $('freeze').setAttribute('aria-label',t(paused?'계속하기':'일시 정지'));
  $('freeze').title=$('timelinePlay').title=t(paused?'계속하기':'일시 정지')+legend.shortcut('Pause');
 }
@@ -175,6 +240,7 @@ function editor(on){
  last=performance.now();dirty=true;
 }
 function open(id){
+ pad.release();
  utilities.close();
  if(id==='planner'){
   close();sound.stop();soundPanel.silence();editor(true);refreshMusic();return;
@@ -325,14 +391,17 @@ function refreshMode(){
   paintSaveButton();
  }
  deck.configure(!!plan);
+ syncPad();
  dirty=true;
 }
-function reset(which='practice'){
+function reset(which='practice',attempt=null){
+ if(!attempt)season.cancel();
+ seasonRun=attempt;seasonResult=null;seasonReveal=false;
  if(badges.active)badges.close();
  home=which==='home';stopCeremony();
  clock60.budget=0;previous=null;plan=null;record=null;origin='';
- session=which==='match'?recordGame(format):null;
- if(session){session.music=selections[format];session.game.setMusicLimit(musicLimit(session.music))}
+ session=which==='match'?recordGame(attempt?.format??format):null;
+ if(session){session.music=attempt?.music??selections[format];session.game.setMusicLimit(musicLimit(session.music))}
  g=session?session.game:new Game();
  if(home){
   // The title skater glides independently of training and competition.
@@ -340,7 +409,7 @@ function reset(which='practice'){
   changeRate(1);
  }else if(which==='practice'){g.startPractice();trainer.reset(g)}
  else {changeRate(1);isBest=false;matchResult=latest=null}
- refreshMode();pause(false);prepareSound(session?.music);
+ refreshMode();pause(false);prepareSound(attempt?.music??session?.music);
  redraw();
 }
 function redraw(){
@@ -362,7 +431,7 @@ function restore(){
 }
 function leave(){
  const dest=origin;
- if(dest==='result'){reset('home');return}
+ if(dest==='result')return seasonRun?returnSeason():reset('home');
  const review=dest==='coach'&&paused&&g.now<plan.end-1e-5?g.current:undefined;
  restore();
  if(dest==='coach'){build.resume(review);return}
@@ -460,7 +529,12 @@ function selectFormat(id){
  }
 }
 for(const b of all('[data-format]'))b.onclick=()=>selectFormat(b.dataset.format);
-function showMatch(){selectFormat(format);open('matchView')}
+function showMatch(inSeason=false,chapter){
+ selectFormat(format);season.show(inSeason,chapter);open('matchView');
+}
+function returnSeason(chapter){
+ close();reset('home');showMatch(true,chapter);
+}
 let afterEnd=null;
 function switchAway(run){
  if(!session||session.game.ended||!session.game.now){close();run();return}
@@ -484,7 +558,10 @@ $('mode').onclick=e=>{
  if(m==='archive')library.open();
 };
 $('start').onclick=()=>switchAway(()=>{close();reset('match')});
-function goHome(){switchAway(()=>{close();reset('home')})}
+function goHome(){
+ if(seasonRun)return returnSeason();
+ switchAway(()=>{close();reset('home')});
+}
 $('goHome').onclick=goHome;
 function showPauseMenu(){
  if(modal||mode()!=='match'||g.ended||g.outro)return;
@@ -495,6 +572,7 @@ $('continueMatch').onclick=()=>{close();pause(false)};
 $('endMatch').onclick=()=>{
  if(mode()!=='match'||g.outro)return;
  if(badges.competition){close();badges.back();return}
+ if(seasonRun)return returnSeason();
  if(!session)return;
  close();musicCue.cancel();sound.stop();
  session.stopEarly();pause(false);$('freeze').hidden=true;
@@ -508,19 +586,36 @@ function showScoreSheet(){
 $('sheetButton').onclick=showScoreSheet;
 function stopCeremony(){
  benchAge=null;
+ if(victory){
+  victory.dispose();victory=null;
+  $('victory').replaceChildren();
+  $('victory').hidden=true;
+  $('bench').hidden=false;
+  $('kiss').classList.remove('champion');
+ }
  plushes.reset();
  stage.mount(rink);
- $('skipBow').hidden=$('kiss').hidden=true;
+ $('seasonResult').hidden=$('skipBow').hidden=$('kiss').hidden=true;
  $('freeActions').hidden=$('freeVerdict').hidden=true;
  document.body.classList.remove('ceremony');
 }
 function showBench(){
- benchAge=0;last=performance.now();
  $('skipBow').hidden=true;
  $('kiss').hidden=false;
- // Keep the skater on its original transparent drawing surface.
- $('bench').after(stage.layer);
- stage.layer.hidden=false;
+ $('seasonResult').hidden=!seasonResult;
+ seasonReveal=!!seasonResult;
+ const champion=season.champion(seasonResult);
+ if(champion){
+  $('kiss').classList.add('champion');
+  $('victory').hidden=false;
+  $('bench').hidden=$('matchPlush').hidden=true;
+  victory=mountVictory($('victory'),season.ranked(seasonResult),()=>badgeChime('award'));
+ }else{
+  // Keep the skater on its original transparent drawing surface.
+  $('bench').after(stage.layer);
+  stage.layer.hidden=false;
+  bench($('bench'),0,reduceMotion.matches,stage,g);
+ }
  const reveal=$('tally');
  const total=matchResult?.total??g.score;
  $('reveal').dataset.final=total.toFixed(2);
@@ -529,11 +624,19 @@ function showBench(){
  $('segment').textContent=badges.competition?badges.name:g.format;
  $('freeActions').hidden=!badges.competition;
  if(badges.competition&&(reduceMotion.matches||!total))badges.revealResult();
- bench($('bench'),0,reduceMotion.matches,stage,g);
- $('showReport').focus({preventScroll:true});
+ benchAge=0;last=performance.now();
+ $(seasonResult?'seasonResult':'showReport').focus({preventScroll:true});
 }
 $('skipBow').onclick=showBench;
+function showSeasonResult(){
+ if(!seasonResult)return;
+ seasonReveal=false;
+ $('tally').textContent=$('reveal').dataset.final;
+ season.results(seasonResult);
+}
+$('seasonResult').onclick=showSeasonResult;
 $('showReport').onclick=()=>{
+ seasonReveal=false;
  // An early look at the sheet completes the score reveal on the bench.
  $('tally').textContent=$('reveal').dataset.final;
  if(badges.competition)badges.revealResult();
@@ -547,6 +650,10 @@ function saveMatchResult(){
  if(gifts)presentPlushes(g,gifts.items.map(item=>item.art));
  latest=session.snapshot();latest.music=session.music;persisted=library.save(latest);
  matchResult=recordComponents(latest);
+ if(seasonRun){
+  if(g.stoppedAt==null)seasonResult=season.finish(seasonRun,matchResult.total);
+  return;
+ }
  const k=bestKey(latest.format);
  if(g.stoppedAt==null&&matchResult.total>saved(k,0)){isBest=true;save(k,matchResult.total)}
 }
@@ -570,7 +677,7 @@ function languageChange(id){
  if(modal?.id==='book')renderGuide();
  if(modal?.id==='creditsView')credits();
  if(modal?.id==='scoreView')showScoreSheet();
- if(modal?.id==='matchView')selectFormat(format);
+ if(modal?.id==='matchView'){selectFormat(format);season.show(!$('seasonBody').hidden)}
  if(modal?.id==='archiveView')library.render();
  if(editing)build.refresh();
  if(badges.active)badges.render();
@@ -605,6 +712,11 @@ function tick(t){
    benchAge+=elapsed;
    if(!dirty&&Math.floor(benchAge*TICKS/1000)===Math.floor(before*TICKS/1000))return;
    dirty=false;
+   if(victory){
+    victory.draw(benchAge);
+    if(seasonReveal&&benchAge>=victory.durationMs+2300)showSeasonResult();
+    return;
+   }
    bench($('bench'),benchAge,reduceMotion.matches,stage,g);
    const reveal=$('tally');
    if(reveal.textContent!==$('reveal').dataset.final){
@@ -615,6 +727,9 @@ function tick(t){
      else $('personalBest').hidden=!isBest;
     }
    }
+   // Let the announcement settle once. Closing the table returns to the
+   // bench without starting a second result reveal.
+   if(seasonReveal&&benchAge>=2300)showSeasonResult();
    return;
   }
   const before=g.ceremony;
@@ -656,6 +771,7 @@ function frame(now){
  // Simulated motion already advances on a 60 Hz clock. A second independent
  // clock can hide a freshly advanced tick on 90/120/144 Hz displays.
  tick(now);
+ if(padVisible&&g.outro&&!badges.closing)syncPad();
  const playing=mode()!=='home'&&(!badges.active||badges.running&&!badges.onShelf)&&!musicCue.pending&&!scrubbing&&!modal&&!paused&&!g.ended&&!document.hidden;
  sound.sync(g,g.stoppedAt==null?musicCue.buffer:null,rate,playing);
  if(!editing&&dirty&&benchAge==null){stage.draw(g);if(mode()!=='home')hud();dirty=false}
@@ -690,7 +806,7 @@ function handle(e,down){
     else (e.target.closest?.('#kiss button')??$('showReport')).click();
    }else if(benchAge!=null){
     const action=e.code==='Escape'?null:e.target.closest?.('#kiss button');
-    (action??$('showReport')).click();
+    (action??$(seasonResult?'seasonResult':'showReport')).click();
    }
    else if(g.ceremony!=null)showBench();
   }
@@ -726,9 +842,7 @@ function handle(e,down){
  if(down&&e.target.matches?.('input[type=range]')&&dirs[e.code])return;
  if(down&&e.target.matches?.('input[type=radio],input[type=checkbox]'))return;
  if(modal){
-  if(badges.active){if(!down&&isKey&&g.held.has(code))badges.input(code,false);return}
-  const target=!previous?g:null;
-  if(!down&&target?.held.has(code))target.input(code,false);
+  if(!down&&isKey)inputs.set(e.code,null);
   return;
  }
  e.preventDefault();if(e.repeat)return;
@@ -737,9 +851,7 @@ function handle(e,down){
   // Browsing a paused input trace must not buffer fresh skating actions.
   // Still release keys that were held before the pause.
   if(paused&&down)return;
-  if(badges.active)badges.input(code,down);
-  else if(!previous)g.input(code,down);
-  trainingProgress();dirty=true;
+  inputs.set(e.code,down?code:null);
  }else if(down){
   if(role==='Previous'||role==='Next')return step(role==='Previous'?-1:1);
   if(mode()==='match'&&(role==='Help'||role==='Elements')){
@@ -754,6 +866,7 @@ function handle(e,down){
 window.addEventListener('keydown',e=>handle(e,true));window.addEventListener('keyup',e=>handle(e,false));
 function blur(){
  if(modal?.id==='keyView')keyEditor.clearProbe();
+ resetInputs();
  sound.stop();soundPanel.silence();
  if(plan){deck.release();if(!modal&&!musicCue.pending)pause(true);return}
  if(mode()==='home'||badges.onShelf||g.ended||g.outro)return;

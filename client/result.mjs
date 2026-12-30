@@ -1,3 +1,4 @@
+import {recordBadge} from './ui.mjs';
 import {badgeTasks} from './generated/badges.mjs';
 import {familyIcon,judgedIcon} from './families.mjs';
 import {practiceLogLimit} from './game.mjs';
@@ -57,7 +58,7 @@ export function scoreSheet(game,best=false,result=null){
   const name=t(label);
   return '<div><dt>'+familyIcon(label)+name+'</dt><dd>'+counts[key]+'</dd></div>';
  }).join('');
- const badge=best?'<span class="personalRecord"><svg aria-hidden="true"><use href="#bestMedal"/></svg>'+t('최고 기록')+'</span>':'';
+ const badge=best?recordBadge(t('최고 기록')):'';
  // Practice is open-ended. Keep its sum and counts scoped to the same rows.
  const limited=mode==='practice'&&log.length===practiceLogLimit;
  const score=limited?log.reduce((sum,row)=>sum+row.score,0):result?.total??game.score;

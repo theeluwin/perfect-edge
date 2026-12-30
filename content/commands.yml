@@ -114,7 +114,7 @@
     - ←+LK
     - Turn
 - name: 루프
-  cmd: →↓↘+Jump
+  cmd: →↘↓+Jump
   hint: 후진 오른발 아웃에서 토픽 보조 없이 뛰어 같은 발의 같은 엣지로 착지합니다.
   code: Lo
   practice:
@@ -323,7 +323,7 @@
   practice: {pose: scratch, spin: true}
 - name: 애티튜드 스핀
   element: attitude
-  cmd: ↑+Pose › ↓↘→+AK › →↓↘+Pose
+  cmd: ↑+Pose › ↓↘→+AK › →↘↓+Pose
   hint: 업라이트 스핀에서 자유 무릎을 굽혀 뒤로 들고 한 팔을 올립니다.
   practice: {pose: attitude, spin: true}
 - name: Y 스핀
@@ -419,7 +419,7 @@
     spin: true
 - name: 사이드 카멜 스핀
   element: sidecamel
-  cmd: →+Pose › ↓↘→+AK › →↓↘+Pose
+  cmd: →+Pose › ↓↘→+AK › →↘↓+Pose
   hint: 카멜 스핀에서 자유 다리를 곧게 펴고 어깨를 옆으로 엽니다.
   practice: {pose: sidecamel, spin: true}
 - name: 레이오버 카멜 스핀
@@ -775,7 +775,7 @@
     - Lz
     - T
 - name: 플립 · 루프
-  cmd: ←+LK › Turn › ↓↘→+Jump › →↓↘+Jump
+  cmd: ←+LK › Turn › ↓↘→+Jump › →↘↓+Jump
   hint: 두 도약 모두 Arm을 눌렀다 놓습니다. 착지 뒤 턴 없이 루프로 연결합니다.
   practice:
     jumps:
@@ -844,7 +844,7 @@
     spin: true
 - name: 플라잉 싯 · 사이드 카멜 · 애티튜드
   element: flyingAttitudeCombo
-  cmd: ↓+Pose › ↓↘→+AK+Jump › →+Pose › →↓↘+Pose › ↑+Pose › →↓↘+Pose › Turn
+  cmd: ↓+Pose › ↓↘→+AK+Jump › →+Pose › →↘↓+Pose › ↑+Pose › →↘↓+Pose › Turn
   hint: 플라잉 싯, 사이드 카멜, 애티튜드를 같은 발로 각각 2회전 이상 유지합니다.
   practice:
     goal: spinCombo

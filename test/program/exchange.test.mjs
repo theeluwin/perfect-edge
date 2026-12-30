@@ -53,7 +53,7 @@ test('retired and unknown replay formats are rejected, while program files stay 
  const notices=[];
  for(const source of [current,match()]){
   for(let v=1;v<=replayVersion+1;v++){
-   if(v===replayVersion)continue;
+   if(v>=21&&v<=replayVersion)continue;
    const old={...source,v},text=JSON.stringify({...old,id:undefined});
    assert.throws(()=>writeReplay(old));
    assert.throws(()=>readReplay(text),/unsupported replay version/);
@@ -70,6 +70,32 @@ test('retired and unknown replay formats are rejected, while program files stay 
  const program=writeProgram({format:'SP',items:[entry('backflip')]});
  assert.equal(readReplay(program).v,replayVersion);
  assert.deepEqual(readProgram(program).items,current.items);
+});
+
+test('key recordings retain the Loop rules used when recorded, including after re-export',()=>{
+ // A real v21 take: RBI, three-turn to RBO, then 6323 and Jump.
+ const events=[
+  [0,'ArrowLeft',1],[0,'KeyF',1],[0,'KeyF',0],[0,'ArrowLeft',0],[24,'ShiftLeft',1],[24,'ShiftLeft',0],
+  [50,'ArrowRight',1],[52,'ArrowDown',1],[54,'ArrowRight',0],[56,'ArrowRight',1],
+  [56,'Space',1],[56,'Space',0],[56,'ArrowRight',0],[56,'ArrowDown',0]
+ ];
+ const old={kind:'match',v:21,format:'SP',limit:9600,end:136,events,score:.65};
+ const roll=events.filter(([at,key])=>at!==56||key!=='ArrowRight');
+ // Release Down before Jump to complete 236. Only v21 preferred the
+ // earlier 6323 over a finished Toe Loop.
+ const toe=[...events.slice(0,10),events.at(-1),...events.slice(10,-1)];
+ for(const v of [21,22,replayVersion]){
+  const imported=readReplay(JSON.stringify({...old,v,score:v===22?0:.65}));
+  for(const tape of [imported,readReplay(writeReplay(imported))]){
+   assert.equal(tape.v,v);
+   const run=stream(tape);
+   assert.equal(run.play(60).air?.trick.code,v===22?undefined:'Lo');
+   assert.equal(run.play(136).score,v===22?0:.65);
+   if(v!==22)assert.equal(run.rows.at(-1).label,'1Lo');
+  }
+  assert.equal(stream({...old,v,events:roll}).play(60).air?.trick.code,v===21?undefined:'Lo');
+  assert.equal(stream({...old,v,events:toe}).play(60).air?.trick.code,v===21?'Lo':'T');
+ }
 });
 
 function match(){

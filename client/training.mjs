@@ -93,7 +93,9 @@ function objective(d){
 // Training follows the selected row in the searchable command list.
 export function createTrainer({saved,save,game,refresh,controls}){
  const persisted=saved('drill',null);
- let current=drills.find(d=>d.id===persisted?.id)||drills[defaultIndex];
+ // Some saved IDs include the whole practice route, even repeated variations.
+ const id=typeof persisted?.id==='string'?persisted.id.replaceAll('→↓↘+','→↘↓+'):persisted?.id;
+ let current=drills.find(d=>d.id===id)||drills[defaultIndex];
  let goal=[1,2,3,4].includes(persisted?.goal)?persisted.goal:practice.defaultTurns;
  let watcher,trial,rendered,legend;
  const title=()=>text('target');

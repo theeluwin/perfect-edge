@@ -27,14 +27,21 @@ export function applyEvent(g,[,code,val]){
  else g.input(code,Boolean(val));
 }
 
+export function replayGame({v,format,limit},analysisOnly=false){
+ const g=new Game('match',format,{analysisOnly});
+ g.replayVersion=v;
+ g.setMusicLimit(limit);
+ return g;
+}
+
 // start is an authored exercise setup, never part of imported data.
-export function matchPlayer({format,limit,events,end},{start,after}={}){
+export function matchPlayer(record,{start,after}={}){
+ const {events,end}=record;
  return playback({
   events:events.map(event=>event.slice()),end,apply:applyEvent,
   create(){
-   const g=new Game('match',format);
+   const g=replayGame(record);
    if(start)Object.assign(g,start);
-   g.setMusicLimit(limit);
    return g;
   },
   after

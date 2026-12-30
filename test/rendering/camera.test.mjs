@@ -41,10 +41,44 @@ test('the mobile badge target leaves the face clear and the standalone preview r
  for(const width of [320,390,560,760]){
   const trial=framing(g,width,450,false,orbit(),'practice');
   const demo=framing(g,width,450,false,orbit(),'badge');
-  assert.ok(trial.x+trial.scale*55<width-Math.min(175,width*.39)-12);
+  assert.ok(trial.x+trial.scale*56<width-Math.min(224,width*.45)-12);
   assert.equal(demo.x,width/2);
   assert.ok(demo.scale*210<width);
   assert.ok(Math.abs(demo.y-demo.scale*84-225)<24);
+ }
+});
+
+test('portrait practice and trials leave room for both the extended blade and the goal card',()=>{
+ const g=new Game();
+ // Rink heights exclude the header, input history and touch controls.
+ for(const [w,h] of [[320,266],[320,294],[375,392],[390,529],[390,546],[430,625]])for(const exercise of [null,'spin6']){
+  g.exercise=exercise;
+  const {x,scale}=framing(g,w,h,false,orbit(62),'practice',0,true);
+  const right=w-12-(exercise?Math.min(224,w*.45):Math.min(175,w*.39));
+  assert.ok(x-100*scale>0);
+  assert.ok(x+56*scale+14<right);
+  assert.ok(x<w*(exercise?.31:.35));
+  const replay=framing(g,w,h,false,orbit(62),'plan',0,true);
+  assert.ok(scale>=replay.scale*(exercise?.93:1));
+  assert.equal(replay.x,w*.52);
+ }
+});
+
+test('training stays between landscape controls without moving playback or the lesson preview',()=>{
+ const g=new Game();
+ for(const [w,h] of [[568,275],[600,278],[740,326],[844,345],[1366,480]]){
+  const compact=w<=760,touch=w<1000;
+  const view=layout=>framing(g,w,h,false,orbit(62),layout,0,touch);
+  for(const exercise of [null,'spin6']){
+   g.exercise=exercise;
+   const {x,scale}=view('practice');
+   assert.ok(x<w*(compact?.45:.42));
+   assert.ok(x-100*scale>(touch?Math.min(186,w*.23)+20:0));
+   assert.ok(x+100*scale<w-(touch?Math.min(240,w*.30)+20:360));
+   assert.equal(view('match').x,w/2);
+   assert.equal(view('badge').x,w/2);
+   assert.equal(view('plan').x,w*(compact?.52:.421));
+  }
  }
 });
 

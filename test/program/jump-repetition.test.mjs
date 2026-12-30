@@ -66,7 +66,7 @@ test('4Lz then 4Lz + 3T restores the Lutz and its bonus in the match, archive an
 });
 
 test('pre-change v21 files are rejudged only with consistent original points',()=>{
- const record=skate(true).snapshot();
+ const record={...skate(true).snapshot(),v:21};
  record.rows.at(-2).score=10.47;
  record.score=31.96;
  const imported=readReplay(writeReplay(record));

@@ -1,0 +1,160 @@
+/* Anchor both tabs to a common top edge. Only the body may grow or scroll. */
+#matchView{
+ --headroom:max(4dvh,50dvh - 16.5rem,env(safe-area-inset-top));
+ --available:calc(100dvh - var(--headroom) - max(4dvh,env(safe-area-inset-bottom)));
+ margin-block:var(--headroom) auto;max-height:var(--available)
+}
+body dialog#matchView:modal>section{max-height:calc(var(--available) - 14px)}
+#matchView>section>h2{margin-bottom:6px}
+#matchTabs{margin-bottom:17px}
+#seasonView{width:min(620px,96vw)}
+#seasonBody{display:flex;flex-direction:column;gap:14px}
+#seasonBody>*{flex:none}
+#seasonBody,#seasonContent{font-variant-numeric:tabular-nums}
+#seasonView .actions,#seasonActions{gap:8px}
+#seasonView #seasonControls button{padding-inline:15px;line-height:1.3}
+.seasonBanner{
+ display:flex;align-items:center;justify-content:space-between;overflow:hidden;gap:12px;
+ padding:0 3% 0 3.4%;border-radius:14px;background:#d5effb url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 96"%3E %3Ccircle cx="251" cy="35" r="18" fill="%23fff8e2"/%3E %3Cpath d="M55 75L177 26l19 8 22-9 70 29 42-30 25 6 50-28v94H55Z" fill="%23c4e4f5"/%3E %3Cpath d="M127 46l50-20 19 8 22-9 33 14-31-7-12 6-31-7-16 9-8-2Z" fill="%23effaff"/%3E %3Cpath d="M107 83L240 46l28 6 44-22 48 16 45-27v77H107Z" fill="%23a4d2ea"/%3E %3Cpath d="M0 96Q136 38 405 61v35" fill="%23d5effb"/%3E %3Cpath d="M145 96Q284 61 405 69v27" fill="%23bfe7f6"/%3E %3Cpath d="M81 96Q195 57 405 67M203 96Q207 78 405 81" fill="none" stroke="%23f8fdff" stroke-width="3"/%3E %3Cg fill="%2370b2cc"%3E%3Cpath d="M237 73l9-26 9 26Zm-9-1 5-14 5 14Zm153-1 12-31 12 31Zm-14-2 9-22 9 22Z"/%3E%3C/g%3E %3Cpath fill="%235399b7" d="M393 74l11-39 12 39zm-37-1 6-17 6 17z"/%3E %3C/svg%3E') bottom right/auto 86px no-repeat
+}
+.seasonBanner>div{padding:17px 0;min-width:0}
+.seasonBanner h3{
+ display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
+ font-size:1.21rem;line-height:1.25;letter-spacing:-.035em
+}
+.seasonBanner .personalRecord{letter-spacing:normal}
+#seasonBody .seasonBanner p{
+ margin-top:5px;line-height:1.45;font-size:.91rem;color:#284c66;text-wrap:pretty
+}
+.seasonBanner>svg{width:78px;height:78px;flex:none;align-self:end}
+:is(#seasonBody,#seasonContent) .seasonNote{
+ font-size:.9rem;line-height:1.45;color:var(--sub);margin:4px 1px
+}
+.seasonStats{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;
+ gap:9px;background:#fff9;border-radius:14px;padding:12px 0
+}
+.seasonPodium+.seasonStats{margin-top:12px}
+.seasonStats>div{padding:0 10px;display:grid;gap:2px;text-align:center}
+.seasonStats>div+div{border-inline-start:1px solid var(--line)}
+.seasonStats small{font-size:.85rem;font-weight:600;color:var(--sub);line-height:1.25}
+.seasonStats strong{font-size:1.19rem;font-weight:780;line-height:1.3}
+.seasonStats>div:first-child strong{color:var(--a)}
+.seasonSong{display:flex;align-items:center;gap:10px}
+.seasonSong{font-size:.94rem;font-weight:620;line-height:1.3;padding-inline:2px}
+.seasonSong span{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-size:.89rem;flex:none}
+.seasonSong svg{width:17px;height:17px}
+.seasonSong b{display:grid;flex:none;place-items:center;background:#daedf8;color:var(--a);font-size:.82rem;width:35px;height:27px;border-radius:8px}
+.seasonSong div{min-width:0;word-break:keep-all}
+.seasonSong small{display:inline-block;color:var(--sub);font-weight:500;margin-inline-start:4px;font-size:.88em}
+.seasonSong time{margin-inline-start:auto;font-size:.92rem;color:var(--sub);flex:none}
+.seasonChapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.seasonChapters button{border-radius:10px;font-size:.9rem;gap:4px;line-height:1.25;padding:7px 1px;min-height:40px}
+.seasonChapters svg{width:14px;height:14px}
+.seasonChapters button:disabled{opacity:.54;color:#48657c;background:#e0eaf0}
+.seasonChapters button[aria-pressed=true]{background:var(--action);color:white}
+.seasonChapters button:focus-visible{outline-offset:-2px}
+.seasonPerson{display:flex;align-items:center;gap:9px;line-height:1.26;text-align:start;font-weight:640}
+.seasonPerson svg{height:39px;width:39px;flex:none}
+.seasonPerson small{color:var(--sub);font-size:.73rem}
+/* Never scroll the podium, target or column headings with the skaters. */
+#seasonContent{display:flex;flex-direction:column;overflow:hidden}
+#seasonContent .seasonStats small{hyphens:auto;text-wrap:balance}
+#seasonContent>:not(.seasonRows){flex:none}
+.seasonRows{overflow:auto;min-height:0;margin-top:11px;overscroll-behavior:contain}
+.seasonRows:focus-visible{outline-offset:-2px}
+.seasonTable{width:100%;border-spacing:0;text-align:end;font-size:.91rem}
+.seasonTable :is(th,td){padding:5px 7px;border-bottom:1px solid var(--line)}
+.seasonTable thead th{position:sticky;top:0;z-index:1;background:#f5fbfd;color:var(--sub);font-size:.82rem;padding-block:9px}
+.seasonTable th:nth-child(2){text-align:start}
+.seasonTable tr>:first-child{text-align:center;min-width:3.1em;width:9%;white-space:nowrap}
+.seasonTable tr>:last-child{white-space:nowrap}
+.seasonTable td:last-child{font-weight:730}
+.seasonMe{background:#ccebf9;color:#065d87}
+#kissScore:has(#seasonResult:not([hidden])) .recordSlot{min-height:1.3em}
+#seasonResult{background:var(--action);color:white;font-weight:680;padding:9px 18px;border-radius:24px;min-height:45px;font-size:1rem;line-height:1.1}
+#seasonResult:not([hidden])+#showReport{
+ flex:none;width:45px;min-height:45px;padding:0;border-radius:50%;color:#154a73;
+ background:var(--over-fill,#cee7f7);--highlight:#b5dbf5
+}
+#seasonResult:not([hidden])+#showReport span{display:none}
+@media(max-width:610px){
+ #seasonBody{gap:11px}
+ .seasonBanner{gap:7px;padding:0 2.5% 0 4%;background-position:right -35px bottom;background-size:auto 73px}
+ .seasonBanner>div{padding:13px 0}
+ .seasonBanner>svg{width:62px;height:62px}
+ .seasonBanner h3{font-size:1.14rem}
+ #seasonBody .seasonBanner p{font-size:.86rem}
+}
+@media(max-width:560px){
+ #matchView,#seasonView{--inset:clamp(12px,4.4vw,20px)}
+ .seasonSong{font-size:.86rem;gap:6px;padding:0}
+ .seasonSong span{font-size:.8rem}
+ .seasonSong span svg{display:none}
+ .seasonSong b{font-size:.76rem;width:30px;height:25px}
+ .seasonSong time{font-size:.82rem}
+ .seasonChapters{gap:4px}
+ .seasonChapters button{font-size:clamp(.72rem,3.2vw,.85rem);gap:2px}
+ .seasonChapters svg{width:12px;height:12px}
+ .seasonStats{gap:0;padding-block:10px}
+ #seasonContent .seasonStats{grid-template-columns:1.15fr 1fr .85fr}
+ .seasonStats>div{padding-inline:4px}
+ .seasonStats strong{font-size:.99rem}
+ .seasonStats small{font-size:.83rem}
+ .seasonPerson{gap:5px}
+ .seasonTable{font-size:.81rem}
+ .seasonTable .seasonPerson svg{width:28px;height:28px}
+ .seasonTable :is(th,td){padding:6px 3px}
+ .seasonTable .seasonPerson small{display:block;font-size:.68rem}
+ #seasonView #seasonControls button{padding-inline:10px;font-size:.9rem}
+}
+@media(max-width:495px){
+ .seasonChapters button:not(:is(:lang(ko),:lang(ja),:lang(zh))) svg{display:none}
+ .seasonSong span:not(:is(:lang(ko),:lang(ja),:lang(zh))){display:none}
+}
+@media(max-width:365px){
+ .seasonTable .seasonPerson svg,.seasonChapters button:not(:lang(ko)) svg{display:none}
+}
+@media(max-height:540px){
+ #matchTabs{margin-bottom:8px}
+ #matchTabs button{min-height:32px;padding-block:4px 8px}
+ #seasonView>section>h2{margin-bottom:7px}
+ #seasonResult svg{display:none}
+ #seasonResult{padding-inline:10px;font-size:.9rem}
+}
+@media(max-height:620px){
+ #seasonView{--inset:14px}
+ #seasonView>section>h2{margin-bottom:6px}
+ #seasonView #seasonControls{margin-top:10px;flex-wrap:nowrap}
+ #seasonView #seasonControls button{padding-block:7px}
+ #seasonContent .seasonStats{margin-top:6px;padding-block:6px}
+ .seasonRows{margin-top:6px}
+ .seasonTable :is(th,td){padding-block:3px}
+ .seasonTable .seasonPerson svg{width:30px;height:30px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #seasonView{width:min(820px,96vw);--inset:12px}
+ #seasonContent{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;
+  column-gap:12px;align-content:start
+ }
+ #seasonContent>:not(.seasonRows){grid-column:1}
+ #seasonContent .seasonRows{grid-column:2;grid-row:1/4;margin-top:0;min-width:0;height:0;min-height:100%}
+ #seasonContent .seasonStats{gap:0;padding-block:8px;grid-template-columns:1.15fr 1fr .85fr}
+ #seasonContent .seasonStats>div{padding-inline:2px}
+ #seasonContent .seasonStats strong{font-size:1rem}
+ #seasonContent .seasonStats small{font-size:.8rem}
+ #seasonView #seasonControls{margin-top:8px}
+ .seasonTable .seasonPerson{gap:5px;font-size:.85rem}
+ .seasonTable :is(th,td){padding:3px 4px}
+ .seasonTable .seasonPerson svg{width:27px;height:27px}
+ .seasonTable .seasonPerson small{display:block}
+}
+@media(max-height:370px){
+ #seasonView{--inset:10px}
+ #seasonView #seasonControls button{padding-block:5px}
+ #seasonView .seasonPodium .podiumName{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+ }
+ #seasonContent .seasonStats{padding-block:4px}
+}

@@ -434,3 +434,27 @@ body[data-finishing=badge] #taskStatus .taskSeals span{box-shadow:0 0 0 4px #087
  #passSummary .emblem,.passSeal{width:54px;height:54px;margin:0 auto 3px}
  .passSeal svg{width:28px;height:28px}
 }
+
+/* Keep live input and retry within reach before the scrollable checks. */
+body.touchDevice #rates{font-size:max(16px,1rem)}
+@media(max-width:760px),(max-height:590px){
+ body.touchPlay #badgeTrial .trialInputs{grid-row:2;grid-column:1/-1;--toggle:34px}
+ body.touchPlay #badgeTrial .trialRestart{min-width:34px;min-height:34px}
+ body.touchDevice #lessonIce{bottom:36px}
+ body.touchDevice #lessonReadout{bottom:3px;left:5px;height:30px;max-width:calc(100% - 10px)}
+}
+@media(max-width:500px) and (orientation:portrait){
+ body.touchPlay[data-badge=trial] #badgeTrial .trialInputs{margin-top:2px}
+ body.touchPlay[data-badge=trial] #taskStatus{--seal:24px}
+ body.touchPlay[data-badge=trial] .taskSeals{margin:5px 0}
+ body.touchPlay[data-badge=trial] #drill{padding-block:3px}
+}
+@media(max-width:500px) and (max-height:750px) and (orientation:portrait){
+ /* Preserve jump headroom between the two overlays. */
+ body.touchPlay[data-mode=practice] #meters{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  gap:1px 6px;top:6px;left:7px;width:min(45vw,178px);padding:4px 8px;border-radius:12px
+ }
+ body.touchPlay[data-mode=practice] #meters b{font-size:.91rem}
+ body.touchPlay[data-mode=practice] #meters .meter{height:6px;margin:0}
+}

@@ -26,7 +26,7 @@ function roll(g,path,action='Jump'){
   for(const k of ['u','l','d','r'])lift(g,k);
 }
 const forward='d r -d',reverse='d l -d';
-const paths={A:forward,T:forward,F:forward,S:reverse,Eu:reverse,Lo:'r d -r r',Lz:'r d -r l -d'};
+const paths={A:forward,T:forward,F:forward,S:reverse,Eu:reverse,Lo:'r d -r',Lz:'r d -r l -d'};
 function aligned(t){
   const g=new Game();
   if(t.back){tap(g,'Turn');g.advance(20)}
@@ -97,9 +97,10 @@ test('overlapping diagonals share axes and release only their own directions',()
  g.clearKeys();
  assert.equal(g.dir,5);
 });
-test('236 and 623 jumps accept a single diagonal key, even outside the assist window',()=>{
+test('236 and 632 jumps accept a single diagonal key, even outside the assist window',()=>{
  for(const [jump,path,arrows] of [
   ['A',['ArrowDown','ArrowDownRight','ArrowRight'],'↓↘→'],
+  ['Lo',['ArrowRight','ArrowDownRight','ArrowDown'],'→↘↓'],
   ['Lo',['ArrowRight','ArrowDown','ArrowDownRight'],'→↓↘']
  ])for(const gap of [STEP,GRACE+STEP]){
   const g=aligned(tricks.find(t=>t.code===jump));
@@ -114,6 +115,57 @@ test('236 and 623 jumps accept a single diagonal key, even outside the assist wi
   assert.equal(land(g,1).label,'1'+jump);
  }
 });
+test('Loop finishes on Down and keeps its full button window even after release',()=>{
+ const loop=tricks.find(t=>t.code==='Lo');
+ for(const release of [false,true])for(const delay of [0,6,14,15]){
+  const g=aligned(loop);
+  press(g,'r');g.advance(2);press(g,'d');g.advance(2);lift(g,'r');
+  if(release)lift(g,'d');
+  g.advance(delay);tap(g,'Jump');
+  assert.equal(g.air?.trick.code,delay<=14?'Lo':undefined);
+  if(g.air)assert.equal(g.air.assisted,false);
+ }
+ for(const gap of [0,GRACE,GRACE+STEP]){
+  const g=aligned(loop);
+  tap(g,'r');g.advance(gap);tap(g,'d');tap(g,'Jump');
+  assert.equal(g.air?.trick.code,gap<=GRACE?'Lo':undefined);
+  if(g.air)assert.equal(g.air.assisted,true);
+ }
+});
+
+test('old Loop needs a real final diagonal and never steals a completed 236',()=>{
+ for(const [path,code] of [
+  ['r d -r r','Lo'],['r -r d r','Lo'],
+  ['r d -r r -d','T'],['r -r d -d r','T'],['r d -r r -d','F']
+ ]){
+  const g=aligned(tricks.find(t=>t.code===code));
+  roll(g,path);
+  assert.equal(g.air?.trick.code,code,path);
+ }
+ const g=aligned(tricks.find(t=>t.code==='Lo'));
+ tap(g,'r');g.advance(GRACE+STEP);press(g,'d');press(g,'r');tap(g,'Jump');
+ assert.equal(g.air?.trick.code,'Lo');
+ assert.equal(g.air.assisted,false);
+});
+
+test('Loop variations accept both paths while preserving other spins and single poses',()=>{
+ for(const [direction,path,pose] of [
+  ['u',paths.Lo,'attitude'],['r',paths.Lo,'sidecamel'],['r',paths.Lz,'layover'],
+  ['u','r d -r r','attitude'],['r','r d -r r','sidecamel'],
+  ['u','r d -r r -d','scratch'],['r','r d -r r -d','illusion'],
+  ['d','r d -r r','pancake'],['u','d r','pancake']
+ ]){
+  const g=new Game();
+  chord(g,direction,'Pose');g.advance(12);roll(g,forward,'AK');g.advance(60);
+  assert.ok(g.spin);
+  roll(g,path,'Pose');
+  assert.equal(g.pose,pose);
+ }
+ const g=new Game();
+ roll(g,'r d -r r','Pose');
+ assert.equal(g.pose,'pancake');
+});
+
 test('automatic diagonal assistance expires after six frames',()=>{
   assert.equal(GRACE,6*STEP);
   for(const [gap,ok] of [[0,true],[GRACE,true],[GRACE+STEP,false]]){

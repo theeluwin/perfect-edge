@@ -1,0 +1,158 @@
+/* Live trials, practice and competitions share a two-thumb layout.
+   Leave touch gestures on the rink, dialogs and scrollable panels alone. */
+body.touchPlay{
+ --disc:min(41vw,clamp(138px,24dvh,192px));
+ --keys:min(48vw,258px);
+ --play-inset:clamp(10px,3.5vw,32px);
+ --pad-bottom:max(14px,env(safe-area-inset-bottom));
+ --pad-height:max(var(--disc),144px)
+}
+#touchPad{
+ display:flex;align-items:center;justify-content:space-between;
+ flex:none;gap:8px;padding:12px var(--play-inset) var(--pad-bottom);
+ background:#eaf5fc;touch-action:none;user-select:none;-webkit-user-select:none;
+ -webkit-touch-callout:none;overscroll-behavior:contain;z-index:2
+}
+#touchPad button{
+ padding:0;touch-action:none;user-select:none;-webkit-user-select:none;
+ color:#1a4262;background:transparent;border:0;font-weight:750;line-height:1;
+ letter-spacing:0;white-space:nowrap
+}
+#touchPad>*{flex:none;touch-action:none}
+.padDisc{
+ position:relative;width:var(--disc);height:var(--disc);border-radius:50%;
+ background:#fafdff;box-shadow:inset 0 0 0 2px #bfd9ec,0 3px 0 #c8deee
+}
+.padDisc::before{
+ content:"";position:absolute;inset:35%;border-radius:50%;
+ background:#deedf8;box-shadow:inset 0 1px 3px #24578a26
+}
+.padDisc::after{
+ content:"";position:absolute;inset:47%;border-radius:50%;background:#89b2ce
+}
+#touchPad .padDisc button{
+ position:absolute;inset:36%;width:28%;height:28%;border-radius:50%;
+ transform:rotate(var(--turn)) translateX(124%)
+}
+#touchPad .padDisc svg{width:59%;height:59%;stroke-width:2.6}
+#touchPad .padDisc button:nth-child(even){color:#5181a5}
+#touchPad .padDisc button[aria-pressed=true]{color:white;background:#165d92}
+.padActions{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+ grid-template-rows:repeat(3,1fr);height:var(--pad-height);width:var(--keys);gap:clamp(5px,1.7vw,9px)
+}
+#touchPad .padActions button{
+ --face:#cfe6fa;--deep:#185881;--shade:#accfe8;
+ grid-column:span 3;font-size:clamp(.95rem,4.3vw,1.2rem);border-radius:clamp(12px,3.9vw,19px);
+ color:var(--deep);background:var(--face);box-shadow:0 3px 0 var(--shade)
+}
+#touchPad .padActions button:nth-child(-n+3){
+ grid-column:span 2;--face:#c3ede7;--deep:#115f60;--shade:#91cfc9
+}
+#touchPad .padActions button:nth-last-child(-n+2){--face:#e5defb;--deep:#544381;--shade:#c5bae9}
+#touchPad .padActions button[aria-pressed=true]{background:var(--deep);color:white;box-shadow:inset 0 3px 0 #10234f26}
+#padPause{display:none}
+body.touchPlay[data-mode=match] #padPause{
+ display:flex;position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
+ width:44px;height:44px;padding:0;border-radius:50%;background:#f8fcffdf;color:#1a4262;z-index:2
+}
+body.touchPlay[data-mode=match] #loadingSong{top:calc((100% - var(--pad-height) - var(--pad-bottom) - 12px)/2)}
+body.touchPlay #keys,body.touchDevice #drill .practiceKeys{display:none}
+/* Keep recent inputs and the latest technique visible while skating.
+   The complete analysis, timing goals and demo return on pause. */
+body.touchPlay[data-mode=practice] #analysisPanel{
+ display:flex;align-items:stretch;min-height:0;height:46px;
+ background:#eaf5fc;padding:6px var(--play-inset) 0
+}
+body.touchPlay #analysisPanel>:not(.inputBox),body.touchPlay #inputHeading{display:none}
+body.touchPlay #analysisPanel .inputBox{
+ display:flex;flex-direction:row;align-items:center;
+ gap:10px;flex:1;padding:0;border-radius:0;background:none;box-shadow:none
+}
+body.touchPlay #hint{
+ flex:0 0 41%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ text-align:right;color:var(--ink);font-size:.9rem;font-weight:650;line-height:1.35
+}
+body.touchPlay #records{
+ flex:1;min-width:0;min-height:0;height:100%;justify-content:flex-end;container-type:inline-size
+}
+/* The track starts flush left while short. When it grows wider than
+   the viewport, fade only the oldest visible inputs. */
+body.touchPlay .padInputs{
+ display:flex;align-items:center;gap:4px;flex:none;width:max-content;min-width:100%;
+ --crop:max(0px,100% - 100cqi);
+ --fade:clamp(0px,(100% - 100cqi)*4,24px);
+ --edge-mask:linear-gradient(to right,transparent var(--crop),black calc(var(--crop) + var(--fade)));
+ -webkit-mask-image:var(--edge-mask);mask-image:var(--edge-mask)
+}
+body.touchPlay #records .moveToken{flex:none;min-width:26px;min-height:26px;padding:.25em .46em}
+body.touchPlay #records .direction{background:#d6e6f3;font-size:1rem}
+body.touchPlay #records .moveToken:not(.direction){font-size:.8rem}
+body.touchPlay:not([data-badge]) #drill .drillCondition{display:block;margin-block:4px;font-size:.84rem}
+body.touchPlay:lang(ko) #drill .drillCondition{word-break:keep-all;overflow-wrap:anywhere}
+body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
+@media(min-width:620px){
+ #touchPad{padding-inline:max(var(--play-inset),50vw - 395px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ /* Keep the full height for jumps. The two clusters float over the boards,
+    leaving open ice and the camera gestures between them. */
+ body.touchPlay{
+  --disc:clamp(120px,min(41dvh,23vw),186px);
+  --keys:clamp(145px,min(54dvh,30vw),240px);
+  --pad-height:clamp(129px,41dvh,178px);
+  --play-inset:clamp(10px,2.3vw,24px);
+  --pad-bottom:max(10px,env(safe-area-inset-bottom))
+ }
+ #touchPad{
+  position:absolute;pointer-events:none;inset:auto 0 0;
+  padding:0 max(var(--play-inset),env(safe-area-inset-right)) var(--pad-bottom) max(var(--play-inset),env(safe-area-inset-left));
+  background:none
+ }
+ #touchPad>*{pointer-events:auto}
+ .padActions{gap:6px}
+ #touchPad .padActions button{font-size:1rem;border-radius:14px}
+ body.touchPlay[data-mode=match] #loadingSong{top:50%}
+ body.touchPlay[data-mode=practice] #analysisPanel{
+  position:absolute;bottom:var(--pad-bottom);
+  left:calc(var(--disc) + var(--play-inset) + env(safe-area-inset-left) + 8px);
+  right:calc(var(--keys) + var(--play-inset) + env(safe-area-inset-right) + 8px);
+  padding:3px 9px;height:39px;border-radius:14px;background:#eff9ffed;pointer-events:none
+ }
+ body.touchPlay #hint{font-size:.875rem}
+ body.touchPlay[data-mode=practice] main>aside:has(#drill:not([hidden])){
+  top:6px;right:max(10px,env(safe-area-inset-right));width:var(--keys);height:auto;
+  max-height:calc(100cqh - var(--pad-height) - var(--pad-bottom) - 13px)
+ }
+ body.touchPlay #meters{left:max(10px,env(safe-area-inset-left));width:var(--disc);max-width:150px}
+ body.touchPlay #drill .drillTitle{font-size:.9rem}
+ body.touchPlay:not([data-badge]) #drill .drillCondition{display:none}
+ body.touchPlay #drill p{display:none}
+ /* Keep the current cue above the scrollable challenge details. */
+ body.touchPlay #badgeTrial .trialInputs{grid-row:2;grid-column:1/-1;margin-top:1px}
+ body.touchPlay #badgeTrial .taskSeals{margin:3px 0 6px}
+ body.touchPlay #badgeTrial #taskStatus{--seal:24px}
+ body.touchPlay #badgeTrial #trialCues{height:auto;min-height:32px}
+ body.touchPlay[data-badge=trial] #drill{padding-block:0}
+ body.touchPlay[data-badge=trial] .sideTop{padding-bottom:2px}
+ body.touchPlay[data-badge=trial] .sideTop #listName{display:none}
+}
+@media (orientation:landscape) and (max-height:460px){
+ body.touchPlay[data-badge=trial] header .guideOpen{
+  width:auto;max-width:30vw;min-height:34px;padding:5px 10px;
+  font-size:.84rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+ body.touchPlay[data-badge=trial] main aside .sideTop{display:none}
+ body.touchPlay[data-badge=trial] #badgeTrial #taskStatus{--seal:21px}
+ body.touchPlay[data-badge=trial] #badgeTrial .taskSeals{margin:2px 0 4px}
+ body.touchPlay[data-badge=trial] #badgeTrial .drillTitle{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+ }
+}
+@media (orientation:landscape) and (max-height:360px){
+ body.touchPlay #meters{top:5px;padding-block:4px}
+}
+body:not(.touchDevice) .padHelp{display:none}
+body.touchDevice #helpView .padHelp{margin-bottom:15px;color:var(--ink);line-height:1.5}
+body.touchDevice .lessonKeys kbd{display:none}
+body.touchDevice .lessonKeys>span{flex:0 0 auto}

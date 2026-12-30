@@ -1,5 +1,6 @@
 // Articulate the takeoff, airborne axis and landing from simulation marks.
 import {jump} from '../generated/balance.mjs';
+import {PRE} from '../game.mjs';
 import {createBackflip} from './backflip.mjs';
 import {heightAt,angleAt,tuckAt} from '../physics.mjs';
 import {groundPose} from './move-bindings.mjs';
@@ -14,7 +15,7 @@ const airKeys={rippon:'rippon',tanoL:'tano',tanoR:'tanoR',normal:'jump'};
 
 export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollThrough}){
  const windJoints=['Spine','Chest','UpperChest','Neck','Head',...arms];
- const pickJoints=Object.fromEntries(['L','R'].map(side=>[side,['Thigh.','Shin.','Foot.'].map(k=>k+side)]));
+ const legJoints=Object.fromEntries(['L','R'].map(side=>[side,['Thigh.','Shin.','Foot.'].map(k=>k+side)]));
  function jumpPose(a,source,dest,event,u,seconds,support,params={}){
   const state={a:source==='launch'||dest==='launch'||dest==='load'?event.take:
     source==='touch'||source==='absorb'?event.exit:event.air,
@@ -36,8 +37,9 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
    return landing(g,a,{angle:PI,pin:0,spin:0},g.now-a.at);
   }
   const {jump:j,trick,close,open}=a;
-  const take=trick.rig,exit=trick.code==='Eu'?'inside':'land';
-  const air=trick.code==='Eu'?'euler':airKeys[a.variant]||'jump';
+  const euler=trick.code==='Eu';
+  const take=euler?'euler':trick.rig,exit=euler?'inside':'land';
+  const air=euler?'euler':airKeys[a.variant]||'jump';
   const frame=g.now-a.lift,n=j.frames,total=n/60;
   const start=trick.back?PI:0;
   const event={take,air,exit,from:groundSide(take),to:trick.exitFoot,
@@ -45,7 +47,8 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
   const launch=profile['launch'+take],touch=profile['touch'+exit];
   const state={key:take,angle:start,kind:'takeoff',support:trick.foot,pin:0,spin:0};
   if(frame<=0){
-   const loaded=trick.pick?-6:-7,elapsed=frame+14;
+   const loaded=trick.pick?-6:-7,elapsed=frame+PRE;
+   const before=from?.q||bank[groundPose(g)];
    // Keep the plant point fixed. On a slow approach the free knee
    // absorbs the reach that would otherwise pull the pelvis backwards.
    const approach=trick.pick?launch.pick.clone().sub(profile['load'+take].pick):null;
@@ -53,14 +56,10 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
    const flare=kneeOut*(1-carry);
    if(approach)approach.z+=loaded*j.speed*.001/METRES;
    if(frame<loaded){
-    const before=from?.q||bank[groundPose(g)];
     const wind=profile['wind'+take]?.q;
-    const prepare=loaded+14;
+    const prepare=loaded+PRE;
     if(take==='loop'){
-     const u=ease(elapsed/prepare),arc=4*u*(1-u);
-     pair(before,profile.loadloop.q,u);
-     b['Thigh.L'].rotateZ(.24*arc);b['Thigh.L'].rotateX(-.39*arc);
-     b['Shin.L'].rotateX(.87*arc);
+     pair(before,profile.loadloop.q,ease(elapsed/prepare));
     }else if(wind&&elapsed<prepare*.45){
      const u=ease(elapsed/(prepare*.45));
      pair(before,wind,u,from?.key||groundPose(g),take);
@@ -76,7 +75,7 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
      // support knee still follows the compression curve from jumpPose.
      const load=profile['load'+take].q;
      rollThrough(before,wind,u,windJoints,load);
-     const free=pickJoints[event.from];
+     const free=legJoints[event.from];
      rollThrough(before,wind,u,free,load);
      blendTo(wind,.42*sin(PI*elapsed/prepare)**2,free);
      if(carry<1){
@@ -110,6 +109,11 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
     }
     jumpPose(a,'load','launch',event,u,-loaded/60,event.from,params);
    }
+   if(take==='loop'&&frame<0){
+    // Carry the free skate through compression in one sweep from the
+    // actual entry pose. Only the skating leg bottoms out at mid-push.
+    rollThrough(before,profile.loadloop.q,ease(elapsed/PRE),legJoints.L,launch.q);
+   }
    return state;
   }
   const t=sat(frame/n),rotation=angleAt(j,close,open,min(n,frame));
@@ -121,11 +125,14 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
    else setQuats(b,bank[air]);
    // Reach and release are tied to the player's actual close/open ticks.
    // The arms remain spread for singles; a held axis continues to touchdown.
-   if(trick.code!=='Eu'){
+   if(!euler){
     const axis=open==null||frame<=open?tuckAt(j,close,null,frame):
      tuckAt(j,close,null,open)*(1-ease((frame-open)/7));
     // Sample the open arm line independently of the leg crossover.
     const start=ease(frame/inTicks),end=ease((n-frame)/outTicks);
+    // In a loop the leading skate is already over the tracing. Let the
+    // right boot trail its blade through the cross, then reach for the ice.
+    if(take==='loop')b['Thigh.R'].rotateX(.09*start*end);
     for(const k of arms){
      const r=b[k].quaternion;
      r.slerpQuaternions(launch.q[k],bank.uprightGlide[k],start);

@@ -20,7 +20,7 @@ function shortageTint(age,reduced){
 export function createReadouts($,set,f){
  const moves=$('moves'),meters=$('meters');
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
- let selected,lastEvent,lastCount,historyLanguage,lastAction,resultLanguage,lastChallenge;
+ let selected,lastEvent,lastCount,lastCompact,historyLanguage,lastAction,resultLanguage,lastChallenge;
  function meter(id,key){
   const bar=$(id+'Bar'),track=bar.parentElement;
   let value,warning='',alpha=0;
@@ -65,10 +65,16 @@ export function createReadouts($,set,f){
   row.setAttribute('aria-current','step');
   follow();
  }
- function history(log,n){
+ function history(log,n,compact=false){
   const event=log.at(-1);
-  if(event===lastEvent&&n===lastCount&&language===historyLanguage)return;
-  lastEvent=event;lastCount=n;historyLanguage=language;
+  if(event===lastEvent&&n===lastCount&&compact===lastCompact&&language===historyLanguage)return;
+  lastEvent=event;lastCount=n;lastCompact=compact;historyLanguage=language;
+  if(compact){
+   // Let the actual token widths determine which inputs fit. No empty
+   // slots or frame counts are needed until the skater pauses.
+   const tokens=inputSlots(log,n).map(e=>moveToken(e.key,msg(e.raw),e.released));
+   return set('records','<div class="padInputs">'+tokens.join('')+'</div>');
+  }
   // Retain the preceding timestamp for the first visible interval.
   const events=inputSlots(log,n+1),start=Math.max(0,events.length-n);
   let row='';

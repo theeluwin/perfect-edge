@@ -2,6 +2,7 @@
 import math
 import re
 
+from content_io import check_motion_end
 from language_content import validate_text
 
 # Required fields by judging routine. Typos are errors rather than ignored options.
@@ -50,6 +51,7 @@ def cue_sheet(rows, timing, label, end=None, markers=None):
             at = markers[name] - int(offset or 0)
         match = isinstance(cmd, str) and CUE.fullmatch(cmd)
         require(match and type(at) is int, f"{where}: invalid cue {row}")
+        check_motion_end(cmd, where)
         path, keys, action = match.groups()
         roles = keys.split("+")
         require(len(set(roles)) == len(roles), f"{where}: repeated key")

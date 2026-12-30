@@ -97,7 +97,7 @@ export class Stage{
   }
   if(!preview)this.updateView?.(g);
   const C=preview?orbit(preview.yaw,1,preview.pitch):orbit(this.yaw,this.magnification,this.pitch);
-  const frame=preview?preview.framing(w,h):framing(g,w,h,false,C,this.layout,this.lift);
+  const frame=preview?preview.framing(w,h):framing(g,w,h,false,C,this.layout,this.lift,this.touchControls);
   let {scale,x,y}=frame;
   if(home&&!preview){scale*=w<=760&&w<=h?.96:1.06}
   else if(this.film&&!this.updateView){
