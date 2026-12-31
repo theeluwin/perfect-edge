@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import {gzipSync} from 'node:zlib';
 
 compileContent();
-const {tracks,wizard}=await import('../client/catalog.mjs');
+const {creditTracks}=await import('../client/catalog.mjs');
 const root=fileURLToPath(new URL('../',import.meta.url));
 process.chdir(root);
 const html=await readFile('client/index.html','utf8');
@@ -39,7 +39,7 @@ const page=assets.page(html.replace(/<link rel="modulepreload"[^>]+>\s*/g,'')
  .replace('<!-- dependencies -->','<!-- dependencies -->\n<link rel="stylesheet" href="'+basename(sheet)+'">\n<link rel="modulepreload" href="'+basename(entry)+'">')
  .replace('src="main.mjs"','src="'+basename(entry)+'"'));
 await writeFile('dist/index.html',page);
-const musicCredits=[...tracks,wizard].map(song=>
+const musicCredits=creditTracks.map(song=>
  [song.id+' · '+song.titleEn+' · '+song.composerEn,song.credit,song.licenseNote,song.sourceUrl].join('\n'));
 await writeFile('dist/licenses/audio.txt',musicCredits.join('\n\n')+'\n');
 // A Pages project normally lives under /<repo>/. No root-relative assets.
@@ -48,10 +48,10 @@ for(const [,link] of page.matchAll(/\b(?:src|href)="([^"]+)"/g)){
  assert.ok(!link.startsWith('/')&&!link.includes('..'),link);
  await readFile('dist/'+link);
 }
-for(const {file,sha256} of [...tracks,wizard]){
+for(const {file,sha256} of creditTracks){
  const bytes=await readFile('dist/'+file);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,file);
 }
 let size=0;
 for(const path of Object.keys(outputs))size+=gzipSync(await readFile(path)).length;
-console.log('dist/index.html · '+(tracks.length+1)+' tracks verified · JS and CSS gzip '+Math.round(size/1024)+' KiB');
+console.log('dist/index.html · '+creditTracks.length+' tracks verified · JS and CSS gzip '+Math.round(size/1024)+' KiB');

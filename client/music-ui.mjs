@@ -1,7 +1,7 @@
 import {icon} from './ui.mjs';
 import {defaultTracks,timing} from './generated/session.mjs';
 import {audio} from './generated/interface.mjs';
-import {tracks,wizard,trackOf,trackName,artist,trackGain} from './catalog.mjs';
+import {tracksFor,creditTracks,trackOf,trackName,artist,trackGain} from './catalog.mjs';
 import {personalTracks} from './sound.mjs';
 import {LIMITS} from './game.mjs';
 import {TICKS} from './time.mjs';
@@ -32,12 +32,12 @@ export function musicUI(sound,{saved,save}){
   previewing(false);
  }
  function refresh(){for(const p of panels)p.refresh()}
- function attach(target,change){
+ function attach(target,change,guard){
   const panel=$(target);
   // An import can outlive the file picker. Never play or save the previous
   // track while decoding, or overwrite a different program on completion.
   const editable=target==='planAudio';
-  const controls=editable?['planFormat','loadPreset','importPlan','exportPlan','playPlan'].map($):[];
+  const controls=editable?['planFormat','loadPreset','importPlan','exportPlan','playPlan','saveProgram'].map($):[];
   const busy=on=>{
    for(const el of controls)el.inert=on;
    panel.setAttribute('aria-busy',String(on));
@@ -65,18 +65,19 @@ export function musicUI(sound,{saved,save}){
   const refresh=()=>{
    const text=t('음악');title.innerHTML=icon('musicNote')+'<b>'+text+'</b>';title.title=text;select.setAttribute('aria-label',text);
    const options=[];
-   if(editable)for(const song of personal.values())options.push(new Option(song.name+' · '+clock(song.duration),song.id));
+   for(const song of personal.values())if(editable||id===song.id)options.push(new Option(song.name+' · '+clock(song.duration),song.id));
    // Keep the built-in program in credit order, even after local uploads.
-   const repertoire=tracks.filter(x=>x.program===format);
    if(editable&&id.startsWith('local:')&&!personal.has(id))options.push(new Option(musicName(id),id));
-   for(const x of repertoire)options.push(new Option(trackName(x,language)+' · '+artist(x,language),x.id));
+   for(const x of tracksFor(format))options.push(new Option(trackName(x,language)+' · '+artist(x,language),x.id));
    select.replaceChildren(...options);select.value=id;
    if(pick)pick.innerHTML=icon('importIcon')+t('내 음악');
    play.disabled=!id||pending;listen();
   };
   function set(seg,value){
    if(format===seg&&id===value&&select.length&&select.getAttribute('aria-label')===t('음악'))return;
-   const next=editable?resolve(seg,value):trackOf(value)?.program===seg?value:defaultTracks[seg];
+   // Only a loaded program can bring personal audio into a competition.
+   const allowed=editable||personal.has(value)||trackOf(value)?.program===seg;
+   const next=allowed?resolve(seg,value):defaultTracks[seg];
    if(audition?.play===play&&(id!==next||format!==seg))silence();
    format=seg;id=next;status.hidden=true;refresh();
   }
@@ -93,14 +94,14 @@ export function musicUI(sound,{saved,save}){
   async function importMusic(){
    const f=file.files[0];file.value='';if(!f)return;
    silence();note('');
-   const wasId=id,wasFormat=format;busy(true);
+   const wasId=id,wasFormat=format,current=guard?.();busy(true);
    try{
     const record=await sound.import(f);
     personal.set(record.id,record);
     for(const item of panels)if(item.refresh!==refresh)item.refresh();
-    if(id!==wasId||format!==wasFormat)return;
+    if(id!==wasId||format!==wasFormat||(current&&!current())){refresh();return}
     choose(record.id);if(!record.persisted)note(t('현재 세션에서만 사용할 수 있습니다.'));
-   }catch{note(t('음악 파일을 읽을 수 없습니다.'))}
+   }catch{if(!current||current())note(t('음악 파일을 읽을 수 없습니다.'))}
    finally{busy(false)}
   }
   play.onclick=async()=>{
@@ -172,7 +173,7 @@ export function credits(){
  }
  out.dataset.language=language;
  out.replaceChildren();
- for(const x of [...tracks,wizard]){
+ for(const x of creditTracks){
   const block=node('article'),label=node('button'),original=x.sourceType==='artist';
   label.append(node('b',trackName(x,language)),node('small',artist(x,language)));
   const fold=node('div'),body=node('div');

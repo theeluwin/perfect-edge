@@ -240,6 +240,10 @@ test('local YML downloads can be selected again after a failed read, without com
  assert.equal(received[1].data.kind,'match');
  assert.equal(received[1].data.music,'');
  assert.ok(received[1].message);
+ const name='FS · 챕터5 · 2026-12-31';
+ downloadYml({...match(),name},name,true);
+ assert.equal(names.at(-1),name+' - Replay.yml');
+ assert.equal(readReplay(await files.at(-1).text()).name,name);
 });
 
 

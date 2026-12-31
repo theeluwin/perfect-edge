@@ -204,16 +204,27 @@ export function createPerformance(model,{hair=true}={}){
   }
   if(!g.spin&&!g.twizzle&&g.pose==='neutral'){
    const f=g.now/45;
-   // Limit the lean of the authored deep edges during ordinary skating.
-   if(g.foot&&g.edge!=='플랫')blendTo(bank[sideKey('glide',g.foot)],.46+.064*sin(f));
+   const edged=g.foot&&g.edge!=='플랫',inside=g.edge==='인';
+   if(edged)blendTo(bank[sideKey('glide',g.foot)],.46+.064*sin(f));
    // Release the trailing blade diagonally on a push. A new stroke can
    // reuse that extension, while a pause lets it lengthen into an edge.
    const carry=g.motion?.kind==='stroke'?1:1-ease((g.now-(g.strokeEnd??-Infinity))/43);
    const drive=g.foot?carry*(.78+.20*sat(g.speed/90)):0;
    if(drive){
-    blendTo(bank[sideKey(g.back?'reverseStride':'stride',g.foot)],drive*(g.edge==='인'?.60:.82));
+    blendTo(bank[sideKey(g.back?'reverseStride':'stride',g.foot)],drive*(inside?.60:.82));
     b.Chest.rotateY(carry*.127*sin(f*.96));
     b.Spine.rotateZ(-drive*sideSign(g.foot)*.037);
+   }
+   if(edged){
+    // Let the hip settle into the edge as the push runs out. A full
+    // lean during the push would swing the shoulders at each exchange.
+    const load=ease(g.speed/90)*(1-.6*drive);
+    b.Hips.quaternion.premultiply(Z((inside?5:-4)*sideSign(g.foot)*load));
+    // The inside lean lowers the free skate, especially on a backward push.
+    if(inside){
+     const free=g.foot==='L'?'R':'L';
+     b['Thigh.'+free].rotateZ(sideSign(free)*.13*load);
+    }
    }
    b.Spine.rotateX(.015*sin(f));b.Head.rotateY(.04*sin(.69*f));
    if(g.back){

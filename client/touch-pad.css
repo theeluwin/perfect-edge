@@ -30,12 +30,12 @@ body.touchPlay{
 .padDisc::after{
  content:"";position:absolute;inset:47%;border-radius:50%;background:#89b2ce
 }
-#touchPad .padDisc button{
+:is(#touchPad,#padGuide) .padDisc>*{
  position:absolute;inset:36%;width:28%;height:28%;border-radius:50%;
  transform:rotate(var(--turn)) translateX(124%)
 }
-#touchPad .padDisc svg{width:59%;height:59%;stroke-width:2.6}
-#touchPad .padDisc button:nth-child(even){color:#5181a5}
+:is(#touchPad,#padGuide) .padDisc svg{width:59%;height:59%;stroke-width:2.6}
+:is(#touchPad,#padGuide) .padDisc>:nth-child(even){color:#5181a5}
 #touchPad .padDisc button[aria-pressed=true]{color:white;background:#165d92}
 .padActions{
  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
@@ -52,12 +52,17 @@ body.touchPlay{
 #touchPad .padActions button:nth-last-child(-n+2){--face:#e5defb;--deep:#544381;--shade:#c5bae9}
 #touchPad .padActions button[aria-pressed=true]{background:var(--deep);color:white;box-shadow:inset 0 3px 0 #10234f26}
 #padPause{display:none}
+body.touchDevice[data-mode=match]{
+ --match-top:max(12px,env(safe-area-inset-top));
+ --match-right:max(12px,env(safe-area-inset-right));
+ --match-height:54px
+}
 body.touchPlay[data-mode=match] #padPause{
- display:flex;position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
- width:44px;height:44px;padding:0;border-radius:50%;background:#f8fcffdf;color:#1a4262;z-index:2
+ display:flex;position:absolute;right:var(--match-right);top:var(--match-top);
+ width:var(--match-height);height:var(--match-height);padding:0;border-radius:50%;background:#f8fcffdf;color:#1a4262;z-index:2
 }
 body.touchPlay[data-mode=match] #loadingSong{top:calc((100% - var(--pad-height) - var(--pad-bottom) - 12px)/2)}
-body.touchPlay #keys,body.touchDevice #drill .practiceKeys{display:none}
+body.touchPlay #keys{display:none}
 /* Keep recent inputs and the latest technique visible while skating.
    The complete analysis, timing goals and demo return on pause. */
 body.touchPlay[data-mode=practice] #analysisPanel{
@@ -88,8 +93,6 @@ body.touchPlay .padInputs{
 body.touchPlay #records .moveToken{flex:none;min-width:26px;min-height:26px;padding:.25em .46em}
 body.touchPlay #records .direction{background:#d6e6f3;font-size:1rem}
 body.touchPlay #records .moveToken:not(.direction){font-size:.8rem}
-body.touchPlay:not([data-badge]) #drill .drillCondition{display:block;margin-block:4px;font-size:.84rem}
-body.touchPlay:lang(ko) #drill .drillCondition{word-break:keep-all;overflow-wrap:anywhere}
 body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
 @media(min-width:620px){
  #touchPad{padding-inline:max(var(--play-inset),50vw - 395px)}
@@ -126,7 +129,6 @@ body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
  }
  body.touchPlay #meters{left:max(10px,env(safe-area-inset-left));width:var(--disc);max-width:150px}
  body.touchPlay #drill .drillTitle{font-size:.9rem}
- body.touchPlay:not([data-badge]) #drill .drillCondition{display:none}
  body.touchPlay #drill p{display:none}
  /* Keep the current cue above the scrollable challenge details. */
  body.touchPlay #badgeTrial .trialInputs{grid-row:2;grid-column:1/-1;margin-top:1px}
@@ -154,7 +156,40 @@ body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
  body.touchPlay #jumpOptions{margin-top:3px;padding-top:3px}
 }
 body:not(.touchDevice) .padHelp{display:none}
-body.touchDevice #helpView #keySettings{display:none}
 body.touchDevice #helpView .padHelp{margin-bottom:15px;color:var(--ink);line-height:1.5}
-body.touchDevice .lessonKeys kbd{display:none}
-body.touchDevice .lessonKeys>span{flex:0 0 auto}
+/* Phones show the actual two-thumb layout. Tablets keep both input guides. */
+#padGuide{display:none}
+body.phoneControls #helpView :is(#directions,#bindings,#shortcuts,#keySettings),
+body.phoneControls #helpView :is(h2>svg,h3.skatingHelp,h3.playbackHelp,.skatingHelp>hr:last-child),
+body.phoneControls #keys,body.phoneControls .lessonKeys kbd{display:none}
+/* Playback on phones starts directly with the timeline instructions.
+   No shortcut grid, key settings button or focus-ring gutter is needed. */
+body.phoneControls.playback #controlsPane{padding-block:0;scrollbar-gutter:auto}
+body.phoneControls.playback #helpView h2{margin-bottom:10px}
+body.phoneControls.playback #helpView .playbackHelp h3{margin:12px 0 4px}
+body.phoneControls.playback #helpView .playbackHelp p{margin:0;line-height:1.5}
+body.phoneControls #padGuide{
+ --disc:clamp(80px,26vw,102px);--keys:min(57%,190px);--pad-height:var(--disc);
+ display:flex;align-items:center;justify-content:space-between;
+ max-width:330px;margin:0 auto 16px;color:#1a4262
+}
+#padGuide .padDisc>span{display:grid;place-items:center}
+#padGuide .padActions{gap:5px}
+#padGuide .moveToken{
+ grid-column:span 3;min-width:0;padding:0;border-radius:9px;font-size:.88rem
+}
+#padGuide .moveToken.skate{grid-column:span 2}
+
+/* Leave enough room for a five-direction jump in the narrow practice card.
+   Longer sequences can still wrap between commands. */
+@media(max-width:490px){
+ body.phoneControls[data-mode=practice]:not([data-badge]) aside:has(#drill:not([hidden])){
+  width:clamp(144px,41vw,175px)
+ }
+ body.phoneControls #drill .drillCommand{margin-inline:0}
+ body.phoneControls #drill .drillCommand .drillKey{padding-inline:0}
+ body.phoneControls #drill .drillCommand .drillKey b{padding-inline:0}
+ body.phoneControls #drill .drillCommand .direction{padding-inline:.08em}
+ body.phoneControls #drill .drillCommand .inputPlus{padding-inline:.07em}
+ body.phoneControls #drill .drillCommand .moveToken:not(.direction){padding-inline:.32em}
+}

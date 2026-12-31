@@ -67,18 +67,24 @@ function bindTips(){
  page.addEventListener('focusin',e=>{if(anchor!==e.target)hide()});
  return hide;
 }
-export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
+export function planner({open,save,saved,start,soundPanel,importMatch,chime,workspaceDraft}){
  let items=copy(showcases[defaultTracks.SP]),index=0,analysis;
  let format='SP',defaultName=defaultTracks.SP,music=defaultName;
  $('planName').maxLength=workspace.titleLength;
  const programMusic=(format,id)=>soundPanel.resolve?.(format,id)||resolveMusic(id)||defaultTracks[format];
- const previous=readSnapshot(saved('program',null));
+ const previous=workspaceDraft?null:readSnapshot(saved('program',null));
  if(previous){
   ({items,index,format,defaultName,music}=previous);
   music=programMusic(format,music);
   $('planName').value=previous.name;
  }
  const hideTip=bindTips();
+ // Late file reads must not apply to the next program, even with the same music.
+ let documentVersion=0;
+ const guard=()=>{
+  const version=documentVersion;
+  return ()=>documentVersion===version&&!$('planner').hidden;
+ };
  const setMusic=soundPanel.attach('planAudio',id=>{
   if(id===music)return;
   const limit=musicLimit(music);
@@ -87,7 +93,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
   // Only tracks with a different clock can change the simulation.
   if(!analysis||limit!==musicLimit(music))recalculate();
   else {resetForm();graph();edit();persist()}
- });
+ },guard);
  function title(){
   if(presets.some(p=>p[0]===defaultName))return t(defaultName);
   const track=resolveMusic(music)||trackOf(defaultName)?.id;
@@ -98,7 +104,11 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
  const cues=()=>trackOf(music)?.cues??[];
  const state=()=>({items,index,music,format,defaultName,name:$('planName').value});
  // The draft is a single editable workspace. Previewing it never writes a replay.
- function persist(){if(!save('program',state()))show('이 브라우저에서는 저장할 수 없습니다.')}
+ function persist(){
+  const ok=workspaceDraft?workspaceDraft.checkpoint(state()):save('program',state());
+  if(!ok)show('이 브라우저에서는 저장할 수 없습니다.');
+  if(workspaceDraft)$('saveProgram').disabled=!workspaceDraft.dirty||$('playPlan').disabled;
+ }
  const resetForm=()=>{
   setMusic(format,resolveMusic(music));
   $('planSP').checked=format==='SP';
@@ -111,10 +121,11 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
  function show(key=''){
   notice=key;
   $('saved').classList.toggle('good',key==='프로그램을 불러왔습니다.');
+  $('saved').classList.toggle('quiet',key==='저장 완료');
   $('saved').textContent=key?t(key,{n:workspace.maxElements}):'';
  }
- samplePicker({format:()=>format,replaceable:()=>!items.length&&!$('planName').value.trim(),
-  apply(data){back();restore(data)}
+ samplePicker({format:()=>format,replaceable:()=>!items.length,
+  apply(data){back();restore({...data,name:$('planName').value})}
  });
  // Small screens share the desktop palette, exposing one category at a time.
  const narrow=globalThis.matchMedia?.('(max-width: 999px)');
@@ -387,7 +398,10 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
  arrange({list,palette:$('library'),insert,move,
   scrollArea:$('planner'),announce:gap=>{
    if(gap==null)show(notice);
-   else $('saved').textContent=t('{n}번째 위치 · Enter로 놓기 · Esc로 취소',{n:gap+1});
+   else{
+    $('saved').classList.remove('quiet');
+    $('saved').textContent=t('{n}번째 위치 · Enter로 놓기 · Esc로 취소',{n:gap+1});
+   }
   }
  });
  // During a drag, update the readout only. Commit the final value once,
@@ -518,7 +532,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
   syncValue();
  };
  bindYmlImport($('importPlan'),$('planFile'),{
-  format:()=>format,notice:show,importMatch,
+  format:()=>format,notice:show,importMatch,guard,
   accept(data,warning){
    back();restore(data);
    if(!notice)show(warning||'프로그램을 불러왔습니다.');
@@ -542,5 +556,10 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime}){
   if(!data)return false;
   back();restore(data,true);return true;
  }
- return {open:display,resume,refresh,load};
+ function openProgram(data){
+  documentVersion++;checkpoint.clear();show();previewOrigin=null;delete nameField.dataset.editing;
+  restore(data,true);
+ }
+ return {open:display,resume,refresh,load,openProgram,show,
+  document:()=>({analysis,name:getName(),music:resolveMusic(music),data:state()})};
 }

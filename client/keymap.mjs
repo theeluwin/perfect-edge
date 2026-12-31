@@ -208,8 +208,8 @@ export function createKeyEditor({dialog,read,commit,open,close}){
   draft=assignKey(draft,selected,code);
   update(other&&other!==selected?copy().swap+' · '+binding(selected)+'  ·  '+binding(other):binding(selected));
  }
- const value=role=>keyLabel(draft[role])||'—';
- function binding(role){return roleName(role)+' = '+value(role)}
+ const value=role=>keyLabel(draft[role]);
+ function binding(role){return roleName(role)+(draft[role]?' = '+value(role):'')}
  function update(feedback){
   clearProbe();
   unbind.hidden=!diagonalOrder.includes(selected);
@@ -224,14 +224,14 @@ export function createKeyEditor({dialog,read,commit,open,close}){
    const role=el.dataset.role;
    el.setAttribute('aria-pressed',String(role===selected));
    el.lastElementChild.textContent=value(role);
-   el.setAttribute('aria-label',caption(role)+' · '+value(role));
+   el.setAttribute('aria-label',caption(role)+(draft[role]?' · '+value(role):''));
   }
   for(const [code,{el,marker}] of caps){
    const role=owner(draft,code);
    const active=role===selected;
    el.setAttribute('aria-pressed',String(active));
    el.classList.toggle('kmBound',!!role);
-   const name=keyLabel(code)+(role?' · '+caption(role):'');
+   const name=(role?caption(role)+' · ':'')+keyLabel(code);
    const blocked=!!role&&!draft[selected];
    el.setAttribute('aria-disabled',String(blocked));
    el.title=name+(blocked?' · '+t('이미 사용 중인 키입니다. 다른 키를 선택하세요.'):

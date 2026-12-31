@@ -32,7 +32,7 @@ function action(parent,label,run,primary=false){
  return b;
 }
 
-export function seasonDesk({$,open,look,silence,launch,back,saved,save}){
+export function seasonDesk({$,open,look,silence,launch,back,saved,save,onSelection,onReplays}){
  const model=createSeason({save,saved});
  const body=$('seasonBody'),actions=$('seasonActions'),panel=$('seasonContent'),controls=$('seasonControls');
  const warning=()=>model.persistent?'':'<p class="seasonNote" role="status">'+t('시즌 진행 상황을 저장하지 못했습니다.')+'</p>';
@@ -74,6 +74,7 @@ export function seasonDesk({$,open,look,silence,launch,back,saved,save}){
   chapterButtons(no);
   actions.replaceChildren();
   action(actions,'연기 시작',()=>play(no),true);
+  onSelection?.(item);
   $('matchPanels').scrollTop=0;
  }
  function finish(attempt,score){
@@ -84,12 +85,19 @@ export function seasonDesk({$,open,look,silence,launch,back,saved,save}){
  function show(on,no=selected){
   silence();
   $('standardTab').setAttribute('aria-pressed',String(!on));
-  $('seasonTab').setAttribute('aria-pressed',String(on));
-  $('standardBody').hidden=$('standardActions').hidden=on;
-  body.hidden=actions.hidden=!on;
+  const replay=on==='replay',season=on===true;
+  $('seasonTab').setAttribute('aria-pressed',String(season));
+  $('replayTab').setAttribute('aria-pressed',String(replay));
+  $('matchPanels').hidden=replay;
+  $('replayList').hidden=$('replayStatus').hidden=$('replayActions').hidden=!replay;
+  $('standardBody').hidden=$('standardActions').hidden=!!on;
+  body.hidden=actions.hidden=!season;
   $('matchPanels').scrollTop=0;
-  if(on)render(no);
+  if(replay)onReplays?.();
+  else if(season)render(no);
+  else onSelection?.(null);
  }
+ $('replayTab').onclick=()=>show('replay');
  $('seasonTab').onclick=()=>show(true);
  $('standardTab').onclick=()=>show(false);
  function ranked({no,rows}){

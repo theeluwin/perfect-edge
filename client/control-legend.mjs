@@ -16,7 +16,7 @@ export function controlLegend(saved){
  function binding(role){
   const title=shortcutNames[role];
   const name=title?t(title):moveToken((directionOrder.includes(role)||diagonalOrder.includes(role))?keyLabel(canonicalKeys[role]):role);
-  return '<span><kbd data-code="'+canonicalKeys[role]+'">'+label(role)+'</kbd>'+name+'</span>';
+  return '<span>'+name+' <kbd data-code="'+canonicalKeys[role]+'">'+label(role)+'</kbd></span>';
  }
  // Each step is the complete set of keys to hold. Only the final step
  // includes the action, whether the last direction is diagonal or straight.

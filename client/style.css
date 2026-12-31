@@ -47,7 +47,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:7px;col
 /* Every enabled button uses the same pointer feedback. Light controls supply
    their resting fill as the fallback, and can tint the highlight locally.
    Actions, selected controls and toolbar buttons share palette colours. */
-:where(button:enabled,#filmSave[href],#planFormat label:has(:enabled),.segments label:has(:enabled),#rates:enabled):not([inert],[aria-disabled=true]):is(:hover,:active){
+:where(button:enabled,#filmSave[href],#planFormat label:has(:enabled),#matchModes label:has(:enabled),.segments label:has(:enabled),#rates:enabled):not([inert],[aria-disabled=true]):is(:hover,:active){
  --over-fill:var(--highlight,var(--button-hover));
  --over-ink:var(--highlight-ink,var(--a));
  --action:#235781;--selected:#14759c;--sky:#b6e1fa

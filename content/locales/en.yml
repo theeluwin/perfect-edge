@@ -4,7 +4,23 @@
 # Keep prose, placeholders and units (f, s, rev, pts) in their original case.
 name: English
 messages:
-  "왼쪽 방향판을 누르거나 드래그하세요. 오른쪽 버튼은 동시에 누르거나 길게 누를 수 있습니다. 연습 중 일시 정지하면 분석과 시범을 볼 수 있습니다.": "Tap or drag on the left pad. You can hold down the buttons on the right or press several at once. Pause practice to see the analysis and demo."
+  "왼쪽 방향판을 누르거나 드래그하세요. 오른쪽 버튼은 동시에 누르거나 길게 누를 수 있습니다.": "Tap or drag on the left pad. You can hold down the buttons on the right or press several at once."
+  "종목과 지정곡이 일치하는 프로그램을 선택하세요.": "Choose a program that matches the segment and the assigned track."
+  "이 기기에서 재생할 수 있는 음악이 포함된 프로그램을 선택하세요.": "Choose a program with music available on this device."
+  "악보": "Program Guide"
+  "새 프로그램": "New Program"
+  "프로그램 목록": "Programs"
+  "프로그램 저장": "Save Program"
+  "이 프로그램을 삭제할까요?": "Delete this program?"
+  "저장할까요?": "Save changes?"
+  "편집 이어서 하기": "Resume Editing"
+  "예제": "Examples"
+  "프로그램 보기": "View Program"
+  "저장하기": Save
+  "프로그램 목록에 추가했습니다.": "Added to Programs."
+  "경기 리플레이에 추가했습니다.": "Added to competition replays."
+  "현재 편집 중인 프로그램이 있습니다.": "You have an unfinished program."
+  "편집 내용 버리기": "Discard Changes"
   "일반": "Standard"
   "시즌": "Season"
   "프롤로그": "Prologue"
@@ -228,7 +244,6 @@ messages:
   편집: Edit
   효과음: Sound Effects
   이전 화면으로: Back
-  리플레이를 저장하면 영상을 만들 수 있습니다.: Save the replay first to create a video.
   프로그램 가져오기: Import Program
   프로그램 내보내기: Export Program
   리플레이 가져오기: Import Replay
@@ -250,9 +265,6 @@ messages:
   파일을 열 수 없습니다. 기존 리플레이는 그대로입니다.: Could not open this file. Your replays are unchanged.
   이 버전의 리플레이는 지원하지 않습니다.: This replay version is not supported.
   경기 파일은 리플레이 목록에서 가져오세요.: Import competition files from Replays.
-  리플레이의 경기 탭에 추가했습니다.: Added to the Competition tab in Replays.
-  리플레이의 경기 탭에 임시 저장했습니다.: Saved to the Competition tab in Replays for this session only.
-  리플레이의 경기 탭에 추가했습니다. 음원은 이 기기에 없습니다.: Added to the Competition tab in Replays. The track is unavailable on this device.
   리플레이를 불러왔습니다.: Replay imported.
   프로그램을 불러왔습니다.: Program imported.
   이 기기에 없는 음원은 무음으로 재생됩니다.: This track is unavailable on this device. Playback will continue without music.
@@ -704,8 +716,6 @@ messages:
   프로그램 이름: Program Name
   경기 종목: Segment
   안무 길이 (초): Choreo Duration (s)
-  기록에 저장: Save Replay
-  기록에 저장했습니다.: Replay saved.
   안무 길이 늘리기: Extend by 0.1 s
   안무 길이 줄이기: Shorten by 0.1 s
   경기: Competition
@@ -812,7 +822,6 @@ messages:
   이 브라우저에서는 영상을 만들 수 없습니다.: This browser cannot export video.
   영상 만드는 중: Rendering Video
   스케이트 날은 아웃 엣지에서 파란빛, 인 엣지에서 붉은빛을 띱니다. 플랫과 양발 활주에서는 은색입니다.: The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat edge or when gliding on two feet.
-  리플레이 저장: Save Replay
   진행 중인 연기를 종료할까요?: End this performance?
   저장 없이 종료: End without Saving
   저장 후 종료: Save and End
@@ -827,7 +836,7 @@ messages:
   짧은 스트로크: Short Strokes
   "두 발을 번갈아 밀어 가속하세요. 빠를수록 더 높이 뜁니다.": "Alternate feet to speed up. More speed lets you jump higher."
   "부족하면 가속과 착지가 어려워집니다. 안무로 체력을 회복하세요.": "Low stamina makes it harder to accelerate and land. Use choreo to recover."
-  "같은 발 키만 다시 누르면 인과 아웃이 바뀝니다.": "Tap the same skate key again to switch between inside and outside edges."
+  "방향 입력 없이 같은 발을 한 번 더 선택하면 인과 아웃이 바뀝니다.": "Select the same foot again without a direction to switch between inside and outside edges."
   "같은 발을 방향 없이 다시 누르면 인·아웃 엣지가 바뀝니다.": "Press a direction and a skate key together to choose an edge. You can also tap the same skate key again without a direction to switch edges."
   왼발로 활주합니다. 같은 발을 다시 누르면 엣지가 바뀝니다.: Glide on the left foot. Tap again to change edges.
   오른발로 활주합니다. 같은 발을 다시 누르면 엣지가 바뀝니다.: Glide on the right foot. Tap again to change edges.
@@ -862,7 +871,7 @@ messages:
   기본 시점 고정: Fixed · Default View
   측면 고정: Fixed · Side View
   사선 고정: Fixed · Three-Quarter View
-  활주 중 방향키 없이 길게 누르면 안무를 하며 체력을 더 빨리 회복합니다.: While gliding, hold Pose without pressing a direction key to perform choreo and recover stamina faster.
+  활주 중 방향 입력 없이 길게 누르면 안무로 체력을 더 빨리 회복합니다.: While gliding, hold Pose without pressing a direction to perform choreo and recover stamina faster.
   Pose 홀드: Hold Pose
   파세: Passé
   쿠드피에: Cou-De-Pied

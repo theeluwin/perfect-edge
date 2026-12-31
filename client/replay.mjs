@@ -10,6 +10,7 @@ export {replayVersion};
 // v21–23 keep their recorded input timings and Loop rules in command.mjs.
 export const lastRetiredVersion=20;
 export const supported=v=>Number.isInteger(v)&&v>lastRetiredVersion&&v<=replayVersion;
+export const hasFormatPrefix=({kind,name,format})=>kind==='match'&&typeof name==='string'&&name.startsWith(format+' · ');
 function validateHeader(record){
  if(!supported(record?.v)||!Object.hasOwn(LIMITS,record.format))throw Error('Unknown replay format');
 }
@@ -164,24 +165,31 @@ export function archive(storage){
   }
   for(const key of obsolete)storage.removeItem(key);
  }catch{}
- function list(){
+ function list({programsOnly=false,kind}={}){
   const map=new Map();
   try{
    for(let i=0;i<storage.length;i++){
     const key=storage.key(i);if(!key?.startsWith(prefix))continue;
     try{
-     const raw=storage.getItem(key),r=JSON.parse(raw);
-     if(!supported(r?.v)||key!==prefix+r.id)continue;
+     const raw=storage.getItem(key),cached=rejudged.get(key);
+     const r=cached?.raw===raw?cached.record:JSON.parse(raw);
+     if(!supported(r?.v)||key!==prefix+r.id||kind&&r.kind!==kind)continue;
+     // The competition picker only needs editable items and metadata.
+     // Never simulate the entire archive just to select a program.
+     if(programsOnly){
+      if(r.kind==='plan')map.set(r.id,r);
+      continue;
+     }
      // Cache by the original bytes so opening the archive or renaming one
      // entry never has to simulate the rest of the list a second time.
      if(r.kind==='match'||r.kind==='plan'){
-      if(rejudged.get(key)?.raw!==raw)rejudged.set(key,{raw,record:rejudge(r,{components:true})});
+      if(cached?.raw!==raw)rejudged.set(key,{raw,record:rejudge(r,{components:true})});
       map.set(r.id,rejudged.get(key).record);
      }
     }catch{}
    }
   }catch{}
-  for(const [k,r] of memory)map.set(k,r);
+  for(const [k,r] of memory)if((!kind||r.kind===kind)&&(!programsOnly||r.kind==='plan'))map.set(k,r);
   return [...map.values()].sort((a,b)=>b.date-a.date);
  }
  function save(record){

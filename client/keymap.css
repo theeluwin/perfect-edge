@@ -13,12 +13,13 @@ dialog.keymapDialog section{padding:clamp(14px,2vw,24px)}
  padding:9px 5px;border:1px solid var(--line);border-radius:14px;
  --highlight:white;background:var(--over-fill,#ffffffa6);color:var(--sub);overflow-wrap:anywhere;font-size:14px
 }
-#keyEditor .kmRole[aria-pressed=true]{--highlight:#c7e6f5;border-color:var(--km-ice);background:var(--over-fill,#dceffa);color:var(--km-ice);box-shadow:inset 0 0 0 1px #328cca60}
+#keyEditor .kmRole[aria-pressed=true]{border-color:var(--km-ice);background:#dceffa;color:var(--km-ice);box-shadow:inset 0 0 0 1px #328cca60}
 #keyEditor .kmName.moveToken{font-size:.9rem}
 #keyEditor .kmValue{
  max-width:100%;height:auto;min-height:25px;padding:3px 6px;
  font-size:.89rem;font-weight:750;color:var(--ink)
 }
+#keyEditor .kmValue:empty{visibility:hidden}
 #keyEditor .kmRole[aria-pressed=true] .kmValue{color:var(--km-ice)}
 #keyEditor .kmViewport{
  margin:16px 0;overflow-x:auto;overscroll-behavior-inline:contain;
@@ -46,7 +47,7 @@ dialog.keymapDialog section{padding:clamp(14px,2vw,24px)}
 #keyEditor .kmCap.kmBound{--highlight:#b7e3fa;background:var(--over-fill,#d1f0ff);border-color:#83b7d8;color:#0e4269}
 #keyEditor .kmMarker{font-size:12px;font-weight:700;color:var(--km-ice)}
 #keyEditor .kmMarker:empty{display:none}
-#keyEditor .kmCap[aria-pressed=true]{--highlight:#2276ad;border-color:var(--km-ice);background:var(--over-fill,#16669d);color:#fff;box-shadow:0 2px 0 #004576}
+#keyEditor .kmCap[aria-pressed=true]{border-color:var(--km-ice);background:#16669d;color:#fff;box-shadow:0 2px 0 #004576}
 #keyEditor .kmCap[aria-pressed=true] .kmMarker{color:inherit}
 html.tabNav #keyEditor .kmCap:focus-visible{outline:2px solid #004b77;outline-offset:0}
 #keyEditor .kmFooter{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

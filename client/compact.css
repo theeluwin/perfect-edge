@@ -31,7 +31,7 @@
  #stepList button>span{width:36px;min-height:36px;display:grid;place-items:center}
  #stepEditor #stepList button{grid-template-columns:36px minmax(0,1fr) auto}
  #stepEditor .stepBottom button,#stepPanel :is(button,select),#stepEditor .stepActions button{min-height:40px}
- #archiveList .rowButtons button,body.playback aside #moves button{min-height:44px}
+ body.playback aside #moves button{min-height:44px}
  body.playback #transport .deck button{height:40px;width:40px}
  body.playback #transport .deck{gap:5px}
  #videoView .actions{flex-wrap:wrap}
@@ -53,8 +53,8 @@
  body.playback #moves button{grid-template-columns:2.45em minmax(0,1fr) auto;gap:6px;padding-inline:6px}
  body.playback #moves .elementName{gap:4px}
  body.playback #moves button strong{font-size:.85rem}
- body.playback header :is(#savePreview,#exportFilm){width:42px;min-width:42px;padding:0;gap:0}
- body.playback header :is(#savePreview,#exportFilm) span{display:none}
+ body.playback header #exportFilm{width:42px;min-width:42px;padding:0;gap:0}
+ body.playback header #exportFilm span{display:none}
  body.playback header #replayTitle{padding-inline:4px;white-space:nowrap}
 }
 @media (max-width:730px){
@@ -76,20 +76,12 @@
  #stepEditor .stepGrid{padding-inline-end:3px}
  #stepEditor .stepBottom{row-gap:5px}
 }
-@media (max-width:510px){
- /* The two file controls are narrower than the preview button below them. */
- #planner .planTop h2{grid-row:1;grid-column:2/4;max-width:calc(100% - 104px);justify-self:start}
- #planner .planTop .planFiles{grid-row:1}
-}
 @media (max-width:375px){
  #planner .planRow{--action-width:34px;grid-template-columns:minmax(0,1fr) 3.15rem var(--action-width)}
  #planner #lineItems .planRow .rowSelect{column-gap:3px;grid-template-columns:23px 42px 17px minmax(0,1fr)}
  #planner .rowSelect .grip{width:23px}
  #planner .lineup .planHelp{width:26px;min-height:26px}
  #planner .lineup button:not(.planHelp){padding-inline:8px}
- #planner .planTop .planFiles button{min-width:40px}
- #planner .planTop h2{max-width:calc(100% - 91px)}
- #planner .planTop :is(#playPlan,#loadPreset){padding-inline:5px}
 }
 @media (max-width:350px){
  #planner #lineItems{margin-inline:-9px;padding-inline:3px}
@@ -102,8 +94,8 @@
  #planner #analysis{scroll-margin-top:104px}
 }
 @media (max-height:540px) and (orientation:landscape) and (max-width:1024px){
- body.playback header :is(#savePreview,#exportFilm){width:40px;min-width:40px;padding:0;gap:0}
- body.playback header :is(#savePreview,#exportFilm) span{display:none}
+ body.playback header #exportFilm{width:40px;min-width:40px;padding:0;gap:0}
+ body.playback header #exportFilm span{display:none}
  #planner .planTop{padding-block:5px}
  #planner #lineItems{height:clamp(156px,46dvh,247px)}
  #planner .palette{top:60px}

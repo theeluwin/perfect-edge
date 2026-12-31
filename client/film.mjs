@@ -2,6 +2,7 @@ import {Stage,defaultAngle} from './stage.mjs';
 import {replayShot} from './shot.mjs';
 import {t} from './i18n.mjs';
 import {musicName} from './music-ui.mjs';
+import {hasFormatPrefix} from './replay.mjs';
 import {exportVideo,videoSupported,ExportAudioError} from './export-video.mjs';
 import {clockTenths} from './plan.mjs';
 const $=id=>document.getElementById(id);
@@ -43,7 +44,8 @@ export function film(plan,record,stage,sound){
  const {signal}=job;
  const song=music?musicName(music):'';
  const title=record.name||song||t('퍼펙트 엣지');
- $('filmInfo').textContent=[record.format,title,song!==title?song:'',clockTenths(plan.end)].filter(Boolean).join(' · ');
+ const format=hasFormatPrefix(record)?'':record.format;
+ $('filmInfo').textContent=[format,title,song!==title?song:'',clockTenths(plan.end)].filter(Boolean).join(' · ');
  $('filmMusic').parentElement.hidden=!music;
  $('filmMusic').checked=!!music&&sound?.level!==0;
  $('filmIce').checked=sound?.foley!==0;

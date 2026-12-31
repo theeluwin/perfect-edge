@@ -68,7 +68,7 @@ export function lobby(sound){
  document.addEventListener('visibilitychange',refresh);
  const menu=document.querySelector('#mode');
  const choose=el=>{
-  if(el?.parentElement!==menu||el.classList.contains('picked'))return;
+  if(el?.parentElement!==menu||el.disabled||el.classList.contains('picked'))return;
   for(const entry of menu.children)entry.classList.toggle('picked',entry===el);
  };
  for(const event of ['pointerover','focusin','click']){

@@ -362,7 +362,8 @@ test('a sample only replaces a working draft on confirmation and can be undone',
  assert.deepEqual(snap(),original);
  select();node('confirmSample').onclick();
  assert.equal(snap().music,'FS11');
- assert.equal(node('planName').value,'');
+ assert.equal(node('planName').value,'Working');
+ assert.equal(snap().name,'Working');
  assert.equal(node('planName').placeholder,'예: Me');
  assert.equal(node('freeTime').textContent,'1:30.9');
  node('undo').onclick();assert.deepEqual(snap(),original);
@@ -467,4 +468,34 @@ test('one typing session makes a single rename that replaces the redo branch',t=
  assert.equal(undo.disabled,true);
  redo.onclick();
  assert.equal(snap().name,'Blue');
+});
+
+test('opening a different program isolates both its undo history and an unfinished YAML read',async t=>{
+ const {node,studio,snap}=fixture(t,{name:'A',format:'SP',music:'SP01',items:[entry('push',4)]});
+ const input=node('planFile');
+ let finish;
+ input.files=[{name:'old.yml',size:100,text:()=>new Promise(resolve=>{finish=resolve})}];
+ const started=input.onchange();
+ node('empty').onclick();
+ assert.equal(node('undo').disabled,false);
+ studio.openProgram({name:'B',format:'SP',music:'SP01',items:[entry('gap',3)]});
+ finish(writeProgram({name:'late import',format:'SP',music:'SP01',items:[entry('T',2)]}));
+ await started;
+ assert.equal(snap().name,'B');
+ assert.equal(node('undo').disabled,true);
+ assert.equal(node('redo').disabled,true);
+ assert.equal(node('importPlan').disabled,false);
+});
+
+test('a title alone survives loading a first sample without prompting to replace empty content',t=>{
+ const {node,snap}=fixture(t,{format:'SP',items:[],name:'My Study'});
+ node('presetDialog').showModal=()=>{};
+ node('loadPreset').onclick();
+ const button={dataset:{example:'SP01'}};
+ node('preset').onclick({target:{closest:()=>button}});
+ assert.equal(node('planName').value,'My Study');
+ assert.ok(snap().items.length>0);
+ node('undo').onclick();
+ assert.equal(snap().items.length,0);
+ assert.equal(snap().name,'My Study');
 });

@@ -2,7 +2,7 @@ import {backdropClicks,icon} from './ui.mjs';
 import {SkaterPresets} from './appearance.mjs';
 import {wardrobe} from './wardrobe.mjs';
 import {controlLegend} from './control-legend.mjs';
-import {createPadInput,touchPad} from './touch-pad.mjs';
+import {createPadInput,touchPad,phoneHelp,padGuide} from './touch-pad.mjs';
 import {createMusicCue} from './music-cue.mjs';
 import {defaultTracks,timing} from './generated/session.mjs';
 import {markChoice} from './choices.mjs';
@@ -18,7 +18,9 @@ import {lobby} from './lobby.mjs';
 import {createTrainer} from './training.mjs';
 import {coachRecord,recordGame,recordComponents,stream,stamp} from './replay.mjs';
 import {evaluatePCS} from './pcs.mjs';
-import {recordsPanel,titleOf} from './records.mjs';
+import {recordsPanel,matchSnapshot,playbackTitle} from './records.mjs';
+import {matchPrograms} from './match-program.mjs';
+import {matchGuide} from './match-guide.mjs';
 import {seasonDesk} from './season-view.mjs';
 import {mountVictory} from './season-victory.mjs';
 import {musicLimit} from './catalog.mjs';
@@ -26,7 +28,7 @@ import {createAnalysisPanel,keyActive} from './analysis-panel.mjs';
 import {Game,keys,dirs} from './game.mjs';
 import {Stage,defaultAngle} from './stage.mjs';
 import {Soundtrack} from './sound.mjs';
-import {musicUI,credits,musicName} from './music-ui.mjs';
+import {musicUI,credits} from './music-ui.mjs';
 import {film,cancelFilm} from './film.mjs';
 import {createGuidePanel} from './guide-panel.mjs';
 import {inputText,moveToken} from './inputs.mjs';
@@ -54,8 +56,8 @@ soundPanel.onPreview=()=>refreshMusic();
 const selections={...defaultTracks};
 const {menuMusic,badgeChime,editorChime}=lobby(sound);
 const setSong=soundPanel.attach('matchAudio',id=>{selections[format]=id;matchLength()});
-function matchLength(){
- const special=musicLimit(selections.FS);
+function matchLength(track=selections.FS){
+ const special=musicLimit(track);
  const card=document.querySelector('[data-format="FS"] em');
  card.hidden=!!special;
 }
@@ -94,7 +96,7 @@ function prepareSound(id,fromHere=false){
  return musicCue.start(id,{count:mode()==='match'||(origin==='coach'&&!fromHere),background:mode()==='badge'});
 }
 let g=new Game(),rate=1,paused=false,modal=null,last=performance.now(),dirty=true,previous=null,plan=null,prevRate=1;
-let wasPaused=false,session=null,record=null,origin='',format='SP',latest=null,persisted=false,previewSaved=null;
+let wasPaused=false,session=null,record=null,origin='',format='SP',latest=null,persisted=false;
 const camera=orbit(stage,()=>dirty=true,defaultAngle,showPauseMenu);
 let scrubbing=false;
 const deck=transport({scrub:on=>{scrubbing=on;last=performance.now();return !!plan&&!paused},seek,toggle:()=>togglePause(),jump:step});
@@ -105,6 +107,8 @@ const utilities=utilityPanels({mode,open,camera});
 const plushes=plushAlbum({$,saved,save,open});
 const season=seasonDesk({$,saved,save,open,look:()=>skaters.look,
  silence:()=>soundPanel.silence(),back:returnSeason,
+ onSelection:item=>{library.cancelChoice();programs.show(format,item)},
+ onReplays:()=>library.replays(),
  launch(attempt){close();reset('match',attempt)}
 });
 stage.decoration=(view,game,layer)=>toys(view,game,layer,plushes.drawGift);
@@ -120,10 +124,17 @@ const trainer=createTrainer({saved,save,open,close,resetInputs,refresh:()=>refre
 function trainingProgress(){
  if(mode()==='practice'&&!previous)trainer.update(g);
 }
-let legend=controlLegend(saved('keyboard',null)),bind=[];
+let legend=controlLegend(saved('keyboard',null)),bind=[],phoneControls=false;
+const shortcut=role=>phoneControls?'':legend.shortcut(role);
+function updatePauseTitle(){
+ $('freeze').title=$('timelinePlay').title=t(paused?'계속하기':'일시 정지')+shortcut('Pause');
+}
 function updateShortcuts(){
  $('shortcuts').innerHTML=legend.shortcuts(!!plan);
- $('timelinePlay').title=t(paused?'계속하기':'일시 정지')+legend.shortcut('Pause');
+ updatePauseTitle();
+ for(const [id,role] of Object.entries({manual:'Help',prevTick:'Previous',nextTick:'Next'}))
+  $(id).title=t(shortcuts[role])+shortcut(role);
+ document.querySelector('.guideOpen').title=t('기술표')+shortcut('Elements');
 }
 function updateKeys(){
  $('keys').innerHTML=legend.actions()+icon('keyboard');
@@ -131,9 +142,6 @@ function updateKeys(){
  $('bindings').innerHTML=bindingRows(legend.binding);
  updateShortcuts();
  bind=all('#keys kbd');
- for(const [id,role] of Object.entries({manual:'Help',prevTick:'Previous',nextTick:'Next'}))
-  $(id).title=t(shortcuts[role])+legend.shortcut(role);
- document.querySelector('.guideOpen').title=t('기술표')+legend.shortcut('Elements');
 }
 const keyEditor=createKeyEditor({dialog:$('keyView'),read:()=>legend.bindings,
  open:()=>open('keyView'),close:dismiss,commit:map=>{
@@ -159,12 +167,24 @@ $('padPause').onclick=showPauseMenu;
 // pointer. Choose at the menu, never in the middle of a performance.
 const fine=matchMedia('(pointer: fine)').matches;
 let usePad;
+function syncHelp(){
+ const phone=usePad&&phoneHelp(window);
+ if(phone===phoneControls)return;
+ phoneControls=phone;
+ document.body.classList.toggle('phoneControls',phone);
+ updateShortcuts();
+ if(phone&&!$('padGuide').childElementCount){
+  $('padGuide').innerHTML=padGuide(all('#touchPad [data-role]').map(b=>b.dataset.role));
+ }
+}
 function selectControls(touch){
  usePad=touch;
  document.body.classList.toggle('touchDevice',usePad);
+ syncHelp();
  stage.touchControls=usePad;
 }
 selectControls(!fine&&(navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches));
+window.addEventListener('resize',syncHelp);
 if(fine&&navigator.maxTouchPoints>0)window.addEventListener('pointerdown',e=>{
  if(home||badges.onShelf)selectControls(e.pointerType==='touch'||e.pointerType==='pen');
 },true);
@@ -229,7 +249,7 @@ function pause(next){
  syncPad();
  $('paused').hidden=!paused||!!plan||mode()==='match';$('freeze').innerHTML=icon(paused?'play':'pause');
  $('freeze').setAttribute('aria-label',t(paused?'계속하기':'일시 정지'));
- $('freeze').title=$('timelinePlay').title=t(paused?'계속하기':'일시 정지')+legend.shortcut('Pause');
+ updatePauseTitle();
 }
 function editor(on){
  editing=on;
@@ -250,7 +270,7 @@ function open(id){
  // Keep a parent dialog in the native top layer, including focus and scroll.
  // Only the topmost dialog can receive input.
  if(modal){
-  if(['helpView','book','keyView','soundView','confirmEnd'].includes(id)){
+  if(['helpView','book','keyView','soundView','confirmEnd','matchOrderView'].includes(id)){
    returnDialogs.push(modal);
   }else close();
  }
@@ -293,7 +313,7 @@ function close(){
 function dismiss(){
  const from=modal?.id;
  if(from==='badgeComplete'&&badges.showAward())return;
- if(returnDialogs.length){popDialog();return}
+ if(returnDialogs.length||from==='confirmProgram'){popDialog();return}
  close();
  if(from==='badgeComplete'){badges.back();return}
  if(mode()==='match'&&from!=='gameMenu'&&!g.ended)showPauseMenu();
@@ -302,7 +322,7 @@ for(const dialog of all('dialog')){
  if(dialog.id==='insertDialog'||dialog.id==='presetDialog')continue;
  const backdrop=backdropClicks(dialog);
  function back(){
-  if(dialog.id==='archiveView'&&library.cancelChoice())return;
+  if((dialog.id==='archiveView'||dialog.id==='matchView')&&library.cancelChoice())return;
   dismiss();
  }
  // Cancelling a file picker also bubbles a cancel event through its dialog.
@@ -350,14 +370,14 @@ function refreshMode(){
  updateShortcuts();
  $('camera').hidden=badges.active;
  $('exportFilm').hidden=!plan;
- $('savePreview').hidden=!coach;
+ $('manual').hidden=!!plan;
  $('freeze').disabled=false;
  $('freeze').hidden=current==='match'||current==='badge'&&badges.onShelf;
  const backToList=challenge||!!plan&&origin!=='result';
  $('backView').hidden=!backToList;
  $('goHome').hidden=backToList;
  if(backToList){
-  const text=t(challenge?'과제 목록':coach?'구성 편집':'기록');
+  const text=t(challenge?'과제 목록':coach?'구성 편집':'리플레이');
   $('backView').querySelector('span').textContent=text;
   $('backView').setAttribute('aria-label',text);
   $('backView').title=text;
@@ -384,11 +404,7 @@ function refreshMode(){
  if(plan){
   const total=scoreText(plan.format,evaluatePCS(plan).total);
   set('board',total);
-  const song=record.music?musicName(record.music):'';
-  const labels=[...new Set([song,record.name].filter(Boolean))];
-  const text=labels.length?[plan.format,...labels].join(' · '):titleOf(record);
-  $('replayTitle').title=$('replayTitle').textContent=text;
-  paintSaveButton();
+  $('replayTitle').title=$('replayTitle').textContent=playbackTitle(record);
  }
  deck.configure(!!plan);
  syncPad();
@@ -401,8 +417,13 @@ function reset(which='practice',attempt=null){
  home=which==='home';stopCeremony();
  clock60.budget=0;previous=null;plan=null;record=null;origin='';
  session=which==='match'?recordGame(attempt?.format??format):null;
- if(session){session.music=attempt?.music??selections[format];session.game.setMusicLimit(musicLimit(session.music))}
- g=session?session.game:new Game();
+ const source=session?programs.selection(attempt,format):null;
+ if(session){
+  session.music=attempt?.music??source?.music??selections[format];
+  session.game.setMusicLimit(musicLimit(session.music));
+ }
+ guide.start(source);
+ g=session?.game??new Game();
  if(home){
   // The title skater glides independently of training and competition.
   Object.assign(g,{title:true,fixed:true,speed:34,foot:'L',pose:'camel',poseFrom:'camel',poseAt:-100,started:true});
@@ -436,7 +457,7 @@ function leave(){
  restore();
  if(dest==='coach'){build.resume(review);return}
  redraw();
- if(dest==='archive')library.open();
+ if(dest==='archive')showMatch('replay');
 }
 function runRecord(rec,from='archive',prepared=null,at){
  const source=prepared||stream(rec);
@@ -446,38 +467,43 @@ function runRecord(rec,from='archive',prepared=null,at){
  stopCeremony();
  close();restore();
  if(session&&from!=='result')reset('home');
- origin=from;record=rec;previewSaved=null;
+ origin=from;record=rec;
  preview(source.play(at),source);prepareSound(rec.music,at!=null);
  redraw();
 }
-const library=recordsPanel({open,play:r=>switchAway(()=>runRecord(r)),edit:r=>{close();build.load(r.items,r.format,r.name,r.music)}});
+const library=recordsPanel({open,edit:editProgram,play:r=>switchAway(()=>runRecord(r))});
 const build=planner({open,close,save,saved,soundPanel,chime:editorChime,importMatch:library.importMatch,
+ workspaceDraft:library.drafts,
  start:(a,n,m,at)=>switchAway(()=>{
   const rec=coachRecord(a,n);rec.music=m;
   runRecord(rec,'coach',a,at);
  })
 });
-$('backView').onclick=()=>badges.active?badges.back():leave();
-$('exitPlanner').onclick=()=>{close();reset('home')};
-function paintSaveButton(){
- const b=$('savePreview');
- const title=t(previewSaved==null?'리플레이 저장':previewSaved?'기록에 저장했습니다.':'현재 세션에서만 볼 수 있습니다.');
- b.title=title;b.setAttribute('aria-label',title);
- b.querySelector('span').textContent=t(previewSaved==null?'저장':previewSaved?'저장 완료':'임시 저장');
- b.querySelector('use').setAttribute('href',previewSaved?'#checkMark':'#saveIcon');
- // After an explicit save the recording is available for video creation
- // immediately, while Back still takes the author to the same draft.
- const filmButton=$('exportFilm');
- filmButton.disabled=origin==='coach'&&previewSaved==null;
- filmButton.title=t(filmButton.disabled?'리플레이를 저장하면 영상을 만들 수 있습니다.':'영상 만들기');
- b.disabled=previewSaved!=null;
+function editProgram(source,draft){
+ const data=library.drafts.begin(source,draft);
+ if(data)build.openProgram(data);
 }
-$('savePreview').onclick=()=>{
- if(!plan||previewSaved!=null||origin!=='coach')return;
- previewSaved=library.savePlan(plan,record.name,record.music).ok;
- paintSaveButton();
+function saveProgram(){
+ const {analysis,name,music,data}=build.document();
+ const {rec,ok}=library.savePlan(analysis,name,music,library.drafts.id);
+ library.drafts.saved(rec,data,ok);
+ format=rec.format;programs.prefer(rec);
+ $('saveProgram').disabled=true;
+ build.show(ok?'저장 완료':'현재 세션에서만 볼 수 있습니다.');
+}
+function programList(){
+ close();reset('home');library.open();
+}
+$('backView').onclick=()=>badges.active?badges.back():leave();
+$('newProgram').onclick=()=>editProgram();
+$('saveProgram').onclick=saveProgram;
+$('exitPlanner').onclick=()=>{
+ if(!library.drafts.dirty)return programList();
+ $('commitProgram').disabled=$('saveProgram').disabled;
+ open('confirmProgram');
 };
-
+$('discardProgram').onclick=()=>{library.drafts.discard();programList()};
+$('commitProgram').onclick=()=>{saveProgram();programList()};
 $('creditsOpen').onclick=()=>{
  credits();
  open('creditsView');
@@ -520,8 +546,22 @@ for(const b of $('goals').children)b.onclick=()=>{if(previous)leave();g.goal=+b.
 $('freeze').onclick=$('resume').onclick=togglePause;
 $('manual').onclick=$('liveHelp').onclick=()=>{open('helpView');$('controlsPane').scrollTop=0};
 $('liveGuide').onclick=openGuide;
-function selectFormat(id){
- format=id;soundPanel.silence();setSong(format,selections[format]);matchLength();
+const guide=matchGuide($('matchScore'));
+const programs=matchPrograms({$,records:library.programs,
+ available:id=>soundPanel.ready()&&!!soundPanel.resolve(format,id,''),
+ change(chapter,data){
+  soundPanel.silence();
+  $('matchAudio').hidden=!!chapter;
+  if(chapter)return;
+  const track=data?.music??selections[format];
+  setSong(format,track);
+  $('matchAudio').querySelector('select').disabled=!!data;
+  matchLength(format==='FS'?track:selections.FS);
+ }
+});
+function selectFormat(id,update=true){
+ format=id;
+ if(update)programs.show(format,null);
  for(const b of all('[data-format]')){
   const f=b.dataset.format,selected=f===format;
   markChoice(b,selected);
@@ -530,7 +570,8 @@ function selectFormat(id){
 }
 for(const b of all('[data-format]'))b.onclick=()=>selectFormat(b.dataset.format);
 function showMatch(inSeason=false,chapter){
- selectFormat(format);season.show(inSeason,chapter);open('matchView');
+ programs.refresh();selectFormat(format,false);
+ season.show(inSeason,chapter);open('matchView');
 }
 function returnSeason(chapter){
  close();reset('home');showMatch(true,chapter);
@@ -542,9 +583,7 @@ function switchAway(run){
 }
 function endAndGo(saveReplay){
  const run=afterEnd;afterEnd=null;
- if(saveReplay&&session?.game.now){
-  const rec=session.snapshot();rec.music=session.music;library.save(rec);
- }
+ if(saveReplay&&session?.game.now)library.save(matchSnapshot(session,seasonRun?.no));
  close();run();
 }
 $('confirmContinue').onclick=()=>endAndGo(false);
@@ -554,8 +593,7 @@ $('mode').onclick=e=>{
  if(m==='practice'){close();reset()}
  if(m==='match')showMatch();
  if(m==='badge'){close();badges.open()}
- if(m==='plan')build.open();
- if(m==='archive')library.open();
+ if(m==='plan')library.open();
 };
 $('start').onclick=()=>switchAway(()=>{close();reset('match')});
 function goHome(){
@@ -566,8 +604,13 @@ $('goHome').onclick=goHome;
 function showPauseMenu(){
  if(modal||mode()!=='match'||g.ended||g.outro)return;
  tick(performance.now());if(g.ended||g.outro)return;
+ $('liveOrder').hidden=!guide.active;
  open('gameMenu');$('continueMatch').focus();
 }
+$('liveOrder').onclick=()=>{
+ if(!guide.active)return;
+ open('matchOrderView');guide.renderList($('matchOrder'),g.now);
+};
 $('continueMatch').onclick=()=>{close();pause(false)};
 $('endMatch').onclick=()=>{
  if(mode()!=='match'||g.outro)return;
@@ -648,7 +691,8 @@ $('freeRetry').onclick=badges.retry;
 function saveMatchResult(){
  const gifts=plushes.finish(session,g);
  if(gifts)presentPlushes(g,gifts.items.map(item=>item.art));
- latest=session.snapshot();latest.music=session.music;persisted=library.save(latest);
+ latest=matchSnapshot(session,seasonRun?.no);
+ persisted=library.save(latest);
  matchResult=recordComponents(latest);
  if(seasonRun){
   if(g.stoppedAt==null)seasonResult=season.finish(seasonRun,matchResult.total);
@@ -677,7 +721,10 @@ function languageChange(id){
  if(modal?.id==='book')renderGuide();
  if(modal?.id==='creditsView')credits();
  if(modal?.id==='scoreView')showScoreSheet();
- if(modal?.id==='matchView'){selectFormat(format);season.show(!$('seasonBody').hidden)}
+ if(modal?.id==='matchView'){
+  if(!$('replayList').hidden)library.render();
+  else {selectFormat(format,false);season.show(!$('seasonBody').hidden)}
+ }
  if(modal?.id==='archiveView')library.render();
  if(editing)build.refresh();
  if(badges.active)badges.render();
@@ -685,7 +732,7 @@ function languageChange(id){
 }
 const analysisPanel=createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate:scene});
 function hud(){
- if(mode()==='match')return;
+ if(mode()==='match'){guide.paint(g.now,g.outro||g.ended);return}
  if(badges.active){
   const freeze=$('freeze');
   if(freeze.disabled!==!badges.canPause)freeze.disabled=!badges.canPause;
@@ -815,7 +862,7 @@ function handle(e,down){
  const role=legend.roleOf(e.code,!!plan);
  if(!modal&&mode()==='home'){
   if(!down||e.target.matches('select')||e.altKey||e.metaKey||e.ctrlKey)return;
-  const buttons=all('#mode button'),i=buttons.findIndex(x=>x.classList.contains('picked'));
+  const buttons=all('#mode button:enabled'),i=buttons.findIndex(x=>x.classList.contains('picked'));
   if(['ArrowUp','ArrowDown'].includes(e.code)){
    e.preventDefault();
    buttons[(i<0?(e.code==='ArrowUp'?buttons.length-1:0):(i+buttons.length+(e.code==='ArrowUp'?-1:1))%buttons.length)].focus();

@@ -174,3 +174,17 @@ test('each event shows the same podium as the table and gives the player no nati
  assert.equal(run.saved.complete,true);
  assert.equal(run.saved.champion,false);
 });
+
+test('the replay tab keeps the same dialog, hiding both competition launch panels',t=>{
+ const {$}=setup(t);
+ $('replayTab').onclick();
+ assert.equal($('replayTab')['aria-pressed'],'true');
+ for(const id of ['standardActions','seasonActions','matchPanels'])assert.equal($(id).hidden,true);
+ for(const id of ['replayList','replayStatus','replayActions'])assert.equal($(id).hidden,false);
+ $('standardTab').onclick();
+ assert.equal($('standardActions').hidden,false);
+ assert.equal($('replayList').hidden,true);
+ $('seasonTab').onclick();
+ assert.equal($('seasonActions').hidden,false);
+ assert.equal($('replayActions').hidden,true);
+});

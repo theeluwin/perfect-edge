@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {advanceTrack} from '../../client/track.mjs';
 import {Game} from '../../client/game.mjs';
+import {edgeCodes,edgeView} from '../../client/steps.mjs';
 import {simulate} from '../../client/plan.mjs';
 import {coachRecord,stream} from '../../client/replay.mjs';
 import {showcases} from '../../client/showcase.mjs';
@@ -26,6 +27,35 @@ test('inside and outside marks mirror across the skating axis and preserve arc l
  const stopped={distance:0};
  advanceTrack(stopped,0);
  assert.equal(stopped.track,undefined);
+});
+test('a held edge keeps curving beyond one second and stays within the forward view',()=>{
+ for(const code of edgeCodes){
+  const g=Object.assign(new Game(),edgeView(code));
+  const direction=['LFO','RFI','LBI','RBO'].includes(code)?1:-1;
+  g.advance(60);
+  const first=direction*g.track.heading;
+  g.advance(60);
+  const second=direction*g.track.heading;
+  assert.ok(first>.25&&second-first>.10,code);
+  g.advance(60*30);
+  assert.ok(second<direction*g.track.heading&&direction*g.track.heading<Math.PI/4,code);
+ }
+});
+test('edge rolls and pushes cross the tangent on transfer, flats keep their bearing',()=>{
+ for(const key of ['LK','RK']){
+  const g=new Game();g.advance(60);
+  g.act(key,6,''); // LFO to LFI or RFO
+  const half=g.motion.duration/2;
+  for(let i=0;i<2*half;i++){
+   const before=g.track.heading;g.advance(1);
+   assert.equal(Math.sign(g.track.heading-before),i<half?1:-1,key);
+  }
+  g.act('AK',5,'');
+  g.advance(g.motion.duration);
+  const atFlat=g.track.heading;
+  g.advance(60);
+  assert.equal(g.track.heading,atFlat);
+ }
 });
 test('the trajectory keeps its launch vector in flight and does not creep in a spin',()=>{
  const g=new Game();g.advance(27);

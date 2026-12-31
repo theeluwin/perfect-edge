@@ -1,11 +1,28 @@
 import {arrows,dirs} from './command.mjs';
 import {canonicalKeys} from './keymap.mjs';
+import {moveToken} from './inputs.mjs';
 
 // Normalized displacement from the centre. The eight directions are real
 // keys, including diagonals. A roll must never create an extra arrow when
 // one axis is released, even if the finger goes past the edge of the pad.
 const compass=['ArrowRight','ArrowDownRight','ArrowDown','ArrowDownLeft',
  'ArrowLeft','ArrowUpLeft','ArrowUp','ArrowUpRight'];
+
+// Keep the same help when a tablet is rotated or its window is narrowed.
+export function phoneHelp({screen,innerWidth,innerHeight}){
+ const side=!screen?.width||!screen.height?
+  Math.min(innerWidth,innerHeight):Math.min(screen.width,screen.height);
+ return side<600;
+}
+
+// Use the real pad's layout without creating a second set of input buttons.
+const arrowIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
+export function padGuide(roles){
+ const ring=compass.map((code,i)=>'<span style="--turn:'+i*45+'deg" role="img" aria-label="'+arrows[dirs[code]]+'">'+arrowIcon+'</span>');
+ return '<div class="padDisc">'+ring.join('')+'</div>'+
+  '<div class="padActions">'+roles.map(role=>moveToken(role)).join('')+'</div>';
+}
+
 export function directionAt(x,y,previous=null){
  const radius=x*x+y*y;
  if(radius<(previous ? .04 : .0625))return null;
@@ -106,7 +123,7 @@ export function touchPad(root,send){
   button.dataset.pad=code;
   button.setAttribute('aria-label',arrows[dirs[code]]);
   button.style.setProperty('--turn',i*45+'deg');
-  button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
+  button.innerHTML=arrowIcon;
   disc.append(button);
  }
  const buttons=new Map();

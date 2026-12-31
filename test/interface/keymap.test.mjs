@@ -121,6 +121,16 @@ test('help and the skating panel group body actions and feet consistently',()=>{
  assert.deepEqual(editor.all('kmGroup')[0].children.map(el=>el.dataset.role),rows.flat());
 });
 
+test('practice and help show the action before the assigned key without changing the input code',()=>{
+ setLocale('ko');
+ const legend=controlLegend({Pose:'Numpad1',Left:'KeyB',Help:'KeyX'});
+ for(const html of [legend.actions(),bindingRows(legend.binding)]){
+  assert.match(html,/>Pose<\/span>\s*<kbd data-code="KeyA">Num 1<\/kbd>/);
+ }
+ assert.match(legend.directions(),/>←<\/span>\s*<kbd data-code="ArrowLeft">B<\/kbd>/);
+ assert.match(legend.shortcuts(false),/도움말\s*<kbd data-code="KeyH">X<\/kbd>/);
+});
+
 test('key panels share the layout while only the selected panel is interactive',()=>{
  const editor=editorFixture();
  editor.show();
@@ -144,6 +154,7 @@ test('the visual editor keeps edits local until saved, across language and group
  editor.show();
  assert.ok(editor.isOpen);
  assert.equal(cap('KeyD')['aria-pressed'],'true');
+ assert.match(cap('KeyD')['aria-label'],/^LK · .* · D$/);
  assert.equal(cap('Escape'),undefined);
  const codes=editor.all('kmCap').map(el=>el.dataset.code);
  assert.equal(new Set(codes).size,codes.length);
@@ -283,13 +294,15 @@ test('all four diagonals start visible and empty, and support individual edits, 
  assert.deepEqual(directions.map(el=>el.dataset.role),
   ['Left','Up','Down','Right','UpLeft','UpRight','DownLeft','DownRight']);
  assert.deepEqual(directions.map(el=>el.lastElementChild.textContent),
-  ['←','↑','↓','→','—','—','—','—']);
+  ['←','↑','↓','→','','','','']);
  role('DownRight').click();
+ assert.equal(role('DownRight')['aria-label'],'↘');
+ assert.ok(button('kmMessage').textContent.endsWith('↘'));
  assert.equal(button('kmUnbind').hidden,false);
  assert.equal(button('kmUnbind').disabled,true);
  assert.equal(cap('Space')['aria-disabled'],'true');
  cap('Space').click();
- assert.equal(role('DownRight').lastElementChild.textContent,'—');
+ assert.equal(role('DownRight').lastElementChild.textContent,'');
  cap('Numpad3').click();
  assert.equal(ui.testKey('Numpad3',true),true);
  assert.equal(button('kmUnbind').disabled,false);
@@ -305,6 +318,8 @@ test('all four diagonals start visible and empty, and support individual edits, 
   assert.equal(role('DownRight').lastElementChild.textContent,'Num 3');
   role('DownRight').click();
   button('kmUnbind').click();
+  assert.equal(role('DownRight').lastElementChild.textContent,'');
+  assert.equal(role('DownRight')['aria-label'],'↘');
   assert.equal(ui.testKey('Numpad3',true),false);
   button(action).click();
   const expected=action==='kmSave'?defaultKeys:{...defaultKeys,DownRight:'Numpad3'};
@@ -312,7 +327,7 @@ test('all four diagonals start visible and empty, and support individual edits, 
  }
  open();role('UpLeft').click();cap('KeyQ').click();
  button('kmReset').click();
- assert.equal(role('UpLeft').lastElementChild.textContent,'—');
+ assert.equal(role('UpLeft').lastElementChild.textContent,'');
  assert.equal(ui.all('kmGroup')[1].children.length,8);
  button('kmSave').click();
  assert.deepEqual(ui.current,defaultKeys);

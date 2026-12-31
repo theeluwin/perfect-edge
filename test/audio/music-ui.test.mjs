@@ -3,7 +3,7 @@ import {isolateLocale} from '../support/locale.mjs';
 import assert from 'node:assert/strict';
 import {documentFixture as fixture} from '../support/browser.mjs';
 import {setLocale,t as translate} from '../../client/i18n.mjs';
-import {tracks} from '../../client/catalog.mjs';
+import {creditTracks,tracks} from '../../client/catalog.mjs';
 import {musicUI,credits,musicName} from '../../client/music-ui.mjs';
 import {film,cancelFilm} from '../../client/film.mjs';
 
@@ -77,7 +77,7 @@ test('import blocks premature starts, keeps competition tracks fixed and recover
  let done,fail,chosen;
  const audio={import:()=>new Promise((resolve,reject)=>{done=resolve;fail=reject})};
  const ui=musicUI(audio,{save(){},saved:()=>({})});
- ui.attach('matchAudio',()=>{})('FS','FS01');
+ const match=ui.attach('matchAudio',()=>{});match('FS','FS01');
  ui.attach('planAudio',value=>chosen=value)('SP','SP01');
  assert.ok(!get('matchAudio').children.some(c=>c.type==='file'||c.className==='chooseFile'));
  const [,select,,pick,file,status]=get('planAudio').children;
@@ -95,6 +95,12 @@ test('import blocks premature starts, keeps competition tracks fixed and recover
  const songs=get('planAudio').children[1].children.map(option=>option.value);
  assert.ok(songs.includes(chosen)&&!songs.includes(''));
  assert.equal(choices.at(-1),'FS11');
+ const competition=get('matchAudio').children[1];
+ match('SP',chosen);
+ assert.equal(competition.value,chosen);
+ assert.ok(competition.children.some(option=>option.value===chosen));
+ match('SP','SP01');
+ assert.ok(competition.children.every(option=>option.value.startsWith('SP')));
  const next=file.onchange();
  fail(Error('invalid audio'));
  await next;
@@ -112,13 +118,13 @@ test('import blocks premature starts, keeps competition tracks fixed and recover
  }
 });
 
-test('Wizard Waltz closes the credits without appearing in any competition or editor selection',t=>{
+test('Me closes all music choices and credits, with Wizard Waltz reserved for badge tests',t=>{
  const get=fixture(t);
  const ui=musicUI({},{save(){},saved:()=>({})});
  for(const key of ['matchAudio','planAudio']){
   const setTrack=ui.attach(key,()=>{});setTrack('FS','FS11');
   const select=get(key).children[1];
-  assert.equal(select.children.at(-1).value,'FS11');
+  assert.deepEqual(select.children.slice(-2).map(o=>o.value),['FS12','FS11']);
   assert.equal(select.value,'FS11');
   assert.ok(!select.children.some(option=>option.value==='Wizard-Waltz'));
   setTrack('SP','');
@@ -134,9 +140,10 @@ test('Wizard Waltz closes the credits without appearing in any competition or ed
  credits();
  const songs=get('creditList').children;
  assert.equal(songs.length,25);
- assert.equal(songs.at(-2).lastElementChild.id,'credit-FS11');
- assert.equal(songs.at(-1).lastElementChild.id,'credit-Wizard-Waltz');
- const [label,fold]=songs.at(-1).children;
+ assert.equal(songs.at(-2).lastElementChild.id,'credit-Wizard-Waltz');
+ assert.equal(songs.at(-1).lastElementChild.id,'credit-FS11');
+ assert.equal(songs.at(-1).children[0].children[0].textContent,'Me');
+ const [label,fold]=songs.at(-2).children;
  assert.deepEqual(label.children.map(el=>el.textContent),['Wizard Waltz','theeluwin']);
  const [credit]=fold.children;
  assert.equal(credit.children.length,1);
@@ -152,6 +159,9 @@ test('film settings show a shared song title once and use the program duration f
   const expected=name==='Routine'?'Routine · '+song:song;
   assert.equal(get('filmInfo').textContent,'SP · '+expected+' · 2:40.0');
  }
+ const name='SP · Chapter 2 · 2026-12-31';
+ film({end:9600},{kind:'match',format:'SP',name,music});
+ assert.equal(get('filmInfo').textContent,name+' · '+song+' · 2:40.0');
 });
 
 test('Japanese credits use the localized subtitle and finish with attribution and source',t=>{
@@ -160,9 +170,9 @@ test('Japanese credits use the localized subtitle and finish with attribution an
  const songs=get('creditList').children;
  for(const [i,song] of songs.entries()){
   const body=song.lastElementChild.children[0];
-  if(tracks[i]&&tracks[i].sourceType!=='artist'){
-   assert.ok(tracks[i].subtitleJa?.trim(),tracks[i].id);
-   assert.equal(body.children[0].textContent,tracks[i].subtitleJa);
+  if(creditTracks[i].sourceType!=='artist'){
+   assert.ok(creditTracks[i].subtitleJa?.trim(),creditTracks[i].id);
+   assert.equal(body.children[0].textContent,creditTracks[i].subtitleJa);
   }
   const info=body.lastElementChild;
   assert.equal(info.children.length,3);
@@ -178,4 +188,20 @@ test('playback and film retain silent imports while new drafts still choose a de
   assert.equal(ui.resolve('SP',id),'SP01');
  }
  assert.equal(ui.resolve('SP','SP02',''),'SP02');
+});
+
+test('a late audio import does not replace music on a newly opened program with the same song',async t=>{
+ const get=fixture(t);
+ let finish,changed=false,active=true;
+ const ui=musicUI({import:()=>new Promise(resolve=>{finish=resolve})},{save(){},saved:()=>({})});
+ ui.attach('planAudio',()=>{changed=true},()=>()=>active)('SP','SP01');
+ const [,select,,,file]=get('planAudio').children;
+ file.files=[{name:'a.mp3'}];
+ const reading=file.onchange();
+ active=false;
+ finish({id:'local:previous',duration:160,name:'Old',persisted:true});
+ await reading;
+ assert.equal(select.value,'SP01');
+ assert.equal(changed,false);
+ assert.equal(get('saveProgram').inert,false);
 });

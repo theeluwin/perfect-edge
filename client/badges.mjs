@@ -1,4 +1,5 @@
 import {icon} from './ui.mjs';
+import {condition,bladeChecks} from './entry-checks.mjs';
 import {revealChoice} from './choices.mjs';
 import {families} from './generated/interface.mjs';
 import {engraving} from './families.mjs';
@@ -69,8 +70,6 @@ function taskProgress(run){
  return '<div class="taskProgress" aria-label="'+countText(n,total)+'"><div class="taskSeals" aria-hidden="true">'+circles.join('')+'</div></div>';
 }
 
-const condition=(label,ok)=>'<span class="condition'+(ok?' met':'')+'">'+
- (ok?icon('checkMark'):'<i aria-hidden="true"></i>')+label+'</span>';
 // A backflip is judged on takeoff, before its stamina cost is applied.
 const hasEnergy=(g,energy)=>(g.air?.trick.code==='BF'?g.air.jump.stamina:g.stamina)+1e-9>=energy;
 function liveRoute(g,info){
@@ -96,11 +95,7 @@ function liveRoute(g,info){
   checks.push('<strong>'+code+'</strong>');
   if(r.kind==='jumpChain'||r.kind==='axelSequence')goal='<div class="chainEntry"><b>'+t(jumps[code].name)+'</b>'+blade(entry)+'</div>';
  }
- if(entry&&(!glide||r.kind==='entries')){
-  checks.push(condition(t(entry.foot==='L'?'왼발':entry.foot==='R'?'오른발':'양발'),g.foot===entry.foot));
-  checks.push(condition(t(entry.back?'후진':'전진'),g.back===entry.back));
-  if(entry.foot)checks.push(condition(t(entry.edge),g.foot!=null&&g.edge===entry.edge));
- }
+ if(entry&&(!glide||r.kind==='entries'))checks.push(bladeChecks(g,entry));
  if(r.kind==='recovery')checks.push(condition(t('후진'),g.back));
  if(g.spin&&r.turns&&!g.spinMark?.invalid){
   const turns=(r.kind==='spinSpeed'||r.kind==='spinJump')?Math.abs(g.spin.turns):state.value;

@@ -10,19 +10,12 @@
 #drill .drillCheck{display:inline-flex;color:#00795d;flex:none}
 #drill .drillCheck svg{width:var(--check-size);height:var(--check-size)}
 #drill .drillCommand{margin-block:12px 9px}
-#drill .practiceKeys,#drill .heldKeys{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-#drill .practiceKeys{margin:7px 5px 12px;gap:7px;color:var(--sub)}
-#drill .heldKeys{gap:2px;min-width:0}
-#drill .heldKeys kbd{white-space:nowrap}
-#drill .heldKeys .inputPlus{padding:0}
-.inputChord[title]{cursor:help}
 .drillRoute,.drillKey{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px}
 .drillRoute{color:var(--a);font-size:1rem;line-height:1.5}
 .drillKey{max-width:100%;padding:2px 5px}
 .drillKey b{min-width:0;font-weight:730}
 .drillThen,.drillOr{color:var(--sub);font-weight:500}
-#drill .drillCondition{margin-block:8px;font-weight:650;font-size:.89rem;line-height:1.5}
-#drill .achieved{color:#006d54}
+#drill>.entryChecks{--badgeInk:var(--a);margin-block:8px}
 #drill p{font-weight:480;color:var(--sub);font-size:.9rem;line-height:1.58;word-break:keep-all;overflow-wrap:anywhere}
 #spinData .drillMetric{font-size:clamp(18px,1.85vw,30px);line-height:1.23;text-align:center;overflow-wrap:anywhere;font-weight:740}
 #spinData .drillExtra{font-size:1.08rem;white-space:nowrap}
@@ -48,11 +41,16 @@
 @media(max-width:760px){
  [data-mode=practice] aside:has(#drill:not([hidden])){width:min(175px,39vw);max-height:min(100cqh - 24px,max(230px,56cqh))}
  #drill{padding:6px 3px 3px}
- #drill :is(.drillCondition,p,.drillGroup){display:none}
+ #drill :is(p,.drillGroup){display:none}
  #drill .drillRoute,#drill .drillKey{font-size:.8rem;gap:2px 4px}
  #drill .drillKey b:has(.inputChord){padding-inline:1px}
  #drill .drillCommand{margin:6px 2px 3px}
  #spinData .drillMetric{font-size:1.05rem}
+}
+@media(max-width:760px),(max-height:590px){
+ #drill>.entryChecks{margin-block:4px 0;gap:3px}
+ #drill>.entryChecks strong{font-size:.88rem;margin:0}
+ #drill>.entryChecks .condition{padding:3px 4px;gap:2px;max-width:100%}
 }
 @media(max-height:560px){
  #drill p{display:none}

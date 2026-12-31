@@ -247,7 +247,7 @@ test('combo practice checks two turns per named position on the intended feet, e
  assert.equal(routine(75,75,75),1);
 });
 
-test('changing bindings updates the selected drill without resetting its target or progress',ctx=>{
+test('a drill keeps each diagonal in the command, with remapped keys only in its tooltip',ctx=>{
  const get=documentFixture(ctx),g=new Game();
  let layout=controlLegend();
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){},controls:()=>layout});
@@ -255,15 +255,81 @@ test('changing bindings updates the selected drill without resetting its target 
  const command=get('drill').children.find(el=>el.className==='drillCommand');
  const read=()=>{
   trainer.paint(g);
-  return command.children[1].children.filter(el=>el.className==='heldKeys').map(group=>
-   group.children.filter(el=>el.className!=='inputPlus').map(el=>el.textContent));
+  assert.equal(command.children.length,1);
+  const chord=command.children[0].children[0].children[0].innerHTML;
+  assert.match(chord,/>→↘↓<.*>Jump</);
+  return chord;
  };
- assert.deepEqual(read(),[['→'],['↓','→'],['↓','Space']]);
+ assert.match(read(),/title="→ › ↓ \+ → › ↓ \+ Space"/);
  layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
- assert.deepEqual(read(),[['D'],['S','D'],['S','J']]);
+ assert.match(read(),/title="D › S \+ D › S \+ J"/);
+ document.body={classList:{contains:cls=>cls==='phoneControls'}};
+ assert.doesNotMatch(read(),/title=/);
  assert.equal(g.pinned.code,'Lo');
  trainer.select(named('팔 올리기').index);trainer.paint(g);
  assert.equal(command.children.length,1);
+});
+
+test('jump checks track each requirement independently and never award the target',ctx=>{
+ setLocale('ko');
+ const get=documentFixture(ctx),g=new Game();
+ const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
+ const panel=kind=>get('drill').children.find(el=>el.className===kind);
+ const checks=panel('entryChecks'),success=panel('drillHeading').children[1];
+ const met=()=>[...checks.innerHTML.matchAll(/class="condition met">.*?<\/svg>([^<]*)</g)].map(m=>m[1]);
+ trainer.select(named('루프').index);
+ trainer.goals(3);g.speed=65;trainer.paint(g);
+ assert.match(checks.innerHTML,/<strong>3Lo<\/strong>/);
+ assert.deepEqual(met(),['오른발','후진','아웃','속도 ≥ 65']);
+ assert.equal(success.hidden,true);
+ Object.assign(g,{foot:'L',edge:'인',speed:64.99});
+ trainer.paint(g);
+ assert.deepEqual(met(),['후진']);
+ Object.assign(g,{foot:null,back:false,edge:'아웃'});
+ trainer.paint(g);
+ assert.deepEqual(met(),[]);
+ trainer.goals(2);trainer.paint(g);
+ assert.match(checks.innerHTML,/<strong>2Lo<\/strong>/);
+ assert.deepEqual(met(),['속도 ≥ 20']);
+ trainer.select(named('오일러').index);trainer.paint(g);
+ assert.match(checks.innerHTML,/<strong>1Eu<\/strong>/);
+ setLocale('en');trainer.paint(g);
+ assert.deepEqual(met(),['Right Foot','Backward','Outside','Speed ≥ 20']);
+ trainer.select(named('팔 올리기').index);trainer.paint(g);
+ assert.equal(checks.innerHTML,'');
+});
+
+test('practice follows each combination take-off, including the Euler, without crediting a demo',ctx=>{
+ const get=documentFixture(ctx),g=new Game();
+ const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
+ trainer.select(named('악셀 · 오일러 · 플립').index);
+ const demo=trainer.example(),seen=new Set();
+ const checks=get('drill').children.find(el=>el.className==='entryChecks');
+ while(demo.now<demo.demoEnd){
+  trainer.paint(demo,true);
+  if(demo.air){
+   assert.match(checks.innerHTML,new RegExp('<strong>'+demo.air.trick.code+'</strong>'));
+   seen.add(demo.air.trick.code);
+  }
+  demo.advance(3);
+ }
+ assert.deepEqual([...seen],['A','Eu','F']);
+ assert.equal(get('drill').children.find(el=>el.className==='drillHeading').children[1].hidden,true);
+});
+
+test('a spin uses its entry speed while the hold check waits for two full turns',ctx=>{
+ setLocale('ko');
+ const get=documentFixture(ctx),g=new Game();
+ const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
+ trainer.select(named('제자리 스핀').index);
+ const checks=get('drill').children.find(el=>el.className==='entryChecks');
+ g.startSpin();trainer.update(g);trainer.paint(g);
+ assert.equal(g.speed,0);
+ assert.equal(checks.innerHTML.match(/condition met/g).length,2);
+ assert.match(checks.innerHTML,/2회전 유지/);
+ g.advance(60);
+ trainer.update(g);trainer.paint(g);
+ assert.equal(checks.innerHTML.match(/condition met/g).length,3);
 });
 
 test('a loop rolls from right through down-right to down across keyboard layouts',()=>{

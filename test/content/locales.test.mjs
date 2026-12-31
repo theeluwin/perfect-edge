@@ -34,20 +34,23 @@ test('unknown locales and missing translations resolve to English',()=>{
 });
 // Discover translatable call sites once. Checking all languages should
 // not re-read the entire application for each dictionary.
-const visibleKeys=[];
+const visibleKeys=new Map();
+function remember(file,key){
+ if(/[가-힣]/.test(key)&&!visibleKeys.has(key))visibleKeys.set(key,file);
+}
+for(const [,text] of page.matchAll(/>([^<>]+)</gu))remember('index.html',text.trim());
+for(const [,value] of page.matchAll(/(?:aria-label|placeholder|alt|title)="([^"]+)"/gu))remember('index.html',value);
 for(const file of readdirSync(client).filter(name=>name.endsWith('.mjs'))){
- const keys=new Set();
- for(const [,,key] of source(file).matchAll(/\b(?:t|msg)\((['"])([^'"]+)\1/gu)){
-  if(/[가-힣]/.test(key))keys.add(key);
- }
- for(const key of keys)visibleKeys.push([file,key]);
+ // Archive actions use a shared button factory rather than inline t() calls.
+ for(const [,,key] of source(file).matchAll(/\b(?:t|msg|action)\((['"])([^'"]+)\1/gu))remember(file,key);
 }
 for(const id of translations){
  test(id+' covers all visible static text, controls, guide entries and states',()=>{
   setLocale(id);
-  for(const hit of page.matchAll(/>([^<>]+)</gu))translated(t(hit[1].trim()));
-  for(const hit of page.matchAll(/(?:aria-label|placeholder|alt|title)="([^"]+)"/gu))translated(t(hit[1]));
-  for(const [file,key] of visibleKeys)assert.ok(locales[id].messages[key],file+' · '+key);
+  for(const [key,file] of visibleKeys){
+   assert.ok(locales[id].messages[key],file+' · '+key);
+   if(file==='index.html')translated(t(key));
+  }
   for(const item of guide){
    for(const value of Object.values(item))translated(t(value));
   }

@@ -43,24 +43,21 @@ async function verifyLabels(page){
     wraps:label.clientHeight>parseFloat(style.lineHeight)*1.5,
     icon:button.querySelector('svg use')?.getAttribute('href')};
   }));
-  assert.deepEqual(report.map(item=>item.icon),['#medal','#cup','#edit','#boot','#reel']);
+  assert.deepEqual(report.map(item=>item.icon),['#medal','#cup','#edit','#boot']);
   assert.ok(report.every(item=>item.aligned&&item.fits),id+' · menu labels');
   wrapped+=report.filter(item=>item.wraps).length;
-  await page.locator('#mode [data-mode=plan]').tap();
+  await page.locator('#mode [data-mode=plan]').tap();await page.locator('#newProgram').tap();
+  assert.ok(await page.locator('#planner .planActions').evaluate(row=>{
+   const first=row.firstElementChild;
+   return row.scrollWidth<=row.clientWidth+1&&[...row.querySelectorAll('button')].every(b=>
+    b.offsetTop===first.offsetTop&&b.offsetHeight===first.offsetHeight&&b.scrollWidth<=b.clientWidth+1&&
+    ['start','left'].includes(getComputedStyle(b).textAlign));
+  }),id+' · mobile editor actions');
   const summary=page.locator('#totals');
   assert.ok(await summary.evaluate(el=>el.scrollWidth<=el.clientWidth+2),id+' · mobile editor summary');
-  await page.locator('#exitPlanner').tap();
+  await page.locator('#exitPlanner').tap();await page.locator('#archiveView .close').tap();
  }
  assert.ok(wrapped>0,'exercise a real two-line menu label');
- await language.selectOption('uk');
- await page.locator('[data-mode=plan]').tap();
- const actions=await page.locator('#loadPreset,#playPlan').evaluateAll(nodes=>nodes.map(button=>({
-  fits:button.scrollWidth<=button.clientWidth+1,height:button.offsetHeight,
-  aligned:['start','left'].includes(getComputedStyle(button).textAlign)
- })));
- assert.ok(actions.every(item=>item.fits&&item.aligned));
- assert.equal(actions[0].height,actions[1].height);
- await page.locator('#exitPlanner').tap();
  await page.setViewportSize({width:390,height:844});
 }
 
@@ -115,6 +112,9 @@ async function verifyDesktopKeys(){
  await page.goto(url);
  await page.waitForSelector('html:not(.boot)');
  await page.click('#manual');
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.locator('#padGuide').isHidden());
+ assert.ok(await page.locator('#directions kbd').first().isVisible());
  await page.click('#keySettings');
  for(const [width,height] of [[568,320],[768,1024],[1440,900]]){
   await page.setViewportSize({width,height});
@@ -126,21 +126,52 @@ async function verifyDesktopKeys(){
  await page.close();
 }
 
+async function verifyTouchHelp(page,playback=false){
+ if(playback){
+  assert.ok(await page.locator('#manual').isHidden());
+  await page.keyboard.press('h');
+ }else await page.locator('#manual').tap();
+ for(const [width,height,phone] of [[320,568,true],[390,844,true],[844,390,true],[568,320,true],
+  [600,960,false],[768,1024,false],[1024,768,false],[1440,900,false]]){
+  await page.setViewportSize({width,height});
+  await page.locator('#keySettings').waitFor({state:phone?'hidden':'visible'});
+  await fits(page,'#helpView');
+  assert.ok(await page.locator('#controlsPane').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.equal(await page.locator('#helpView .padHelp').isVisible(),!playback);
+  assert.equal(await page.locator('#padGuide').isVisible(),phone&&!playback);
+  assert.equal(await page.locator('#bindings').isVisible(),!phone&&!playback);
+  assert.equal(await page.locator('#shortcuts').isVisible(),!phone);
+  assert.equal((await page.locator('#manual').getAttribute('title')).endsWith(' (H)'),!phone);
+  assert.equal(await page.locator('#helpView kbd:visible').count()>0,!phone);
+  assert.equal(await page.locator('#helpView div.playbackHelp').isVisible(),playback);
+  if(phone&&!playback){
+   assert.deepEqual(await page.locator('#padGuide .moveToken').allTextContents(),
+    await page.locator('#touchPad [data-role]').allTextContents());
+   assert.ok(await page.locator('#footAlias').isVisible());
+  }
+ }
+ if(!playback){
+  await page.locator('#keySettings').tap();
+  await fits(page,'#keyView');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#keyView',{state:'hidden'});
+  assert.ok(await page.locator('#helpView').isVisible());
+ }
+ await page.keyboard.press('Escape');
+ await page.waitForSelector('#helpView',{state:'hidden'});
+ await page.setViewportSize({width:390,height:844});
+}
+
 // Escape must pop a single dialog without dismissing its parent.
 async function verifyNavigation(page){
  const tap=selector=>page.locator(selector).first().tap();
  const esc=()=>page.keyboard.press('Escape');
- await tap('#manual');
- for(const [width,height] of [[390,844],[568,320],[768,1024],[1440,900]]){
-  await page.setViewportSize({width,height});
-  await fits(page,'#helpView');
-  assert.ok(await page.locator('#helpView .padHelp').isVisible());
-  assert.ok(await page.locator('#keySettings').isHidden());
- }
- await esc();
+ await verifyTouchHelp(page);
  await page.setViewportSize({width:320,height:568});
  await tap('#mode [data-mode=badge]');
  await tap('#badgeDesk [data-badge=start]');await fits(page,'#badgeLesson');
+ assert.equal(await page.locator('.lessonKeys kbd:visible').count(),0);
+ assert.ok(await page.locator('.lessonKeys .moveToken').first().isVisible());
  await tap('#lessonNext');await fits(page,'#lessonNext');
  const buttons=await page.locator('#lessonPrev,#lessonNext').evaluateAll(nodes=>nodes.map(b=>
   [b.offsetWidth,b.offsetHeight,b.scrollWidth<=b.clientWidth+1]));
@@ -152,7 +183,9 @@ async function verifyNavigation(page){
  // A check on the next animation frame would miss a stretched flash.
  for(const [width,height] of [[320,568],[768,1024],[1280,720]]){
   await page.setViewportSize({width,height});
-  await tap('#badgeDesk [data-badge=start]');await tap('#lessonNext');
+  await tap('#badgeDesk [data-badge=start]');
+  assert.equal(await page.locator('.lessonKeys kbd').first().isVisible(),width>=600);
+  await tap('#lessonNext');
   const projection=await page.locator('#lessonIce canvas[aria-label]').evaluate(canvas=>new Promise(resolve=>{
    const resize=new ResizeObserver(()=>{
     if(document.body.dataset.badge!=='trial')return;
@@ -204,14 +237,14 @@ async function verify(lang){
  const subtitle=page.locator('#localTitle');
  assert.equal(await subtitle.isVisible(),!!titles[lang]);
  if(titles[lang])assert.equal(await subtitle.innerText(),titles[lang]);
- assert.equal(await page.locator('#mode button svg:visible').count(),5);
+ assert.equal(await page.locator('#mode button svg:visible').count(),4);
  for(const selector of ['h1','#creditLine']){
   const box=await page.locator(selector).boundingBox();
   assert.ok(Math.abs(box.x+box.width/2-195)<4,lang+' misaligned '+selector);
  }
  await verifyNavigation(page);
  await tap('[data-mode=plan]');
- await tap('#empty');
+ await tap('#newProgram');
  await tap('.picker button:nth-child(5)');
  const source=page.locator('[data-add=backflip]'),list=page.locator('#lineItems');
  await source.tap();
@@ -243,6 +276,7 @@ async function verify(lang){
  await page.waitForSelector('#transport');
  await tap('#timelinePlay');
  await page.waitForSelector('#timelinePlay use[href="#play"]',{state:'attached'});
+ await verifyTouchHelp(page,true);
  for(const [width,height] of viewports){
   await page.setViewportSize({width,height});
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
@@ -278,26 +312,55 @@ async function verify(lang){
  });
  assert.equal(await page.locator('#timelinePlay use').getAttribute('href'),'#play');
  await verifySheet(page);
- await tap('#savePreview');
+ assert.ok(await page.locator('#exportFilm').isEnabled());
+ await tap('#exportFilm');
+ await fits(page,'#videoView');
+ await page.keyboard.press('Escape');
+ await page.locator('#videoView').waitFor({state:'hidden'});
  const reviewed=await page.locator('#moves [aria-current="step"]').getAttribute('data-seek');
  await tap('#backView');
  assert.equal(await page.locator('.planRow.sel').getAttribute('data-row'),reviewed);
+ const boxes=selector=>page.locator(selector).evaluateAll(nodes=>nodes.map(node=>{
+  const {x,y,width,height}=node.getBoundingClientRect();
+  return [x,y,width,height];
+ }));
+ const editor=()=>boxes('#planner .lineup, #planner .historyTools, #lineItems');
+ const beforeSave=await editor();
+ await tap('#saveProgram');
+ assert.ok(await page.locator('#saveProgram').isDisabled());
+ assert.deepEqual(await editor(),beforeSave,lang+' · save keeps the order in place');
  await tap('#exitPlanner');
- await tap('[data-mode=archive]');await tap('[data-kind=plan]');
  const archive=page.locator('#archiveView');
  const stats=archive.locator('.recordStats').first();
- assert.ok(await stats.evaluate(node=>node.scrollWidth<=node.clientWidth+1),lang+' replay points');
+ assert.ok(await stats.evaluate(node=>node.scrollWidth<=node.clientWidth+1),lang+' program points');
+ const records=()=>boxes('#archiveList :is(article,.segment,.recordInfo,.recordInfo > *,.recordStats,.rowButtons)');
+ assert.ok(await archive.locator('.rowButtons').first().evaluate(bar=>{
+  const row=bar.closest('article'),rect=selector=>row.querySelector(selector).getBoundingClientRect();
+  const badge=rect('.segment'),stats=rect('.recordStats'),title=rect('.recordInfo');
+  return Math.abs(badge.left-bar.firstElementChild.getBoundingClientRect().left)<1&&
+   Math.abs(stats.right-bar.lastElementChild.getBoundingClientRect().right)<1&&
+   Math.abs(badge.height-title.height)<1&&Math.abs(title.y-stats.y)<1;
+ }),lang+' · mobile program card alignment');
+ const beforeDelete=await records();
+ await tap('#archiveList [data-action="삭제"]');
+ assert.ok(await archive.locator('[data-action="삭제 확인"]').isVisible());
+ assert.deepEqual(await records(),beforeDelete,lang+' · stable delete prompt');
+ await tap('#archiveList [data-action="취소"]');
+ assert.deepEqual(await records(),beforeDelete,lang+' · stable delete cancellation');
  await tap('#archiveList [data-action="이름 변경"]');
+ assert.deepEqual(await records(),beforeDelete,lang+' · stable rename field');
  await page.keyboard.press('Escape');
  await archive.locator('#archiveList input').waitFor({state:'hidden'});
  assert.ok(await archive.isVisible());
- await archive.locator('#replayFile').dispatchEvent('cancel',{bubbles:true,cancelable:false});
+ await archive.locator('#programFile').dispatchEvent('cancel',{bubbles:true,cancelable:false});
  assert.ok(await archive.isVisible());
- assert.equal(await archive.locator('[data-kind=plan]').getAttribute('aria-pressed'),'true');
+ assert.ok(await archive.locator('#newProgram').isVisible());
  await page.keyboard.press('Escape');
  await archive.waitFor({state:'hidden'});
- await tap('[data-mode=archive]');
- await tap('#archiveList .accent');
+ await tap('#mode [data-mode=plan]');
+ assert.equal(await page.locator('#archiveList [data-action="미리보기"]').count(),0);
+ await tap('#archiveList .editAction');
+ await tap('#playPlan');
  await page.waitForSelector('#transport');
  await tap('#exportFilm');
  assert.ok(await page.locator('#videoView').isVisible());

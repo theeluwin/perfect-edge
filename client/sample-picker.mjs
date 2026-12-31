@@ -1,6 +1,6 @@
 import {backdropClicks} from './ui.mjs';
 import {markChoice} from './choices.mjs';
-import {tracks,trackName,trackOf,artist} from './catalog.mjs';
+import {tracksFor,trackName,trackOf,artist} from './catalog.mjs';
 import {showcases} from './showcase.mjs';
 import {presets} from './plan.mjs';
 import {language,t} from './i18n.mjs';
@@ -17,7 +17,7 @@ export function samplePicker({format,replaceable,apply}){
   const sample=(id,label,credit='')=>'<button data-example="'+id+'"><b>'+label+'</b>'+(credit?'<small>'+credit+'</small>':'')+'</button>';
   $('preset').innerHTML=group==='practice'?
    presets.map(([name,,segment],i)=>sample(i,t(name),segment)).join(''):
-   tracks.filter(song=>song.program===group)
+   tracksFor(group)
     .map(song=>sample(song.id,trackName(song,language),artist(song,language))).join('');
   $('preset').scrollTop=0;
  }

@@ -11,9 +11,34 @@ import {Vector3} from 'three';
 import {motionRig} from '../support/rig.mjs';
 
 const up=new Vector3(0,1,0);
-const {at,draw,bones}=motionRig();
+const {at,draw,bones,contact,onIce}=motionRig();
 const screens=[[1366,640],[390,740],[740,340]];
 const limits=[20,11,.096,.058];
+
+test('on a sustained edge the hip follows the loaded blade and the free skate leaves no mark',()=>{
+ for(const foot of ['L','R'])for(const back of [false,true]){
+  const free=foot==='L'?'R':'L';
+  for(const direction of [4,6]){
+   const g=Object.assign(new Game(),{foot:free,back,speed:75});
+   g.act(foot+'K',direction);
+   g.advance(g.motion.duration);
+   const side=direction===4?1:-1;
+   for(let t=0;t<=240;t+=4,g.advance(4)){
+    draw(g);onIce(foot);
+    const marks=contact();
+    assert.ok(!marks[free]);
+    if(t<45)continue; // allow the push to settle
+    const [x,,bank]=marks[foot],hip=at('Hips');
+    const lean=Math.atan2(side*(back?-1:1)*(hip.x-x),hip.y);
+    const roll=-side*Math.asin(bank);
+    assert.ok(roll>11*Math.PI/180&&roll<16*Math.PI/180);
+    assert.ok(Math.abs(lean-roll)<3*Math.PI/180);
+   }
+  }
+  draw(Object.assign(new Game(),{foot,back,edge:'플랫',speed:100}));
+  assert.ok(Math.abs(contact()[foot][2])<1e-6);
+ }
+});
 
 test('one steady camera side through alternating steps leaves room for head and boots',()=>{
  const plan=simulate([entry('push',5),entry('steps',18),entry('gap',4)]);

@@ -32,11 +32,10 @@ body[data-mode=home] header :is(.sq,#languages){width:43px;height:43px;min-width
 /* Coach and replay */
 body.playback header #pageName{display:none}
 body.playback header{gap:8px;padding-inline:clamp(10px,2vw,36px)}
-#backView,#savePreview{border-radius:22px;min-height:36px;font-size:.9rem;white-space:nowrap}
+#backView{border-radius:22px;min-height:36px;font-size:.9rem;white-space:nowrap}
 #backView{padding:0 14px 0 7px;gap:2px;color:#235a7a;flex:none;line-height:1}
 #backView span:lang(ko){padding-bottom:1px}
-#savePreview{background:#d7ecf5}
-#savePreview svg,#backView svg{width:19px;height:19px}
+#backView svg{width:19px;height:19px}
 body.playback header #replayTitle{display:block;position:static;transform:none;min-width:0;max-width:none;width:auto;
  background:none;backdrop-filter:none;color:var(--ink);font-size:1rem;font-weight:670;letter-spacing:-.025em;
  padding:3px 9px;border-radius:0;flex:1;text-align:left}
@@ -61,8 +60,8 @@ body.playback #moves button{
 
 @media(max-width:1060px){
  body.playback header{gap:4px}
- body.playback header :is(#savePreview,#exportFilm){min-width:38px;padding:8px}
- header :is(#savePreview,#exportFilm) span{display:none}
+ body.playback header #exportFilm{min-width:38px;padding:8px}
+ header #exportFilm span{display:none}
  body.playback aside{width:min(326px,35vw);padding-inline:8px}
  body.playback #moves button{gap:3px;padding-inline:5px;font-size:.85rem}
 }
@@ -84,7 +83,7 @@ body.playback #moves button{
  #confirmEnd .actions button{font-size:.88rem}
 }
 @media(max-width:360px){
- body.playback header :is(#savePreview,#exportFilm,.sq){width:38px;min-width:38px;padding:6px}
+ body.playback header :is(#exportFilm,.sq){width:38px;min-width:38px;padding:6px}
 }
 
 /* Compact displays */
@@ -133,7 +132,7 @@ body.playback #moves button{
  body.playback #loadingSong{top:calc((100% - var(--footH))/2)}
  body.playback header{padding:8px 12px 5px;justify-content:space-between;gap:5px}
  body.playback header #replayTitle{padding-bottom:0}
- body.playback header :is(#backView,#soundControls,#savePreview,#exportFilm,#camera){min-width:40px;min-height:40px}
+ body.playback header :is(#backView,#soundControls,#exportFilm,#camera){min-width:40px;min-height:40px}
  body.playback header #rates{min-height:40px}
  .timeBox h2{min-height:19px}
  #spinData{gap:10px;flex-wrap:wrap;font-size:1rem}
@@ -202,7 +201,7 @@ body.playback #moves button{
 }
 
 /* Keep playback controls aligned with the deck. */
-body.playback header :is(#savePreview,#exportFilm,#backView,#soundControls,#camera,#rates){
+body.playback header :is(#exportFilm,#backView,#soundControls,#camera,#rates){
  height:40px;min-height:40px;white-space:nowrap
 }
 body.playback header #replayTitle{overflow:hidden;text-overflow:ellipsis}
@@ -212,11 +211,11 @@ body.playback #moves button small:first-child{font-variant-numeric:tabular-nums}
 body.playback #moves button:focus-visible{outline-offset:-3px}
 body.playback #transport .deck button{width:38px}
 @media(max-width:1150px){
- body.playback header :is(#savePreview,#exportFilm) span{display:none}
- body.playback header :is(#savePreview,#exportFilm){padding-inline:10px}
+ body.playback header #exportFilm span{display:none}
+ body.playback header #exportFilm{padding-inline:10px}
 }
 @media(max-width:420px){
  body.playback header{gap:3px;padding-inline:6px}
- body.playback header :is(#savePreview,#exportFilm,#backView,#camera,#soundControls){width:36px;min-width:36px;padding:4px}
+ body.playback header :is(#exportFilm,#backView,#camera,#soundControls){width:36px;min-width:36px;padding:4px}
  body.playback header #rates{width:3.4em;min-width:0}
 }

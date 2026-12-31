@@ -99,7 +99,7 @@ function jumpTarget(jump,turns){
  const w=windowFor(jump,1,close)||windowFor(rested,1,close);
  return w?{...goal,...w,close,open:w.maxOpen}:goal;
 }
-export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamina,format='SP',previewSteps=false,limit:musicTicks}={}){
+export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamina,format='SP',previewSteps=false,limit:musicTicks,collectCues=false}={}){
  const items=source.map(e=>{
   if(e.k==='gap')return gapItem(e);
   if(e.k==='choreo'){
@@ -120,13 +120,19 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
  const limit=g.limit;
  Object.assign(g,{speed,stamina});
  const doAt=fn=>{if(!g.ended){events.push([g.now,fn]);fn(g)}};
+ // Capture actual command times once. Seeking the playback must never
+ // append inputs, even when several commands share a single tick.
+ const cue=(h,key,d=5,seq='',foot=null)=>{
+  if(collectCues&&h===g)(rows.at(-1).inputs??=[]).push({at:h.now,key,d,seq,foot});
+ };
  let clipped=false;
  const wait=dt=>{
   if(g.now+dt>limit+1e-6)clipped=true;
   g.advance(dt);
  };
  const act=(key,d=5,seq='',f=null)=>doAt(h=>{
-  if(!h.analysisOnly){
+  if(h.analysisOnly)cue(h,key,d,seq,f);
+  else{
    const path=[...seq].map(c=>arrows[c]).join('')||(d!==5?arrows[d]:'');
    for(const direction of path)h.record(direction);
    h.record(key==='Fly'?'AK+Jump':key+(f?'+'+f+'K':''));
@@ -161,7 +167,9 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   const run=g.twizzle;
   // Release inside the final revolution so the engine completes it.
   const release=twizzleTicks*(spec.revs-1)+Math.floor(twizzleTicks/2);
-  wait(release);doAt(h=>{if(h.twizzle)h.twizzle.finish=true});wait(twizzleSpan(spec.revs)-release);
+  wait(release);
+  doAt(h=>{cue(h,'Turn 해제');if(h.twizzle)h.twizzle.finish=true});
+  wait(twizzleSpan(spec.revs)-release);
   // Exhaustion can stop travel early. Keep the authored duration for
   // musical timing, but report the rotations actually completed.
   const turns=run?.complete??0;
@@ -198,6 +206,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
  // Use the same Arm press/release as live input. Directions are latched
  // on key-down, freeing the directional control for the following pose.
  const hold=(on,d=2)=>doAt(h=>{
+  cue(h,on?'Arm':'Arm 해제',on?d:5);
   const buttons=d===2?['ArrowDown']:d===7?['ArrowUp','ArrowLeft']:d===9?['ArrowUp','ArrowRight']:d===8?['ArrowUp']:d===4?['ArrowLeft']:d===6?['ArrowRight']:[];
   if(on&&d!==5)h.record(arrows[d]);
   if(on)for(const arrow of buttons)h.held.add(arrow);

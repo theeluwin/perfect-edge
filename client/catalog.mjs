@@ -1,6 +1,13 @@
 import {tracks,wizard} from './generated/catalog.mjs';
 import {TICKS} from './time.mjs';
 export {tracks,wizard};
+
+// Saved programs identify Me as FS11. Move it only in display lists,
+// retaining the catalog order for every other track and the lobby queue.
+const displayPriority=song=>song.id==='FS11'?1:0;
+export const creditTracks=[...tracks,wizard].sort((a,b)=>displayPriority(a)-displayPriority(b));
+export const tracksFor=program=>creditTracks.filter(song=>song!==wizard&&song.program===program);
+
 const byID=new Map(tracks.map(t=>[t.id,t]));
 export const trackOf=id=>byID.get(id);
 // Removed built-ins play silently. Personal tracks may still be loading from IndexedDB.

@@ -1,7 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPadInput,directionAt,trackContacts} from '../../client/touch-pad.mjs';
+import {createPadInput,directionAt,trackContacts,phoneHelp,padGuide} from '../../client/touch-pad.mjs';
 import {recordGame,stream} from '../../client/replay.mjs';
+
+test('phone help follows screen size even in a narrow tablet window',()=>{
+ for(const [width,height,phone] of [[320,568,true],[390,844,true],[599,960,true],[600,960,false],[768,1024,false]]){
+  assert.equal(phoneHelp({screen:{width,height}}),phone);
+  assert.equal(phoneHelp({screen:{width:height,height:width}}),phone);
+ }
+ const view={screen:{width:1024,height:768},innerWidth:390,innerHeight:720};
+ assert.equal(phoneHelp(view),false);
+ assert.equal(phoneHelp({innerWidth:844,innerHeight:390}),true);
+});
+
+test('the phone legend mirrors the pad without adding keys or interactive controls',()=>{
+ const roles=['LK','RK','AK','Turn','Jump','Pose','Arm'];
+ const html=padGuide(roles);
+ assert.deepEqual([...html.matchAll(/aria-label="(.)"/g)].map(m=>m[1]),[...'→↘↓↙←↖↑↗']);
+ assert.deepEqual([...html.matchAll(/class="moveToken \w+">([A-Za-z]+)</g)].map(m=>m[1]),roles);
+ assert.doesNotMatch(html,/<kbd|<button|tabindex|data-pad/);
+});
 
 test('the pad has a neutral centre and eight independent directions in screen coordinates',()=>{
  assert.equal(directionAt(0,0),null);

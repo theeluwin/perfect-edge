@@ -526,6 +526,25 @@ test('the live card follows each of the 36 routines, including partial spin turn
  assert.ok(partial);
 });
 
+test('each lesson groups action-first bindings once per token colour',ctx=>{
+ const view=screen(ctx);
+ const legend=controlLegend({Left:'Backspace',Arm:'Numpad2',Jump:'KeyJ'});
+ let widest=0;
+ for(const id of tasks){
+  view.select(id);
+  const html=lessonPage(view.run,0,legend.binding);
+  const rows=[...html.matchAll(/class="lessonKeys (\w+)">(.*?)<\/div>/g)];
+  assert.equal(new Set(rows.map(row=>row[1])).size,rows.length,id);
+  widest=Math.max(widest,rows.length);
+  for(const [,group,body] of rows){
+   const pairs=[...body.matchAll(/class="moveToken (\w+)">[^<]+<\/span>\s*<kbd /g)];
+   assert.ok(pairs.length&&pairs.every(pair=>pair[1]===group),id);
+   assert.equal(pairs.length,body.match(/<kbd /g).length,id);
+  }
+ }
+ assert.equal(widest,4);
+});
+
 test('the lesson and help render identical physical caps for both default and wide bindings',ctx=>{
  const {run}=screen(ctx,{v:badgeVersion,last:'glide2',passed:[]});
  for(const mapping of [undefined,{LK:'Space',RK:'ShiftLeft',AK:'ShiftRight'},{LK:'KeyD',RK:'KeyK',AK:'KeyG'}]){

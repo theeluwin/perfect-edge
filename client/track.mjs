@@ -6,27 +6,33 @@ import {curveSign,stepEnd} from './stroking.mjs';
 // without forcing the entire skater or the camera to reverse instantly.
 const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>x*x*(3-2*x);
-function glideHeading(g,to){
- if(g.title)return 0;
+// Radians per metre. Transfer curvature with the loaded blade so rolling
+// onto the opposite edge passes through a straight tangent at mid-transfer.
+function glideHeading(g,heading,to,t,length){
+ if(g.title)return heading;
  const m=g.motion;
  if(m){
-  const u=clamp((g.now-m.start)/m.duration);
+  const u=clamp((t-m.start)/m.duration);
   const from=curveSign(m.fromFoot,m.fromEdge,m.fromBack);
-  return (m.kind==='stroke'?.245:.164)*(from+(to-from)*smooth(u));
+  const curve=(m.kind==='stroke'?.16:.11)*(from+(to-from)*smooth(u));
+  return bend(heading,curve,length,.62);
  }
- if(g.pose==='bauerL'||g.pose==='bauerLayL')return .19;
- if(g.pose==='bauerR'||g.pose==='bauerLayR')return -.19;
- if(g.pose==='eagleIn')return -.18;
- if(g.pose==='eagleOut')return .18;
- return to*(g.pose==='hydro'?.33:g.pose==='camel'?.21:.145);
+ // Long presentation lines keep their authored framing for the director.
+ if(g.pose==='bauerL'||g.pose==='bauerLayL')return bend(heading,.14,length,.19);
+ if(g.pose==='bauerR'||g.pose==='bauerLayR')return bend(heading,-.14,length,.19);
+ if(g.pose==='eagleIn')return bend(heading,-.13,length,.18);
+ if(g.pose==='eagleOut')return bend(heading,.13,length,.18);
+ if(g.pose==='hydro')return bend(heading,to*.22,length,.33);
+ if(g.pose==='camel')return bend(heading,to*.15,length,.21);
+ return bend(heading,to*.11,length,.62);
 }
 
 // Integrate signed curvature, not a fixed steering target. Same-lobe
 // entries and exits (three, bracket, C step) bend the same way. The other
 // turns switch lobes at the pivot. Ease the bend on prolonged one-sided
 // sequences so the open practice sheet still scrolls forward.
-function bend(heading,curve,length){
- const room=1-Math.max(0,Math.sign(curve)*heading);
+function bend(heading,curve,length,limit=1){
+ const room=1-clamp(Math.sign(curve)*heading/limit);
  return heading+room*curve*length;
 }
 export function advanceTrack(g,before,dt=1){
@@ -67,10 +73,9 @@ export function advanceTrack(g,before,dt=1){
    const depth=last.kind==='twizzle'?.054:.18;
    path.heading=bend(previous,to*(depth+(.012-depth)*smooth(release)),length);
   }else{
-   const target=glideHeading(g,to);
-   // Allow a checked exit to run out before easing into a fresh push.
-   const scale=!m&&last?2.1:.78;
-   if(Number.isFinite(target))path.heading+=(target-previous)*-Math.expm1(-length/scale);
+   // Reserve a wider sweep for steps. A steep step exit can exceed this
+   // glide limit, in which case carry its tangent until the edge changes.
+   path.heading=glideHeading(g,previous,to,t,length);
   }
  }
  path.tangent=(previous+path.heading)*.5+cusp;

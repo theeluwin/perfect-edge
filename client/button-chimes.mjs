@@ -66,7 +66,7 @@ function action(control){
  if(control.matches('input[type="radio"],[data-format],[role="tab"]')||control.closest('.choiceTabs'))return 'select';
  if(control.matches('[data-mode],[aria-haspopup="dialog"],[data-page="0"] #lessonNext,'+
    '#exportFilm,#manual,.guideOpen,#creditsOpen,#keySettings,#liveHelp,#liveGuide,#passNext,#showReport'))return 'open';
- if(control.matches('.accent,.mainAction,.kmSave,#savePreview,#confirmSave,#lessonSkip'))return 'confirm';
+ if(control.matches('.accent,.mainAction,.kmSave,#confirmSave,#lessonSkip'))return 'confirm';
  return 'tap';
 }
 

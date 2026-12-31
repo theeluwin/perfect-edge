@@ -1,6 +1,6 @@
-/* Anchor both tabs to a common top edge. Only the body may grow or scroll. */
+/* Anchor all three tabs to a common top edge. Only the body may grow or scroll. */
 #matchView{
- --headroom:max(4dvh,50dvh - 16.5rem,env(safe-area-inset-top));
+ --headroom:max(4dvh,50dvh - 18.5rem,env(safe-area-inset-top));
  --available:calc(100dvh - var(--headroom) - max(4dvh,env(safe-area-inset-bottom)));
  margin-block:var(--headroom) auto;max-height:var(--available)
 }

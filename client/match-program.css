@@ -1,0 +1,44 @@
+/* Keep one field column and one music row on both sides of the switch. */
+#matchSource{display:flex;align-items:center;gap:12px}
+#seasonBody:not([hidden])+#matchSource{margin-top:15px}
+body #matchView #matchModes{flex:none;max-width:55%;grid-template-columns:1fr auto}
+body #matchView #matchModes label{white-space:normal;overflow-wrap:anywhere;text-align:center}
+body #matchView #matchModes b{font-weight:670}
+#matchProgram{min-width:0;flex:1}
+#matchAudio{margin-top:12px}
+#matchAudio select,#matchProgram{height:40px}
+#matchAudio select:disabled{
+ opacity:1;cursor:default;color:var(--ink);-webkit-text-fill-color:currentColor;
+ background-image:none;background-color:#e2eff77a
+}
+#matchPanels{scrollbar-gutter:stable}
+#matchTabs button{min-width:0}
+#matchView #replayList{scrollbar-gutter:stable;max-height:54dvh}
+:is(#archiveStatus,#replayStatus):empty{display:none}
+:is(#programActions,#replayActions) svg{width:17px;height:17px}
+#archiveView #programActions,#matchView #replayActions{justify-content:space-between}
+:is(#importProgram,#importReplay){color:var(--over-ink,#195172);gap:6px}
+#archiveList{max-height:62dvh}
+#confirmProgram{width:min(420px,94vw);--inset:clamp(22px,5vw,26px)}
+#confirmProgram .actions{flex-wrap:nowrap}
+#confirmProgram #commitProgram{flex:none}
+#confirmProgram #discardProgram{background:var(--over-fill,#f9e5e9);color:#a53648}
+@media(max-width:670px){
+ #matchSource{gap:8px}
+ body #matchView #matchModes label{padding-inline:8px}
+ #matchProgram{padding-inline:9px 26px;background-position:right 5px center}
+ #matchView #matchPanels{scrollbar-gutter:auto}
+ #matchAudio{margin-top:8px}
+ :is(#programActions,#replayActions) button{font-size:.91rem;padding:9px 11px}
+}
+@media(max-width:510px){
+ body #matchView #matchModes label{padding-inline:6px;font-size:.85rem}
+ #matchProgram{font-size:.9rem}
+}
+@media(max-width:490px) and (max-height:630px){
+ #matchTabs{margin-bottom:10px}
+ #seasonBody{gap:9px}
+ #seasonBody .seasonBanner>div{padding-block:10px}
+ #seasonBody .seasonStats{padding-block:7px}
+ #seasonBody:not([hidden])+#matchSource{margin-top:9px}
+}

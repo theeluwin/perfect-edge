@@ -1,0 +1,111 @@
+/* One fixed slot and a single countdown per program element. */
+#matchScore{
+ --top:max(16px,env(safe-area-inset-top));--card:56px;
+ position:absolute;top:var(--top);left:50%;transform:translateX(-50%);width:min(848px,94%);
+ border:1px solid #fff;border-radius:17px;padding:6px;overflow:hidden;
+ background:#f8fcffed;box-shadow:var(--glass);pointer-events:none;color:var(--ink);
+ display:grid;grid-template-columns:1.14fr repeat(3,1fr);grid-template-rows:var(--card);gap:4px;
+ font-size:15px;font-variant-numeric:tabular-nums
+}
+body.ceremony #matchScore,body:not([data-mode=match]) #matchScore{display:none}
+.scoreAhead{display:contents}
+.scoreNow,.scoreStep{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1.4em 1fr;
+ align-items:center;container-type:inline-size;
+ min-width:0;overflow:hidden;padding:6px 9px 8px
+}
+.scoreStep+.scoreStep::before{content:"";position:absolute;top:8%;bottom:8%;left:0;width:1px;background:var(--line)}
+.scoreNow{border-radius:12px;background:#194767;color:#fff}
+.scoreNow::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:#4bd6cf;transform:scaleX(var(--remaining));transform-origin:left}
+.scoreHead{grid-column:1/-1;grid-row:1;min-width:0;display:flex;align-items:baseline;gap:6px;line-height:1.28}
+.scoreHead strong,.scoreKeys{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scoreHead strong{font-weight:760}
+.scoreHead time{flex:none;margin-inline-start:auto;font-weight:620;font-size:.78em;color:var(--sub)}
+.scoreNow time{color:#b3e9ed}
+.scoreKeys{grid-column:1/-1;grid-row:2;color:var(--sub);font-size:.84em;line-height:1.55;letter-spacing:0}
+.scoreKeys:has(+.bladeTag){grid-column:1}
+.scoreNow .scoreKeys{color:#fff}
+.scoreKeys+.bladeTag{
+ grid-area:2/2;align-self:center;align-items:baseline;gap:4px;margin-inline-start:5px;white-space:nowrap;
+ font:720 12px/1 Pretendard,system-ui,sans-serif;letter-spacing:0
+}
+.scoreKeys+.bladeTag::before{width:8px;height:8px}
+.scoreNow .bladeTag[data-edge=out]::before{background:#73c0ff}
+.scoreNow .bladeTag[data-edge=in]::before{background:#ff8e9e}
+.scoreKeys .moveToken{
+ display:inline;vertical-align:baseline;min-width:0;min-height:0;
+ font-family:Pretendard,system-ui,sans-serif;
+ font-size:1em;padding:.04em .36em .11em;line-height:1;border-radius:6px
+}
+.scoreKeys .direction{font-size:1.04em;padding-inline:.15em}
+.scoreKeys .inputPlus{display:inline;vertical-align:baseline;padding-inline:.09em;color:inherit}
+/* In narrower slots use the timestamp's space for the takeoff, so even
+   a five-direction Lutz still gets the full command line. */
+@container (max-width:166px){
+ .scoreHead:has(~.bladeTag){grid-column:1}
+ .scoreHead:has(~.bladeTag) time{display:none}
+ .scoreKeys:has(+.bladeTag){grid-column:1/-1}
+ .scoreKeys+.bladeTag{grid-row:1}
+}
+@media(max-width:840px),(max-height:520px){
+ #matchScore{--card:48px;font-size:14px;padding:4px;border-radius:14px;gap:2px}
+ .scoreNow,.scoreStep{padding:3px 6px 5px;grid-template-rows:1.25em 1fr}
+ .scoreHead{gap:4px}
+ .scoreStep time{display:none}
+ .scoreNow::after{height:3px}
+ .scoreNow{border-radius:10px}
+}
+@media(max-width:650px),(max-height:420px){
+ #matchScore{--card:44px;font-size:13px}
+ .scoreKeys{font-size:.88em;line-height:1.49}
+ .scoreKeys .moveToken{padding-inline:.22em}
+ .scoreKeys .direction{padding-inline:.05em;letter-spacing:-.04em}
+}
+/* Keep the two touch slots aligned with Pause, even during a pause or
+   rotation when touchPlay is removed. The full order stays available. */
+:where(.touchDevice) #matchScore{
+ top:var(--match-top);left:max(12px,env(safe-area-inset-left));right:calc(var(--match-right) + var(--match-height) + 8px);
+ transform:none;width:auto;max-width:848px;margin-inline:auto;height:var(--match-height);
+ grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+ gap:4px;padding:3px;border-radius:16px;font-size:14px
+}
+body.touchDevice .scoreStep:nth-child(n+2){display:none}
+:where(.touchDevice) :is(.scoreNow,.scoreStep){padding:4px 9px 6px;grid-template-rows:1.25em 1fr}
+body.touchDevice .scoreNow{border-radius:12px}
+body.touchDevice .scoreNow::after{height:3px}
+@media(max-width:540px){
+ #matchScore{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}
+ .scoreStep:nth-child(n+2){display:none}
+}
+@media(max-width:365px){
+ #matchScore{--card:41px;font-size:12px}
+ .scoreNow,.scoreStep{padding-inline:6px}
+ .scoreKeys+.bladeTag{font-size:11px;gap:3px;margin-inline-start:3px}
+}
+/* A flying spin needs room for the final Jump in a three-part chord. */
+@container (max-width:130px){
+ .scoreKeys:has(.inputPlus ~ .inputPlus){font-size:clamp(10px,10cqi,11.5px)}
+ .scoreKeys:has(.inputPlus ~ .inputPlus) .moveToken{padding-inline:.09em;letter-spacing:-.025em}
+ .scoreKeys:has(.inputPlus ~ .inputPlus) .inputPlus{padding-inline:0}
+}
+
+#gameMenu #liveOrder{grid-column:1/-1}
+#matchOrderView{width:min(494px,96vw)}
+#matchOrderView h2{margin-bottom:12px}
+#matchOrder{
+ --join-depth:8px;position:relative;list-style:none;margin:0;padding:0;
+ max-height:min(64dvh,580px);scrollbar-gutter:stable
+}
+#matchOrder li{
+ display:grid;grid-template-columns:3.6em auto minmax(0,1fr) max-content;align-items:center;
+ gap:8px;min-height:48px;padding:7px 10px;border-radius:12px;line-height:1.35
+}
+#matchOrder li+li:not([aria-current]){border-top:1px solid #5184b21a}
+#matchOrder li[aria-current]{background:#c6e7f7;color:#114769}
+#matchOrder :is(time,small){color:var(--sub);font-weight:580;font-size:.84em;white-space:nowrap}
+#matchOrder .elementName{grid-column:3;font-size:.95em;font-weight:680;overflow-wrap:anywhere}
+@media(max-width:520px),(max-height:520px){
+ #matchOrderView{--inset:16px}
+ #matchOrderView h2{margin-bottom:8px}
+ #matchOrder li{min-height:42px;padding-inline:6px;font-size:.93rem;gap:5px}
+}

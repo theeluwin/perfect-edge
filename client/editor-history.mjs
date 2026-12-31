@@ -30,5 +30,6 @@ export function editorHistory({page,undo,redo,depth,read,restore}){
   if(!e.repeat&&!action.disabled)action.click();
  });
  sync();
+ checkpoint.clear=()=>{past.length=0;future.length=0;sync()};
  return checkpoint;
 }

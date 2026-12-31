@@ -31,9 +31,6 @@ html.tabNav .choiceTabs>button:focus-visible{outline-offset:-2px}
 #book #cats{grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;margin:7px 0 12px;scrollbar-width:none}
 #book #cats button{padding-inline:9px}
 #keyEditor .kmTabs{margin-bottom:10px}
-#archiveView .filters{margin-bottom:3px}
-#archiveView .archiveImport{order:1;display:flex;align-items:center;min-height:42px}
-#archiveView #importReplay{font-size:.9rem}
 #badgeShelf .badgeStrip{grid-auto-flow:row}
 #badgeShelf .badgeStrip strong{overflow-wrap:anywhere}
 /* The title absorbs line wrapping. Neither it nor the optional jump target
@@ -55,7 +52,6 @@ body footer h2 #demo[aria-pressed=true]{background:var(--action);color:white}
  #badgeShelf .badgeStrip button{flex-direction:column;gap:4px;padding:5px 1px 9px}
  #badgeShelf .badgeStrip .emblem{width:30px}
  #badgeShelf .badgeStrip button strong{font-size:.72rem}
- #archiveView .archiveImport{min-height:37px}
  body[data-mode=practice] footer h2 #demo{padding-inline:8px;min-height:30px;gap:4px}
  body[data-mode=practice] .timeBox h2:has(#goals:not([hidden])){grid-template-columns:minmax(0,1fr) fit-content(57%) auto}
  body[data-mode=practice] #goals>button{padding-inline:6px}

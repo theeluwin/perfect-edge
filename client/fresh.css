@@ -1,6 +1,6 @@
 /* Flat controls, shared across the rink and the replay deck. */
-body>.sq,body header :is(button,#languages,#rates):not(:where(#exportFilm,#savePreview,.homeAction)),
-body.playback header :is(#backView,#savePreview),body .guideOpen,body #demo,
+body>.sq,body header :is(button,#languages,#rates):not(:where(#exportFilm,.homeAction)),
+body.playback header #backView,body .guideOpen,body #demo,
 body #transport button,#helpView #keySettings{
  background-color:var(--sky);color:var(--over-ink,#1b4969);box-shadow:none;border:0;border-radius:13px;
  min-height:38px
