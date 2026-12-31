@@ -93,14 +93,14 @@ export class Game{
    this.noteAt=this.now;
   this.note=text;this.noteEnd=this.now+duration;this.noteResource=resource;
  }
- reportShortage({speed,stamina}){
+ reportShortage({speed,stamina,meterOnly=false}){
   const reason=stamina?'stamina':'speed';
   // Repeated failed inputs may refresh the meters, but never restart a
   // reaction midway through its weight transfer or reserve an input.
   if(!this.shortage||this.now-this.shortage.at>=SHORTAGE_TICKS)
    this.shortage={reason,at:this.now};
   const text=[speed&&'속도 부족',stamina&&'체력 부족'].filter(Boolean).join(' · ');
-  this.notify(text,TICKS,speed&&stamina?'both':reason);
+  this.notify(meterOnly?'':text,TICKS,speed&&stamina?'both':reason);
  }
  clearKeys(){if(this.outro)return;this.releaseLine();this.held.clear();this.moves=[];this.queue=[];this.pending=null;this.hand(false);if(this.twizzle)this.twizzle.finish=true}
  setPose(p){
@@ -220,7 +220,10 @@ export class Game{
    return;
   }
   if(this.busy){
-   if(this.recovery-this.now>20&&(this.last?.kind!=='acro'||this.last.fall)){this.notify('균형을 회복하는 중입니다.',30);return}
+   if(this.recovery-this.now>20&&(this.last?.kind!=='acro'||this.last.fall)){
+    if(key!=='Jump'||this.mode!=='practice')this.notify('균형을 회복하는 중입니다.',30);
+    return;
+   }
    this.buffer(key,d,seq,foot,assisted);return;
   }
   if(key==='Jump'&&seq===backflip.seq)return this.beginBackflip();
@@ -237,14 +240,9 @@ export class Game{
   this.releaseLine();
   this.idle=0;
   if(key==='Jump'){
-   const ts=jumpsByMotion(seq);
-   const t=ts.find(t=>t.back===this.back&&t.foot===this.foot&&t.edge===this.edge);
-   if(!t){
-    const near=ts.find(t=>t===this.pinned)||ts.find(t=>t.back===this.back&&t.foot===this.foot)||ts[0];
-    if(near)this.notify(near.name+' 진입 · '+position(near));
-    return;
-   }
-   this.beginJump(t,assisted);return;
+   const t=jumpsByMotion(seq).find(t=>t.back===this.back&&t.foot===this.foot&&t.edge===this.edge);
+   if(t)this.beginJump(t,assisted);
+   return;
   }
   // A direct transfer off the landing edge keeps an Axel sequence
   // alive. No other intervening turn, glide command or push may do so.
@@ -378,7 +376,7 @@ export class Game{
   // the preceding skid and any intervening transfer have been applied.
   this.pinned=t;
   if(!canJump(this.speed)){
-   this.reportShortage({speed:true});
+   this.reportShortage({speed:true,meterOnly:this.mode==='practice'});
    const last=this.lastAction;
    if(!last?.aborted||last.label!==t.name||this.now-last.at>=SHORTAGE_TICKS)
     this.abortTakeoff('jump',t.name);

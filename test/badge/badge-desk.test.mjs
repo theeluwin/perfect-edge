@@ -1,16 +1,21 @@
 import {controlLegend} from '../../client/control-legend.mjs';
 import {bindingRows} from '../../client/keymap.mjs';
 import {drive,finishSkate} from '../support/badge.mjs';
+import {roll,tap} from '../support/input.mjs';
 import test from 'node:test';
 import {isolateLocale} from '../support/locale.mjs';
 import assert from 'node:assert/strict';
 import {backflip} from '../../client/backflip.mjs';
 import {spin} from '../../client/generated/balance.mjs';
 import {demoTape} from '../../client/badge-demo.mjs';
+import {canonicalKeys} from '../../client/keymap.mjs';
+import {armMeter} from '../../client/badge-arm.mjs';
+import {launch,targets as jumpTargets,windowFor} from '../../client/physics.mjs';
+import {STEP} from '../../client/time.mjs';
 import {badgeVersion,tasks} from '../../client/badge-session.mjs';
 import {badgeDesk} from '../../client/badges.mjs';
 import {createAnalysisPanel} from '../../client/analysis-panel.mjs';
-import {documentFixture} from '../support/browser.mjs';
+import {documentFixture,StubElement} from '../support/browser.mjs';
 import {wizard} from '../../client/catalog.mjs';
 import {lessonPage,taskDetails} from '../../client/badge-lessons.mjs';
 import {setLocale,locales} from '../../client/i18n.mjs';
@@ -218,6 +223,95 @@ test('a free skate completing the set awards at the bench once, without a modal'
  assert.ok(ui.onShelf);
 });
 
+test('a missed Toe Loop leaves the badge prompt and its current step intact',ctx=>{
+ const view=screen(ctx,{v:badgeVersion,last:'jump1',passed:[]});
+ const {ui,get}=view;
+ view.start();ui.update();
+ const before=ui.instruction().hint,route=get('trialCues').innerHTML;
+ assert.match(route,/Jump/);
+ roll(ui,{interval:3});
+ tap(ui,'Space');tap(ui,'Space');
+ ui.advance(6);ui.update();
+ assert.equal(view.run.game.air,null);
+ assert.equal(view.run.successes,0);
+ assert.equal(ui.instruction().hint,before);
+ assert.equal(get('trialCues').innerHTML,route);
+});
+
+test('only multi-turn jump cues combine hold and release, including the double after a spin',ctx=>{
+ const view=screen(ctx),{ui,get}=view;
+ const strip=get('trialCues');
+ for(const id of ['jump1','jump2','jump3','jump4','jump5','jump6','link5']){
+  view.select(id);view.start();
+  assert.doesNotMatch(strip.innerHTML,/armCue/,id);
+  const tape=demoTape(id),end=tape.cues.find(c=>c.cmd==='Arm 홀드').at;
+  drive(ui,view.run.game,{...tape,end});
+  ui.update();
+  assert.equal(view.run.game.goal,2);
+  assert.equal(strip.innerHTML.match(/>Arm</g)?.length,1,id);
+  assert.match(strip.innerHTML,/armCue isCurrent.*유지.*놓기/,id);
+  ui.back();
+ }
+ view.select('spin4');view.start();
+ assert.doesNotMatch(strip.innerHTML,/armCue/);
+ assert.match(strip.innerHTML,/유지.*놓기/);
+});
+
+test('a buffered hold, live window and release use one stationary cue until landing',ctx=>{
+ const view=screen(ctx,{v:badgeVersion,last:'jump1',passed:[]});
+ const {ui,get}=view,strip=get('trialCues'),meter=get('arm');
+ strip.querySelector=selector=>selector==='.armCue.isCurrent'&&strip.innerHTML.includes('armCue isCurrent')?meter:null;
+ view.start();
+ const tape=demoTape('jump1'),g=view.run.game;
+ drive(ui,g,{...tape,end:tape.cues.find(c=>c.cmd==='Arm 홀드').at-6});
+ ui.update();
+ assert.equal(meter.dataset.phase,'hold');
+ assert.equal(parseFloat(meter.style['--fill']),0);
+ // A repaint of the route would discard the meter and reset its scroll.
+ Object.defineProperty(strip,'innerHTML',{writable:false});
+ ui.input(canonicalKeys.Arm,true);ui.update();
+ assert.equal(g.armBuffer,g.air);
+ const before=parseFloat(meter.style['--fill']);
+ assert.ok(before>0);
+ ui.advance(g.air.lift-g.now);ui.update();
+ assert.equal(g.air.close,0);
+ assert.ok(parseFloat(meter.style['--fill'])>before);
+ const band=windowFor(g.air.jump,2,0);
+ ui.advance(band.minOpen-STEP);ui.update();
+ assert.equal(meter.dataset.phase,'hold');
+ assert.ok(parseFloat(meter.style['--fill'])<parseFloat(meter.style['--from']));
+ ui.advance(STEP);ui.update();
+ assert.equal(meter.dataset.phase,'release');
+ assert.ok(parseFloat(meter.style['--fill'])>parseFloat(meter.style['--from']));
+ ui.input(canonicalKeys.Arm,false);ui.update();
+ assert.equal(meter.dataset.phase,'hit');
+ ui.advance(band.maxOpen-band.minOpen+STEP);ui.update();
+ assert.equal(meter.dataset.phase,'hit');
+ assert.equal(view.run.successes,1,'the input check cannot award the landing');
+});
+
+test('the Arm cue includes both release boundaries and never rewards a missed window',()=>{
+ for(const code of ['T','S','Lo','F','Lz','A'])for(const goal of [2,3]){
+  const jump=launch(code,90,100),target=jumpTargets(jump).find(t=>t.turns===goal);
+  for(const close of [0,target.close,target.maxClose]){
+   const {minOpen,maxOpen}=windowFor(jump,goal,close);
+   for(const frame of [minOpen-STEP,minOpen,maxOpen,maxOpen+STEP]){
+    const el=new StubElement(),paint=armMeter(el),lift=75;
+    const air={jump,trick:{code},target,goal,lift,close,open:null};
+    const g={air,rule:{jump:code},now:lift+frame};
+    paint(g);
+    const inside=frame>=minOpen&&frame<=maxOpen;
+    assert.equal(el.dataset.phase==='release',inside);
+    air.open=frame;g.now+=4;paint(g);
+    assert.equal(el.dataset.phase,inside?'hit':'miss');
+   }
+  }
+  const el=new StubElement(),late=target.maxClose+STEP;
+  armMeter(el)({air:{jump,trick:{code},target,goal,lift:0,close:late,open:null},rule:{jump:code},now:late});
+  assert.equal(el.dataset.phase,'miss');
+ }
+});
+
 test('the triple keeps the target and speed visible but lets the player recall the double’s keys',ctx=>{
  const view=screen(ctx,{v:badgeVersion,last:'jump1',passed:[]});
  const {ui,get}=view;
@@ -229,6 +323,7 @@ test('the triple keeps the target and speed visible but lets the player recall t
  assert.equal(view.run.successes,2);
  assert.equal(get('showHint').hidden,false);
  assert.match(get('liveRoute').innerHTML,/3T.*속도/);
+ assert.match(get('trialCues').innerHTML,/armCue/);
  assert.equal(get('trialCues')['aria-hidden'],'true');
  get('badgeTrial').onclick({target:{closest:()=>({dataset:{badge:'hint'},blur(){}})}});
  assert.equal(get('trialCues')['aria-hidden'],'false');

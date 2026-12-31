@@ -5,7 +5,16 @@
 #meters svg,#speedVal{color:#0066ad}
 #energyVal,#meters div:nth-child(3) svg{color:#a85500}
 .meter{height:10px;overflow:hidden;margin:6px 0 10px;border-radius:20px;background:#658ba336;box-shadow:inset 0 1px 3px #355d7626;position:relative}
-.meter:last-child{margin-bottom:0}
+.meter:has(+ #jumpOptions){margin-bottom:0}
+#jumpOptions{
+ grid-column:1/-1;min-width:0;padding-top:8px;margin-top:10px;
+ border-top:1px solid #688da738;font-size:.82rem;line-height:1.35;font-weight:650;color:var(--sub)
+}
+#jumpOptions>*{display:block;white-space:nowrap}
+#jumpNames{color:var(--a);font-size:1.12em;font-weight:750}
+@media(max-width:760px),(max-height:590px) and (orientation:landscape){
+ #jumpOptions{padding-top:4px;margin-top:5px;font-size:.75rem;line-height:1.25}
+}
 .meter>div{height:100%;border-radius:inherit}
 .meter:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#ffffff91 calc(10% - 1px) 10%)}
 #speedBar{background:linear-gradient(95deg,#106cd6,#13bedc)}

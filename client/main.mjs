@@ -116,7 +116,7 @@ $('customize').onclick=()=>{
 };
 // The simulation and replay stream receive canonical controls. A physical
 // keyboard layout is local to this browser and is never baked into a replay.
-const trainer=createTrainer({saved,save,open,close,refresh:()=>refreshMode(),game:()=>g,controls:()=>legend});
+const trainer=createTrainer({saved,save,open,close,resetInputs,refresh:()=>refreshMode(),game:()=>g,controls:()=>legend});
 function trainingProgress(){
  if(mode()==='practice'&&!previous)trainer.update(g);
 }

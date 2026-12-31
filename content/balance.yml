@@ -10,11 +10,11 @@ input:
   chordTicks: 4
   # Turn과 발 바꾸기에 한해 방향키와 동작 버튼이 어긋나도 인식할 시간입니다.
   turnChordTicks: 7
-  diagonalTicks: 6
-  directionTicks: 19
-  historyTicks: 48
-  buttonTicks: 14
-  trailingTicks: 5
+  diagonalTicks: 9
+  directionTicks: 29
+  historyTicks: 72
+  buttonTicks: 21
+  trailingTicks: 8
   # Jump 입력 후 도약 준비 중 눌러 둔 Arm은 이륙 시점에 적용합니다.
   armBufferTicks: 14
   # 직접 입력은 착지 후 45틱, 프로그램은 기존 시간표를 사용합니다.

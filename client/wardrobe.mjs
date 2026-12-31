@@ -184,7 +184,8 @@ export function wardrobe({stage,skaters,screen,trigger,save,redraw,invalidate,re
  }
  function leave(commit){
   if(commit){
-   skaters=draft;
+   // Season portraits read the same presets object after the wardrobe closes.
+   Object.assign(skaters,draft);
    if(!save('appearance',skaters)){
     // The selected skater remains available for this session.
     const notice=document.createElement('div');

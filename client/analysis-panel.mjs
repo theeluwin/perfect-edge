@@ -1,5 +1,6 @@
 import {createReadouts} from './readouts.mjs';
 import {createTimingPanel} from './timing-panel.mjs';
+import {createJumpOptions} from './jump-guide.mjs';
 import {maxInputSlots} from './command.mjs';
 import {frameLabel} from './time.mjs';
 import {inputText} from './inputs.mjs';
@@ -18,9 +19,8 @@ function touchSkill(g){
  if(g.air)return t(g.air.trick.name);
  if(g.spin||g.twizzle||g.choreo?.manual||g.pose!=='neutral')return msg(g.stateName);
  const hit=g.log[0];
- // A failed entry or a shortage may need a brief correction, but an
- // older cue must never replace a newer successfully executed move.
- if(g.now<g.noteEnd&&g.noteAt>(hit?.at??-1))return msg(g.note);
+ // A meter-only warning must not erase the latest executed technique.
+ if(g.note&&g.now<g.noteEnd&&g.noteAt>(hit?.at??-1))return msg(g.note);
  if(!hit)return positionText(position(g),true);
  if(hit.kind==='jump'&&hit.trick)return hit.label+' · '+t(hit.trick.name);
  return msg(hit.label);
@@ -30,6 +30,7 @@ function touchSkill(g){
 // Only the source of the cue and optional training controls changes.
 export function createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate}){
  const timing=createTimingPanel($,set,seek);
+ const options=createJumpOptions($);
  const readouts=createReadouts($,set,frameLabel);
  const demo=$('demo');
  let previousCue,slots=7;
@@ -49,6 +50,7 @@ export function createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate})
   const compact=!plan&&!showingDemo&&globalThis.document?.body?.classList?.contains('touchPlay');
   let measure=null;
   readouts.meters(g);
+  options(g,g.mode==='practice'&&!plan&&!showingDemo&&!challenge);
   if(plan){
    readouts.select(g.current);
    if(previousCue!==row){

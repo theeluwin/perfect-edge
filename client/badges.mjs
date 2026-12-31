@@ -4,6 +4,7 @@ import {families} from './generated/interface.mjs';
 import {engraving} from './families.mjs';
 import {badgeSession,fields,inField,family} from './badge-session.mjs';
 import {coach} from './badge-coach.mjs';
+import {armCue,armMeter} from './badge-arm.mjs';
 import {attemptFraction} from './badge-goals.mjs';
 import {lessons,badgeTiming} from './generated/badges.mjs';
 import {position} from './game.mjs';
@@ -111,7 +112,12 @@ function liveRoute(g,info){
  if(state.resetting)return {header,inputs:''};
  const correction=fix.length?'<span class="entryFix"><span class="drillKey isCurrent" aria-current="step">'+cmd(fix[0])+'</span>'+
   (fix.length>1?'<span class="drillThen" aria-hidden="true">›</span>'+route(fix.slice(1)):'')+'</span>':'';
- const cues=words.map((word,index)=>{
+ // Keep the two physical input events in the lesson and the simulator.
+ // Only the live jump guide combines them into one stationary cue.
+ const pair=(r.kind==='jump'||r.kind==='spinJump')&&words.at(-2)==='Arm 홀드'&&words.at(-1)==='Arm 해제';
+ const steps=pair?words.slice(0,-1):words;
+ const cues=steps.map((word,index)=>{
+  if(pair&&index===steps.length-1)return armCue(stage>=index);
   const done=index<stage;
   // Let the current spin segment settle before cueing the next key.
   const active=index===stage&&!fix.length&&!info.wait;
@@ -124,6 +130,7 @@ function liveRoute(g,info){
 export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performance.now(),...options}){
  const progress=badgeSession({saved,save}),shelf=$('badgeShelf'),desk=$('badgeDesk'),trial=$('badgeTrial');
  let run=null,cue=null,statusKey='',routeKey='',lastInputs=null,lastFraction=-1,lastHold=-1,announced=0,showAt=null,hints=false;
+ let paintArm=null;
  const cards=lessonCards({...options,emblem,progress,chime,begin:()=>start('live'),back,choose(id){
   progress.select(id);open();showLesson();
  }});
@@ -187,7 +194,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
     '<div id="trialCues" class="sampleRoute drillRoute"></div></div>'+
    '<small id="taskStorage" hidden>'+t('현재 세션에서만 사용할 수 있습니다.')+'</small>';
   $('drill').scrollTop=0;
-  statusKey=routeKey='';lastInputs=null;lastFraction=lastHold=-1;
+  statusKey=routeKey='';lastInputs=paintArm=null;lastFraction=lastHold=-1;
  }
  function render(){
   if(!run)return;
@@ -215,7 +222,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
   home();
  }
  function close(){
-  run=null;showAt=null;cards.restoreRink();delete document.body.dataset.finishing;
+  run=null;showAt=paintArm=null;cards.restoreRink();delete document.body.dataset.finishing;
   for(const el of [shelf,desk,trial]){el.hidden=true;el.replaceChildren()}
   delete document.body.dataset.badge;
   document.body.style.removeProperty('--badgeInk');
@@ -313,11 +320,15 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
     // Updating the speed readout must not rebuild or scroll the strip.
     if(inputs!==lastInputs){
      lastInputs=inputs;
-     $('trialCues').innerHTML=inputs;
+     const strip=$('trialCues');
+     strip.innerHTML=inputs;
+     const meter=strip.querySelector('.armCue.isCurrent');
+     paintArm=meter?armMeter(meter):null;
      centerLiveCue();
     }
    }
   }
+  paintArm?.(g);
  }
  function advance(ticks){
   run.advance(ticks);

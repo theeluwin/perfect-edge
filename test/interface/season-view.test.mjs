@@ -4,7 +4,9 @@ import {documentFixture,StubElement} from '../support/browser.mjs';
 import {isolateLocale} from '../support/locale.mjs';
 import {setLocale} from '../../client/i18n.mjs';
 import {seasonDesk} from '../../client/season-view.mjs';
-import {defaultLook} from '../../client/appearance.mjs';
+import {portrait,seasonField} from '../../client/season-cast.mjs';
+import {SkaterPresets,defaultLook} from '../../client/appearance.mjs';
+import {wardrobe} from '../../client/wardrobe.mjs';
 
 class Element extends StubElement {
  set innerHTML(value){this.html=value;this.replaceChildren()}
@@ -20,9 +22,9 @@ class Element extends StubElement {
 function setup(t,initial=null){
  isolateLocale(t);setLocale('ko');
  const $=documentFixture(t,Element);
- const run={saved:initial};
+ const run={saved:initial,skaters:new SkaterPresets()};
  const desk=seasonDesk({$,saved:()=>run.saved,save:(key,value)=>{run.saved=value;return true},
-  silence(){},open:id=>run.open=id,look:()=>defaultLook,launch:a=>run.attempt=a,back:no=>desk.show(true,no)});
+  silence(){},open:id=>run.open=id,look:()=>run.skaters.look,launch:a=>run.attempt=a,back:no=>desk.show(true,no)});
  desk.show(true);
  return {desk,run,$,body:$('seasonBody'),actions:$('seasonActions'),content:$('seasonContent'),
   controls:$('seasonControls'),buttons:()=>$('seasonBody').children[0].children};
@@ -52,6 +54,43 @@ test('the season selector hides the standard controls and shows exactly one prog
  $('standardTab').onclick();
  assert.ok(!$('standardBody').hidden&&!$('standardActions').hidden);
  assert.ok(body.hidden&&actions.hidden);
+});
+
+test('only the prologue and international final banners follow the current skater without reloading',t=>{
+ const {desk,body,buttons,run,$}=setup(t,{version:2,chapter:1,unlocked:5});
+ document.body=$('body');
+ const screen=$('wardrobe'),stage={look:run.skaters.look,setLook(look){this.look=look}};
+ screen.querySelector=$;
+ const room=wardrobe({stage,skaters:run.skaters,screen,trigger:$('customize'),redraw(){},invalidate(){},save:()=>true});
+ const click=dataset=>screen.onclick({target:{closest:()=>new StubElement(dataset)}});
+ const rivals=['a','b','c'].map((id,i)=>seasonField(i+2,'ko').find(p=>p.id===id).look);
+ function checkBanners(player){
+  for(const [i,look] of [player,...rivals,player].entries()){
+   buttons()[i].onclick();
+   const banner=body.innerHTML.split('<div class="seasonStats">')[0];
+   assert.ok(banner.includes(portrait(look)),'chapter '+(i+1));
+  }
+ }
+ checkBanners(defaultLook);
+ desk.show(false);
+ room.show();
+ click({field:'preset',value:'1'});
+ click({field:'hair',value:'pony'});
+ click({field:'hairColor',value:'#e8849b'});
+ click({field:'emblem',value:'heart'});
+ const player=stage.look;
+ assert.deepEqual(run.skaters.look,defaultLook);
+ click({action:'save'});
+ desk.show(true);
+ assert.ok(body.innerHTML.includes(portrait(player)));
+ checkBanners(player);
+ desk.show(false);
+ room.show();
+ click({field:'preset',value:'0'});
+ room.cancel();
+ desk.show(true);
+ assert.deepEqual(stage.look,player);
+ checkBanners(player);
 });
 
 test('only the final banner carries the title once the player has won',t=>{

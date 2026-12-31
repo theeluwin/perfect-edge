@@ -151,8 +151,10 @@ body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
 }
 @media (orientation:landscape) and (max-height:360px){
  body.touchPlay #meters{top:5px;padding-block:4px}
+ body.touchPlay #jumpOptions{margin-top:3px;padding-top:3px}
 }
 body:not(.touchDevice) .padHelp{display:none}
+body.touchDevice #helpView #keySettings{display:none}
 body.touchDevice #helpView .padHelp{margin-bottom:15px;color:var(--ink);line-height:1.5}
 body.touchDevice .lessonKeys kbd{display:none}
 body.touchDevice .lessonKeys>span{flex:0 0 auto}

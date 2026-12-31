@@ -21,26 +21,29 @@ export function heldDirection(held){
 }
 export const GRACE=input.diagonalTicks;
 const diagonals={26:3,62:3,24:1,42:1};
-const acceptable=(a,b)=>b.at-a.at<=input.directionTicks+1e-6;
 // Jump and spin variations share one motion table.
 const motions=new Set(['236','214',...Object.values(jumps).map(t=>t.seq),
  ...Object.values(sections).flatMap(group=>Object.values(group).flatMap(t=>t.change?[t.change.seq]:[]))]);
 const paths=[...motions,backflip.seq].map(seq=>[seq,seq]);
 // Replays store raw transitions. v21 preferred the old Loop over 236 and
-// did not accept 632. v22 used the published paths alone.
+// did not accept 632. v22 used the published paths alone. Through v23
+// the shorter windows also determined which actions actually fired.
+const legacyTiming={diagonalTicks:6,directionTicks:19,historyTicks:48,buttonTicks:14,trailingTicks:5};
 const oldLoop=['623','6323'];
 const recorded21=paths.filter(([seq])=>seq!=='632').concat(oldLoop.map(seq=>[seq,'632',2]));
 const compatible=paths.concat(oldLoop.map(seq=>[seq,'632',0]));
 export function recognize(moves,time,action='',version,spinning=false){
+  const timing=version!=null&&version<24?legacyTiming:input;
+  const acceptable=(a,b)=>b.at-a.at<=timing.directionTicks+1e-6;
   const standard=version===21?recorded21:paths;
   const allowOld=(version==null||version>=23)&&(action==='Jump'||spinning&&action==='Pose');
-  const recent=moves.filter(m=>time-m.at<=input.historyTicks+1e-6);
+  const recent=moves.filter(m=>time-m.at<=timing.historyTicks+1e-6);
   if(!recent.length)return null;
   const all=[];
   for(const m of recent){
     const prev=all.at(-1);
     const between=prev&&diagonals[prev.key+m.key];
-    if(between&&prev.up!=null&&m.at-prev.up<=GRACE+1e-6&&acceptable(prev,m)){
+    if(between&&prev.up!=null&&m.at-prev.up<=timing.diagonalTicks+1e-6&&acceptable(prev,m)){
       all.push({key:String(between),at:m.at,synthetic:true});
     }
     all.push(m);
@@ -49,8 +52,8 @@ export function recognize(moves,time,action='',version,spinning=false){
   let best=null;
   for(let end=all.length;end>0;end--){
     const last=all[end-1],age=time-last.at;
-    if(age>input.buttonTicks+1e-5)break;
-    if(end<all.length&&age>input.trailingTicks+1e-5&&!last.synthetic)continue;
+    if(age>timing.buttonTicks+1e-5)break;
+    if(end<all.length&&age>timing.trailingTicks+1e-5&&!last.synthetic)continue;
     if(last.synthetic&&end!==all.length-1)continue;
     // An alias must end on an actual ↘. Never truncate 63236 to 6323,
     // or use the diagonal interpolated in a quick 626. Standard paths win.

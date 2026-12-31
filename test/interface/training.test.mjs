@@ -1,11 +1,12 @@
 import {controlLegend} from '../../client/control-legend.mjs';
-import {canonicalKeys} from '../../client/keymap.mjs';
+import {canonicalKeys,directionRoles} from '../../client/keymap.mjs';
 import {recordInputs} from '../../client/match-input.mjs';
 import test from 'node:test';
 import {isolateLocale} from '../support/locale.mjs';
 import assert from 'node:assert/strict';
 import {documentFixture} from '../support/browser.mjs';
 import {Game,position} from '../../client/game.mjs';
+import {jumpsByCode,targets} from '../../client/physics.mjs';
 import {guide} from '../../client/guide.mjs';
 import {drills,monitor,demonstration,createTrainer} from '../../client/training.mjs';
 import {setLocale} from '../../client/i18n.mjs';
@@ -79,32 +80,103 @@ test('a hold counts once and cannot be farmed by pausing or by matching the star
  assert.equal(m.track.count,2);
 });
 
-test('a selected target persists while physical stance, log and score are untouched by selection or demo',t=>{
- const get=documentFixture(t),data=new Map();
- const g=new Game();
- g.act('Turn',4);g.advance(20);
- const initial=position(g),score=g.score,now=g.now;
+test('a saved jump restores its entry and goal while the practice log and score stay intact',t=>{
+ documentFixture(t);
+ const data=new Map();
+ let g=new Game();
+ g.startPractice();
+ g.act('Jump',6,'236');
+ g.advance(Math.ceil(g.air.lift+g.air.jump.frames));
+ assert.ok(g.link&&g.busy&&g.score>0);
+ const score=g.score,now=g.now,log=g.log.slice(),distance=g.distance;
  const options={game:()=>g,refresh(){},saved:(k,d)=>data.get(k)||d,save:(k,v)=>data.set(k,v)};
  const trainer=createTrainer(options);
  trainer.reset(g);trainer.select(named('러츠').index);trainer.goals(4);
- assert.equal(position(g),initial);
+ assert.ok(!g.link&&!g.busy&&!g.last);
+ assert.equal(g.lastAction,log[0]);
+ assert.equal(position(g),position(jumpsByCode.Lz));
  assert.equal(g.pinned.code,'Lz');assert.equal(g.goal,4);
+ assert.ok(targets(g.preview).some(x=>x.turns===4));
  const trial=trainer.example();trial.advance(trial.demoEnd);trainer.paint(trial,true);
- assert.equal(position(g),initial);assert.equal(g.score,score);assert.equal(g.log.length,1);
+ assert.equal(position(g),position(jumpsByCode.Lz));assert.equal(g.score,score);
+ assert.deepEqual(g.log,log);assert.equal(g.distance,distance);
  assert.equal(g.now,now);assert.equal(trial.last.label,'4Lz');
+ g=new Game();g.startPractice();
  const again=createTrainer(options);again.reset(g);
  assert.equal(g.pinned.code,'Lz');assert.equal(g.goal,4);
+ assert.equal(position(g),position(jumpsByCode.Lz));
+ assert.ok(targets(g.preview).some(x=>x.turns===4));
  for(const lang of ['ko','en','ja']){
   setLocale(lang);
   for(const d of drills){
+   const expected=position(d.code?jumpsByCode[d.code]:g);
    again.select(d.index);again.update(g);
    const {measure,hint}=again.paint(g);
    assert.equal(!!measure,!d.jumps);
-   assert.equal(position(g),initial);
+   assert.equal(position(g),expected);
    assert.ok(hint.length>0);
    if(lang!=='ko')assert.doesNotMatch(hint,/[가-힣]/);
   }
  }
+});
+
+test('the displayed command alone launches each solo jump after waiting or selecting it again',ctx=>{
+ documentFixture(ctx);
+ const g=new Game();
+ g.startPractice();
+ let resets=0;
+ const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){},resetInputs(){resets++}});
+ function enter(d){
+  for(const arrow of d.cmd.split('+')[0]){
+   const next=directionRoles[arrow].map(role=>canonicalKeys[role]);
+   for(const code of g.held)if(!next.includes(code))g.input(code,false);
+   for(const code of next)g.input(code,true);
+   g.advance(3);
+  }
+  g.input('Space',true);
+  assert.equal(g.air?.trick.code,d.code);
+  assert.equal(g.air.combo,0);
+ }
+ const jumps=drills.filter(d=>d.code);
+ for(const d of jumps){
+  trainer.select(d.index);
+  const speed=g.speed;
+  g.advance(600);trainer.update(g);
+  assert.equal(g.speed,speed);
+  enter(d);
+  g.advance(16);
+  g.act('Jump',6,'236');
+  g.input('KeyS',true);
+  assert.ok(g.queue.length);
+  trainer.select(d.index);
+  assert.ok(!g.air&&!g.busy&&!g.link&&!g.armBuffer&&!g.handDir);
+  assert.equal(g.held.size+g.queue.length+g.moves.length+g.events.length,0);
+  assert.deepEqual(g.arms,{L:'free',R:'free'});
+  enter(d);
+ }
+ assert.equal(resets,2*jumps.length);
+ assert.equal(g.log.length,0);
+ assert.equal(g.unlimitedStamina,true);
+});
+
+test('only solo jump rows cancel a spin, stale pose, pending chord and shortage',ctx=>{
+ documentFixture(ctx);
+ const g=new Game();
+ const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
+ g.act('Pose',6);g.startSpin();g.advance(20);
+ g.input('KeyD',true);
+ g.reportShortage({speed:true});
+ const {spin,pose,pending}=g;
+ assert.ok(spin&&pending);
+ for(const name of ['스파이럴','쓰리턴 · 플립','악셀 · 토루프']){
+  trainer.select(named(name).index);
+  assert.equal(g.spin,spin);assert.equal(g.pose,pose);assert.equal(g.pending,pending);
+ }
+ trainer.select(named('플립').index);
+ assert.ok(!g.spin&&!g.pending&&!g.shortage&&!g.note);
+ assert.equal(g.pose,'neutral');
+ g.act('Jump',6,'236');
+ assert.equal(g.air?.trick.code,'F');
 });
 
 test('saved spin and combination routes still select the same drill after the Loop change',t=>{

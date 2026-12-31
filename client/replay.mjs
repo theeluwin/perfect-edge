@@ -7,7 +7,7 @@ import {simulate} from './plan.mjs';
 import {TICKS} from './time.mjs';
 import {replayVersion} from './rules.mjs';
 export {replayVersion};
-// v21 and v22 retain their original Loop input rules.
+// v21–23 keep their recorded input timings and Loop rules in command.mjs.
 export const lastRetiredVersion=20;
 export const supported=v=>Number.isInteger(v)&&v>lastRetiredVersion&&v<=replayVersion;
 function validateHeader(record){

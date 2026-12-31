@@ -134,7 +134,7 @@ test('touch practice follows the real pose and latest call independently of a sa
  g.advance(100);
  assert.equal(hint(),'1A · 악셀');
  g.act('Jump',4,'63214');
- assert.match(hint(),/진입/);
+ assert.equal(hint(),'1A · 악셀');
  g.advance(110);
  assert.equal(hint(),'1A · 악셀');
  setLocale('en');

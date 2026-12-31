@@ -19,7 +19,8 @@ test('a backflip requires both reversals and a timely Jump',()=>{
  assert.equal(drill.cmd,'↓↑↓↑+Jump');
  for(const [path,spacing,delay,success] of [
    ['↑',2,0,false],['↓↑',3,0,false],['↑↓↑',3,0,false],['↓↑↓',2,0,false],
-   ['↓↑↓↑',20,0,false],['↓↑↓↑',1,15,false],['↓↑↓↑',16,0,false],
+   ['↓↑↓↑',20,0,false],['↓↑↓↑',1,21,false],['↓↑↓↑',18,1,false],
+   ['↓↑↓↑',18,0,true],['↓↑↓↑',1,20,true],['↓↑↓↑',16,0,true],
    ['↓↑↓↑',0,0,true],['↓↑↓↑',3,2,true],['↓↑↓↑',10,4,true]
   ]){
    const g=Object.assign(new Game(),{back:true,fixed:true,speed:backflip.minimumSpeed});

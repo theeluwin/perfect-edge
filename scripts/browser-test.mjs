@@ -103,28 +103,45 @@ async function verifyBadgeInputs(page){
  await page.locator('#backView').tap();
 }
 
-// Exercise the actual stack. Escape must pop a single dialog or operation
-// without dismissing its parent or activating the focused control.
+async function fits(page,selector){
+ const rect=await page.locator(selector).boundingBox();
+ const {width,height}=page.viewportSize();
+ assert.ok(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&
+  rect.y+rect.height<=height+1,selector+' '+width+'×'+height);
+}
+
+async function verifyDesktopKeys(){
+ const page=await browser.newPage({hasTouch:false,reducedMotion:'reduce'});
+ await page.goto(url);
+ await page.waitForSelector('html:not(.boot)');
+ await page.click('#manual');
+ await page.click('#keySettings');
+ for(const [width,height] of [[568,320],[768,1024],[1440,900]]){
+  await page.setViewportSize({width,height});
+  await fits(page,'#helpView');await fits(page,'#keyView');
+ }
+ await page.keyboard.press('Escape');
+ await page.waitForSelector('#keyView',{state:'hidden'});
+ await fits(page,'#helpView');
+ await page.close();
+}
+
+// Escape must pop a single dialog without dismissing its parent.
 async function verifyNavigation(page){
  const tap=selector=>page.locator(selector).first().tap();
  const esc=()=>page.keyboard.press('Escape');
- const fits=async selector=>{
-  const rect=await page.locator(selector).boundingBox();
-  const {width,height}=page.viewportSize();
-  assert.ok(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&
-   rect.y+rect.height<=height+1,selector+' '+width+'×'+height);
- };
- await tap('#manual');await tap('#keySettings');
- for(const [width,height] of [[568,320],[768,1024],[1440,900]]){
+ await tap('#manual');
+ for(const [width,height] of [[390,844],[568,320],[768,1024],[1440,900]]){
   await page.setViewportSize({width,height});
-  await fits('#helpView');await fits('#keyView');
+  await fits(page,'#helpView');
+  assert.ok(await page.locator('#helpView .padHelp').isVisible());
+  assert.ok(await page.locator('#keySettings').isHidden());
  }
- await esc();await page.waitForSelector('#keyView',{state:'hidden'});
- await fits('#helpView');await esc();
+ await esc();
  await page.setViewportSize({width:320,height:568});
  await tap('#mode [data-mode=badge]');
- await tap('#badgeDesk [data-badge=start]');await fits('#badgeLesson');
- await tap('#lessonNext');await fits('#lessonNext');
+ await tap('#badgeDesk [data-badge=start]');await fits(page,'#badgeLesson');
+ await tap('#lessonNext');await fits(page,'#lessonNext');
  const buttons=await page.locator('#lessonPrev,#lessonNext').evaluateAll(nodes=>nodes.map(b=>
   [b.offsetWidth,b.offsetHeight,b.scrollWidth<=b.clientWidth+1]));
  assert.ok(buttons[0][0]>0&&buttons[0][2]&&buttons[1][2]);
@@ -289,5 +306,6 @@ async function verify(lang){
  console.log(lang+' · editor, replay, '+viewports.length+' layouts passed');
 }
 try{
+ await verifyDesktopKeys();
  for(const lang of Object.keys(titles))await verify(lang);
 }finally{await browser.close()}

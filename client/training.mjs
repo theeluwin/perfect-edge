@@ -1,5 +1,5 @@
 import {poseFloor,enoughSpeed} from './rules.mjs';
-import {spin} from './generated/balance.mjs';
+import {initial,spin} from './generated/balance.mjs';
 import {practice} from './generated/session.mjs';
 import {icon} from './ui.mjs';
 import {monitor} from './practice-goals.mjs';
@@ -90,8 +90,24 @@ function objective(d){
  return '';
 }
 
+// An explicit solo jump selection starts a fresh approach, even if the same
+// row is chosen again. Keep the clock, path and score ledger. No simulated
+// step should earn credit or carry a previous landing into the new attempt.
+function prepareJump(g,{foot,back,edge}){
+ g.clearKeys();
+ Object.assign(g,{
+  foot,back,edge,started:false,idle:0,speed:Math.max(g.speed,initial.practiceSpeed),
+  motion:null,air:null,spin:null,twizzle:null,recovery:0,strokeEnd:-Infinity,
+  stepRun:null,stepCredit:null,spinExit:null,formMarks:[],last:null,
+  chain:[],linkEnd:-1,sequence:false,
+  pose:'neutral',poseFrom:'neutral',poseAt:-100,choreoAt:g.now,glideCall:null,
+  grip:null,handDir:null,lastGripDir:null,arms:{L:'free',R:'free'},
+  events:[],note:'',noteAt:0,noteEnd:0,noteResource:null,shortage:null
+ });
+}
+
 // Training follows the selected row in the searchable command list.
-export function createTrainer({saved,save,game,refresh,controls}){
+export function createTrainer({saved,save,game,refresh,controls,resetInputs}){
  const persisted=saved('drill',null);
  // Some saved IDs include the whole practice route, even repeated variations.
  const id=typeof persisted?.id==='string'?persisted.id.replaceAll('→↓↘+','→↘↓+'):persisted?.id;
@@ -114,6 +130,11 @@ export function createTrainer({saved,save,game,refresh,controls}){
  }
  function reset(g){
   g.goal=current.code==='Eu'?1:current.code?goal:2;
+  if(current.code&&g.mode==='practice'){
+   resetInputs?.();
+   prepareJump(g,jumpByCode[current.code]);
+   if(g.goal===4)g.speed=100;
+  }
   pin(g);
   watcher=monitor(current,g,goal);
   rendered=null;
@@ -126,8 +147,11 @@ export function createTrainer({saved,save,game,refresh,controls}){
  function goals(n){
   if(current.code==='Eu')return;
   if(![1,2,3,4].includes(n))return;
-  goal=n;persist();game().goal=goal;
-  watcher=monitor(current,game(),goal);
+  const g=game();
+  goal=n;persist();g.goal=goal;
+  // The standard practice glide only supports up to three rotations.
+  if(current.code&&g.mode==='practice'&&!g.started&&goal===4)g.speed=100;
+  watcher=monitor(current,g,goal);
  }
  function update(g){watcher?.update(g);pin(g)}
  function example(){

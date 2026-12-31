@@ -77,14 +77,14 @@ test('touch cues name the AK pad without collapsing distinct taps or the help le
  assert.equal(plain('↓↘→+AK+Jump'),'↓↘→+LK+RK+Jump');
 });
 
-test('a bare Jump stays in the trace without a reminder, a wrong entry keeps its correction',()=>{
+test('bare Jump and wrong-entry attempts stay quiet without hiding recorded inputs',()=>{
  const g=new Game();
  g.input('Space',true);g.input('Space',false);
  assert.equal(g.events.at(-1).key,'Jump');
  assert.equal(g.note,'');
  assert.equal(g.air,null);
  g.act('Jump',2,'632');
- assert.match(g.note,/루프 진입 · 후진 오른발 아웃/);
+ assert.equal(g.note,'');
  assert.equal(g.air,null);
 });
 

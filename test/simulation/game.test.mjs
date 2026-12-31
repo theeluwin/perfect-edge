@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {near} from '../support/assertions.mjs';
 import {canonicalKeys} from '../../client/keymap.mjs';
+import {recognize} from '../../client/command.mjs';
 import {chord as inputChord} from '../support/input.mjs';
 import {Game,position,LINK,LIMIT,LIMITS,PRE,GRACE,CHORD} from '../../client/game.mjs';
 import {tricks,evaluate} from '../../client/physics.mjs';
@@ -117,12 +118,12 @@ test('236 and 632 jumps accept a single diagonal key, even outside the assist wi
 });
 test('Loop finishes on Down and keeps its full button window even after release',()=>{
  const loop=tricks.find(t=>t.code==='Lo');
- for(const release of [false,true])for(const delay of [0,6,14,15]){
+ for(const release of [false,true])for(const delay of [0,6,14,15,21,22]){
   const g=aligned(loop);
   press(g,'r');g.advance(2);press(g,'d');g.advance(2);lift(g,'r');
   if(release)lift(g,'d');
   g.advance(delay);tap(g,'Jump');
-  assert.equal(g.air?.trick.code,delay<=14?'Lo':undefined);
+  assert.equal(g.air?.trick.code,delay<=21?'Lo':undefined);
   if(g.air)assert.equal(g.air.assisted,false);
  }
  for(const gap of [0,GRACE,GRACE+STEP]){
@@ -166,8 +167,8 @@ test('Loop variations accept both paths while preserving other spins and single 
  assert.equal(g.pose,'pancake');
 });
 
-test('automatic diagonal assistance expires after six frames',()=>{
-  assert.equal(GRACE,6*STEP);
+test('automatic diagonal assistance expires after nine frames',()=>{
+  assert.equal(GRACE,9*STEP);
   for(const [gap,ok] of [[0,true],[GRACE,true],[GRACE+STEP,false]]){
     const g=new Game();
     tap(g,'d');g.advance(gap);tap(g,'r');tap(g,'Jump');g.advance(STEP);
@@ -178,6 +179,23 @@ test('automatic diagonal assistance expires after six frames',()=>{
   for(const k of ['r','d','l','Jump'])tap(g,k);
   assert.equal(g.air.trick.code,'Lz');
   assert.equal(g.air.assisted,true);
+});
+test('direction, button and total windows are inclusive and independent',()=>{
+ for(const [a,b,delay,ok] of [
+  [29,22,21,true],[30,1,1,false],[1,30,1,false],[1,1,22,false],[29,23,21,false]
+ ]){
+  const g=new Game();
+  press(g,'d');g.advance(a);press(g,'r');g.advance(b);lift(g,'d');g.advance(delay);tap(g,'Jump');
+  assert.equal(!!g.air,ok);
+  if(ok)assert.equal(g.air.assisted,false);
+ }
+});
+test('only a brief release can trail a completed motion',()=>{
+ const moves=[{key:'2',at:0},{key:'3',at:1},{key:'6',at:2},{key:'2',at:3,down:false}];
+ assert.equal(recognize(moves,10,'Jump')?.seq,'236');
+ assert.equal(recognize(moves,11,'Jump'),null);
+ moves.at(-1).down=true;
+ assert.equal(recognize(moves,4,'Jump'),null);
 });
 test('chords, preparation and combination windows retain their real durations at 60 Hz',()=>{
   assert.equal(CHORD,4);assert.equal(PRE,14);assert.equal(LINK,45);
@@ -196,7 +214,7 @@ test('jump requires complete motion and current stance, with no silent edge corr
   }
   const g=new Game();
   tap(g,'Jump');assert.equal(g.air,null);
-  press(g,'d');press(g,'r');lift(g,'d');g.advance(20);tap(g,'Jump');
+  press(g,'d');press(g,'r');lift(g,'d');g.advance(22);tap(g,'Jump');
   assert.equal(g.air,null);
 });
 test('a held input does not repeat and movement queues resolve before departure',()=>{

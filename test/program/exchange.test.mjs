@@ -84,7 +84,7 @@ test('key recordings retain the Loop rules used when recorded, including after r
  // Release Down before Jump to complete 236. Only v21 preferred the
  // earlier 6323 over a finished Toe Loop.
  const toe=[...events.slice(0,10),events.at(-1),...events.slice(10,-1)];
- for(const v of [21,22,replayVersion]){
+ for(let v=21;v<=replayVersion;v++){
   const imported=readReplay(JSON.stringify({...old,v,score:v===22?0:.65}));
   for(const tape of [imported,readReplay(writeReplay(imported))]){
    assert.equal(tape.v,v);
@@ -95,6 +95,23 @@ test('key recordings retain the Loop rules used when recorded, including after r
   }
   assert.equal(stream({...old,v,events:roll}).play(60).air?.trick.code,v===21?undefined:'Lo');
   assert.equal(stream({...old,v,events:toe}).play(60).air?.trick.code,v===21?'Lo':'T');
+ }
+});
+
+test('slow rolls remain misses in v21–23 exports and play back as jumps from v24',()=>{
+ const live=recordGame('SP'),g=live.game;
+ roll(g,{interval:21});
+ assert.equal(g.air?.trick.code,'A');
+ g.advance(140);
+ const current=live.snapshot();
+ assert.equal(current.v,replayVersion);
+ assert.ok(current.score>0);
+ for(let v=21;v<=replayVersion;v++){
+  const record=v>=24?{...current,v}:{...current,v,score:0,rows:[]};
+  const copy=readReplay(writeReplay(record)),run=stream(copy);
+  assert.equal(copy.v,v);
+  assert.equal(run.play(65).air?.trick.code,v>=24?'A':undefined);
+  assert.equal(run.play(run.end).score,record.score);
  }
 });
 
