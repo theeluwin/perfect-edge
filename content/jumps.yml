@@ -1,12 +1,12 @@
-# 도약 동작과 게임 내 기초점. 방향은 입력 순서대로 적습니다.
+# Takeoff moves and in-game base values. List directions in input order.
 A:
   rig: axel
   liftBoost: 8.5
-  name: 악셀
+  name: "Axel"
   motion: ↓↘→
   back: false
   foot: L
-  edge: 아웃
+  edge: "Outside"
   pick: false
   exitFoot: R
   efficiency: 0.946
@@ -18,11 +18,11 @@ A:
   - 12.5
 T:
   rig: toeloop
-  name: 토루프
+  name: "Toe Loop"
   motion: ↓↘→
   back: true
   foot: R
-  edge: 아웃
+  edge: "Outside"
   pick: true
   exitFoot: R
   efficiency: 1
@@ -34,11 +34,11 @@ T:
   - 9.5
 S:
   rig: salchow
-  name: 살코
+  name: "Salchow"
   motion: ↓↙←
   back: true
   foot: L
-  edge: 인
+  edge: "Inside"
   pick: false
   exitFoot: R
   efficiency: 0.997
@@ -50,11 +50,11 @@ S:
   - 9.7
 Lo:
   rig: loop
-  name: 루프
+  name: "Loop"
   motion: →↘↓
   back: true
   foot: R
-  edge: 아웃
+  edge: "Outside"
   pick: false
   exitFoot: R
   efficiency: 0.991
@@ -66,11 +66,11 @@ Lo:
   - 10.5
 F:
   rig: flip
-  name: 플립
+  name: "Flip"
   motion: ↓↘→
   back: true
   foot: L
-  edge: 인
+  edge: "Inside"
   pick: true
   exitFoot: R
   efficiency: 0.986
@@ -82,11 +82,11 @@ F:
   - 11
 Lz:
   rig: lutz
-  name: 러츠
+  name: "Lutz"
   motion: →↘↓↙←
   back: true
   foot: L
-  edge: 아웃
+  edge: "Outside"
   pick: true
   exitFoot: R
   efficiency: 0.98
@@ -99,11 +99,11 @@ Lz:
 Eu:
   rig: loop
   launch: {standing: 149, full: 246}
-  name: 오일러
+  name: "Euler"
   motion: ↓↙←
   back: true
   foot: R
-  edge: 아웃
+  edge: "Outside"
   pick: false
   exitFoot: L
   efficiency: 1

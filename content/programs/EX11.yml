@@ -1,5 +1,5 @@
 # The Death of Åse
-# 애도하듯 낮게 시작해 현악이 차오를 때만 도약한다. 음악이 잦아들면 처음의 손짓을 반대쪽 손으로 되받고, 빙판 가까이 내려가 고개를 숙인다.
+# Start low in mourning and jump only as the strings swell. As the music fades, echo the opening gesture with the opposite hand, sink close to the ice, and bow the head.
 - {k: gap, n: 4.6, phrase: dive, lead: L, gesture: hush, gaze: low, accent: gentle, join: soft}
 - {k: gap, n: 3.9, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: held, join: soft}
 - {k: connect, n: 3.8, path: arc}

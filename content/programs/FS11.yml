@@ -1,6 +1,6 @@
 # Me · theeluwin
-# 접은 팔을 정반대의 사선으로 푼다. 18프레임 박을 양방향 트위즐로 나누고 마지막에는 첫 동작을 뒤집는다.
-# 90.9초의 특별 연기. 초반의 러츠와 후반의 토루프에만 4회전을 넣고, 중간은 3A+Eu+3S에서 낮은 자세로 잇는다.
+# Unfold the arms along opposite diagonals. Divide the 18-frame beat between twizzles in both directions and mirror the opening move at the end.
+# A 90.9-second special performance. Reserve quads for the early Lutz and late toe loop. In the middle, move from 3A+Eu+3S into a low position.
 - {k: gap, n: 1.2, phrase: reflect, gesture: embrace, lead: L, gaze: low, accent: gentle}
 - {k: connect, n: 1.4, path: quick}
 - {k: Lz, n: 4}

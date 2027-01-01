@@ -109,7 +109,7 @@ test('a solo or linked loop draws the left skate forward once and closes directl
    seek(axel.lift+axel.target.open);up(g,'KeyS');
    seek(axel.lift+axel.jump.frames+delay);
    assert.equal(g.last.label,'3A');
-  }else Object.assign(g,{foot:'R',edge:'아웃',back:true});
+  }else Object.assign(g,{foot:'R',edge:'Outside',back:true});
   if(delay!==14)enterLoop(g);
   assert.equal(g.air.trick.code,'Lo');
   const {lift}=g.air;
@@ -146,7 +146,7 @@ test('a solo or linked loop draws the left skate forward once and closes directl
 test('loop and Euler trace a backward right outside entry and check on the correct backward edge',()=>{
  const {draw,contact}=motionRig();
  for(const code of ['Lo','Eu']){
-  const g=Object.assign(new Game('match'),{speed:75,foot:'R',edge:'아웃',back:true});
+  const g=Object.assign(new Game('match'),{speed:75,foot:'R',edge:'Outside',back:true});
   if(code==='Lo')enterLoop(g);else roll(g,{side:'ArrowLeft'});
   const {lift,jump,trick}=g.air;
   assert.equal(trick.code,code);
@@ -193,7 +193,7 @@ test('a buffered or late Euler keeps the free knee low until takeoff, before the
   }
   roll(g);seek(eu.lift+eu.jump.frames);draw(g);
   onIce('L');
-  assert.equal(g.edge,'인');
+  assert.equal(g.edge,'Inside');
   g.advance(14);
   assert.equal(g.air?.trick.code,'F');
  }

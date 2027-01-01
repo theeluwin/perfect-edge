@@ -35,7 +35,7 @@ test('each plush has a unique, localized condition and stable identity',()=>{
    assert.equal(typeof detail,'string');
    assert.equal(!!detail,/^(arm|spin|glide)-/.test(goal.id),goal.id);
    assert.equal(label,detail?title+' · '+detail:title);
-   if(goal.group==='jump')assert.ok(!label.includes(' · '+t('클린'))&&!label.includes('SEQ'),goal.id);
+   if(goal.group==='jump')assert.ok(!label.includes(' · '+t('Clean'))&&!label.includes('SEQ'),goal.id);
    assert.doesNotMatch(label,/undefined|[{}≥<>]/);
    if(lang!=='ko')assert.doesNotMatch(label,/[가-힣]/);
   }
@@ -55,7 +55,7 @@ test('the album separates the skill from its minimum and omits score sheet annot
  assert.equal(item('glide-camel').detail(),'3초 이상');
  setLocale('en');
  assert.equal(item('arm-rippon').title(),'Rippon');
- assert.equal(item('arm-rippon').detail(),t('{n}회전 이상',{n:2}));
+ assert.equal(item('arm-rippon').detail(),t('At Least {n} rev',{n:2}));
 });
 test('no partial match, early cut or non-competition run earns a plush',()=>{
  const g=match();
@@ -195,7 +195,7 @@ test('the ledger identifies zero-point turns, direction, resolved glide holds an
   if(key==='curve'||key==='reverseCurve')g.act('LK',5,key==='curve'?'236':'214');
   else if(key==='twizzle')g.act('Turn',5,'236');
   else{
-   const {entry,switchFoot}=sections['스텝'][key];
+   const {entry,switchFoot}=sections['Steps'][key];
    g.act('Turn',entry,'',switchFoot?'R':null);
   }
   assert.ok(finish(g).includes('step-'+key),key);

@@ -12,7 +12,7 @@ import {steelReflections} from '../../client/live-ice.mjs';
 
 test('inside and outside marks mirror across the skating axis and preserve arc length',()=>{
  const left=new Game(),right=new Game(),inside=new Game();
- right.foot='R';inside.edge='인';
+ right.foot='R';inside.edge='Inside';
  let x=0,z=0,d=0;
  for(let f=0;f<123;f++){
   left.advance(1);
@@ -85,10 +85,10 @@ test('only the runner in contact picks up the blue or red reflection',()=>{
  const model=assemble(createCharacter()),reflect=steelReflections(model);
  const {color,position}=model.parts.find(x=>x.name==='Runners').geometry.attributes;
  const sample={point:{L:[0,0],R:[0,0]}};
- const pose={foot:'L',edge:'아웃'};
+ const pose={foot:'L',edge:'Outside'};
  reflect({foot:null},sample);
  const silver=color.array.slice();
- for(const [edge,hot,cold] of [['아웃',2,0],['인',0,2]]){
+ for(const [edge,hot,cold] of [['Outside',2,0],['Inside',0,2]]){
   pose.edge=edge;reflect(pose,sample);
   let tinted=0;
   for(let i=0;i<position.count;i++){
@@ -100,7 +100,7 @@ test('only the runner in contact picks up the blue or red reflection',()=>{
   reflect(pose,{point:{}});
   assert.deepEqual(color.array,silver);
  }
- reflect({...pose,edge:'플랫'},sample);
+ reflect({...pose,edge:'Flat'},sample);
  assert.deepEqual(color.array,silver);
  reflect(pose,sample,false);
  assert.deepEqual(color.array,silver);

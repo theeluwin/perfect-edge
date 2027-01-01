@@ -1,5 +1,5 @@
-# 아메리카 · 드보르자크
-# 당김음에 어깨를 걸고 발을 바꾼다. 런지에서 팬 스파이럴로 치솟은 사선을 끝의 악센트에서 반복한다.
+# American Quartet · Dvořák
+# Mark the syncopation with the shoulder and change feet. Repeat the rising diagonal from lunge to fan spiral on the final accent.
 - {k: gap, n: 2.7, phrase: passe, gesture: circle, lead: L, gaze: high, accent: held, join: snap}
 - {k: gap, n: 2.1, phrase: pull, lead: L}
 - {k: connect, n: 3.5, path: quick}

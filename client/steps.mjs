@@ -2,7 +2,7 @@
 // keyframes. Each entry is either an edge code or the previous exit.
 // Glide lengths are in simulation ticks to preserve preset timings exactly.
 import {choreography,sections} from './generated/elements.mjs';
-const steps=sections['스텝'];
+const steps=sections['Steps'];
 const turns=Object.keys(steps).filter(key=>steps[key].entry);
 export const stepKeys=[...turns,'twizzle','curve','reverseCurve'];
 export const edgeCodes=['LFO','LFI','RFO','RFI','LBO','LBI','RBO','RBI'];
@@ -12,10 +12,10 @@ const bounded=(n,max)=>Math.min(max,Math.max(0,Math.round(+n)||0));
 
 // The same table supplies live turns, automatic program input and drill cues.
 // Entry eligibility is checked separately by the caller.
-export const opposite=edge=>edge==='인'?'아웃':edge==='아웃'?'인':'플랫';
+export const opposite=edge=>edge==='Inside'?'Outside':edge==='Outside'?'Inside':'Flat';
 export function edgeFor(foot,direction){
  const lateral=(direction-1)%3-1;
- return lateral===(foot==='L'?1:-1)?'인':'아웃';
+ return lateral===(foot==='L'?1:-1)?'Inside':'Outside';
 }
 export function stepExit(key,{foot,back,edge}){
  if(key==='twizzle')return {foot,back,edge};
@@ -25,7 +25,7 @@ export function stepExit(key,{foot,back,edge}){
  return {
   foot:spec?.switchFoot?(foot==='L'?'R':'L'):foot,
   back:spec?.transfer?back:!back,
-  edge:spec?.exitEdge==='outside'?'아웃':spec?.exitEdge==='opposite'?opposite(edge):edge,
+  edge:spec?.exitEdge==='outside'?'Outside':spec?.exitEdge==='opposite'?opposite(edge):edge,
  };
 }
 const transfers=new Map(),turnsByDirection=new Map();
@@ -51,11 +51,11 @@ export function customSteps(data){
 }
 
 export function edgeCode(g){
- return g.foot?g.foot+(g.back?'B':'F')+(g.edge==='인'?'I':'O'):'';
+ return g.foot?g.foot+(g.back?'B':'F')+(g.edge==='Inside'?'I':'O'):'';
 }
 
 export function edgeView(code){
- return {foot:code[0],back:code[1]==='B',edge:code[2]==='I'?'인':'아웃'};
+ return {foot:code[0],back:code[1]==='B',edge:code[2]==='I'?'Inside':'Outside'};
 }
 
 // A manual sequence starts from a copy of the current automatic turns.

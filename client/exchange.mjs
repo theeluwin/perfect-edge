@@ -7,7 +7,8 @@ import {isSpin,customSpin,maxStages,spinIssue} from './spins.mjs';
 import {MAX_STEPS,stepSpec} from './steps.mjs';
 import {maxMoves,movement} from './choreography.mjs';
 import {musicLimit,trackOf} from './catalog.mjs';
-import {maxElements,programFormat,validDefaultName} from './draft.mjs';
+import {maxElements,programFormat,defaultProgramKey} from './draft.mjs';
+import {programWireName} from './legacy-wire.mjs';
 import {LIMITS} from './game.mjs';
 import {supported,supportedRecord,coachRecord,rejudge,stream} from './replay.mjs';
 import {TICKS} from './time.mjs';
@@ -111,16 +112,18 @@ function draft(data){
  fields(data,'kind v format name music defaultName index items');
  check(data.kind==='program'&&data.v===programVersion);
  const meta=metadata(data),items=sequence(data.items,meta.format);
- const {index=0,defaultName=trackOf(meta.music)?.id||'내 구성'}=data;
+ const {index=0,defaultName:rawName=trackOf(meta.music)?.id||'My Program'}=data;
+ const defaultName=defaultProgramKey(rawName);
  check(integer(index,0,items.length-1));
- check(validDefaultName(defaultName));
+ check(defaultName!==undefined);
  return {...meta,defaultName,index,items};
 }
 
 export function writeProgram(snapshot){
  // Changing a final hold's length in the editor can shorten its freeze.
  const items=snapshot.items.map(e=>e.k==='gap'?gapItem(e):e);
- return encode({kind:'program',v:programVersion,...draft({...snapshot,items,kind:'program',v:programVersion})});
+ const data=draft({...snapshot,items,kind:'program',v:programVersion});
+ return encode({kind:'program',v:programVersion,...data,defaultName:programWireName(data.defaultName)});
 }
 export class MatchFileError extends TypeError {}
 export class ReplayVersionError extends TypeError {}

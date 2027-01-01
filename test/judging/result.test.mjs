@@ -28,15 +28,15 @@ test('the free skate result uses the same localized title as the selected task',
 function skate(){
  const g=new Game('match','FS');
  g.advance(g.limit/2+1);
- const add=(kind,label,score,extra={})=>g.add({kind,label,score,verdict:'성공',quality:'good',...extra});
- const jump=(label,combo=0)=>add('jump',label,6,{combo,base:6,lift:g.now,verdict:'클린'});
+ const add=(kind,label,score,extra={})=>g.add({kind,label,score,verdict:'Valid',quality:'good',...extra});
+ const jump=(label,combo=0)=>add('jump',label,6,{combo,base:6,lift:g.now,verdict:'Clean'});
  jump('3Lz');jump('2T',1);
- add('spin','카멜 스핀',1.4,{verdict:'4회전'});
- add('step','트위즐',.55);
- add('glide','스파이럴',1.1);
- add('acro','백플립',3.5);
+ add('spin','Camel Spin',1.4,{verdict:'4 rev'});
+ add('step','Twizzle',.55);
+ add('glide','Spiral',1.1);
+ add('acro','Backflip',3.5);
  jump('3Lz');
- add('jump','1A',.2,{quality:'warn',base:.3,lift:g.now,verdict:'착지 체력 부족'});
+ add('jump','1A',.2,{quality:'warn',base:.3,lift:g.now,verdict:'Low Landing Stamina'});
  return g;
 }
 
@@ -71,12 +71,12 @@ test('results count jump elements, spins, steps and choreography with a chronolo
 
 test('under-rotation uses the localized name alone without changing the quarter call',()=>{
  const g=new Game();
- for(const verdict of ['회전 부족','4분의 1 회전 부족 (q)'])
+ for(const verdict of ['Under-Rotated','Landed on the Quarter (q)'])
   g.add({kind:'jump',label:'2T',verdict,score:1,quality:'warn'});
  for(const lang of Object.keys(locales)){
   setLocale(lang);
   const sheet=scoreSheet(g);
-  assert.ok(sheet.includes('<td class="warn">'+t('회전 부족')+'</td>'),lang);
+  assert.ok(sheet.includes('<td class="warn">'+t('Under-Rotated')+'</td>'),lang);
   assert.doesNotMatch(sheet,/[（(](?:&lt;|<)[)）]/,lang);
   assert.match(sheet,/[（(]q[)）]/,lang);
  }
@@ -133,14 +133,14 @@ test('each locale covers the complete score sheet, empty competition and replay 
  for(const locale of ['ko','en','ja']){
   setLocale(locale);
   const sheet=scoreSheet(skate(),true),empty=scoreSheet(new Game('match'),false);
-  assert.ok(empty.includes(t('아직 판정된 기술이 없습니다.')));
+  assert.ok(empty.includes(t('No elements judged yet.')));
   if(locale!=='ko')assert.doesNotMatch(sheet+empty,/[가-힣]|\{\w+\}/);
   for(const durable of [true,false]){
    paintReplayStatus(status,durable);
    assert.equal(status.classList.warn,!durable);
    assert.equal(status.hidden,durable);
-   assert.equal(status.textContent,durable?'':t('임시 저장'));
-   assert.equal(status.title,durable?'':t('현재 세션에서만 볼 수 있습니다.'));
+   assert.equal(status.textContent,durable?'':t('Session Only'));
+   assert.equal(status.title,durable?'':t('This replay is only available during this session.'));
   }
  }
 });
@@ -150,18 +150,18 @@ test('competition setup has no reference tabs and the results offer one replay c
  const dialog=id=>page.split('<dialog id="'+id+'"')[1].split('</dialog>')[0];
  assert.doesNotMatch(dialog('matchView'),/matchHelp|matchGuide|matchSettings|referenceTabs/);
  const sheet=dialog('scoreView');
- assert.match(sheet,/<h2>[^]*?<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"\/><\/svg><\/button>\s*<\/h2>/);
+ assert.match(sheet,/<h2>[^]*?<button class="close" aria-label="{{Close}}"><svg aria-hidden="true"><use href="#x"\/><\/svg><\/button>\s*<\/h2>/);
  const footer=sheet.split('id="reportFooter"')[1];
  assert.match(footer,/id="return" class="homeAction"[^>]*>\s*<svg><use href="#house"\/><\/svg><\/button>\s*<button [^>]*id="watchResult"/);
  assert.doesNotMatch(sheet,/closedby=|autofocus/);
- assert.match(dialog('scoreView'),/id="scoreTitle">판정표/);
+ assert.match(dialog('scoreView'),/id="scoreTitle">{{Score Sheet}}/);
  assert.equal((page.match(/class="scoreDialog"/g)||[]).length,1);
- assert.doesNotMatch(page,/id="(?:historyView|report)"|경기 결과/);
- assert.match(page,/id="showReport".+?#sheetIcon.+?판정표/);
- assert.match(dialog('scoreView'),/id="watchResult".+?#play.+?리플레이 보기/);
- assert.doesNotMatch(dialog('gameMenu'),/liveSettings|설정/);
- assert.doesNotMatch(dialog('scoreView'),/리플레이 저장/);
- assert.match(page,/id="skipBow"[^>]*aria-label="건너뛰기".+?#next/);
+ assert.doesNotMatch(page,/id="(?:historyView|report)"|Competition Results/);
+ assert.match(page,/id="showReport".+?#sheetIcon.+?{{Score Sheet}}/);
+ assert.match(dialog('scoreView'),/id="watchResult".+?#play.+?{{Watch Replay}}/);
+ assert.doesNotMatch(dialog('gameMenu'),/liveSettings|Settings/);
+ assert.doesNotMatch(dialog('scoreView'),/Save Replay/);
+ assert.match(page,/id="skipBow"[^>]*aria-label="{{Skip}}".+?#next/);
 });
 
 test('score units have exactly one unbreakable gap in plain and styled totals',()=>{
@@ -175,9 +175,9 @@ test('score units have exactly one unbreakable gap in plain and styled totals',(
 test('all score sheets share chronological timestamps, icons, calls and scores',()=>{
  setLocale('ko');
  const g=new Game();
- g.now=66;g.award('트위즐',.7,'');
- g.now=3714;g.award('스파이럴',1.1,'','glide');
- g.add({label:'카멜 스핀',kind:'spin',quality:'warn',verdict:'1회전',score:0});
+ g.now=66;g.award('Twizzle',.7,'');
+ g.now=3714;g.award('Spiral',1.1,'','glide');
+ g.add({label:'Camel Spin',kind:'spin',quality:'warn',verdict:'1 rev',score:0});
  const history=scoreSheet(g);
  assert.doesNotMatch(history,/class="components"/);
  assert.match(history,/<small>연습<\/small> 1.80/);
@@ -198,7 +198,7 @@ test('practice totals, counts and times use the same rolling window',()=>{
  for(const lang of ['ko','en','ja']){
   setLocale(lang);
   const g=new Game();
-  for(let i=0;i<305;i++){g.now=i*60;g.award('트위즐',.1,'')}
+  for(let i=0;i<305;i++){g.now=i*60;g.award('Twizzle',.1,'')}
   const sheet=scoreSheet(g);
   assert.match(sheet,/30\.00/);
   assert.match(sheet,/<dd>300<\/dd>/);

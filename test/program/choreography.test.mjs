@@ -110,7 +110,7 @@ test('a scored entrance does not hide insufficient skating speed in a choreograp
  const result=simulate([chsq([{k:'spiral',join:'counter'},{k:'eagle'}])],{speed:5});
  const row=result.rows[0];
  assert.ok(row.score>0);
- assert.equal(row.issue,'속도 또는 유지 시간 부족');
+ assert.equal(row.issue,'Insufficient Speed or Time');
  assert.ok(row.parts.every(part=>part.issue===row.issue));
 });
 
@@ -123,7 +123,7 @@ test('speed-dependent glides use the displayed integer on both edges and release
    else g.act('AK',dir);
    assert.equal(poseFloor(pose),floor);
    assert.equal(g.pose,initial<floor+1?'neutral':pose);
-   if(initial<floor+1)assert.equal(g.note,'속도 부족');
+   if(initial<floor+1)assert.equal(g.note,'Low Speed');
    g.advance(80);
    assert.equal(g.score>0,initial>floor+1);
    assert.equal(g.pose,initial>floor+1?pose:'neutral');
@@ -136,7 +136,7 @@ test('a partially scored glide that runs out of speed is flagged in both editors
  const sequence=simulate([chsq([{k:'hydro',hold:180},{k:'spiral',hold:72}])],{speed:46});
  for(const p of [single,sequence]){
   assert.ok(p.score>0);
-  assert.equal(p.rows[0].issue,'속도 또는 유지 시간 부족');
+  assert.equal(p.rows[0].issue,'Insufficient Speed or Time');
   assert.equal(p.play(120).pose,'neutral');
  }
  assert.equal(sequence.rows[0].parts[1].issue,'');

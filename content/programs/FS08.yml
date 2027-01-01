@@ -1,5 +1,5 @@
-# 녹턴 2번 · 쇼팽
-# 장식음을 손끝에서 팔꿈치로 연결한다. 코다의 스파이럴을 따라 길어진 선이 두 손 사이로 접힌다.
+# Nocturne No. 2 · Chopin
+# Carry the ornaments from the fingertips to the elbow. Fold the long line of the spiral in the coda back between the hands.
 - {k: gap, n: 2, phrase: reflect, lead: R, join: soft}
 - {k: gap, n: 3.1, phrase: port, gesture: ripple, lead: R, gaze: sweep, accent: held}
 - {k: connect, n: 3}

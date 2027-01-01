@@ -12,7 +12,7 @@ import {editSpin} from '../../client/spin-editor.mjs';
 import {t as translate} from '../../client/i18n.mjs';
 
 test('every timed spin can be opened as positions while preserving its source and first foot',()=>{
- for(const k of groups.스핀){
+ for(const k of groups.Spins){
   const item=entry(k),r=simulate([item]).rows[0],spin=spinFromRun(k,r);
   const edited=simulate([{...item,spin}]).rows[0];
   assert.ok(!item.spin);
@@ -77,7 +77,7 @@ test('a Turn requested mid-hop exits on landing in both input and programmed spi
 });
 
 test('opening a timed recipe previews the original positions, cues and score at every duration',()=>{
- for(const k of groups.스핀)for(let n=minDuration(k);n<=maxDuration(k);n++){
+ for(const k of groups.Spins)for(let n=minDuration(k);n<=maxDuration(k);n++){
   const items=[entry('push',3),entry(k,n)];
   const regular=simulate(items).rows.at(-1);
   const preview=simulate(items,{previewSteps:true}).rows.at(-1);
@@ -135,8 +135,8 @@ test('the spin dialog blocks invalid combinations without discarding work and om
  const change=pose=>dialog.onchange({target:{dataset:{spin:'pose'},value:pose}});
  const status=get('.stepBottom').previous;
  const before=get('#stepDuration').textContent;
- assert.ok(before.startsWith(translate('자동')));
- assert.ok(dialog.innerHTML.includes(translate('컴비네이션 스핀')));
+ assert.ok(before.startsWith(translate('Automatic')));
+ assert.ok(dialog.innerHTML.includes(translate('Combination Spin')));
  assert.doesNotMatch(dialog.innerHTML,/data-step-op="reset"/);
  assert.doesNotMatch(get('#stepPanel').innerHTML,/spinCues|inputChord|moveToken/);
  click({stepOp:'delete'});click({stepOp:'delete'});
@@ -151,7 +151,7 @@ test('the spin dialog blocks invalid combinations without discarding work and om
  assert.ok(control('apply').disabled);
  change('low');
  assert.equal(status.textContent,'');
- assert.ok(get('#stepDuration').textContent.startsWith(translate('직접 구성')));
+ assert.ok(get('#stepDuration').textContent.startsWith(translate('Custom')));
  click({stepOp:'apply'});
  assert.deepEqual(commits[0].spin.stages.map(s=>s.pose),['up','low']);
  assert.equal(commits[0].k,source.k);
@@ -163,7 +163,7 @@ test('spin count accepts a bounded integer without replacing the field or commit
  const {dialog,get,click,type,commits}=sequenceFixture(t,editSpin,source);
  const key='[data-spin="turns"]',field=get(key),panel=get('#stepPanel');
  assert.match(panel.innerHTML,/<input type="number" data-spin="turns"[^>]+step="1"/);
- for(const label of ['Y 스핀','I 스핀'])assert.ok(panel.innerHTML.includes(translate(label)));
+ for(const label of ['Y Spin','I Spin'])assert.ok(panel.innerHTML.includes(translate(label)));
  const initial=get('#stepDuration').textContent;
  type(key,'');
  assert.equal(get('#stepDuration').textContent,initial);

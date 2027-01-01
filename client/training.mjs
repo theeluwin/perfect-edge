@@ -8,6 +8,7 @@ import {backflip} from './backflip.mjs';
 import {badgeJumpSpeed} from './badge-goals.mjs';
 import {condition,bladeChecks} from './entry-checks.mjs';
 import {guide,drills,drillHint} from './guide.mjs';
+import {savedDrillId} from './legacy-wire.mjs';
 import {position,arrows} from './game.mjs';
 import {tricks,jumpsByCode as jumpByCode} from './physics.mjs';
 import {commandLine,inputText,nextMove} from './inputs.mjs';
@@ -47,7 +48,7 @@ function route(d,cues,legend){
 // belongs to the target card, independent of the athlete's current action.
 export function liveMetric(g){
  if(g.air||g.spin)return null;
- if(g.twizzle)return [t('트위즐'),positionText(position(g),true),Math.abs(g.twizzle.turns).toFixed(1)+suffix('바퀴'),t('트위즐')];
+ if(g.twizzle)return [t('Twizzle'),positionText(position(g),true),Math.abs(g.twizzle.turns).toFixed(1)+suffix('turns'),t('Twizzle')];
  return [text('stance'),positionText(position(g)),'',msg(g.stateName)];
 }
 function metric(d,g,track){
@@ -55,10 +56,10 @@ function metric(d,g,track){
  if(!live||g.twizzle)return live;
  if(d.pose&&!d.spin){
   const floor=poseFloor(d.pose);
-  const hint=enoughSpeed(g.speed,floor)?live[1]:t('속도')+' > '+floor;
-  return [text('time'),(Math.floor(10*Math.min(1,track.progress))/10).toFixed(1)+' / 1.0'+suffix('초'),'',hint];
+  const hint=enoughSpeed(g.speed,floor)?live[1]:t('Speed')+' > '+floor;
+  return [text('time'),(Math.floor(10*Math.min(1,track.progress))/10).toFixed(1)+' / 1.0'+suffix('s'),'',hint];
  }
- if(d.flying&&g.speed<spin.minimumFlyingSpeed)live[3]=t('속도')+' ≥ '+spin.minimumFlyingSpeed;
+ if(d.flying&&g.speed<spin.minimumFlyingSpeed)live[3]=t('Speed')+' ≥ '+spin.minimumFlyingSpeed;
  else if(d.spin)live[3]=text('oneFoot')+' · '+(d.pre[0]||d.route[0]);
  return live;
 }
@@ -66,12 +67,12 @@ function stateHint(d,g,track){
  if(track.win>=(g.practiceCueSince??-Infinity)&&g.now-track.win<practice.confirmationTicks)return '✓ '+text('done')+' · '+t(d.name);
  if(g.now<g.noteEnd&&g.note)return msg(g.note);
  if(g.spin)return msg(g.stateName)+' · '+text('out');
- if(g.twizzle)return t('트위즐')+' · '+Math.abs(g.twizzle.turns).toFixed(1)+suffix('바퀴');
+ if(g.twizzle)return t('Twizzle')+' · '+Math.abs(g.twizzle.turns).toFixed(1)+suffix('turns');
  return positionText(position(g))+(d.code?'':' · '+t(d.name));
 }
 function readiness(d,g,track){
- const speed=(min,actual=g.speed)=>condition(t('속도')+' ≥ '+min,resourceUnits(actual)>=min);
- if(d.goal==='backflip')return condition(t('후진'),g.back)+speed(backflip.minimumSpeed);
+ const speed=(min,actual=g.speed)=>condition(t('Speed')+' ≥ '+min,resourceUnits(actual)>=min);
+ if(d.goal==='backflip')return condition(t('Backward'),g.back)+speed(backflip.minimumSpeed);
  if(d.jumps&&!d.variant){
   // Only a solo drill specifies rotations. Linked drills accept any clean
   // rotation count, and a wildcard has no required take-off edge.
@@ -83,16 +84,16 @@ function readiness(d,g,track){
   return '<strong>'+(d.code?turns:'')+code+'</strong>'+bladeChecks(g,jumpByCode[code])+speed(min);
  }
  if(d.goal==='glide'||d.goal==='bothFeet'){
-  const edge=d.edge&&(d.edge==='O'?'아웃':'인');
+  const edge=d.edge&&(d.edge==='O'?'Outside':'Inside');
   return bladeChecks(g,{foot:d.foot??null,edge});
  }
  if(d.goal==='spin'||d.goal==='pose'){
-  const support=d.twoFeet?condition(t('양발'),!g.foot):condition(t('한 발'),!!g.foot);
+  const support=d.twoFeet?condition(t('Two Feet'),!g.foot):condition(t('One Foot'),!!g.foot);
   // The game consumes glide speed when a spin begins.
   if(d.spin)return support+speed(d.flying?spin.minimumFlyingSpeed:spin.minimumSpeed,g.spin?.entrySpeed)
    +condition(text('rotate'),track.progress>=2);
   const floor=poseFloor(d.pose);
-  return support+condition(t('속도')+' > '+floor,enoughSpeed(g.speed,floor))+condition(text('hold'),track.progress>=1);
+  return support+condition(t('Speed')+' > '+floor,enoughSpeed(g.speed,floor))+condition(text('hold'),track.progress>=1);
  }
  return '';
 }
@@ -116,8 +117,7 @@ function prepareJump(g,{foot,back,edge}){
 // Training follows the selected row in the searchable command list.
 export function createTrainer({saved,save,game,refresh,controls,resetInputs}){
  const persisted=saved('drill',null);
- // Some saved IDs include the whole practice route, even repeated variations.
- const id=typeof persisted?.id==='string'?persisted.id.replaceAll('→↓↘+','→↘↓+'):persisted?.id;
+ const id=savedDrillId(persisted?.id);
  let current=drills.find(d=>d.id===id)||drills[defaultIndex];
  let goal=[1,2,3,4].includes(persisted?.goal)?persisted.goal:practice.defaultTurns;
  let watcher,trial,rendered,legend;
@@ -176,7 +176,7 @@ export function createTrainer({saved,save,game,refresh,controls,resetInputs}){
   const view=language+demo,layout=document.body?.classList.contains('phoneControls')?null:controls?.();
   if(rendered!==view||layout!==legend){
    rendered=view;legend=layout;
-   tag.textContent=(demo?t('시범')+' · ':'')+t(d.group);name.textContent=t(d.name);
+   tag.textContent=(demo?t('Demo')+' · ':'')+t(d.group);name.textContent=t(d.name);
    check.setAttribute('aria-label',text('done'));
    command.replaceChildren(route(d,demo?g.practiceCues:null,legend));
    detail.innerHTML=inputText(d.goal==='spin'?t(d.hint):drillHint(d),d.hint);
@@ -195,8 +195,8 @@ export function createTrainer({saved,save,game,refresh,controls,resetInputs}){
    }
   }
   const queued=g.queue.find(evt=>evt.args[0]==='Jump');
-  const hint=queued?t('예약')+' · '+[...(queued.args[2]||'')].map(n=>arrows[n]).join('')+'+Jump':
-   demo?t('시범')+' · '+t(d.name):stateHint(d,g,track);
+  const hint=queued?t('Queued')+' · '+[...(queued.args[2]||'')].map(n=>arrows[n]).join('')+'+Jump':
+   demo?t('Demo')+' · '+t(d.name):stateHint(d,g,track);
   // The drill only supplies the content that differs from playback. A live
   // jump or spin always takes precedence over the standing exercise.
   const measure=d.jumps||g.air||g.spin?null:metric(d,g,track);

@@ -118,7 +118,7 @@ test('a late key cannot borrow transfer time for a two-skate chord or a fresh st
  const h=skating('LFO');
  down(h,'ArrowDown');down(h,'ShiftLeft');h.advance(input.turnChordTicks);tap(h,'KeyF');
  h.advance(40);
- assert.equal(h.log[0].label,'로커');
+ assert.equal(h.log[0].label,'Rocker');
  assert.equal(h.motion,null);
  assert.equal(h.foot,'R');
 });
@@ -198,7 +198,7 @@ test('both buffered transfers resolve on the actual preceding exit and replay at
  chord(g,['ArrowUp','ShiftLeft','KeyD']);
  chord(g,['ArrowRight','ShiftLeft','KeyF']);
  g.advance(44);
- assert.deepEqual(g.log.map(e=>e.label),['크로스 롤','샤세','샤세']);
+ assert.deepEqual(g.log.map(e=>e.label),['Cross Roll','Chassé','Chassé']);
  assert.equal(edgeCode(g),'RFO');
  const steps=['chasse','crossRoll','toeStep','bracket','counter','mohawk','twizzle','choctaw']
   .map(k=>({k,glide:7}));

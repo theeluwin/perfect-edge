@@ -36,11 +36,11 @@ def compile_content():
     wizard = wizard_track(programs)
     emit("catalog", wizard=wizard, tracks=tracks, programs=programs)
 
-    langs, locations = load_languages(flip)
+    langs = load_languages(flip)
     badges = compile_badges(read("badge-rules"), read("badges"), langs, jumps, steps, choreography, wizard, balance)
     lessons = compile_lessons(read("badge-lessons"), badges["badgeRules"], commands, jumps, langs)
     emit("badges", **badges, lessons=lessons)
-    emit("locales", **pack_languages(langs), **locations)
+    emit("locales", **pack_languages(langs))
     modules.save()
     count = sum(len(group) for group in commands.values())
     print(f"{len(phrases)} phrases, {len(ids)} elements, {count} drills, {len(programs)} programs, {len(langs)} locales")

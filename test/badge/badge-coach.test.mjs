@@ -30,7 +30,7 @@ function enter(run,word){
   held=next;
  }
  for(const dir of path){aim(arrows[dir]);run.advance(badgeTiming.directionTicks)}
- for(const key of buttons)input(key,action!=='해제');
+ for(const key of buttons)input(key,action!=='Release');
  run.advance(badgeTiming.tapTicks);
  if(!action)for(const key of buttons.reverse())input(key,false);
  aim([]);
@@ -42,7 +42,7 @@ function jump(run){
  const g=run.game,a=g.air;
  const {close,open}=a.target;
  if(close==null)return;
- for(const [tick,key] of [[close,'Arm 홀드'],[open,'Arm 해제']]){
+ for(const [tick,key] of [[close,'Arm Hold'],[open,'Arm Release']]){
   run.advance(a.lift+tick-g.now);
   const {words,stage}=coach(run);
   assert.equal(words[stage],key,run.id);
@@ -69,37 +69,37 @@ test('glide goals specify a destination and recover from a wrong skate or direct
   assert.equal(flat.successes,i+1);
  }
  const turn=attempt('glide3');
- assert.deepEqual(coach(turn).entry,{foot:null,edge:'플랫',back:true});
+ assert.deepEqual(coach(turn).entry,{foot:null,edge:'Flat',back:true});
  assert.equal(next(turn,'Turn',19).hold,true);
  turn.advance(36);
  assert.equal(coach(turn).entry.back,false);
  const blade=attempt('glide4');
- assert.equal(coach(blade).entry.edge,'인');
- assert.equal(next(blade,'LK',60).entry.edge,'아웃');
+ assert.equal(coach(blade).entry.edge,'Inside');
+ assert.equal(next(blade,'LK',60).entry.edge,'Outside');
  const entries=attempt('glide6');
  const target=()=>{
   const {entry:{foot,edge,back},code}=coach(entries);
   return [code,back,foot,edge];
  };
- assert.deepEqual(target(),['A',false,'L','아웃']);
+ assert.deepEqual(target(),['A',false,'L','Outside']);
  next(entries,'LK',80);
- assert.deepEqual(target(),['A',false,'L','아웃']);
+ assert.deepEqual(target(),['A',false,'L','Outside']);
  next(entries,'LK',80);
- assert.deepEqual(target(),['T',true,'R','아웃']);
+ assert.deepEqual(target(),['T',true,'R','Outside']);
  assert.deepEqual(next(entries,'LK',24).fix,['LK+RK','Turn','→+RK']);
  next(entries,'LK+RK',24);
  next(entries,'Turn',24);
  next(entries,'RK',93);
- assert.deepEqual(target(),['T',true,'R','아웃']);
+ assert.deepEqual(target(),['T',true,'R','Outside']);
  next(entries,'Turn',24);
  next(entries,'RK',93);
- assert.deepEqual(target(),['F',true,'L','인']);
+ assert.deepEqual(target(),['F',true,'L','Inside']);
  assert.equal(entries.game.foot,null);
  assert.equal(entries.game.back,false);
  assert.equal(coach(entries).words[0],'Turn');
  next(entries,'Turn',24);
  next(entries,'→+LK',93);
- assert.deepEqual(target(),['F',true,'L','인']);
+ assert.deepEqual(target(),['F',true,'L','Inside']);
  next(entries,'Turn',24);
  next(entries,'→+LK',93);
  assert.equal(entries.successes,1);
@@ -163,7 +163,7 @@ test('spin-to-jump cues show one element at a time without prescribing the appro
  guide=coach(run);
  assert.equal(guide.code,'2T');
  assert.deepEqual(guide.fix,['→+RK']);
- assert.deepEqual(guide.words,['↓↘→+Jump','Arm 홀드','Arm 해제']);
+ assert.deepEqual(guide.words,['↓↘→+Jump','Arm Hold','Arm Release']);
  enter(run,'→+RK');run.advance(45);
  assert.deepEqual(coach(run).fix,[]);
  assert.equal(coach(run).minimum,0);

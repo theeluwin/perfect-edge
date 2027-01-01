@@ -1,5 +1,5 @@
 # Prelude in C major
-# 한 번도 뛰지 않고, 발끝에서 팔 끝까지 파문이 번지듯 큰 원을 그린다.
+# Trace wide circles without jumping, letting the movement ripple from the toes to the fingertips.
 - {k: gap, n: 2.4, phrase: current, lead: L, gesture: ripple, gaze: sweep, accent: gentle, join: soft}
 - {k: connect, n: 2.6, path: arc}
 - k: choreo

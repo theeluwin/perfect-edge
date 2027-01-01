@@ -1,17 +1,17 @@
-# 안무와 스텝 시퀀스 편집 한도. 최대 시간은 초, glide는 프레임 단위입니다.
+# Editor limits for choreography and step sequences. Maximum durations are in seconds and glide is in frames.
 maxMoves: 10
 maxSteps: 64
 maxGlide: 180
 maxSequence: {steps: 35, choreo: 24}
 autoPhrases: {afterJump: arabesque, beforeJump: attitude, beforeSteps: extend}
-# 중립 Pose를 누르고 있을 때만 사용합니다. 시간 단위는 프레임입니다.
+# Used only while holding neutral Pose. Durations are in frames.
 heldPose:
   reachTicks: 23
   riseTicks: 44
   lowRiseTicks: 63
   releaseTicks: 30
-  # 한 구절은 동작 세 개입니다. beats는 각 동작의 상대 길이입니다.
-  # next에는 마지막 자세에서 무리 없이 이어지는 구절만 둡니다.
+  # Each phrase has three moves. beats sets their relative durations.
+  # List only phrases that flow naturally from the final pose in next.
   motifs:
     glide:   {line: [arabesque, attitude, extend], beats: [10, 9, 12], next: [wing, open, sway]}
     lift:    {line: [rise, halo, salute],          beats: [8, 13, 10], next: [arch, wing, bow]}
@@ -25,7 +25,7 @@ heldPose:
     fold:    {line: [ankle, rise, fan],            beats: [10, 9, 12], next: [sway, arch, wing]}
     fall:    {line: [fall, ankle, moon],   beats: [12, 8, 11], next: [bow, lift, open]}
     circle:  {line: [halo, salute, current],       beats: [12, 9, 10], next: [fold, glide, bow]}
-  # 양발 또는 정지에 가까울 때는 팔과 상체가 두드러지는 동작으로 시작합니다.
+  # On two feet or near a standstill, start with moves that emphasize the arms and upper body.
   quietBelow: 24
   fastFrom: 64
   openings:
@@ -56,70 +56,70 @@ stepPattern:
 - {k: counter, glide: 31}
 - {k: choctaw, glide: 28}
 transitions:
-  flow: 바로 연결
-  stroke: 한 번 밀기
-  chasse: 샤세
-  crossRoll: 크로스 롤
-  toeStep: 토 스텝
-  push: 두 번 밀기
-  three: 쓰리턴
-  counter: 카운터
-  twizzle: 트위즐
-  reverse: 역방향 트위즐
+  flow: "Direct Transition"
+  stroke: "One Stroke"
+  chasse: "Chassé"
+  crossRoll: "Cross Roll"
+  toeStep: "Toe Step"
+  push: "Two Strokes"
+  three: "Three-Turn"
+  counter: "Counter"
+  twizzle: "Twizzle"
+  reverse: "Reverse Twizzle"
 gazes:
-  auto: 자동
-  level: 정면
-  high: 위로
-  low: 아래로
-  L: 왼쪽
-  R: 오른쪽
-  lead: 팔을 향해
-  away: 반대 어깨로
-  sweep: 좌우로 훑기
+  auto: "Automatic"
+  level: "Front"
+  high: "Up"
+  low: "Down"
+  L: "Left"
+  R: "Right"
+  lead: "Toward Lead Arm"
+  away: "Opposite Shoulder"
+  sweep: "Side to Side"
 leads:
-  L: 왼쪽
-  auto: 자동
-  R: 오른쪽
+  L: "Left"
+  auto: "Automatic"
+  R: "Right"
 accents:
-  auto: 자동
-  early: 앞에 강세
-  late: 뒤에 강세
-  held: 길게 유지
-  pulse: 두 번 강조
-  gentle: 여리게
+  auto: "Automatic"
+  early: "Early"
+  late: "Late"
+  held: "Sustained"
+  pulse: "Double Accent"
+  gentle: "Soft"
 endings:
-  auto: 자동
-  beat: 미리 마무리
-  hold: 자세 유지
+  auto: "Automatic"
+  beat: "Finish Early"
+  hold: "Hold Position"
 joins:
-  auto: 자동
-  soft: 길게 연결
-  snap: 짧게 연결
-  separate: 풀고 시작
+  auto: "Automatic"
+  soft: "Long Blend"
+  snap: "Short Blend"
+  separate: "Release First"
 
 gestures:
-  wings: 날개 펼치기
-  crown: 머리 위로 둥글게
-  offering: 두 손 내밀기
-  diagonal: 사선으로 뻗기
-  embrace: 가슴에 모으기
-  unfurl: 가슴에서 펼치기
-  crescent: 옆으로 활 그리기
-  ripple: 팔 물결
-  arrow: 활시위 당기기
-  sweep: 낮게 쓸어 올리기
-  flutter: 나비 날갯짓
-  reach: 한 손 내밀기
-  trail: 뒤로 흘리기
-  frame: 얼굴 옆 감싸기
-  fan: 부채처럼 펼치기
-  star: 양팔 브이 자
-  circle: 양팔 원 그리기
-  hush: 낮게 모으기
-# 방향은 직접 조작의 Pose, Arm 입력과 스핀 편집기가 공유합니다.
+  wings: "Open Wings"
+  crown: "Rounded Overhead"
+  offering: "Both Hands Forward"
+  diagonal: "Diagonal Reach"
+  embrace: "Draw to Chest"
+  unfurl: "Open from Chest"
+  crescent: "Side Arc"
+  ripple: "Arm Wave"
+  arrow: "Draw a Bow"
+  sweep: "Low Sweep"
+  flutter: "Butterfly"
+  reach: "One-Hand Reach"
+  trail: "Sweep Back"
+  frame: "Frame the Face"
+  fan: "Fan Out"
+  star: "High V"
+  circle: "Arm Circle"
+  hush: "Gather Low"
+# Manual Pose and Arm inputs share directions with the spin editor.
 spinEditor:
   maxStages: 8
-  poseLabels: {Y: Y 스핀, I: I 스핀}
+  poseLabels: {Y: "Y Spin", I: "I Spin"}
   maxTurns: 40
   defaultTurns: 3
   timing: {variation: 20, grip: 14, finish: 12}
@@ -132,7 +132,7 @@ spinEditor:
     Y: {from: side, grip: →}
     I: {from: side, grip: ·, finish: ↑}
   flying: [low, camel]
-  # 편집기에서 한 종류만 선택한 경우에는 그 계열의 변형만 표시합니다.
+  # When the editor has a single type selected, show only variations in that family.
   groups:
     upright: [up, scratch, attitude, aframe, side, Y, I]
     sit: [low, pancake, lowback, broken, sitbehind]
@@ -142,59 +142,59 @@ spinFamilies:
   sit: [low, lowback, pancake, broken, sitbehind]
   camel: [camel, catch, donut, yuna, illusion, sidecamel, layover]
 poseNames:
-  charlotte: 샬럿
-  scratch: 스크래치
-  sitbehind: 싯 비하인드
-  attitude: 애티튜드
-  sidecamel: 사이드 카멜
-  layover: 레이오버 카멜
-  yuna: 연아
-  broken: 브로큰 레그
-  illusion: 일루전
-  aframe: A프레임
-  neutral: 기본
-  up: 업라이트
-  low: 싯
-  camel: 카멜
-  layback: 레이백
-  pancake: 팬케이크
-  lowback: 싯 후굴
-  side: 옆들기
-  lean: 사이드웨이즈 리닝
-  hydro: 하이드로블레이딩
-  eagleIn: 인 이글
-  eagleOut: 아웃 이글
-  bauerL: 이나바우어 L
-  bauerR: 이나바우어 R
-  lungeL: 런지 L
-  lungeR: 런지 R
-  hair: 헤어커터
-  donut: 도넛
-  biellmann: 비엘만
+  charlotte: "Charlotte"
+  scratch: "Scratch"
+  sitbehind: "Sit Behind"
+  attitude: "Attitude"
+  sidecamel: "Side Camel"
+  layover: "Layover Camel"
+  yuna: "Yuna"
+  broken: "Broken Leg"
+  illusion: "Illusion"
+  aframe: "A-Frame"
+  neutral: "Default"
+  up: "Upright"
+  low: "Sit"
+  camel: "Camel"
+  layback: "Layback"
+  pancake: "Pancake"
+  lowback: "Layback Sit"
+  side: "Side Leg Lift"
+  lean: "Sideways Lean"
+  hydro: "Hydroblading"
+  eagleIn: "Inside Eagle"
+  eagleOut: "Outside Eagle"
+  bauerL: "Ina Bauer L"
+  bauerR: "Ina Bauer R"
+  lungeL: "Lunge L"
+  lungeR: "Lunge R"
+  hair: "Haircutter"
+  donut: "Donut"
+  biellmann: "Biellmann"
   Y: Y
   I: I
-  catch: 캐치풋
-  bauerLayR: 레이백 이나바우어
-  bauerLayL: 레이백 이나바우어
+  catch: "Catch-Foot"
+  bauerLayR: "Layback Ina Bauer"
+  bauerLayL: "Layback Ina Bauer"
 glideNames:
-  charlotte: 샬럿 스파이럴
-  up: 상체 세우기
-  low: 낮은 활주
-  camel: 스파이럴
-  layback: 후굴
-  pancake: 전굴
-  lowback: 낮은 후굴
-  side: 팬 스파이럴
-  lean: 측굴
-  biellmann: 비엘만 스파이럴
-  Y: Y 스파이럴
-  I: I 스파이럴
-  catch: 캐치풋 스파이럴
+  charlotte: "Charlotte Spiral"
+  up: "Raise Torso"
+  low: "Low Glide"
+  camel: "Spiral"
+  layback: "Backbend"
+  pancake: "Forward Bend"
+  lowback: "Low Backbend"
+  side: "Fan Spiral"
+  lean: "Side Bend"
+  biellmann: "Biellmann Spiral"
+  Y: "Y Spiral"
+  I: "I Spiral"
+  catch: "Catch-Foot Spiral"
 paths:
-  regular: 기본
-  arc: 긴 곡선
-  turns: 턴 연결
-  quick: 짧은 스트로크
+  regular: "Default"
+  arc: "Long Arcs"
+  turns: "Linked Turns"
+  quick: "Short Strokes"
 bindings:
   one:
     charlotte: charlotte

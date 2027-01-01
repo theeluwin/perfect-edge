@@ -197,19 +197,19 @@ export function evaluate(jump,close=null,open=null) {
   const cost=jumpCost(jump,rotations,close!=null,turns);
   const exhausted=jump.stamina+eps<cost;
   const quality = fall?'bad':exhausted?'warn':clean?(perfect?'perfect':'good'):'warn';
-  const verdict = fall?'넘어짐':exhausted?'착지 체력 부족':clean?'클린':Math.abs(error+.25)<=eps?'4분의 1 회전 부족 (q)':error < -.25-eps?'회전 부족':
-    error < -r.limit-eps ? '회전 오차':'착지 불안정';
+  const verdict = fall?'Fall':exhausted?'Low Landing Stamina':clean?'Clean':Math.abs(error+.25)<=eps?'Landed on the Quarter (q)':error < -.25-eps?'Under-Rotated':
+    error < -r.limit-eps ? 'Rotation Error':'Unstable Landing';
   let tip;
-  if(exhausted&&!fall)tip='도약 전에 속도를 낮춰 안무로 체력을 회복하세요.';
-  else if(jump.code==='Eu')tip='왼발 인엣지 착지 · 살코나 플립으로 연결하세요.';
-  else if(lead<openTime-eps)tip='착지 최소 4f 전에 팔을 풀어 주세요.';
-  else if(turns===1)tip=clean?'싱글은 축을 잡지 않아도 됩니다.':'싱글은 팔을 펴고, 더블은 축을 더 오래 유지하세요.';
-  else if(!aligned)tip='도약 후 2f에 축을 잡아 보세요.';
-  else if(clean)tip=perfect?'회전과 축 해제 타이밍이 정확합니다.':'축을 안정적으로 풀고 착지했습니다.';
+  if(exhausted&&!fall)tip='Slow down and recover stamina with choreo before takeoff.';
+  else if(jump.code==='Eu')tip='Land on the left back inside edge to link a Salchow or Flip.';
+  else if(lead<openTime-eps)tip='Open at least 4f before landing.';
+  else if(turns===1)tip=clean?'Keep your arms open for singles.':'Keep your arms open for a single. For a double, keep them pulled in longer.';
+  else if(!aligned)tip='Pull in 2f after takeoff.';
+  else if(clean)tip=perfect?'Rotation and opening on target.':'Controlled release and landing.';
   else {
     const diff = Math.max(1,Math.round(Math.abs(error)/(step*rate)));
-    tip = error<0&&diff*step>lead-openTime+eps ? '활주 속도를 높여 체공 시간을 확보하세요.' :
-      `팔을 ${diff}f 더 ${error<0?'늦게':'일찍'} 풀어 보세요.`;
+    tip = error<0&&diff*step>lead-openTime+eps ? 'Build speed to stay in the air longer.' :
+      `Open ${diff}f ${error<0?'later':'earlier'}.`;
   }
   const base=jumps[jump.code].base[turns-1];
   const goe=round2(base*scoring.grade[quality]);

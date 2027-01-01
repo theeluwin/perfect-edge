@@ -75,8 +75,8 @@ test('unscored poses and steps retain real timing, speed and landing feedback',(
  const gala=simulate(ref.items,{format});
  for(const key of ['lift','air','landing','rotations','speed','quality'])
   assert.equal(gala.rows[1][key],ref.rows[1][key]);
- assert.match(simulate([entry('A',1)],{format,speed:5}).rows[0].issue,/속도/);
- assert.match(simulate([entry('A',1),entry('Lz',1,true)],{format}).rows[1].issue,/연결 불가/);
+ assert.match(simulate([entry('A',1)],{format,speed:5}).rows[0].issue,/Speed/);
+ assert.match(simulate([entry('A',1),entry('Lz',1,true)],{format}).rows[1].issue,/Cannot Link/);
 });
 
 test('authored exhibition spins allow a single turn and long holds within the music',()=>{
@@ -90,9 +90,9 @@ test('authored exhibition spins allow a single turn and long holds within the mu
  assert.ok(p.rows[1].rotations>=52);
  assert.ok(p.rows[3].rotations>=1&&p.rows[3].rotations<2);
  const shortened=simulate(items,{format,limit:10*TICKS});
- assert.equal(shortened.rows[1].issue,'시간 종료');
+ assert.equal(shortened.rows[1].issue,'Time Up');
  assert.equal(shortened.play(shortened.end).spin,null);
  const regular=simulate(items,{format:'FS'});
- assert.equal(regular.rows[1].issue,'스핀 시간 초과');
- assert.match(regular.rows[3].issue,/두 바퀴/);
+ assert.equal(regular.rows[1].issue,'Spin Time Limit Exceeded');
+ assert.match(regular.rows[3].issue,/two revolutions/);
 });

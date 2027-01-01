@@ -31,7 +31,7 @@ test('programs made with retired practice samples can still be edited and export
  // Existing drafts persist the old label, independent of the sample catalog.
  const items=[entry('push',4),entry('F',3),entry('Eu',1,true),entry('S',3,true)];
  const format='SP';
- for(const defaultName of ['쿼드 연결','더블 연습','오일러 연결','쇼트 구성','변형 스핀']){
+ for(const defaultName of ['Quad Combination','Double Jumps','Euler Combination','SP Practice','Spin Variations']){
   const draft={items,defaultName,format,music:'local:user-track',name:'',index:0};
   assert.deepEqual(readSnapshot(draft),draft);
   assert.deepEqual(readProgram(writeProgram(draft)),draft,defaultName);
@@ -122,7 +122,7 @@ test('retired and unknown replay formats are rejected, while program files stay 
     bindYmlImport(button,input,{format,accept(){assert.fail()},notice:n=>notices.push(n)});
     await input.onchange();
     assert.equal(button.disabled,false);
-    assert.equal(notices.at(-1),'이 버전의 리플레이는 지원하지 않습니다.');
+    assert.equal(notices.at(-1),'This replay version is not supported.');
    }
   }
  }
@@ -315,7 +315,7 @@ test('selecting a match in the editor explains where to open it and preserves th
  assert.equal(imports,0);
  assert.equal(input.value,'');
  assert.equal(button.disabled,false);
- assert.match(messages[0],/리플레이 목록/);
+ assert.match(messages[0],/Replays/);
 });
 
 test('a low-speed backflip replay preserves the music cut without a landing',()=>{
@@ -342,6 +342,6 @@ test('the missing-track message reflects the destination of an import',async()=>
   bindYmlImport({},input,{format,notice:key=>assert.fail(key),accept:(value,warning)=>received={value,warning}});
   await input.onchange();
   assert.equal(received.value.music,'');
-  assert.match(received.warning,format?/기본 곡/:/무음/);
+  assert.match(received.warning,format?/default track/:/without music/);
  }
 });

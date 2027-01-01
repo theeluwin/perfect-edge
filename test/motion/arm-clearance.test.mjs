@@ -117,7 +117,7 @@ test('a releasing catch clears the incoming knee and a depleted pancake unfolds 
  ]){
   const plan=simulate([entry(first),entry(next),entry('glide',1)],{speed:100,stamina});
   const row=plan.rows.find(r=>r.item.k===(stamina===100?'catch':'pancake'));
-  if(stamina<100)assert.equal(row.issue,'스핀 조기 종료');
+  if(stamina<100)assert.equal(row.issue,'Early Spin Exit');
   const clip=plan.play(row.end-45);
   const end=row.end+24;
   while(clip.now<end){

@@ -25,8 +25,8 @@ export const PRE=14, LINK=input.linkTicks, CHORD=input.chordTicks;
 export const LIMITS=Object.freeze({SP:160*TICKS,FS:240*TICKS,EX:600*TICKS});
 export const LIMIT=LIMITS.SP;
 export const SHORTAGE_TICKS=30;
-const footName=f=>f==='L'?'왼발':f==='R'?'오른발':'양발';
-export const position=t=>(t.back?'후진 ':'전진 ')+footName(t.foot)+(t.foot?' '+(t.edge||'플랫'):'');
+const footName=f=>f==='L'?'Left Foot':f==='R'?'Right Foot':'Two Feet';
+export const position=t=>(t.back?'Backward ':'Forward ')+footName(t.foot)+(t.foot?' '+(t.edge||'Flat'):'');
 export const {poseNames}=choreography;
 export const glides={...poseNames,...choreography.glideNames};
 const eps=1e-6;
@@ -35,8 +35,8 @@ const round=x=>Math.round(x*100)/100;
 
 const changes=group=>new Map(Object.values(sections[group]).flatMap(({change:c})=>
  c?[[c.from+':'+c.seq,c.pose]]:[]));
-const steps=sections['스텝'];
-const spinChanges=changes('스핀'),glideChanges=changes('안무');
+const steps=sections['Steps'];
+const spinChanges=changes('Spins'),glideChanges=changes('Choreo');
 const raisedArms={7:'tanoL',8:'rippon',9:'tanoR'};
 export const MAX_JUMP_CHAIN=scoring.maxJumpChain;
 const armLabels={...editor.arms,normal:''};
@@ -64,7 +64,7 @@ export class Game{
   this.format=mode==='plan'&&format==='EX'?'EX':format==='FS'?'FS':'SP';
   this.mode=mode;this.now=this.distance=0;this.speed=mode==='practice'?initial.practiceSpeed:initial.matchSpeed;
   this.stamina=initial.stamina;this.fixed=false;this.unlimitedStamina=this.format==='EX';
-  this.back=false;this.foot='L';this.edge='아웃';this.pose=this.poseFrom='neutral';this.poseAt=-100;
+  this.back=false;this.foot='L';this.edge='Outside';this.pose=this.poseFrom='neutral';this.poseAt=-100;
   this.arms={L:'free',R:'free'};this.grip=this.armBuffer=null;
   this.motion=this.air=this.last=this.spin=this.twizzle=this.pending=this.lastAction=null;
   this.strokeEnd=-Infinity;this.queue=[];this.events=[];this.held=new Set();this.moves=[];this.log=[];
@@ -88,7 +88,7 @@ export class Game{
  get link(){return this.chain.length>0&&this.now<=this.linkEnd+eps}
  get jumpSlots(){return this.format==='EX'?Infinity:MAX_JUMP_CHAIN-this.chain.length}
  get remaining(){return Math.max(0,this.limit-this.now)}
- get stateName(){return this.choreo?.manual?phrases[currentPhrase(this)]:this.air?this.air.trick.name+(this.now<this.air.lift?' 준비':this.air.open!=null?' 개방':this.air.close!=null?' 축 형성':' 체공'):this.spin?poseNames[this.pose==='neutral'?'up':this.pose]+' 스핀':this.twizzle?'트위즐':glides[this.pose]}
+ get stateName(){return this.choreo?.manual?phrases[currentPhrase(this)]:this.air?this.air.trick.name+(this.now<this.air.lift?' Setup':this.air.open!=null?' Opening':this.air.close!=null?' Pull In':' Airtime'):this.spin?poseNames[this.pose==='neutral'?'up':this.pose]+' Spin':this.twizzle?'Twizzle':glides[this.pose]}
  record(key){if(this.analysisOnly)return;this.events.push({key,at:Math.floor(this.now+eps)});if(this.events.length>maxInputSlots+1)this.events.shift()}
  notify(text,duration=100,resource=null){
   // Repeated taps during the same check must not restart the first flash.
@@ -105,7 +105,7 @@ export class Game{
  reportShortage({speed,stamina,meterOnly=false}){
   const reason=stamina?'stamina':'speed';
   this.beginCheck({reason});
-  const text=[speed&&'속도 부족',stamina&&'체력 부족'].filter(Boolean).join(' · ');
+  const text=[speed&&'Low Speed',stamina&&'Low Stamina'].filter(Boolean).join(' · ');
   this.notify(meterOnly?'':text,TICKS,speed&&stamina?'both':reason);
  }
  clearKeys(){if(this.outro)return;this.releaseLine();this.held.clear();this.moves=[];this.queue=[];this.pending=null;this.hand(false);if(this.twizzle)this.twizzle.finish=true}
@@ -143,7 +143,7 @@ export class Game{
   postScore(this,r);
  }
  award(name,score,tip,kind='step'){
-  const r={label:name,kind,score,quality:'good',verdict:'성공',tip};
+  const r={label:name,kind,score,quality:'good',verdict:'Valid',tip};
   if(kind==='step')creditStep(this,r);
   if(kind==='glide'){r.pose=this.pose;this.glideCall=r}
   this.add(r);
@@ -183,7 +183,7 @@ export class Game{
   if(!a||a.trick.code==='Eu')return;
   if(this.now>=a.lift-eps)this.axis(true,variant);
   else if(a.lift-this.now<=input.armBufferTicks+eps)this.armBuffer=a;
-  else this.notify('도약 후에 팔을 모으세요.',30);
+  else this.notify('Pull in after takeoff.',30);
  }
  dispatch(source,...args){dispatch(this,source,...args)}
  buffer(key,d,seq,foot,assisted){buffer(this,key,d,seq,foot,assisted)}
@@ -236,13 +236,13 @@ export class Game{
    }
    else if(['LK','RK'].includes(key)&&this.foot!==key[0]){
     if(!this.air)rememberForm(this);
-    this.foot=key[0];this.spin.changeAt=this.now;this.spin.changes++;this.spend(spin.cost.changeFoot);this.notify('체인지 풋 · '+footName(this.foot),35)
+    this.foot=key[0];this.spin.changeAt=this.now;this.spin.changes++;this.spend(spin.cost.changeFoot);this.notify('Change of Foot · '+footName(this.foot),35)
    }
    return;
   }
   if(this.busy){
    if(this.recovery-this.now>20&&(this.last?.kind!=='acro'||this.last.fall)){
-    if(key!=='Jump'||this.mode!=='practice')this.notify('균형을 회복하는 중입니다.',30);
+    if(key!=='Jump'||this.mode!=='practice')this.notify('Recovering balance.',30);
     return;
    }
    this.buffer(key,d,seq,foot,assisted);return;
@@ -252,7 +252,7 @@ export class Game{
   // occupied target must not perform a different one-foot turn and
   // leave the skater facing the wrong way for the next attempt.
   if(key==='Turn'){
-   if(!this.foot&&(foot||seq==='236'||seq==='214'))return this.notify('한 발로 진입하세요.');
+   if(!this.foot&&(foot||seq==='236'||seq==='214'))return this.notify('Enter on one foot.');
    if(foot&&foot===this.foot){
     const target=foot==='L'?'R':'L',name=steps[stepFor(d,true)].name;
     return this.notify(name+' · '+footName(target)+' · '+(d===5?'':arrows[d]+'+')+'Turn+'+target+'K');
@@ -267,9 +267,9 @@ export class Game{
   }
   // A direct transfer off the landing edge keeps an Axel sequence
   // alive. No other intervening turn, glide command or push may do so.
-  if(key==='Turn'&&d===2&&foot==='L'&&!seq&&this.link&&this.foot==='R'&&this.back&&this.edge==='아웃'){
-   this.sequence=true;this.setPose('neutral');this.move('turn','L',false,'아웃',18,0,'mohawk');
-   this.lose(footwork.sequence.drag);this.spend(footwork.sequence.cost);this.notify('점프 시퀀스',32);return;
+  if(key==='Turn'&&d===2&&foot==='L'&&!seq&&this.link&&this.foot==='R'&&this.back&&this.edge==='Outside'){
+   this.sequence=true;this.setPose('neutral');this.move('turn','L',false,'Outside',18,0,'mohawk');
+   this.lose(footwork.sequence.drag);this.spend(footwork.sequence.cost);this.notify('Jump Sequence',32);return;
   }
   this.chain=[];this.linkEnd=-1;this.sequence=false;
   if(key==='Pose'){
@@ -286,8 +286,8 @@ export class Game{
   if(key==='Turn'){
    if((seq==='236'||seq==='214')&&this.foot){this.startTwizzle(seq==='236'?1:-1);return}
    const swap=foot&&this.foot&&foot!==this.foot;
-   const k=!this.foot||this.edge==='플랫'?'turn':stepFor(d,swap);
-   const spec=steps[k],name=spec?.name??'턴';
+   const k=!this.foot||this.edge==='Flat'?'turn':stepFor(d,swap);
+   const spec=steps[k],name=spec?.name??'Skating Turn';
    const exit=stepExit(k,this);
    const rule=spec?.transfer?footwork.transfer:k==='turn'?footwork.turn:swap?footwork.twoFeet:footwork.oneFoot;
    this.setPose('neutral');this.grip=null;
@@ -301,7 +301,7 @@ export class Game{
    if(seq==='236'||seq==='214'){
     const sign=seq==='214'?-1:1;
     if(!this.foot){
-     if(!this.freePractice)return this.notify('한 발로 진입하세요.');
+     if(!this.freePractice)return this.notify('Enter on one foot.');
      this.beginCheck({reason:'support',sign});
      this.practiceCueSince=this.now;
      return this.notify('',0);
@@ -309,7 +309,7 @@ export class Game{
     this.startSpin(sign,key==='Fly');return;
    }
    const kind=({8:'eagleOut',2:'eagleIn',4:'bauerL',6:'bauerR',1:'lungeL',3:'lungeR'})[d]||'neutral';
-   this.grip=null;this.move('set',null,this.back,'플랫',12,0);this.setPose(kind);
+   this.grip=null;this.move('set',null,this.back,'Flat',12,0);this.setPose(kind);
    return;
   }
   const f=key[0],curve=seq==='236'||seq==='214';
@@ -322,17 +322,17 @@ export class Game{
   this.grip=null;this.setPose('neutral');
   const path=curve?(seq==='236'?'curve':'reverseCurve'):null;
   this.move(stroke?'stroke':'set',f,this.back,edge,stroke?18:10,stroke?pushGain(this.speed,this.stamina):0,path);
-  if(curve){this.lose(footwork.curve.drag);this.spend(footwork.curve.cost);this.award('곡선 스텝',footwork.curve.score,position(this))}
+  if(curve){this.lose(footwork.curve.drag);this.spend(footwork.curve.cost);this.award('Curved Step',footwork.curve.score,position(this))}
  }
  body(d){
   let p=poseDirections[d]||'neutral';
   if(this.grip){
    if(d===8&&this.arms.L==='grab'&&this.arms.R==='grab')p=this.grip==='side'?'I':'biellmann';
    else if(d===4&&this.grip==='camel')p='donut';
-   else {this.notify('손을 놓은 뒤 자세를 바꾸세요.',48);return}
+   else {this.notify('Release the skate before changing position.',48);return}
   }else if(this.pose==='lowback'&&d===7&&!this.spin)p='hydro';
   else if(this.pose.startsWith('bauer')&&(d===4||d===5))p=(d===4?'bauerLay':'bauer')+this.pose.slice(-1);
-  else if(!this.foot&&!this.spin&&p!=='neutral'&&p!=='up'){this.notify('먼저 지지발을 선택하세요.');return}
+  else if(!this.foot&&!this.spin&&p!=='neutral'&&p!=='up'){this.notify('Select the skating foot first.');return}
   this.setPose(p);
   // Resolve a catch requested while its preparatory pose was buffered.
   if(grabs[p]&&!this.grip&&this.handDir!=null&&this.held.has('KeyS'))this.hand(true,this.handDir);
@@ -374,32 +374,32 @@ export class Game{
   this.chain=[];this.sequence=false;this.linkEnd=-1;this.moves=[];this.noteEnd=this.idle=0;
   if(!canTakeOff(this)){
    // Compress over both blades but keep contact and release the check.
-   this.notify('속도 부족',TICKS,'speed');
-   this.move('abortFlip',null,true,'플랫',backflip.prep,0);
+   this.notify('Low Speed',TICKS,'speed');
+   this.move('abortFlip',null,true,'Flat',backflip.prep,0);
    return;
   }
   // Keep the approach in the form mark, then gather both blades for takeoff.
-  this.foot=null;this.edge='플랫';
+  this.foot=null;this.edge='Flat';
   this.air=launchBackflip(this);
   this.spend(backflip.cost);
  }
  finishBackflip(a){
   const issue=backflipLandingIssue(a.jump),fall=!!issue;
-  this.air=null;this.foot=a.trick.exitFoot;this.edge='아웃';this.back=true;
+  this.air=null;this.foot=a.trick.exitFoot;this.edge='Outside';this.back=true;
   this.lose(backflip.speedLoss+(fall?jumpRules.skid.bad:0));
   this.recovery=this.now+(fall?60:backflip.recovery);this.idle=0;
   if(fall){this.queue=[];this.falls++;this.spend(jumpRules.cost.fall,a)}
   // Keep the common flight/landing record for animation, foley and analysis,
   // but do not consume a scored jump pass or leave a combination window.
   const result=this.last={...a,at:this.now,distance:this.distance,kind:'acro',label:a.trick.name,
-   score:fall?0:backflip.score,quality:fall?'bad':'good',verdict:fall?'넘어짐':'성공',
+   score:fall?0:backflip.score,quality:fall?'bad':'good',verdict:fall?'Fall':'Valid',
    tip:issue||position(this),rotations:1,turns:1,fall};
   this.add(result);this.noteEnd=0;
   if(issue)this.notify(issue,TICKS,'stamina');
  }
  abortTakeoff(kind,label,start=this.now){
   this.add({kind,label,start,aborted:true,fall:false,
-   score:0,quality:'warn',verdict:'도약 중단',tip:'속도 부족'});
+   score:0,quality:'warn',verdict:'Takeoff Aborted',tip:'Low Speed'});
  }
  beginJump(t,assisted){
   // A buffered jump must qualify on the actual landing edge, after
@@ -424,7 +424,7 @@ export class Game{
   if(this.air.trick.family==='acro')return this.finishBackflip(this.air);
   const a=this.air,r=evaluate(a.jump,a.close,a.open);
   const s=this.last={...a,...r,at:this.now,distance:this.distance,kind:'jump',arm:armLabels[a.variant]};
-  this.air=null;this.back=true;this.foot=a.trick.exitFoot;this.edge=this.foot==='L'?'인':'아웃';
+  this.air=null;this.back=true;this.foot=a.trick.exitFoot;this.edge=this.foot==='L'?'Inside':'Outside';
   // Debit the rotation actually completed, including a missed landing.
   this.spend(r.cost,s);
   if(!this.fixed)this.speed=r.exitSpeed;
@@ -441,7 +441,7 @@ export class Game{
    if(clean)s.score=round(s.score*(1+scoring.combinationBonus*a.combo));
   }
   this.add(s);this.noteEnd=0;
-  if(s.exhausted&&!s.fall)this.notify('체력 부족',TICKS,'stamina');
+  if(s.exhausted&&!s.fall)this.notify('Low Stamina',TICKS,'stamina');
  }
 
  startSpin(sign=1,flying=false){
@@ -449,7 +449,7 @@ export class Game{
   if(slow||tired)return this.reportShortage({speed:slow,stamina:tired});
   if(flying&&resourceUnits(this.speed)<spin.minimumFlyingSpeed){
    flying=false;
-   this.notify('속도 부족');
+   this.notify('Low Speed');
   }
   if(!this.air)rememberForm(this);
   this.spin={start:this.now,sign,turns:0,segments:[],changes:0,hops:0,hop:flying?this.now:null,flying,poses:new Set([this.pose]),rpm:rotation.base+this.speed*rotation.perSpeed};
@@ -463,20 +463,20 @@ export class Game{
   const s=this.spin,n=Math.floor(Math.abs(s.turns)+eps),v=s.poses.size;
   this.speed=this.fixed?s.entrySpeed:spinExitSpeed(s,this.stamina);
   this.spinExit={at:this.now,turns:s.turns,back:this.back,segments:s.segments};
-  this.back=true;this.edge=(this.foot==='R')===(s.sign>0)?'아웃':'인';
+  this.back=true;this.edge=(this.foot==='R')===(s.sign>0)?'Outside':'Inside';
   const pts=spinPoints(s,n),valid=this.format==='EX'||pts>0;
   // The neutral transition into a sit or camel spin isn't a held
   // upright position. Keep the variation count used by the game score.
   const held=s.segments.map(part=>part.pose).filter(p=>p!=='neutral');
   const combination=hasSpinCombo(held);
   const p=held.at(-1)??'up';
-  const core=combination?(s.changes?'체인지 풋 스핀 컴비네이션':'스핀 컴비네이션'):poseNames[p]+' 스핀';
+  const core=combination?(s.changes?'Spin Combination with Change of Foot':'Spin Combination'):poseNames[p]+' Spin';
   const changed=s.changes&&!combination;
-  const name=(s.flying?'플라잉 ':'')+(changed&&spinFamily(p)==='camel'?'체인지 풋 카멜 스핀':
-    core+(changed?' · 체인지 풋':''));
+  const name=(s.flying?'Flying ':'')+(changed&&spinFamily(p)==='camel'?'Camel Spin with Change of Foot':
+    core+(changed?' · Change of Foot':''));
   // The last label alone cannot identify which positions were actually held.
   this.add({label:name,kind:'spin',segments:s.segments,flying:s.flying,score:pts,
-   verdict:n+'회전',quality:valid?'good':'warn',tip:valid?v+'개 자세 · 축발 교체 '+s.changes+'회 · '+position(this):'두 바퀴 이상 유지하세요.'});
+   verdict:n+' rev',quality:valid?'good':'warn',tip:valid?'Positions: '+v+' · Changes of Foot: '+s.changes+' · '+position(this):'Hold for at least two revolutions.'});
   this.spin=null;this.grip=null;this.setPose('neutral');this.idle=0;
  }
  startTwizzle(sign,single=false){
@@ -544,7 +544,7 @@ export class Game{
     this.spend(-dt*poseRecovery(this),this.glideCall??this.poseEffort);this.lose(dt*recovery.pose.drag);
     const fast=enoughSpeed(this.speed,poseFloor(this.pose));
     if(this.choreoAt!==Infinity&&this.now+dt-this.choreoAt>=TICKS&&fast){
-     this.award(glides[this.pose],scoring.pose,position(this)+' · 자세 1초 유지','glide');this.choreoAt=Infinity;
+     this.award(glides[this.pose],scoring.pose,position(this)+' · Position Held for 1 s','glide');this.choreoAt=Infinity;
     }
     // TES still scores once at one second. Record the longest uninterrupted
     // glide on this call. A twizzle can exit back into the very same pose.
@@ -642,7 +642,7 @@ export class Game{
    if(this.twizzle?.complete){
     const {single,complete:n}=this.twizzle;
     if(this.stepRun)this.stepRun={...this.stepRun,exit:this.now};
-    this.award(single?'회전 자세 전환':'트위즐',twizzle.scorePerTurn*Math.min(n,twizzle.scoredTurns),n+'회전 · '+position(this));this.twizzle=null;
+    this.award(single?'Turning Rise':'Twizzle',twizzle.scorePerTurn*Math.min(n,twizzle.scoredTurns),n+' rev · '+position(this));this.twizzle=null;
    }
    // Capture the final rotation at the exit tick, including forced exits.
    if(this.spin&&(this.stamina<=eps||this.format!=='EX'&&this.now-this.spin.start>=spin.maximumTicks||
@@ -650,7 +650,7 @@ export class Game{
    if(this.air&&this.now+eps>=this.air.lift+this.air.jump.frames)this.finish();
    if(this.motion&&this.now+eps>=this.motion.start+this.motion.duration){
     if(this.motion.kind==='stroke')this.strokeEnd=this.now;
-    if(this.motion.kind==='abortFlip')this.abortTakeoff('acro','백플립',this.motion.start);
+    if(this.motion.kind==='abortFlip')this.abortTakeoff('acro','Backflip',this.motion.start);
     this.motion=null;
    }
    // A passed badge also closes on the normal skating pose, without a match clock.

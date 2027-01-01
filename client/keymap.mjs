@@ -31,8 +31,8 @@ const groups=[
  ['Help','Elements','Previous','Next']
 ];
 export const shortcutNames=Object.freeze({
- Pause:'일시 정지',Help:'도움말',Elements:'기술표',
- Previous:'이전 프레임',Next:'다음 프레임'
+ Pause:'Pause Playback',Help:'Help',Elements:'Element Guide',
+ Previous:'Previous Frame',Next:'Next Frame'
 });
 // Keep the active bindings and the help shown on each screen in sync.
 const skatingShortcuts=Object.freeze(['Pause','Help','Elements']);
@@ -204,7 +204,7 @@ export function createKeyEditor({dialog,read,commit,open,close}){
  }
  function choose(code){
   const other=owner(draft,code);
-  if(other&&!draft[selected])return update(t('이미 사용 중인 키입니다. 다른 키를 선택하세요.'));
+  if(other&&!draft[selected])return update(t('This key is already in use. Choose another key.'));
   draft=assignKey(draft,selected,code);
   update(other&&other!==selected?copy().swap+' · '+binding(selected)+'  ·  '+binding(other):binding(selected));
  }
@@ -234,7 +234,7 @@ export function createKeyEditor({dialog,read,commit,open,close}){
    const name=(role?caption(role)+' · ':'')+keyLabel(code);
    const blocked=!!role&&!draft[selected];
    el.setAttribute('aria-disabled',String(blocked));
-   el.title=name+(blocked?' · '+t('이미 사용 중인 키입니다. 다른 키를 선택하세요.'):
+   el.title=name+(blocked?' · '+t('This key is already in use. Choose another key.'):
     role&&!active?' · '+copy().swap+' → '+keyLabel(draft[selected]):'');
    el.setAttribute('aria-label',el.title);
    marker.textContent=!role?'':groups[0].includes(role)?role:groups[1].includes(role)?keyLabel(canonicalKeys[role]):'●';
@@ -260,13 +260,13 @@ export function createKeyEditor({dialog,read,commit,open,close}){
  }
  function refresh(){
   const strings=copy();
-  unbind.textContent=t('키 지정 해제');
+  unbind.textContent=t('Unbind Key');
   guide.textContent=strings.guide;
   reset.textContent=strings.reset;
-  save.textContent=t('저장');
-  cancel.textContent=t('취소');
+  save.textContent=t('Save');
+  cancel.textContent=t('Cancel');
   board.setAttribute('aria-label',strings.layout);
-  const labels=[strings.actions,t('방향'),strings.shortcuts];
+  const labels=[strings.actions,t('Direction'),strings.shortcuts];
   choices.replaceChildren(...labels.map(rolePanel));
   tabs.replaceChildren(...labels.map((label,i)=>
    button('kmTab',label,()=>{

@@ -1,5 +1,5 @@
 # Carmen, Act I: Prelude
-# 관현악의 총주와 부채를 펼치는 손을 맞춘다. 투우사의 선율을 지나는 동안에는 큰 호를 그리다 첫 리듬으로 되돌아온다.
+# Open the hand like a fan as the full orchestra enters. Skate broad arcs through the Toreador theme, then return to the opening rhythm.
 - {k: gap, n: 1.9, phrase: fan, lead: R, gesture: fan, gaze: lead, accent: early, join: snap}
 - {k: gap, n: 2.0, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: early}
 - {k: connect, n: 2.6, path: quick}

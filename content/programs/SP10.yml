@@ -1,5 +1,5 @@
-# 에그몬트 서곡 · 베토벤
-# 서두에서는 무릎을 깊게 접는다. 쿼드 살코의 착지부터 두 팔을 들어 마지막 합주에서 가슴을 연다.
+# Egmont Overture · Beethoven
+# Bend the knees deeply in the introduction. Raise both arms from the quad Salchow landing and open the chest for the final tutti.
 - {k: gap, n: 1.8, phrase: pull, gesture: arrow, lead: L, gaze: lead, accent: held, join: snap}
 - {k: gap, n: 2, phrase: dive, gesture: hush, lead: R, gaze: low, accent: early}
 - {k: connect, n: 2.5}

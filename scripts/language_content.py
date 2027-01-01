@@ -33,37 +33,22 @@ def load_languages(backflip):
                 validate_text(code, text, f"{section}.{key}")
                 check(not fields(text), f"{code}: {section}.{key} unexpected placeholders")
         messages = lang["messages"]
-        if code != "ko":
-            check(primary.keys() == messages.keys(), f"{code}: {primary.keys() ^ messages.keys()}")
-        else:
-            check(messages.keys() <= primary.keys(), f"ko: unknown overrides {messages.keys() - primary.keys()}")
+        check(primary.keys() == messages.keys(), f"{code}: {primary.keys() ^ messages.keys()}")
         for key, text in messages.items():
             validate_text(code, text, key)
             check(text and fields(key) == fields(text), f"{code}: {key} placeholders")
     # The option order is independent of native spelling and filename order.
     markets = read("languages")
-    check(langs.keys() == markets.keys(), "Missing language region metadata")
+    check(langs.keys() == markets.keys(), "Missing language metadata")
     ordered = sorted(langs, key=lambda code: markets[code]["country"])
-    locations = {}
-    for field in ("regions", "zones"):
-        lookup = {}
-        for code in ordered:
-            for key in markets[code][field]:
-                check(key not in lookup, f"Ambiguous locale for {key}")
-                lookup[key] = code
-        locations[field] = lookup
-    return {code: langs[code] for code in ordered}, locations
-
+    return {code: langs[code] for code in ordered}
 
 
 def pack_languages(langs):
-    # Preserve sparse Korean overrides. Other dictionaries were verified to have
-    # identical keys, but their authored order need not match the English file.
+    # Use the English order regardless of the order in translation files.
     keys = list(langs["en"]["messages"])
-    rows = {}
-    for code, lang in langs.items():
-        if code == "ko":
-            rows[code] = lang
-        else:
-            rows[code] = {**lang, "messages": [lang["messages"][key] for key in keys]}
+    rows = {
+        code: {**lang, "messages": [lang["messages"][key] for key in keys]}
+        for code, lang in langs.items()
+    }
     return dict(messageKeys=keys, languages=rows)

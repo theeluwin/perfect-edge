@@ -10,7 +10,7 @@ test('all authored shapes map to poses and all spin recipes can exit on a blade'
  const rigNames=[...Object.values(phraseDefinitions),...Object.values(jumps)].map(item=>item.rig);
  for(const family of Object.values(choreography.bindings))rigNames.push(...Object.values(family).flat());
  for(const name of rigNames)assert.ok(Object.hasOwn(poseInfo,name.replace(/~$/,'')),name);
- for(const [key,spec] of Object.entries(sections['스핀'])){
+ for(const [key,spec] of Object.entries(sections['Spins'])){
   const run=simulate([entry(key)],{speed:100});
   const row=run.rows[0],last=run.play(run.end);
   assert.ok(row.spinStart!=null&&row.spinEnd>row.spinStart,key);
@@ -22,7 +22,7 @@ test('all authored shapes map to poses and all spin recipes can exit on a blade'
 test('the localized editing choices match the YAML options',()=>{
  for(const key of ['gazes','leads','joins','endings','accents','gestures','paths','transitions']){
   for(const name of Object.values(choreography[key])){
-   for(const lang of ['ja','en'])assert.ok(locales[lang].messages[name],lang+' '+name);
+   for(const lang of Object.keys(locales))assert.ok(locales[lang].messages[name],lang+' '+name);
   }
  }
 });
@@ -30,15 +30,15 @@ test('the localized editing choices match the YAML options',()=>{
 test('a new phrase and spin compile into usable elements without runtime edits',async t=>{
  const {read,compile,load}=contentFixture(t);
  const lines=read('phrases'),elements=read('elements');
- lines.sampleLine={name:'시범 동작',rig:'arabesque',gesture:'wings',gaze:'high'};
- elements['스핀'].sampleSpin={
-  name:'시범 스핀',default:4,max:8,entry:'↑',
+ lines.sampleLine={name:'Sample Move',rig:'arabesque',gesture:'wings',gaze:'high'};
+ elements['Spins'].sampleSpin={
+  name:'Sample Spin',default:4,max:8,entry:'↑',
   actions:[{tick:25,action:'hold',direction:'↓'},{part:1,action:'release'}]
  };
  compile({phrases:lines,elements});
  const {groups,phrases,entry,simulate}=await load('plan');
- assert.equal(phrases.sampleLine,'시범 동작');
- assert.ok(groups['스핀'].includes('sampleSpin'));
+ assert.equal(phrases.sampleLine,'Sample Move');
+ assert.ok(groups['Spins'].includes('sampleSpin'));
  const line={...entry('gap',2),phrase:'sampleLine'};
  const run=simulate([line,entry('sampleSpin')],{speed:90});
  assert.equal(run.issues,0);
@@ -58,10 +58,10 @@ test('the compiler rejects duplicate authoring keys and missing translation vari
 test('multi-direction motions in techniques, practice and badge demos require cardinal finishes',t=>{
  const {rejects}=contentFixture(t),error=/motion must end on a cardinal direction/;
  rejects('jumps',[[data=>data.Lo.motion='→↓↘',error]]);
- rejects('elements',[[data=>data['스핀'].attitude.change.motion='↓←↙',error]]);
+ rejects('elements',[[data=>data['Spins'].attitude.change.motion='↓←↙',error]]);
  rejects('commands',[
-  [data=>data['연속기'][0].cmd='←+LK › Turn › →↑↗+Jump',error],
-  [data=>data['스핀'][0].practice={pre:['←↑↖+Pose']},error]
+  [data=>data['Linked Moves'][0].cmd='←+LK › Turn › →↑↗+Jump',error],
+  [data=>data['Spins'][0].practice={pre:['←↑↖+Pose']},error]
  ]);
  rejects('badge-rules',[[data=>data.tasks.spin1.demo[0][1]='→↓↘+LK+RK',error]]);
 });
@@ -99,14 +99,17 @@ test('session compiler rejects a wrong-format default, a fractional countdown an
  ]);
 });
 
-test('the compiler catches corrupted copy, unknown overrides and unbound parameters',t=>{
+test('the compiler catches corrupted copy, inconsistent keys and unbound parameters',t=>{
  const {rejects}=contentFixture(t);
  rejects('locales/de',[
-  [v=>v.messages['연습']='연습',/untranslated Korean/],
-  [v=>v.messages['점프']='Sprung {count',/malformed placeholders/],
+  [v=>v.messages.Practice='연습',/untranslated Korean/],
+  [v=>v.messages['Jumps']='Sprung {count',/malformed placeholders/],
   [v=>v.keymap.guide='\ufffd',/malformed/],
   [v=>v.jumpStyle='invalid',/jumpStyle/]
  ]);
- rejects('locales/ko',[[v=>v.messages['미등록 키']='미등록 키',/unknown overrides/]]);
+ rejects('locales/ko',[
+  [v=>v.messages.Unknown='미등록 키',/Unknown/],
+  [v=>delete v.messages.Axel,/Axel/]
+ ]);
  rejects('badges',[[v=>v.glide1.en[0]='교대 가속',/untranslated Korean/]]);
 });

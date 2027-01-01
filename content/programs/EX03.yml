@@ -1,5 +1,5 @@
 # Badinerie
-# 플루트에 짧은 토 스텝으로 답하고, 반대 방향 트위즐과 스핀으로 되받는다.
+# Answer the flute with quick toe steps, then reverse direction with twizzles and spins.
 - {k: gap, n: 1.8, phrase: turnHead, lead: R, gesture: frame, gaze: away, accent: early, join: snap}
 - {k: connect, n: 2.4, path: quick}
 - k: steps

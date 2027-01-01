@@ -28,7 +28,7 @@ function checkRoutine(run){
    g.advance(landing-g.now);
    assert.equal(g.last?.turns,item.n,item.k+' rotations');
    assert.equal(g.foot,jump.exitFoot,item.k+' landing');
-   assert.equal(g.edge,jump.exitFoot==='L'?'인':'아웃',item.k+' landing edge');
+   assert.equal(g.edge,jump.exitFoot==='L'?'Inside':'Outside',item.k+' landing edge');
    assert.equal(g.back,true);
   }
   if(item.spin){
@@ -60,7 +60,7 @@ function checkSampleSpins(run){
   const {k,spin}=item;
   if(!isSpin(k))continue;
   assert.ok(spin?.stages.length>=2,k+' editable positions');
-  assert.equal(spin.flying,!!sections.스핀[k].flying,k);
+  assert.equal(spin.flying,!!sections.Spins[k].flying,k);
   assert.equal(parts.length,spin.stages.length,k);
   assert.equal(hasSpinCombo(segments.map(s=>s.pose)),isSpinCombo(k),k);
   if(run.format==='SP'&&run.limit-run.end<6){

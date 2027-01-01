@@ -16,7 +16,7 @@ for(const [id,r] of Object.entries(badgeRules)){
  const t=jumpFor(r.jump);
  const blade=bladeCommand(t),command=jumpCommand(t);
  const single=[...(t.back?['Turn']:[]),blade,command];
- jumpKeys.set(r.jump,{t,blade,command,single,multi:[...single,'Arm 홀드','Arm 해제']});
+ jumpKeys.set(r.jump,{t,blade,command,single,multi:[...single,'Arm Hold','Arm Release']});
 }
 
 export function badgeRoute(id,turns){
@@ -64,8 +64,8 @@ function jumpLesson(r,skater,add,only){
   if(!timing||skater.air.trick.code!==r.jump||skater.air.combo)
    throw new RangeError('Unreachable jump demonstration: '+turns+r.jump);
   if(turns>1){
-   add(at+PRE+timing.close,'Arm 홀드');
-   add(at+PRE+timing.open,'Arm 해제');
+   add(at+PRE+timing.close,'Arm Hold');
+   add(at+PRE+timing.open,'Arm Release');
   }
  }
 }
@@ -105,8 +105,8 @@ function buildTape(rule,turns){
   for(const key of next)input(at,key,true);
  }
  function add(at,cmd){
-  const hold=cmd.endsWith(' 홀드'),release=cmd.endsWith(' 해제');
-  const keys=cmd.replace(/ (홀드|해제)$/,'').split('+');
+  const hold=cmd.endsWith(' Hold'),release=cmd.endsWith(' Release');
+  const keys=cmd.replace(/ (Hold|Release)$/,'').split('+');
   const path=directionRoles[keys[0][0]]?keys.shift():'';
   const start=at-directionTicks*path.length;
   cues.push(skater?{at:start,cmd,turns:skater.goal}:{at:start,cmd});

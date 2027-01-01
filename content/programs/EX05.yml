@@ -1,5 +1,5 @@
 # Minute Waltz
-# 양방향 트위즐과 세 박자씩 물리는 발놀림이 양 끝을 감싼다. 가운데 선율에서는 두 팔과 다리를 길게 뻗는다.
+# Twizzles in both directions and interlocking three-beat steps frame the program. Extend both arms and legs through the middle melody.
 - {k: gap, n: 1.7, phrase: ankle, lead: R, gesture: frame, gaze: away, accent: early}
 - {k: connect, n: 2.7, path: quick}
 - k: steps

@@ -1,5 +1,5 @@
-# 골드베르크 변주곡 · 바흐
-# 왼발의 뻗기와 오른팔의 부채꼴을 좌우로 바꾸어 되풀이한다. 루프와 토루프의 팔도 서로 반대 방향으로 든다.
+# Goldberg Variations · Bach
+# Extend the left foot and sweep the right arm in a fan, then mirror the movement. Raise opposite arms on the Loop and toe loop.
 - {k: gap, n: 2.2, phrase: tendu, gesture: reach, lead: L, gaze: lead, accent: early, join: soft}
 - {k: gap, n: 2.5, phrase: developpe, gesture: fan, lead: R, gaze: lead, accent: late, join: snap}
 - {k: gap, n: 2.2, phrase: passe, gesture: crown, lead: L, gaze: high, accent: held}

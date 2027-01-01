@@ -12,7 +12,7 @@ export const stepRecovery=47;
 const xyz=(x,y,z)=>new Vector3(x,y,z);
 const side=s=>s>0?'L':'R';
 const sign=id=>id==='L'?1:-1;
-const roll=(s,edge)=>s*(edge==='인'?1:-1);
+const roll=(s,edge)=>s*(edge==='Inside'?1:-1);
 const flat=x=>min(1,max(0,x));
 const ease=x=>{x=flat(x);return x*x*(3-2*x)};
 const skate=(s,yaw,pitch,edge)=>Y(yaw).multiply(Z(edge)).multiply(X(pitch)).multiply(Y(-s*.177/degree));
@@ -258,7 +258,7 @@ export function createFootwork({b,unit,bank,arms,stance,blendTo}){
      b['Thigh.'+free].rotateX(-ahead);
      b['Foot.'+free].rotateX(ahead);
     }
-    if(cross&&m.fromEdge==='인'&&prev){
+    if(cross&&m.fromEdge==='Inside'&&prev){
      // From an inside approach, roll to the outside before crossing.
      b['Foot.'+m.fromFoot].rotateZ(-sign(m.fromFoot)*.158*ease(t/.16)*ease((.5-t)/.32));
     }

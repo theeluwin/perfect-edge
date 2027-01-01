@@ -55,7 +55,7 @@ test('directed and natural arms cross a deep change of torso angle without a wri
  for(const [first,last] of [['fall','bow'],['bow','fall'],['dive','sky'],['sky','dive']]){
   const plan=simulate([first,last].map(phrase=>({...entry('gap',3),phrase})));
   const boundary=plan.rows[1].start;
-  for(const foot of ['L','R'])for(const edge of ['인','아웃']){
+  for(const foot of ['L','R'])for(const edge of ['Inside','Outside']){
    const g=Object.assign(plan.play(boundary-30),{foot,edge});
    const prior={};
    for(let i=-30;i<=30;i++,g.advance(1)){

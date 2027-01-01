@@ -17,13 +17,13 @@ const gaze=()=>{
 };
 
 test('LK + RK and AK release the support blade without rewinding on motion expiry',()=>{
- for(const back of [false,true])for(const foot of ['L','R'])for(const edge of ['인','아웃']){
+ for(const back of [false,true])for(const foot of ['L','R'])for(const edge of ['Inside','Outside']){
   const chord=['KeyD','KeyF'],key=foot==='L'?'KeyD':'KeyF';
   const live=new Game(),alias=new Game();
   for(const g of [live,alias])Object.assign(g,{foot,back,edge});
   for(const closing of [true,false]){
    for(const [g,keys] of [[live,closing?chord:[key]],[alias,closing?['KeyG']:[key]]]){
-    if(!closing&&edge==='인')g.input(foot==='L'?'ArrowRight':'ArrowLeft',true);
+    if(!closing&&edge==='Inside')g.input(foot==='L'?'ArrowRight':'ArrowLeft',true);
     for(const code of keys)g.input(code,true);
     for(const code of keys)g.input(code,false);
    }

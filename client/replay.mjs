@@ -7,6 +7,7 @@ import {simulate} from './plan.mjs';
 import {matchFormat,programFormat} from './draft.mjs';
 import {TICKS} from './time.mjs';
 import {replayVersion} from './rules.mjs';
+import {wireLabel} from './legacy-wire.mjs';
 export {replayVersion};
 // v21–24 keep their recorded timings, Loop rules and spin entry windows.
 export const lastRetiredVersion=20;
@@ -69,7 +70,7 @@ function observeScores(game){
 }
 // A save only needs compact score pins. Rebuild all UI metadata from the
 // input tape, including localized-name keys and individual combination jumps.
-const pin=({start,at,label,issue,score})=>({start:Math.floor(start),at,label,issue,score});
+const pin=({start,at,label,issue,score})=>({start:Math.floor(start),at,label:wireLabel(label),issue,score});
 export function recordGame(format){
  if(!matchFormat(format))throw Error('Unknown match format');
  const game=new Game('match',format),rows=observeScores(game),events=recordInputs(game);

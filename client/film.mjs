@@ -45,7 +45,7 @@ export function film(plan,record,stage,sound){
  },{once:true});
  const {signal}=job;
  const song=music?musicName(music):'';
- const title=record.name||song||t('퍼펙트 엣지');
+ const title=record.name||song||t('Perfect Edge');
  const format=hasFormatPrefix(record)?'':record.format;
  $('filmInfo').textContent=[format,title,song!==title?song:'',clockTenths(plan.end)].filter(Boolean).join(' · ');
  // Each export starts with the monitor setting and can override it locally.
@@ -55,7 +55,7 @@ export function film(plan,record,stage,sound){
  $('filmMusic').checked=!!music&&sound?.level!==0;
  $('filmIce').checked=sound?.foley!==0;
  const supported=videoSupported(false);
- status.textContent=supported?'':t('이 브라우저에서는 영상을 만들 수 없습니다.');
+ status.textContent=supported?'':t('This browser cannot export video.');
  go.disabled=!supported||!plan.end;
  function phase(state){
   const rendering=state==='rendering',complete=state==='complete';
@@ -72,7 +72,7 @@ export function film(plan,record,stage,sound){
    const lights=$('filmLights').checked;
    sound.stop();
    phase('rendering');
-   progress.value=0;status.textContent=t('영상 만드는 중')+'  0%';
+   progress.value=0;status.textContent=t('Rendering Video')+'  0%';
    preparing=true;
    const audio=await sound.prepareExport(plan,withSong?music:'',signal,withIce);
    preparing=false;
@@ -90,19 +90,19 @@ export function film(plan,record,stage,sound){
    const onProgress=value=>{
     const percent=Math.floor(value*100);
     if(signal.aborted||percent===shown)return;
-    shown=percent;progress.value=value;status.textContent=t('영상 만드는 중')+'  '+percent+'%';
+    shown=percent;progress.value=value;status.textContent=t('Rendering Video')+'  '+percent+'%';
    };
    onProgress(0);
    const blob=await exportVideo({canvas,render,seconds:plan.end/60,audio,audioContext:sound.ctx,signal,onProgress,fps:30});
    if(signal.aborted)return;
    const ext=blob.type.includes('mp4')?'mp4':'webm';
-   const name=(record.name||t('퍼펙트 엣지')+' '+record.format).replace(/[\\/:*?"<>|]/g,' ').trim()+'.'+ext;
+   const name=(record.name||t('Perfect Edge')+' '+record.format).replace(/[\\/:*?"<>|]/g,' ').trim()+'.'+ext;
    const canDownload='download' in download;
    url=URL.createObjectURL(blob);
    download.href=url;
    if(canDownload)download.download=name;
    phase('complete');
-   status.textContent=[t('완료'),ext.toUpperCase(),(blob.size/1048576).toFixed(1)+' MB'].join(' · ');
+   status.textContent=[t('Complete'),ext.toUpperCase(),(blob.size/1048576).toFixed(1)+' MB'].join(' · ');
    // A delayed click may be blocked without notification. Always retain the
    // same playable file for a user gesture, and only report render completion.
    if(canDownload){
@@ -113,8 +113,8 @@ export function film(plan,record,stage,sound){
    console.error(e);
    phase('ready');
    status.textContent=t(preparing||e instanceof ExportAudioError?
-    '오디오를 포함할 수 없습니다. 소리 설정과 브라우저 지원을 확인하세요.':
-    '영상을 만들 수 없습니다. 음원과 브라우저 지원을 확인하세요.');
+    'Could not include audio. Check your sound settings and browser support.':
+    'Could not export. Check the audio file and browser support.');
   }finally{rink?.dispose()}
  };
 }

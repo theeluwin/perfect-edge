@@ -90,7 +90,7 @@ test('each speed round measures real pushes and coasts back into the next start'
 
 test('two-foot glides start flat and alternate distinct supports for four full holds',()=>{
  const {game:g,state:s}=createTrial('glide2');
- assert.deepEqual([g.foot,g.edge,g.back],[null,'플랫',false]);
+ assert.deepEqual([g.foot,g.edge,g.back],[null,'Flat',false]);
  assert.deepEqual(g.rule.supports,['L','R','L','R']);
  const tap=code=>{g.input(code,true);g.advance(2);g.input(code,false)};
  const finish=()=>{tap('KeyG');g.advance(12)};
@@ -133,7 +133,7 @@ test('both edge drills accept a neutral toggle or an explicit edge, after the fu
  for(const id of ['glide4','glide5']){
   const {game:g,state:s}=play(id,{end:76});
   assert.equal(s.progress,0);
-  assert.equal(g.edge,'인');
+  assert.equal(g.edge,'Inside');
   g.advance(1);
   assert.equal(s.progress,1);
   assert.equal(s.value,0);
@@ -161,7 +161,7 @@ test('jump entries return to forward flat on both blades with no takeoff or stal
   g.input('KeyF',true);
   g.advance(duration);
   assert.equal(s.resetting,false);
-  assert.deepEqual([g.back,g.foot,g.edge],[false,null,'플랫']);
+  assert.deepEqual([g.back,g.foot,g.edge],[false,null,'Flat']);
   assert.equal(g.held.size,0);
   assert.equal(g.moves.length,0);
   assert.equal(g.events.at(-1).key,['LK','LK','RK','RK','LK'][i]);
@@ -186,13 +186,13 @@ test('jump lessons advance through exactly one, two and three turns of the same 
  for(const [id,{kind,jump:code}] of Object.entries(badgeRules)){
   if(kind!=='jump')continue;
   const {game:start}=createTrial(id);
-  assert.deepEqual([start.back,start.foot,start.edge,start.goal],[false,null,'플랫',1]);
+  assert.deepEqual([start.back,start.foot,start.edge,start.goal],[false,null,'Flat',1]);
   assert.deepEqual(start.rule.rotations,[1,2,3]);
   const tape=demoTape(id);
   const jumpCodes=tape.cues.filter(c=>c.cmd.endsWith('+Jump'));
   assert.deepEqual(jumpCodes.map(c=>c.turns),[1,2,3]);
   assert.ok(!badgeRoute(id,1).some(c=>c.includes('Arm')));
-  assert.deepEqual(badgeRoute(id,2).slice(-2),['Arm 홀드','Arm 해제']);
+  assert.deepEqual(badgeRoute(id,2).slice(-2),['Arm Hold','Arm Release']);
   const trial=play(id,{tape}),g=trial.game;
   passed(trial);
   assert.equal(g.stamina,100);
@@ -373,7 +373,7 @@ test('each link is continuous and uses the actual prior exit, not matching label
  failed(play('link4',{events:[...sit.events,...tap(cue('↓↙←+Pose')-42,'KeyF')].sort((a,b)=>a[0]-b[0])}));
  const slow=play('link4',{events:sit.events.filter(([tick])=>tick>=cue('↓+Pose'))});
  failed(slow);
- assert.ok(slow.game.log.some(r=>r.kind==='spin'&&!r.label.startsWith('플라잉')));
+ assert.ok(slow.game.log.some(r=>r.kind==='spin'&&!r.label.startsWith('Flying')));
  passed(play('link4'));
 });
 
@@ -385,7 +385,7 @@ test('the spin-to-2T demonstration builds enough speed on both live attempts',()
   assert.equal(state.successes,i);
   assert.equal(g.last.label,'2T');
   assert.ok(g.last.jump.speed>=badgeJumpSpeed('T',2));
-  assert.equal(g.last.verdict,'클린');
+  assert.equal(g.last.verdict,'Clean');
   g.advance(120); // Leave time to read the next cue. Keep the real exit speed.
  }
 });
@@ -399,7 +399,7 @@ test('spin to double toe loop scores the elements and allows free choice of the 
  const direct=play('link5',{events:[...tap(8,'KeyF'),...bare]});
  passed(direct);
  assert.deepEqual(direct.game.log.map(r=>r.kind),['jump','spin']);
- assert.equal(direct.game.log[1].verdict,'2회전');
+ assert.equal(direct.game.log[1].verdict,'2 rev');
  assert.ok(direct.game.last.jump.speed<40);
  // A sit spin, a change to a different exit foot, intermediate strokes
  // and a two-foot direction change all lead to valid approaches.
@@ -413,7 +413,7 @@ test('spin to double toe loop scores the elements and allows free choice of the 
   passed(play('link5',{events,end:tape.end+pause}));
  }
  const short=play('link5',{events:remap('link5',(at,k,v)=>[k==='ShiftLeft'?at-52:at,k,v])});
- assert.equal(short.game.last.verdict,'클린');
+ assert.equal(short.game.last.verdict,'Clean');
  assert.equal(short.game.log[1].quality,'warn');
  failed(short);
  const under=play('link5',{events:delay('link5',tape.cues.at(-1).at,-5)});
@@ -476,7 +476,7 @@ test('a fall during free skating leaves the clock, controls and scoring live',()
 });
 
 test('the recovery lesson waits for real landing stamina, and requires the backflip each time',()=>{
- const tape=demoTape('pose6'),at=tape.cues.find(c=>c.cmd==='Pose 홀드').at;
+ const tape=demoTape('pose6'),at=tape.cues.find(c=>c.cmd==='Pose Hold').at;
  const before=play('pose6',{end:at+120});
  assert.ok(before.game.stamina<80);
  before.game.advance(60);

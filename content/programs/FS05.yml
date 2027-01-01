@@ -1,5 +1,5 @@
-# 피가로의 결혼 서곡 · 모차르트
-# 오페라의 인물들이 양쪽에서 번갈아 등장한다. 고개를 돌리는 동작과 연속 토 스텝으로 빠른 대사를 주고받는다.
+# Overture to The Marriage of Figaro · Mozart
+# The opera’s characters enter from alternating sides. Trade rapid lines with turns of the head and quick runs of toe steps.
 - {k: gap, n: 1.8, phrase: turnHead, lead: L}
 - {k: connect, n: 2.2}
 - {k: mohawk, n: 0}

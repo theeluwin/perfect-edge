@@ -27,7 +27,7 @@ function sample(g,previous,limit,label){
 test('both sides hold and release spin variations and the Charlotte without a pop or a dragging toe',()=>{
  for(const id of variations)for(const foot of ['L','R']){
   const spin=id!=='charlotte',free=foot==='L'?'R':'L';
-  const {from,seq}=sections[spin?'스핀':'안무'][id].change;
+  const {from,seq}=sections[spin?'Spins':'Choreo'][id].change;
   const g=Object.assign(new Game(),{foot,pose:from,speed:82});
   if(spin)g.startSpin(foot==='L'?1:-1);
   g.advance(36);

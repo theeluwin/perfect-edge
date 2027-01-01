@@ -38,7 +38,7 @@ export const motions=Object.fromEntries(Object.entries(specs).map(([key,x])=>[ke
 export const groups={};
 for(const [name,items] of Object.entries(sections)){
  groups[name]=Object.keys(items).filter(k=>k!=='gap');
- if(name==='활주')groups['점프']=Object.keys(byCode);
+ if(name==='Skating')groups['Jumps']=Object.keys(byCode);
 }
 export const minDuration=k=>specs[k]?.min??1;
 export const maxDuration=k=>maxHold[k]??specs[k]?.max??0;
@@ -53,7 +53,7 @@ export const durationValue=(k,value)=>normalizeValue(k,value,maxDuration(k));
 function title(e){
  if(e.spin)return motions[e.k];
  const t=byCode[e.k];
- return t?(e.link?'+ ':'')+(e.k==='Eu'?'오일러':e.n+t.name):motions[e.k]+(e.k==='push'?' ×'+e.n:e.n?' '+e.n+'초':'');
+ return t?(e.link?'+ ':'')+(e.k==='Eu'?'Euler':e.n+t.name):motions[e.k]+(e.k==='push'?' ×'+e.n:e.n?' '+e.n+'s':'');
 }
 export function entry(k,n,link=false){
  if(byCode[k])return {k,n:durationValue(k,n||2),link,variant:'normal'};
@@ -72,13 +72,13 @@ export function authored(raw){
  if(item.spin)item.spin=customSpin(item.k,item.spin);
  return item;
 }
-export const prepDir=t=>t.foot==='L'?(t.edge==='인'?6:4):(t.edge==='인'?4:6);
+export const prepDir=t=>t.foot==='L'?(t.edge==='Inside'?6:4):(t.edge==='Inside'?4:6);
 // Inspect the actual landing before any standalone footwork changes it.
 // A sequence can shorten the glide into an Axel, never the transfer itself.
 function jumpLink(g,t){
  if(!g.link||!canJump(g.speed))return;
  const left=g.linkEnd-g.now+1e-6;
- if(t.code==='A'&&canJump(g.speed-footwork.sequence.drag)&&left>=18&&g.back&&g.foot==='R'&&g.edge==='아웃'){
+ if(t.code==='A'&&canJump(g.speed-footwork.sequence.drag)&&left>=18&&g.back&&g.foot==='R'&&g.edge==='Outside'){
   return {transfer:18,prep:Math.min(5,Math.floor(left-18))};
  }
  if(left>=8&&g.foot===t.foot&&g.back===t.back&&g.edge===t.edge)return {transfer:0,prep:8};
@@ -139,7 +139,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   h.act(key,d,seq,f);
  });
  const foot=(f,d)=>{act(f+'K',d);wait(19)};
- const one=()=>{if(!g.foot||g.edge==='플랫')foot(g.foot||'L',4)};
+ const one=()=>{if(!g.foot||g.edge==='Flat')foot(g.foot||'L',4)};
  // Inspect the actual entry / exit edges without inventing a sequence level.
  const recordEntry=row=>{
   row.at=position(g);row.before=g.speed;row.energy=g.stamina;
@@ -167,12 +167,12 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   // Release inside the final revolution so the engine completes it.
   const release=twizzleTicks*(spec.revs-1)+Math.floor(twizzleTicks/2);
   wait(release);
-  doAt(h=>{cue(h,'Turn 해제');if(h.twizzle)h.twizzle.finish=true});
+  doAt(h=>{cue(h,'Turn Release');if(h.twizzle)h.twizzle.finish=true});
   wait(twizzleSpan(spec.revs)-release);
   // Exhaustion can stop travel early. Keep the authored duration for
   // musical timing, but report the rotations actually completed.
   const turns=run?.complete??0;
-  const issue=turns<spec.revs?'최대 '+turns+'회전':'';
+  const issue=turns<spec.revs?'Max '+turns+' rev':'';
   if(rows.at(-1).item.k==='twizzle')rows.at(-1).rotations=turns;
   if(issue&&!g.ended)rows.at(-1).issue=issue;
   return {turns,issue};
@@ -205,7 +205,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
  // Use the same Arm press/release as live input. Directions are latched
  // on key-down, freeing the directional control for the following pose.
  const hold=(on,d=2)=>doAt(h=>{
-  cue(h,on?'Arm':'Arm 해제',on?d:5);
+  cue(h,on?'Arm':'Arm Release',on?d:5);
   const buttons=d===2?['ArrowDown']:d===7?['ArrowUp','ArrowLeft']:d===9?['ArrowUp','ArrowRight']:d===8?['ArrowUp']:d===4?['ArrowLeft']:d===6?['ArrowRight']:[];
   if(on&&d!==5)h.record(arrows[d]);
   if(on)for(const arrow of buttons)h.held.add(arrow);
@@ -270,7 +270,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    // A transition can earn points on its own. It cannot stand in for
    // the following pose if the skater loses speed during the hold.
    const held=g.pose!=='neutral'&&g.lastAction?.kind==='glide'&&g.lastAction.at>=poseStart;
-   const issue=held?transition?.issue||'':'속도 또는 유지 시간 부족';
+   const issue=held?transition?.issue||'':'Insufficient Speed or Time';
    if(issue&&!g.ended)row.issue=issue;
    if(stance.hold)hold(false);
    if(both&&i===sequence.length-1){act('AK');wait(13)}
@@ -286,7 +286,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   const firstCall=g.log.length;
   const r={index,start,item:{...e},label:title(e),cmd:[],issue:'',before:g.speed,energy:g.stamina,at:position(g)};
   rows.push(r);
-  if(g.ended){Object.assign(r,{issue:'시간 초과',end:g.now,speed:g.speed,stamina:g.stamina,score:0});continue}
+  if(g.ended){Object.assign(r,{issue:'Over Time',end:g.now,speed:g.speed,stamina:g.stamina,score:0});continue}
   // In the editor preserve the full recipe even when the segment clock
   // clips its final turns. The saved program still uses the normal clock.
   const editing=previewSteps&&index===items.length-1;
@@ -301,7 +301,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    connect(durationTicks(e.n),e.path,{g,act,body,turn,wait});
   }else if(k==='choreo'){
    choreographicSequence(e,r);
-   if(g.log.length===firstCall)r.issue='속도 또는 유지 시간 부족';
+   if(g.log.length===firstCall)r.issue='Insufficient Speed or Time';
   }else if(k==='steps'&&Array.isArray(e.steps)&&e.steps.length){
    customSequence(e.steps);
   }else if(k==='steps'&&e.n){
@@ -358,7 +358,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    const linked=e.link&&approach;
    if(linked?.transfer){act('Turn',2,'','L');wait(linked.transfer);r.cmd.push('↓+Turn+LK')}
    const prep=linked?linked.prep:8;
-   if(e.link&&!linked)r.issue='연결 불가 · 단독 진입';
+   if(e.link&&!linked)r.issue='Cannot Link · Solo Entry';
    if(!linked){
     if(g.link)wait(Math.floor(g.linkEnd-g.now)+1);
     if(g.back!==t.back){act('Turn');wait(20);r.cmd.push('Turn')}
@@ -374,7 +374,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    if(a){
     const variant=e.variant||'normal';
     const goal=jumpTarget({...a.jump,variant},e.n);
-    if(goal.turns<e.n)r.issue=(r.issue?r.issue+' · ':'')+'최대 '+goal.turns+'회전';
+    if(goal.turns<e.n)r.issue=(r.issue?r.issue+' · ':'')+'Max '+goal.turns+' rev';
     r.goal=goal;r.air=a.jump.frames;r.height=a.jump.apex;r.link=!!a.combo;
     if(goal.close!=null){
      const {close,open}=goal;
@@ -383,25 +383,25 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
      r.cmd.push((dir===5?'':arrows[dir]+'+')+'Arm');
      hold(true,dir);
      r.window=windowFor(a.jump,e.n,close);r.close=close;r.open=open;
-     wait(open-close);hold(false);r.cmd.push('Arm 해제');
+     wait(open-close);hold(false);r.cmd.push('Arm Release');
     }
     wait(Math.max(0,Math.ceil(a.lift+a.jump.frames-g.now)));
     if(g.last?.lift===a.lift){
      r.lift=g.last.lift;r.landing=g.last.at;r.rotations=g.last.rotations;
      r.actual=g.last.label;r.quality=g.last.quality;r.verdict=g.last.verdict;
      if(!cleanLanding(r))r.issue=r.issue||r.verdict;
-     else if(g.last.turns!==e.n)r.issue=r.issue||'회전 오차';
+     else if(g.last.turns!==e.n)r.issue=r.issue||'Rotation Error';
      wait(g.last.fall?61:15);
     }
    }else if(g.lastAction?.aborted&&g.lastAction.label===t.name&&g.noteResource==='speed'){
     const {label,quality,verdict,tip}=g.lastAction;
     Object.assign(r,{actual:label,quality,verdict,issue:tip});
-   }else r.issue='도약 불가';
+   }else r.issue='Cannot Take Off';
   }else if(k==='push'){
    for(let i=0;i<e.n;++i)foot(g.foot==='R'?'L':'R',5);
   }else if(k==='rest'||k==='glide'){
    if(k==='rest')act('AK');else foot(g.foot||'L',4);wait(durationTicks(e.n));
-  }else if(Object.hasOwn(sections['스텝'],k)){
+  }else if(Object.hasOwn(sections['Steps'],k)){
    one();recordEntry(r);
    if(k==='steps'||k==='twizzle'){
     if(k==='steps')for(const kk of choreography.defaultSteps)turn(kk);
@@ -424,7 +424,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    wait(durationTicks(e.n));
    // A held pose still has a call in unscored exhibitions. Check that
    // it was reached and did not run out of speed early.
-   if(g.log.length===firstCall||g.pose==='neutral')r.issue='속도 또는 유지 시간 부족';
+   if(g.log.length===firstCall||g.pose==='neutral')r.issue='Insufficient Speed or Time';
    if(spec.hold)hold(false);
    if(!g.foot){act('AK');wait(13)}else body(5);
   }
@@ -436,7 +436,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    (e.ending!=='beat'||g.now-start>=Math.round(freezeSeconds(e)*TICKS)+52)&&
    (e.ending!=='hold'||g.now-start>=48);
   // A shorter soundtrack must not hide an invalid hold in the editor.
-  if(clipped&&!fillsEnd&&!(previewSteps&&r.issue==='스핀 시간 초과'))r.issue='시간 종료';
+  if(clipped&&!fillsEnd&&!(previewSteps&&r.issue==='Spin Time Limit Exceeded'))r.issue='Time Up';
  }
  settleRows(rows);
  const end=g.now;

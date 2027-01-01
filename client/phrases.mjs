@@ -5,7 +5,7 @@ const entries=Object.values(definitions);
 const indices=new Map(Object.keys(definitions).map((id,i)=>[id,i]));
 export const phrases=Object.fromEntries(Object.entries(definitions).map(([id,line])=>[id,line.name]));
 export const lines=entries.map(line=>line.rig);
-export const gestures={auto:'자동',natural:'기본 동작 그대로',...choreography.gestures};
+export const gestures={auto:'Automatic',natural:'Original Arms',...choreography.gestures};
 export const {gazes,leads,accents,joins,endings,heldPose}=choreography;
 const options={gesture:gestures,gaze:gazes,lead:leads,accent:accents,join:joins,ending:endings};
 // Hold the resolved finish on the last chord. The lead-in always needs
@@ -41,7 +41,7 @@ function firstLine(g,span,clip=g.choreo){
  if(jumpKinds.has(prev))return indices.get(choreography.autoPhrases.afterJump);
  if(jumpKinds.has(next))return indices.get(choreography.autoPhrases.beforeJump);
  if(next==='steps')return indices.get(choreography.autoPhrases.beforeSteps);
- return ((clip.index??g.current??0)+Math.floor(span/76)+Number(!!g.back)+Number(g.edge==='인'))%entries.length;
+ return ((clip.index??g.current??0)+Math.floor(span/76)+Number(!!g.back)+Number(g.edge==='Inside'))%entries.length;
 }
 
 // Store only immediate neighbours. A seek into a crossfade must sample
@@ -94,7 +94,7 @@ export function startPassage(g,duration,pressedAt){
  const start=g.now,history=g.passageHistory??[];
  const tier=!g.foot||g.speed<quietBelow?'quiet':g.speed>=fastFrom?'fast':'glide';
  const age=Math.floor(pressedAt+1e-6);
- let seed=age*13+Math.floor(age/17)+(g.passageCount??0)*7+Number(g.back)*5+Number(g.foot==='R')*3+Number(g.edge==='인');
+ let seed=age*13+Math.floor(age/17)+(g.passageCount??0)*7+Number(g.back)*5+Number(g.foot==='R')*3+Number(g.edge==='Inside');
  const route=[],used=new Set(),recent=history.slice();
  let pool=openings[tier],total=0;
  for(let part=0;part<3;part++){

@@ -11,12 +11,12 @@ import {position} from './game.mjs';
 import {TICKS,durationTicks} from './time.mjs';
 import {stepKeys,edgeCodes,edgeView,changeSteps,MAX_GLIDE,MAX_STEPS} from './steps.mjs';
 
-const duration=ticks=>Number((ticks/TICKS).toFixed(2))+suffix('초');
+const duration=ticks=>Number((ticks/TICKS).toFixed(2))+suffix('s');
 // Automatic or imported timings may lie between tenths. Snap only the
 // duration being edited, keeping other movements exactly as authored.
 const seconds=ticks=>Math.round(ticks*10/TICKS)/10;
-const labels={curve:'곡선 스텝',reverseCurve:'역곡선 스텝',mohawk:'모호크 · C 스텝',choctaw:'촉토 · S 스텝'};
-const name=spec=>t(spec.reverse?'역방향 트위즐':labels[spec.k]||movementNames[spec.k]||motions[spec.k]);
+const labels={curve:'Curved Step',reverseCurve:'Reverse-Curve Step',mohawk:'Mohawk · C Step',choctaw:'Choctaw · S Step'};
+const name=spec=>t(spec.reverse?'Reverse Twizzle':labels[spec.k]||movementNames[spec.k]||motions[spec.k]);
 export {name as stepName};
 const edgeLabel=code=>code+' · '+positionText(position(edgeView(code)));
 const button=(id,label,disabled=false,css='')=>'<button type="button" data-step-op="'+id+'" class="'+css+'"'+(disabled?' disabled':'')+'>'+t(label)+'</button>';
@@ -39,7 +39,7 @@ function dropdown(id,label,value,choices){
 
 // The palette and the editor share the short name. Help retains the full name.
 export const sequenceLabel=k=>locales[language].palette[k];
-const editLabels={steps:['스텝 편집',families.step],choreo:['안무 편집',families.pose],spin:['스핀 편집',families.spin]};
+const editLabels={steps:['Edit Steps',families.step],choreo:['Edit Choreo',families.pose],spin:['Edit Spin',families.spin]};
 export function sequenceEditButton(k){
  const kind=isSpin(k)?'spin':k;
  if(!Object.hasOwn(editLabels,kind))return '';
@@ -50,7 +50,7 @@ export function sequenceEditButton(k){
 export function stepSummary(r){
  const choreo=r.item.k==='choreo',count=r.item.moves?.length??r.item.steps?.length??r.parts?.length??0;
  const list=r.parts?.map(p=>name(p.spec)).join(' · ');
- return '<span class="stepCount" title="'+(list||'')+'">'+t(choreo?'동작':'스텝')+' ×'+count+'</span>';
+ return '<span class="stepCount" title="'+(list||'')+'">'+t(choreo?'Move':'Steps')+' ×'+count+'</span>';
 }
 
 // Shared modal, layout, drag targets and keyboard dismissal for all
@@ -60,13 +60,13 @@ export function sequenceDialog(title,order,addition){
  dialog.id='stepEditor';dialog.setAttribute('aria-labelledby','stepTitle');
  dialog.innerHTML='<section>'+
   '<h2 id="stepTitle">'+title+'<span id="stepDuration"></span>'+
-  '<button type="button" class="close" aria-label="'+t('닫기')+'" data-step-op="cancel">'+icon('x')+'</button></h2>'+
+  '<button type="button" class="close" aria-label="'+t('Close')+'" data-step-op="cancel">'+icon('x')+'</button></h2>'+
   '<div class="stepGrid"><div class="stepOrder">'+
   '<div id="stepList" role="group" aria-label="'+t(order)+'"></div>'+
   '<div class="stepActions">'+button('add',addition)+
-  '<button type="button" data-step-op="delete"><svg aria-hidden="true"><use href="#trash"/></svg>'+t('삭제')+'</button></div>'+
+  '<button type="button" data-step-op="delete"><svg aria-hidden="true"><use href="#trash"/></svg>'+t('Delete')+'</button></div>'+
   '</div><div id="stepPanel"></div></div>'+
-  '<div class="stepBottom">'+button('cancel','취소')+button('apply','적용',false,'accent')+'</div>'+
+  '<div class="stepBottom">'+button('cancel','Cancel')+button('apply','Apply',false,'accent')+'</div>'+
   '</section>';
  document.body.append(dialog);
  const el=selector=>dialog.querySelector(selector);
@@ -97,7 +97,7 @@ export function editSequence(items,index,settings,commit){
  const maximum=spec=>choreo?maxHold[spec.k]:MAX_GLIDE/TICKS;
  const time=()=>seconds(specs[active][timeKey]);
  const cap=choreo?maxMoves:MAX_STEPS;
- const {dialog,el,list,panel,view,numberField,backdrop}=sequenceDialog(sequenceLabel(draft.k),choreo?'동작 순서':'스텝 순서',choreo?'동작 추가':'스텝 추가');
+ const {dialog,el,list,panel,view,numberField,backdrop}=sequenceDialog(sequenceLabel(draft.k),choreo?'Move Order':'Step Order',choreo?'Add Move':'Add Step');
  function inspect(){
   // Re-run the actual commands up to the edited element. No partial
   // state is written into the running game, history or replay archive.
@@ -112,7 +112,7 @@ export function editSequence(items,index,settings,commit){
  function rows(){
   view.update(specs.map((spec,i)=>{
    const p=parts[i];
-   const label=choreo?t(transitions[spec.join])+' · '+seconds(spec.hold).toFixed(1)+suffix('초'):p?p.inCode+' → '+p.outCode:'—';
+   const label=choreo?t(transitions[spec.join])+' · '+seconds(spec.hold).toFixed(1)+suffix('s'):p?p.inCode+' → '+p.outCode:'—';
    const edges=!choreo&&p?' title="'+positionText(p.from)+' → '+positionText(p.to)+'"':'';
    const score=(p?.score?' <strong class="partScore">'+(p.score>0?'+':'')+p.score.toFixed(2)+'</strong>':'')+(p?.issue?'  <b class="warn">!</b>':'');
    const turns=spec.k==='twizzle'?' ×'+spec.revs:'';
@@ -128,14 +128,14 @@ export function editSequence(items,index,settings,commit){
  function tooLong(){return row.end-row.start>maxSequence[draft.k]*TICKS}
  function movements(spec){
   const both=twoFeet(spec.k),eagle=spec.k==='eagle';
-  const sides=[['',t('자동')],['L',t(eagle?'아웃':both?'왼쪽':'왼발')],['R',t(eagle?'인':both?'오른쪽':'오른발')]];
+  const sides=[['',t('Automatic')],['L',t(eagle?'Outside':both?'Left':'Left Foot')],['R',t(eagle?'Inside':both?'Right':'Right Foot')]];
   const choices=obj=>Object.entries(obj).map(([k,label])=>[k,t(label)]);
-  panel.innerHTML=dropdown('type','동작 종류',spec.k,choices(movementNames))+
-   dropdown('join','연결 동작',spec.join,choices(transitions))+
-   dropdown('side',eagle?'진입 엣지':both?'방향':'지지발',spec.side,sides)+timing(spec);
+  panel.innerHTML=dropdown('type','Move Type',spec.k,choices(movementNames))+
+   dropdown('join','Transition',spec.join,choices(transitions))+
+   dropdown('side',eagle?'Entry Edge':both?'Direction':'Skating Foot',spec.side,sides)+timing(spec);
  }
  function timing(spec){
-  const label=choreo?t('유지 시간 (초)'):t('스텝 후 활주')+' ('+t('초')+')';
+  const label=choreo?t('Hold (s)'):t('Glide after Step')+' ('+t('s')+')';
   return '<div class="stepEdges"></div>'+
    numberStepper({id:'stepGlide',label,min:minimum,max:maximum(spec),value:time().toFixed(1)})+
    (choreo?'<div class="scaleField">'+valueScale('poseScale',label,minimum,maximum(spec),time())+'</div>':'');
@@ -143,20 +143,20 @@ export function editSequence(items,index,settings,commit){
  function details(){
   const spec=specs[active];
   if(choreo)return movements(spec);
-  const kinds=stepKeys.flatMap(k=>k==='twizzle'?[[k,name({k})],['reverse',t('역방향 트위즐')]]:[[k,name({k})]]);
-  const edges=[['',t('이전 동작에서 연결')],...edgeCodes.map(k=>[k,edgeLabel(k)])];
-  panel.innerHTML=dropdown('type','스텝 종류',spec.reverse?'reverse':spec.k,kinds)+
-   (spec.k==='twizzle'?dropdown('revs','회전 수',spec.revs,Array.from({length:8},(_,i)=>[i+1,i+1+suffix('회전')])):'')+
-   dropdown('entry','진입 엣지',spec.entry,edges)+timing(spec);
+  const kinds=stepKeys.flatMap(k=>k==='twizzle'?[[k,name({k})],['reverse',t('Reverse Twizzle')]]:[[k,name({k})]]);
+  const edges=[['',t('Keep Previous Edge')],...edgeCodes.map(k=>[k,edgeLabel(k)])];
+  panel.innerHTML=dropdown('type','Step Type',spec.reverse?'reverse':spec.k,kinds)+
+   (spec.k==='twizzle'?dropdown('revs','Rotation Count',spec.revs,Array.from({length:8},(_,i)=>[i+1,i+1+suffix('rev')])):'')+
+   dropdown('entry','Entry Edge',spec.entry,edges)+timing(spec);
  }
  function updateStats(){
   const p=parts[active],before=parts[active-1],spec=specs[active];
   const prep=!p?0:choreo?p.poseStart-p.start:p.start-(before?before.exit+before.spec.glide:row.start);
   const stance=p&&(choreo?positionText(p.at):positionText(p.from)+' → '+positionText(p.to));
   const issue=parts.some(part=>part.issue===row.issue)?p?.issue:row.issue;
-  const warning=tooLong()?t('시퀀스는 {n}초까지 편집할 수 있습니다.',{n:maxSequence[draft.k]}):msg(issue);
+  const warning=tooLong()?t('Sequences are limited to {n} seconds.',{n:maxSequence[draft.k]}):msg(issue);
   el('.stepEdges').innerHTML=(stance?'<b>'+stance+'</b>':'')+
-   (prep>0?'<span>'+t('진입 준비')+' +'+duration(prep)+'</span>':'')+
+   (prep>0?'<span>'+t('Entry Setup')+' +'+duration(prep)+'</span>':'')+
    (warning?'<span class="warn">'+warning+'</span>':'');
   const scale=el('#poseScale');
   if(scale)scale.value=time();

@@ -31,10 +31,10 @@ export function demonstration(drill,goal=practice.defaultTurns,{speed=100,stamin
    const {close,open}=window;
    wait(a.lift+close-sim.now);
    const raised=drill.variant==='tano'?'↖':drill.variant==='rippon'?'↑':'';
-   cue((raised?raised+'+':'')+'Arm 홀드');
+   cue((raised?raised+'+':'')+'Arm Hold');
    aim(raised);
    input('Arm',true);aim('');
-   wait(open-close);cue('Arm 해제');input('Arm',false);
+   wait(open-close);cue('Arm Release');input('Arm',false);
   }
   // A C-step followed by an Axel must fit in the same landing window.
   // Start buffering the step during the landing, just as in manual play.
@@ -44,14 +44,14 @@ export function demonstration(drill,goal=practice.defaultTurns,{speed=100,stamin
  const route=drill.variant?drill.pre:drill.route;
  for(const step of route){
   const choices=step.split(' / ');
-  const token=(choices[drill.demoChoice]??choices[0]).replace(' 홀드','');
-  cue(step.includes('홀드')?step:token);
-  if(token==='Arm 해제'){input('Arm',false);continue}
+  const token=(choices[drill.demoChoice]??choices[0]).replace(' Hold','');
+  cue(step.includes('Hold')?step:token);
+  if(token==='Arm Release'){input('Arm',false);continue}
   const chord=token.split('+');
   const path=directionRoles[chord[0][0]]?chord.shift():'';
   for(const arrow of path){aim(arrow);wait(demo.directionTicks)}
   for(const role of chord)input(role,true);
-  if(drill.demoHold&&step.includes('홀드'))wait(drill.demoHold);
+  if(drill.demoHold&&step.includes('Hold'))wait(drill.demoHold);
   for(const role of [...chord].reverse())if(role!=='Arm')input(role,false);
   aim('');
   if(sim.air){rotate();continue}

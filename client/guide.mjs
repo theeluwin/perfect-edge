@@ -17,5 +17,5 @@ export const drills=rows.map(({practice={},...row},index)=>{
 
 export function drillHint(drill){
  const hint=t(drill.hint);
- return drill.flying?hint+' · '+t('속도')+' ≥ '+spin.minimumFlyingSpeed:hint;
+ return drill.flying?hint+' · '+t('Speed')+' ≥ '+spin.minimumFlyingSpeed:hint;
 }

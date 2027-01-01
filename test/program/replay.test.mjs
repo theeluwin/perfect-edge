@@ -32,7 +32,7 @@ function performance(format){
   const partial=live.snapshot();
   g.advance(target.open-target.close);release('KeyS');capture();
   g.advance(15);capture();
-  assert.equal(g.last.label,'2A');assert.equal(g.last.verdict,'클린');
+  assert.equal(g.last.label,'2A');assert.equal(g.last.verdict,'Clean');
   assert.ok(g.score>0);
   g.advance(g.remaining+68);capture();
   assert.ok(g.ended);

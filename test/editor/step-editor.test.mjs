@@ -91,9 +91,9 @@ test('every entry edge drives an actual setup and a valid exit in all six turn f
 test('an edited Mohawk directly after a jump is not the Axel sequence shortcut',()=>{
  const p=simulate([entry('A',1),stsq({k:'mohawk'})]);
  const g=p.play(p.end);
- assert.equal(g.lastAction.label,'모호크');
+ assert.equal(g.lastAction.label,'Mohawk');
  assert.equal(g.sequence,false);assert.equal(g.link,false);
- assert.equal(position(g),'전진 왼발 아웃');
+ assert.equal(position(g),'Forward Left Foot Outside');
 });
 
 test('changes recalculate the inherited entry, while explicit edges remain fixed',()=>{
@@ -148,7 +148,7 @@ test('invalid persisted steps are bounded and cannot inject element markup',()=>
  assert.equal(stepSpec({k:'twizzle',revs:99,glide:Infinity}).revs,8);
  assert.equal(stepSpec({glide:Infinity}).glide,MAX_GLIDE);
  const p=simulate([entry('gap',159),stsq({k:'twizzle',revs:8,glide:26},{k:'three'})]);
- assert.equal(p.rows[1].issue,'시간 종료');
+ assert.equal(p.rows[1].issue,'Time Up');
  assert.equal(p.rows[1].parts.length,1);
  assert.equal(p.rows[1].item.steps.length,2);
 });
@@ -158,7 +158,7 @@ test('normal and reverse curved steps set the matching edge on either skating fo
   const p=simulate([stsq({k,entry:entryCode})]),part=p.rows[0].parts[0];
   assert.equal(part.outCode,out);
   assert.equal(part.exit-part.start,19);
-  assert.equal(p.play(p.end).lastAction.label,'곡선 스텝');
+  assert.equal(p.play(p.end).lastAction.label,'Curved Step');
   assert.equal(p.play(p.end).score,timing.curve.score);
  }
 });
@@ -167,7 +167,7 @@ test('late StSq edits retain steps beyond the segment clock without extending th
  const items=[entry('gap',159),entry('steps',8)];
  const edit=simulate(items,{previewSteps:true});
  const real=simulate(items);
- assert.equal(edit.rows[1].issue,'시간 종료');
+ assert.equal(edit.rows[1].issue,'Time Up');
  assert.ok(edit.rows[1].parts.length>real.rows[1].parts.length);
  const saved=stream(coachRecord(simulate([items[0],stsq(...edit.rows[1].parts.map(p=>p.spec))]),'Late'));
  assert.equal(saved.end,real.limit);

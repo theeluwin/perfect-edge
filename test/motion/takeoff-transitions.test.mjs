@@ -47,7 +47,7 @@ test('rapid Tano, Rippon and tucked releases carry through the check without cha
 });
 
 test('a wrist change late in an Euler landing continues through the return to the skating edge',()=>{
- const g=Object.assign(new Game(),{speed:30,foot:'R',back:true,edge:'아웃'});
+ const g=Object.assign(new Game(),{speed:30,foot:'R',back:true,edge:'Outside'});
  g.act('Jump',5,jumpsByCode.Eu.seq);
  g.advance(g.air.lift+8);
  g.hand(true,8);
@@ -118,7 +118,7 @@ test('a Charlotte lowers the free skate before the flying sit or Axel takes off'
 test('a forward rocker gathers the free skate without switching blades before the Lutz pick',()=>{
  for(const speed of [25,55,100])for(const delay of [0,12,24,32]){
   const g=Object.assign(new Game(),{speed});
-  g.act('Turn',sections['스텝'].rocker.entry);
+  g.act('Turn',sections['Steps'].rocker.entry);
   g.advance(g.motion.duration+delay);
   draw(g);
   const expected=snapshot();

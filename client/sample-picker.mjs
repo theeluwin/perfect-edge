@@ -30,7 +30,7 @@ export function samplePicker({format,replaceable,apply}){
   picker.hidden=!!selected;confirm.hidden=!selected;
   presetDialog.setAttribute('aria-labelledby',selected?'replaceTitle':'presetTitle');
   if(selected){
-   $('replaceDetail').textContent=t('「{name}」 샘플이 현재 작업을 덮어씁니다.',{name:selected.name});
+   $('replaceDetail').textContent=t('Loading “{name}” will replace your draft.',{name:selected.name});
    $('cancelSample').focus();
   }
  }

@@ -1,5 +1,5 @@
-# 마주르카 37번 · 쇼팽
-# 마주르카의 두 번째 악센트를 어깨로 짚는다. 오른팔을 든 러츠에 왼팔을 든 루프가 응답한다.
+# Mazurka No. 37 · Chopin
+# Mark the mazurka’s second accent with the shoulder. Raise the right arm on the Lutz and the left on the answering Loop.
 - {k: gap, n: 1.9, phrase: ankle, gesture: frame, lead: R, gaze: away, accent: late}
 - {k: connect, n: 2.4, path: quick}
 - {k: rocker, n: 0}

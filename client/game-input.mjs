@@ -6,7 +6,7 @@ import {input} from './generated/balance.mjs';
 import {sections} from './generated/elements.mjs';
 
 const eps=1e-6, CHORD=input.chordTicks;
-const steps=sections['스텝'];
+const steps=sections['Steps'];
 const motion=(g,action)=>recognize(g.moves,g.now,action,g.replayVersion,!!g.spin);
 export const queuedJump=entry=>entry.args[0]==='Jump';
 const skate=k=>k==='LK'||k==='RK';
@@ -58,7 +58,7 @@ export function readInput(g,code,down){
  }
  const key=keys[code];if(!key)return;
  if(key==='Arm'){
-  g.record(down?'Arm':'Arm 해제');
+  g.record(down?'Arm':'Arm Release');
   g.hand(down,g.dir);
   if(down&&!g.air&&!g.pending?.acts.has('Jump'))g.moves=[];
   return;
@@ -157,7 +157,7 @@ export function flush(g){
  // A transfer and the Axel motion may share ↓. Keep the roll if it
  // already reached ↘ during the chord. A separate fresh ↓ still works.
  const transfer=k==='Turn'&&p.dir===2&&foot==='L'&&!p.seq&&
-  (g.air?.trick.exitFoot==='R'||g.link&&g.back&&g.foot==='R'&&g.edge==='아웃');
+  (g.air?.trick.exitFoot==='R'||g.link&&g.back&&g.foot==='R'&&g.edge==='Outside');
  // During a spin, LK/RK take no direction. A roll made while switching
  // feet still belongs to the next variation command.
  if(!g.spin||k!=='LK'&&k!=='RK')

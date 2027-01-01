@@ -1,5 +1,5 @@
-# 영웅 · 베토벤
-# 도입부에서 왼팔로 활을 당긴다. 마지막 컴비네이션 뒤 같은 방향으로 팔을 뻗어 관악의 응답을 받는다.
+# Eroica · Beethoven
+# Draw a bow with the left arm in the introduction. After the final combination, extend the arm in the same direction to meet the winds’ reply.
 - {k: gap, n: 2.5, phrase: side, gesture: trail, lead: L, gaze: away, accent: gentle, join: snap}
 - {k: gap, n: 2.2, phrase: turnHead, lead: L}
 - {k: connect, n: 2.6, path: arc}

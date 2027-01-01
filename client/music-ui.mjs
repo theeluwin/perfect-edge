@@ -13,11 +13,11 @@ function remember(record){
  personal.set(record.id,record);
  registerTrackDuration(record.id,record.duration);
 }
-const musicGroups={EX:'갈라쇼',local:'내 음악',SP:'쇼트 프로그램',FS:'프리 스케이팅'};
+const musicGroups={EX:'Gala',local:'My Music',SP:'Short Program',FS:'Free Skating'};
 const node=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
 export function musicName(id){
  if(!id)return '';
- return trackName(trackOf(id),language)||personal.get(id)?.name||t('내 음악');
+ return trackName(trackOf(id),language)||personal.get(id)?.name||t('My Music');
 }
 export function musicUI(sound,{saved,save}){
  const panels=[];
@@ -82,12 +82,12 @@ export function musicUI(sound,{saved,save}){
   let format='SP',id='',pending=false;
   const listen=()=>{
    const current=audition?.play===play,on=current&&!audition.paused;
-   const text=t(on?'일시 정지':current?'계속하기':'미리듣기');
+   const text=t(on?'Pause Playback':current?'Resume':'Preview Music');
    play.setAttribute('aria-label',text);play.title=text;
    play.innerHTML=icon(on?'pause':'play');play.setAttribute('aria-pressed',String(on));
   };
   const refresh=()=>{
-   const text=t('음악');title.innerHTML=icon('musicNote')+'<b>'+text+'</b>';title.title=text;select.setAttribute('aria-label',text);
+   const text=t('Music');title.innerHTML=icon('musicNote')+'<b>'+text+'</b>';title.title=text;select.setAttribute('aria-label',text);
    const options=[],local=[],gala=format==='EX';
    for(const song of personal.values())if(editable||id===song.id)local.push(new Option(song.name+' · '+clock(song.duration),song.id));
    if(editable&&id.startsWith('local:')&&!personal.has(id))local.push(new Option(musicName(id),id));
@@ -104,11 +104,11 @@ export function musicUI(sound,{saved,save}){
     group.label=t(musicGroups[segment]);group.append(...songs);options.push(group);
    }
    select.replaceChildren(...options);select.value=id;
-   if(pick)pick.innerHTML=icon('importIcon')+t('내 음악');
+   if(pick)pick.innerHTML=icon('importIcon')+t('My Music');
    play.disabled=!id||pending;listen();
   };
   function set(seg,value){
-   if(format===seg&&id===value&&select.length&&select.getAttribute('aria-label')===t('음악'))return;
+   if(format===seg&&id===value&&select.length&&select.getAttribute('aria-label')===t('Music'))return;
    // Only a loaded program can bring personal audio into a competition.
    const allowed=editable||personal.has(value)||trackOf(value)?.program===seg;
    const next=allowed?resolve(seg,value):defaultTrackFor(seg);
@@ -120,8 +120,8 @@ export function musicUI(sound,{saved,save}){
   function durationNote(){
    const r=personal.get(id);
    const delta=r?Math.round(r.duration*TICKS)-LIMITS[format]:0;
-   if(format==='EX')return note(delta>0?t('갈라쇼는 음악의 처음 {time}까지 재생됩니다.',{time:clock(LIMITS.EX/TICKS)}):'');
-   note(delta<0?t('곡이 끝나면 남은 구간은 음악 없이 진행됩니다.'):delta>0?t('경기 종료 시 음악도 끝납니다.'):'');
+   if(format==='EX')return note(delta>0?t('Gala playback stops at {time}.',{time:clock(LIMITS.EX/TICKS)}):'');
+   note(delta<0?t('If the track ends early, the program continues without music.'):delta>0?t('Music stops when the program ends.'):'');
   }
   function choose(value){
    if(!editable&&trackOf(value)?.program!==format){select.value=id;return}
@@ -139,8 +139,8 @@ export function musicUI(sound,{saved,save}){
     remember(record);
     for(const item of panels)if(item.refresh!==refresh)item.refresh();
     if(id!==wasId||format!==wasFormat||(current&&!current())){refresh();return}
-    choose(record.id);if(!record.persisted)note(t('현재 세션에서만 사용할 수 있습니다.'));
-   }catch{if(!current||current())note(t('음악 파일을 읽을 수 없습니다.'))}
+    choose(record.id);if(!record.persisted)note(t('Available only for this session.'));
+   }catch{if(!current||current())note(t('Unable to load this audio file.'))}
    finally{busy(false)}
   }
   play.onclick=()=>{
@@ -182,7 +182,7 @@ export function musicUI(sound,{saved,save}){
     gain.gain.linearRampToValueAtTime(0,run.started+remaining);
     src.start(run.started,start+run.offset,remaining);
     run.src=src;
-   }catch{if(audition===run){silence();note(t('음악 파일을 읽을 수 없습니다.'))}}
+   }catch{if(audition===run){silence();note(t('Unable to load this audio file.'))}}
   }
   panels.push({refresh});refresh();return set;
  }
@@ -231,12 +231,12 @@ export function credits(){
    label.setAttribute('aria-expanded',String(active));fold.inert=!active;
   };
   fold.append(body);block.append(label,fold);
-  if(!artistLink)body.append(node('p',trackSubtitle(x,language)||x.titleEn));
+  if(!artistLink)body.append(node('p',trackSubtitle(x,language)||x.title));
   const info=node('p');
   info.append(node('strong',x.credit));
   const source=node('a');
   source.href=x.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';
-  source.textContent=x.sourceLabel??(artistLink?'YouTube · '+x.titleEn:
+  source.textContent=x.sourceLabel??(artistLink?'YouTube · '+x.title:
    'Musopen · '+(x.sourceType==='cc0'?'The Complete Chopin Collection · CC0':'Lossless DVD · PDM 1.0'));
   info.append(node('br'),source);
   body.append(info);out.append(block);

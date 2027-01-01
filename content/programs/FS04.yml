@@ -1,5 +1,5 @@
-# 교향곡 3번 · 브람스
-# 가슴에서 천천히 펴낸 팔을 샬럿과 도넛 스핀에서 크게 휜다. 처음에 모았던 두 손으로 닫는다.
+# Symphony No. 3 · Brahms
+# Slowly unfold the arms from the chest and sweep them into wide curves in the Charlotte and donut spin. Bring the hands together again to close.
 - {k: gap, n: 1.7, phrase: reflect, lead: R, join: soft}
 - {k: gap, n: 2.3, phrase: present, lead: R}
 - {k: connect, n: 2.7}

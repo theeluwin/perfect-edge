@@ -46,7 +46,7 @@ test('a deliberate seek skips the count but cannot outrun a pending decoder',()=
 });
 
 test('input strip separates Lutz directions, duplicate taps, chords and a matching Arm release',()=>{
- const events=['→↘↓↙←','Jump','Arm','Arm 해제','LK','LK','Turn+RK'].map((key,i)=>({key,at:10+i}));
+ const events=['→↘↓↙←','Jump','Arm','Arm Release','LK','LK','Turn+RK'].map((key,i)=>({key,at:10+i}));
  const slots=inputSlots(events,12);
  assert.deepEqual(slots.map(s=>s.key),['→','↘','↓','↙','←','Jump','Arm','Arm','LK','LK','Turn','RK']);
  assert.ok(slots[7].released&&!slots[6].released);

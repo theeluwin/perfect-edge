@@ -36,7 +36,7 @@ function finishDouble(g){
  advanceTo(g,contact(a));
  assert.equal(g.last.label,'2A');
  assert.equal(g.last.chain,'2A');
- assert.deepEqual([g.foot,g.back,g.edge],['R',true,'아웃']);
+ assert.deepEqual([g.foot,g.back,g.edge],['R',true,'Outside']);
 }
 // Recovery starts at fractional contact time. Check just before and at
 // the first legal boundary to catch a one-frame delay or early launch.
@@ -69,7 +69,7 @@ test('Axel → Euler → Flip resolves the shared command on the left back insid
  assert.equal(g.queue.length,1);
  assert.ok(contact(euler)-g.now>6);
  advanceTo(g,contact(euler));
- assert.deepEqual([g.foot,g.back,g.edge],['L',true,'인']);
+ assert.deepEqual([g.foot,g.back,g.edge],['L',true,'Inside']);
  firstEligible(g,14,'F',2);
  advanceTo(g,contact(g.air));
  assert.equal(g.last.chain,'2A + Eu + 1F');
@@ -95,7 +95,7 @@ test('↓ + Turn + LK then Axel can both be queued during the first flight',()=>
  advanceTo(g,ready);
  assert.equal(g.motion?.kind,'turn');
  assert.equal(g.motion.start,ready);
- assert.deepEqual([g.foot,g.back,g.edge],['L',false,'아웃']);
+ assert.deepEqual([g.foot,g.back,g.edge],['L',false,'Outside']);
  assert.equal(g.queue.length,1);
  firstEligible(g,18,'A',1);
  advanceTo(g,contact(g.air));
@@ -116,7 +116,7 @@ test('fall cancels both the transfer and the jump before recovery',()=>{
  assert.equal(g.log.length,1);
  assert.equal(g.air,null);
  assert.equal(g.motion,null);
- assert.deepEqual([g.foot,g.back,g.edge],['R',true,'아웃']);
+ assert.deepEqual([g.foot,g.back,g.edge],['R',true,'Outside']);
 });
 
 test('the edge transfer and jump can share the same ↓, even if ↘ overlaps the chord',()=>{
@@ -155,7 +155,7 @@ test('an unsteady landing preserves the judged speed and a shorter, inclusive li
    advanceTo(g,g.air.lift+9);up(g,'KeyS');
    advanceTo(g,contact(g.air)+delay);
    const first=g.last;
-   assert.equal(first.verdict,'착지 불안정');
+   assert.equal(first.verdict,'Unstable Landing');
    assert.ok(first.exitSpeed<first.jump.speed-12);
    roll(g);
    assert.equal(g.air.combo,delay===36?1:0);
@@ -169,7 +169,7 @@ test('an under-rotated Axel still accepts a buffered transfer into another Axel'
  transfer(g);queueJump(g);
  advanceTo(g,g.air.lift+14);up(g,'KeyS');
  advanceTo(g,contact(g.air));
- assert.equal(g.last.verdict,'회전 부족');
+ assert.equal(g.last.verdict,'Under-Rotated');
  firstEligible(g,32,'A',1);
  advanceTo(g,contact(g.air));
  assert.equal(g.last.chain,'2A + 1A + SEQ');
@@ -186,7 +186,7 @@ test('a missed middle landing preserves all three jump slots and only clean jump
   const [third,second,first]=end.log;
   assert.equal(third.chain,'1A + 2T + 1T');
   assert.deepEqual([first.combo,second.combo,third.combo],[0,1,2]);
-  assert.equal(second.verdict,'회전 부족');
+  assert.equal(second.verdict,'Under-Rotated');
   assert.equal(second.raw,.85);
   assert.equal(third.jump.speed,second.exitSpeed);
   assert.equal(third.raw,.64); // 0.52 × 1.24

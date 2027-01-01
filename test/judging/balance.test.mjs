@@ -40,7 +40,7 @@ test('slow flying attempts use the ordinary entry, cost, axis, call and score',(
   assert.ok(attempt(spin.minimumFlyingSpeed).spin.flying);
   for(const speed of [spin.minimumSpeed,spin.minimumFlyingSpeed-.01]){
    const g=attempt(speed),plain=attempt(speed,false);
-   assert.equal(g.note,'속도 부족');
+   assert.equal(g.note,'Low Speed');
    assert.deepEqual(g.spin,plain.spin);
    assert.equal(g.spin.hop,null);assert.equal(g.pose,pose);
    assert.equal(g.stamina,100-spin.cost.entry);
@@ -93,7 +93,7 @@ test('fatigue tightens the lock and limits affordable releases without altering 
     const a=evaluate(j,close,open),b=evaluate(fresh,close,open);
     near(a.cost,b.cost);
     if(s<a.cost){
-     assert.equal(a.quality,'warn');assert.equal(a.verdict,'착지 체력 부족');
+     assert.equal(a.quality,'warn');assert.equal(a.verdict,'Low Landing Stamina');
      assert.ok(a.score<b.score);
     }else{
      assert.equal(a.quality,b.quality);
@@ -190,8 +190,8 @@ test('two seconds of choreography can steady the landing of a backflip without b
  near(coast.rows[0].stamina,79.3+78*.005+30*.005*.5);
  near(dance.rows[0].stamina,79.3+108*.012);
  assert.equal(coast.issues,1);assert.equal(coast.rows[1].score,0);
- assert.equal(coast.rows[1].issue,'체력 부족');assert.equal(coast.rows[1].verdict,'넘어짐');
- assert.equal(dance.issues,0);assert.equal(dance.rows[1].actual,'백플립');
+ assert.equal(coast.rows[1].issue,'Low Stamina');assert.equal(coast.rows[1].verdict,'Fall');
+ assert.equal(dance.issues,0);assert.equal(dance.rows[1].actual,'Backflip');
  near(dance.rows[1].stamina,dance.rows[1].energy-24);
  near(dance.play(dance.end).stamina,dance.stamina);
 });
@@ -240,7 +240,7 @@ test('slow passages recover more at every speed tier, with a 35% boost for manua
 test('a planned overdraw keeps the intended rotation and the live landing penalty',()=>{
  const p=simulate([e('A',4)],{speed:100,stamina:8});
  const r=p.rows[0];
- assert.equal(r.actual,'4A');assert.equal(r.issue,'착지 체력 부족');
+ assert.equal(r.actual,'4A');assert.equal(r.issue,'Low Landing Stamina');
  assert.equal(r.quality,'warn');assert.equal(r.stamina,0);
  const live=Object.assign(new Game('match'),{speed:100,stamina:8});
  live.act('Jump',5,'236');
@@ -257,7 +257,7 @@ test('a planned overdraw keeps the intended rotation and the live landing penalt
 test('a tired program can transfer into Axel and keep a third jump without earning clean bonuses',()=>{
  const plan=simulate([e('A',4),e('A',1,true),e('T',1,true)],{speed:100,stamina:8});
  assert.deepEqual(plan.rows.map(r=>r.link),[false,true,true]);
- assert.ok(plan.rows.every(r=>r.issue==='착지 체력 부족'));
+ assert.ok(plan.rows.every(r=>r.issue==='Low Landing Stamina'));
  const end=plan.play(plan.end);
  assert.equal(end.last.chain,'4A + 1A + 1T + SEQ');
  assert.equal(end.score,plan.score);

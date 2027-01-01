@@ -37,7 +37,7 @@ test('a custom spin matches direct presses: reverse fly, hopping foot change, ac
  reach(3);
  tap('ShiftLeft');
  assert.equal(row.issue,'');
- assert.deepEqual(row.cmd,['→+Pose','↓↙←+AK+Jump','Jump','RK','↓+Pose','↓+Arm','Arm 해제','↑+Pose','↓↘→+Pose','Turn']);
+ assert.deepEqual(row.cmd,['→+Pose','↓↙←+AK+Jump','Jump','RK','↓+Pose','↓+Arm','Arm Release','↑+Pose','↓↘→+Pose','Turn']);
  assert.deepEqual(row.spinParts.flatMap(p=>p.cmd),row.cmd);
  assert.deepEqual(row.spinParts.map(p=>p.foot),['L','R','R']);
  assert.equal(g.now,row.spinEnd);assert.equal(g.score,row.score);
@@ -52,7 +52,7 @@ test('the editor preserves a requested flight but labels and scores the performe
  for(const item of [entry('flySit',4),entry('flying',4),recipe([{pose:'low',turns:3},{pose:'camel',turns:3}],{flying:true})]){
   const run=simulate([item],{speed:rules.minimumFlyingSpeed-1}),row=run.rows[0];
   const flight=simulate([item],{speed:70});
-  assert.equal(row.issue,'속도 부족');
+  assert.equal(row.issue,'Low Speed');
   assert.ok(!run.play(row.spinStart).spin.flying);
   assert.equal(row.spinLabel,run.play(row.spinEnd).lastAction.label);
   assert.doesNotMatch(rowLabel(row),/Flying|플라잉/);
@@ -82,7 +82,7 @@ test('an existing hold supplies preparation and a speed change does not restart 
  const run=simulate([recipe([{pose:'camel',turns:2},{pose:'layover',turns:2},{pose:'layover',turns:2,tight:true}])]);
  const {spinParts:[a,b,c],spinSegments}=run.rows[0];
  assert.deepEqual(b.cmd,['→↘↓↙←+Pose']);
- assert.deepEqual(c.cmd,['↓+Arm','Arm 해제','Turn']);
+ assert.deepEqual(c.cmd,['↓+Arm','Arm Release','Turn']);
  assert.equal(b.poseStart,a.end);assert.equal(c.poseStart,b.end);
  assert.ok(c.end-c.poseStart<b.end-b.poseStart);
  assert.deepEqual(spinSegments.map(s=>s.pose),['camel','layover']);
@@ -90,7 +90,7 @@ test('an existing hold supplies preparation and a speed change does not restart 
 
 test('program time, spin time and fatigue stop a blocked stage and release the arms',()=>{
  const item=recipe([{pose:'biellmann',turns:40},{pose:'up',turns:2}]);
- for(const [options,issue] of [[{limit:62},'시간 종료'],[{stamina:4},'스핀 조기 종료'],[{},'스핀 시간 초과']]){
+ for(const [options,issue] of [[{limit:62},'Time Up'],[{stamina:4},'Early Spin Exit'],[{},'Spin Time Limit Exceeded']]){
   const run=simulate([item],options),r=run.rows[0];
   assert.equal(r.issue,issue);
   assert.equal(r.spinParts.length,1);
@@ -101,11 +101,11 @@ test('program time, spin time and fatigue stop a blocked stage and release the a
   armFree(run.play(run.end));
  }
  const failed=simulate([item],{speed:1}).rows[0];
- assert.equal(failed.issue,'속도 부족');
+ assert.equal(failed.issue,'Low Speed');
  assert.equal(failed.spinStart,undefined);
  const preview=simulate([item],{limit:62,previewSteps:true});
  assert.ok(preview.end>62);
- assert.equal(preview.rows[0].issue,'스핀 시간 초과');
+ assert.equal(preview.rows[0].issue,'Spin Time Limit Exceeded');
 });
 
 test('a compatible catch flows into the donut before releasing for a new foot',()=>{
@@ -113,7 +113,7 @@ test('a compatible catch flows into the donut before releasing for a new foot',(
  const [a,b,c]=run.rows[0].spinParts;
  assert.equal(b.poseStart,a.end);
  assert.deepEqual(b.cmd,['←+Pose']);
- assert.deepEqual(c.cmd,['Arm 해제','RK','↓+Pose','Turn']);
+ assert.deepEqual(c.cmd,['Arm Release','RK','↓+Pose','Turn']);
  assert.equal(run.play(b.poseStart).pose,'donut');
  armFree(run.play(c.poseStart));
 });

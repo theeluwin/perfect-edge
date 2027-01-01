@@ -9,7 +9,7 @@ import {motionRig,samePose} from '../support/rig.mjs';
 const {draw,at,gap,onIce,rotation,snapshot}=motionRig();
 
 test('the free blade clears the ice throughout a low extension and a back-to-front swing',()=>{
- for(const foot of ['L','R'])for(const edge of ['인','아웃'])for(const [phrase,duration] of [['extend',138],['attitude',320]]){
+ for(const foot of ['L','R'])for(const edge of ['Inside','Outside'])for(const [phrase,duration] of [['extend',138],['attitude',320]]){
   const free=foot==='L'?'R':'L';
   const g=Object.assign(new Game('plan'),{foot,edge,speed:83,choreo:{start:0,duration,phrase}});
   let previous,velocity,low=Infinity;
@@ -206,7 +206,7 @@ test('held Pose flows into a low extension and releases clear of the ice even wh
 });
 
 test('on two feet the knees move through each accent without lifting either blade',()=>{
- const g=Object.assign(new Game('practice'),{foot:null,edge:'플랫'});
+ const g=Object.assign(new Game('practice'),{foot:null,edge:'Flat'});
  const heights=[];
  g.input('KeyA',true);
  for(let t=0;t<190;t++){

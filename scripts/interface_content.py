@@ -50,7 +50,7 @@ def compile_interface(read, emit, check, groups, jumps):
           and all(number(camera[k]) and camera[k] > 0 for k in ('dragYaw','dragPitch')), 'interface.yml: camera')
     families = config['families']
     check(families.keys() == {'glide','jump','spin','step','pose','link'}, 'interface.yml: families')
-    available = {**groups, '점프': jumps, '연결': {}}
+    available = {**groups, 'Jumps': jumps, 'Link': {}}
     check({f['label'] for f in families.values()} == available.keys(), 'interface.yml: family names')
     check(len({spec['id'] for spec in families.values()}) == len(families), 'interface.yml: duplicate icon ID')
     for key, spec in families.items():
@@ -64,14 +64,14 @@ def compile_interface(read, emit, check, groups, jumps):
     editor = config['editor']
     check(editor.keys() == {'defaultJump','stepSeconds','glidingLabels','arms','patterns'}
           and number(editor['defaultJump'], 1, 4, integer=True)
-          and valid_length('steps', groups['스텝']['steps'], editor['stepSeconds'])
+          and valid_length('steps', groups['Steps']['steps'], editor['stepSeconds'])
           and editor['stepSeconds'] > 0, 'interface.yml: editor')
-    check(editor['glidingLabels'].keys() <= groups['활주'].keys()
+    check(editor['glidingLabels'].keys() <= groups['Skating'].keys()
           and editor['arms'].keys() == {'normal','tanoL','tanoR','rippon'}, 'interface.yml: aliases')
     # A recipe belongs to at most one palette base. Compound sequences and
     # passages keep their own editor. Never let a pattern swap discard them.
     patterns = editor['patterns']
-    check(isinstance(patterns, dict) and patterns.keys() <= {'스핀','스텝','안무'}, 'interface.yml: patterns')
+    check(isinstance(patterns, dict) and patterns.keys() <= {'Spins','Steps','Choreo'}, 'interface.yml: patterns')
     seen = set()
     for family, choices in patterns.items():
         check(isinstance(choices, dict), f'interface.yml: patterns / {family}')

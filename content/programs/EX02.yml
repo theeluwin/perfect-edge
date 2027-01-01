@@ -1,5 +1,5 @@
 # Prelude in F major
-# 피아노의 짧은 분산화음 위에 두 발의 열린 곡선과 짧은 도약을 띄운 뒤, 마지막 음에 양팔을 거둔다.
+# Glide in open curves on two feet and add short jumps over the piano arpeggios. Draw both arms in on the last note.
 - {k: gap, n: 2.1, phrase: bloom, lead: L, gesture: unfurl, gaze: lead, accent: gentle, join: soft}
 - {k: connect, n: 2.5, path: arc}
 - {k: eagle, n: 3.2}

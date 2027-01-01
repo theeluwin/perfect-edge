@@ -17,9 +17,9 @@ export const trackOf=id=>byID.get(id);
 // Removed built-ins play silently. Personal tracks may still be loading from IndexedDB.
 export const resolveMusic=id=>typeof id==='string'&&(byID.has(id)||id.startsWith('local:'))?id:'';
 const local=(lang,ko,ja,en)=>(lang==='ko'?ko:lang==='ja'?ja:en)||en;
-export const trackName=(song,lang)=>song?local(lang,song.title,song.titleJa,song.shortEn||song.titleEn):'';
-export const artist=(song,lang)=>local(lang,song.composer,song.composerJa,song.surname||song.composerEn);
-export const trackSubtitle=(song,lang)=>local(lang,song.subtitle,song.subtitleJa,song.subtitleEn);
+export const trackName=(song,lang)=>song?local(lang,song.titleKo,song.titleJa,song.shortEn||song.title):'';
+export const artist=(song,lang)=>local(lang,song.composerKo,song.composerJa,song.surname||song.composer);
+export const trackSubtitle=(song,lang)=>local(lang,song.subtitleKo,song.subtitleJa,song.subtitle);
 export const trackTime=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
 
 

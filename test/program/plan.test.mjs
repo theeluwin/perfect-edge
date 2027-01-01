@@ -27,11 +27,11 @@ test('an intentional blank separates jumps while preserving the landing edge',()
  assert.equal(gap.end-first.end,6);
  assert.equal(second.start,gap.end);
  assert.equal(second.link,false);
- assert.match(second.issue,/연결 불가/);
+ assert.match(second.issue,/Cannot Link/);
  const g=p.play(gap.start+2);
  assert.equal(g.link,false);
  assert.equal(g.foot,'R');
- assert.equal(g.edge,'아웃');
+ assert.equal(g.edge,'Outside');
  assert.equal(g.pose,'neutral');
  assert.equal(g.current,1);
  assert.equal(g.last.label,'1A');
@@ -72,13 +72,13 @@ test('only the closing free passage may fill the remaining time without a warnin
    }
   }
   const issue=tail=>simulate([prior,tail],{format}).rows.at(-1).issue;
-  assert.equal(issue({...ending,freeze:1.9}),'시간 종료');
+  assert.equal(issue({...ending,freeze:1.9}),'Time Up');
   const hold={...ending,ending:'hold'};
   assert.equal(simulate([hold],{format,limit:47}).issues,1);
   assert.equal(simulate([hold],{format,limit:48}).issues,0);
-  assert.equal(issue(entry('steps',14)),'시간 종료');
-  assert.equal(issue(entry('choreo',14)),'시간 종료');
-  assert.equal(issue(entry('push',8)),'시간 종료');
+  assert.equal(issue(entry('steps',14)),'Time Up');
+  assert.equal(issue(entry('choreo',14)),'Time Up');
+  assert.equal(issue(entry('push',8)),'Time Up');
   assert.equal(simulate([entry('gap',limit/TICKS),ending],{format}).issues,1);
  }
 });

@@ -12,7 +12,7 @@ import {badgeRules,badgeTiming} from './generated/badges.mjs';
 
 const good=r=>r.quality==='good'||r.quality==='perfect';
 const epsilon=1e-6;
-const flat=g=>!g.foot&&g.edge==='플랫'&&g.pose==='neutral';
+const flat=g=>!g.foot&&g.edge==='Flat'&&g.pose==='neutral';
 const stance=(m,side)=>({foot:m[side+'Foot'],back:m[side+'Back'],edge:m[side+'Edge']});
 const matchesPose=(g,r)=>r.feet===(g.foot?1:2)&&r.poses.includes(g.pose)&&
  (g.pose!=='catch'||(g.arms.L==='grab')!==(g.arms.R==='grab'));
@@ -21,7 +21,7 @@ const matchesPose=(g,r)=>r.feet===(g.foot?1:2)&&r.poses.includes(g.pose)&&
 // transfer at exit, rather than counting a buffered command as a step.
 function validStep(key,from,to,twizzle,r){
  if(!from.foot||!to.foot||!onEdge(to,stepExit(key,from)))return false;
- if(key==='crossRoll')return from.edge==='아웃';
+ if(key==='crossRoll')return from.edge==='Outside';
  if(key==='twizzle')return !!twizzle&&!twizzle.single&&
   twizzle.complete+epsilon>=(r.turns??1)&&(r.step!=='twizzle'||twizzle.released);
  return true;
@@ -227,7 +227,7 @@ class TrialGame extends Game{
      // the start speed while lowering the free leg onto the ice.
      t.endSpeed=this.speed;t.endStamina=this.stamina;
      this.grip=null;this.setPose('neutral');
-     this.move('set',null,this.back,'플랫',r.coastTicks,0);
+     this.move('set',null,this.back,'Flat',r.coastTicks,0);
     }else super.act('AK');
    }else if(this.back!==start.back)super.act('Turn');
    else if(start.foot)super.act(start.foot+'K',bladeDirection(start));

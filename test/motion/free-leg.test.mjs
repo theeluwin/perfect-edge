@@ -6,10 +6,10 @@ import {motionRig} from '../support/rig.mjs';
 const {draw,at,gap,onIce}=motionRig({snapshotHair:false});
 
 test('a fast backward stroke returns the extended leg smoothly past the skating hip',()=>{
- for(const foot of ['L','R'])for(const edge of ['인','아웃']){
+ for(const foot of ['L','R'])for(const edge of ['Inside','Outside']){
   const next=foot==='L'?'R':'L';
   const g=Object.assign(new Game(),{foot,edge,speed:100,back:true});
-  g.act(next+'K',(next==='L')===(edge==='인')?6:4);
+  g.act(next+'K',(next==='L')===(edge==='Inside')?6:4);
   g.advance(g.motion.duration);
   let previous,velocity;
   for(let i=0;i<=44;i++,g.advance(1)){

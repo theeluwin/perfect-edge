@@ -32,7 +32,7 @@ test('a new edge during lunge recovery transfers weight without snapping the tra
 
 test('a forward rocker gathers the free leg before it reaches back into a lunge',()=>{
  const {draw,bones,onIce,contact}=motionRig({snapshotHair:false});
- for(const [foot,dir] of [['L',1],['R',3]])for(const edge of ['인','아웃']){
+ for(const [foot,dir] of [['L',1],['R',3]])for(const edge of ['Inside','Outside']){
   const g=Object.assign(new Game('plan'),{speed:100,foot,edge});
   const free=foot==='L'?'R':'L',knee=bones['Shin.'+free];
   g.act('Turn',2);

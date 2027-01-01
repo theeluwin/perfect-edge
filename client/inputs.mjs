@@ -24,8 +24,8 @@ export function moveToken(key,label='',released=false){
  return '<span class="moveToken '+group+(released?' released':'')+'"'+description+'>'+escape(key)+'</span>';
 }
 export function inputText(text,source=text,released=''){
- // In translated hints, a verb such as “Turn” can also be ordinary prose.
- const roles=compactFeet(source);
+ // An instruction may start with an imperative verb instead of a key name.
+ const roles=compactFeet(source).replace(/^(?:Jump from|Turn (?:from|with|against|both)) /,'');
  return escape(displayInput(text)).replace(symbols,(raw,join,key)=>{
   if(!roles.includes(key))return raw;
   const separator=join==='›'?'<span class="inputThen">›</span>':join?'<span class="inputPlus">+</span>':'';
@@ -40,7 +40,7 @@ export function commandLine(text,hint){
   const keys=hint?.(part);
   const title=keys?' title="'+escape(keys)+'"':'';
   const key=part.match(/\b(?:Arm|Turn|Pose)\b/)?.[0];
-  const released=key&&part===t('{key} 해제',{key})?key:'';
+  const released=key&&part===t('Release {key}',{key})?key:'';
   const chord='<span class="inputChord"'+title+'>'+inputText(part,part,released)+'</span>';
   if(!i)return chord;
   const separator=parts[i-1]===' › '?nextMove:'/';

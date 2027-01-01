@@ -1,5 +1,5 @@
 # Symphony No. 4, Op. 98 · III. Allegro giocoso
-# 첫 경례를 반대 손으로 되풀이한다. 첫 4회전 악셀을 독주로, 마지막은 오일러와 플립까지 연결한다. 마지막 세 화음은 양팔을 열어 받는다.
+# Repeat the opening salute with the opposite hand. Skate the first quad Axel alone and link the last to an Euler and Flip. Open both arms for the final three chords.
 - {k: gap, n: 1.9, phrase: salute, lead: R, gesture: reach, gaze: lead, accent: early, join: snap}
 - {k: gap, n: 1.8, phrase: cross, lead: L, gesture: arrow, gaze: level, accent: pulse}
 - {k: connect, n: 2.4, path: quick}

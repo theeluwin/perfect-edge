@@ -24,6 +24,15 @@ test('the same guide entry is searchable by both names for a simultaneous foot c
  }
 });
 
+test('English guide hints keep ordinary verbs separate from button cues',()=>{
+ setLocale('en');
+ const rows=guideRows(false);
+ const markup=name=>rows[guide.findIndex(row=>row.name===name)].markup;
+ assert.match(markup('Loop'),/<p>Jump from /);
+ assert.match(markup('Outside Spread Eagle'),/<p>Turn both feet /);
+ assert.match(markup('Loop'),/class="moveToken action"[^>]*>Jump<\/span>/);
+});
+
 test('search and categories retain the original drill indices and DOM nodes until locale or mode changes',ctx=>{
  setLocale('ko');
  const get=documentFixture(ctx);
@@ -61,8 +70,8 @@ test('search and categories retain the original drill indices and DOM nodes unti
 
 test('palette group names locate their concrete commands in all languages',()=>{
  const examples=[
-  ['한 발 턴','브래킷'],['발 바꿈 턴','모호크 · C 스텝'],['연결 스텝','토 스텝'],
-  ['카멜 스핀','연아 스핀'],['레이백 스핀','비엘만'],['컴비네이션 스핀','플라잉 싯 · 사이드 카멜 · 애티튜드']
+  ['One-Foot Turns','Bracket'],['Change-Foot Turns','Mohawk · C Step'],['Linking Steps','Toe Step'],
+  ['Camel Spin','Yuna Spin'],['Layback Spin','Biellmann'],['Combination Spin','Flying Sit · Side Camel · Attitude']
  ];
  for(const language of ['ko','en','ja']){
   setLocale(language);
@@ -80,9 +89,9 @@ test('edge, rotation code and international names find the same drill in localiz
   setLocale(locale);
   const rows=guideRows(true);
   for(const [query,title] of [
-   ['lbi','살코'],['lbi','플립'],['lbo','러츠'],['4lz','러츠'],['1eu','오일러'],
-   ['fssp','플라잉 싯'],['fcsp','플라잉 카멜'],['ccosp','카멜 · 싯 · 업라이트'],
-   ['salchow','살코'],['chasse','샤세'],['threeturn','쓰리턴']
+   ['lbi','Salchow'],['lbi','Flip'],['lbo','Lutz'],['4lz','Lutz'],['1eu','Euler'],
+   ['fssp','Flying Sit'],['fcsp','Flying Camel'],['ccosp','Camel · Sit · Upright'],
+   ['salchow','Salchow'],['chasse','Chassé'],['threeturn','Three-Turn']
   ]){
    const i=guide.findIndex(row=>row.name===title);
    assert.ok(rows[i].search.includes(query),locale+' '+title+' '+query);
@@ -95,15 +104,15 @@ test('takeoff markers use the skating edge palette, leave exit-only steps unmark
  setLocale('ko');
  const rows=guideRows(false);
  const item=name=>rows[guide.findIndex(row=>row.name===name)];
- assert.match(item('플립').markup,/data-edge="in">LBI</);
- assert.match(item('러츠').markup,/data-edge="out">LBO</);
- assert.match(item('악셀').markup,/data-edge="out">LFO</);
- assert.match(item('왼발 인').markup,/data-edge="in">왼발 인</);
- assert.doesNotMatch(item('왼발 곡선 스텝').markup,/bladeTag/);
- assert.ok(item('러츠').search.includes('후진왼발아웃'));
+ assert.match(item('Flip').markup,/data-edge="in">LBI</);
+ assert.match(item('Lutz').markup,/data-edge="out">LBO</);
+ assert.match(item('Axel').markup,/data-edge="out">LFO</);
+ assert.match(item('Left Inside Edge').markup,/data-edge="in">왼발 인</);
+ assert.doesNotMatch(item('Left-Foot Curve').markup,/bladeTag/);
+ assert.ok(item('Lutz').search.includes('후진왼발아웃'));
  for(const locale of ['ko','en','ja','fr','zh-Hant','ru']){
   setLocale(locale);
-  for(const arm of ['타노','리폰'])assert.doesNotMatch(t(arm),/[（(]/);
+  for(const arm of ['Tano','Rippon'])assert.doesNotMatch(t(arm),/[（(]/);
  }
 });
 

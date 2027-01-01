@@ -234,7 +234,7 @@ test('an unfinished local combo remains available for correction without exporti
 
 test('music changes refresh the localized title example while preserving a typed title and undo',t=>{
  setLocale('ko');
- const {node,chooseMusic,studio,previews}=fixture(t,{items:[entry('gap',1)],music:'SP01',format:'SP',defaultName:'내 구성'});
+ const {node,chooseMusic,studio,previews}=fixture(t,{items:[entry('gap',1)],music:'SP01',format:'SP',defaultName:'My Program'});
  const title=node('planName');
  assert.equal(title.placeholder,'예: '+trackName(trackOf('SP01'),'ko'));
  chooseMusic('SP02');

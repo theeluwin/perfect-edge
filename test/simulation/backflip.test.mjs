@@ -44,7 +44,7 @@ test('backward takeoff and landing succeed exactly at each threshold without Arm
  assert.equal(g.air.close,null);assert.equal(g.air.open,null);
  g.advance(flight/2);
  assert.deepEqual(pressure(g).events.map(x=>x.type),['land']);
- assert.equal(g.foot,'R');assert.equal(g.edge,'아웃');assert.ok(g.back);
+ assert.equal(g.foot,'R');assert.equal(g.edge,'Outside');assert.ok(g.back);
  assert.equal(g.speed,entrySpeed-speedLoss);
  assert.equal(g.score,score);assert.ok(!g.link);
  tap(g,'KeyD');
@@ -54,15 +54,15 @@ test('backward takeoff and landing succeed exactly at each threshold without Arm
 
 test('either backward edge gathers both blades before lift and lands on the right outside edge',()=>{
  const {draw,gap,onIce}=motionRig();
- for(const foot of ['L','R'])for(const edge of ['인','아웃'])for(const stamina of [minimumStamina,minimumStamina-1]){
+ for(const foot of ['L','R'])for(const edge of ['Inside','Outside'])for(const stamina of [minimumStamina,minimumStamina-1]){
   const g=Object.assign(new Game('match'),{back:true,foot,edge,speed:minimumSpeed,stamina});
   perform(g);
   g.advance(prep);draw(g);
-  assert.deepEqual([g.foot,g.edge],[null,'플랫']);
+  assert.deepEqual([g.foot,g.edge],[null,'Flat']);
   assert.deepEqual(pressure(g).events.map(e=>[e.type,e.side]),[['lift',null]]);
   onIce('L',.002);onIce('R',.002);
   g.advance(flight);draw(g);
-  assert.deepEqual([g.back,g.foot,g.edge],[true,'R','아웃']);
+  assert.deepEqual([g.back,g.foot,g.edge],[true,'R','Outside']);
   assert.deepEqual(pressure(g).events.map(e=>[e.type,e.side]),[['land','R']]);
   onIce('R',.002);
   assert.ok(gap('L')>.002);
@@ -106,24 +106,24 @@ test('an acrobatic move in the second half never takes a jump bonus slot, includ
 });
 
 test('choreographic backflip in a program has a complete approach, recovery and reproducible seek',()=>{
- assert.ok(groups['안무'].includes('backflip'));
+ assert.ok(groups['Choreo'].includes('backflip'));
  const idle=simulate([entry('backflip')]);
- assert.equal(idle.score,0);assert.equal(idle.rows[0].issue,'속도 부족');
+ assert.equal(idle.score,0);assert.equal(idle.rows[0].issue,'Low Speed');
  assert.equal(idle.play(idle.end).back,true);
  assert.equal(idle.play(idle.end).falls,0);
- assert.equal(idle.rows[0].verdict,'도약 중단');
+ assert.equal(idle.rows[0].verdict,'Takeoff Aborted');
  assert.equal(idle.rows[0].air,undefined);
  const fresh=simulate([entry('push',3),entry('backflip')]);
  assert.ok(fresh.rows[1].before>=minimumSpeed);
  assert.equal(fresh.rows[1].score,score);
  const program=simulate([entry('push',4),entry('backflip'),entry('backflip')]);
  const [,first,second]=program.rows;
- assert.equal(first.issue,'');assert.equal(second.issue,'체력 부족');
+ assert.equal(first.issue,'');assert.equal(second.issue,'Low Stamina');
  assert.equal(program.score,score);
  assert.equal(first.end,first.lift+flight+recovery);
  assert.equal(first.air,flight);
  assert.equal(first.stamina,first.energy-cost);
- assert.equal(second.score,0);assert.equal(second.verdict,'넘어짐');
+ assert.equal(second.score,0);assert.equal(second.verdict,'Fall');
  assert.equal(second.end,second.lift+flight+60);
  const replay=stream(JSON.parse(JSON.stringify(coachRecord(program,'BF'))));
  for(const at of [first.lift,first.lift+flight/2,first.lift+flight,first.end,second.lift+flight+20,program.end]){
@@ -141,7 +141,7 @@ test('an aborted flip crouches with continuous blade contact, no takeoff, fall o
   g.advance(1);
   assert.equal(g.lastAction.aborted,true);
   assert.equal(g.log.length,0);
-  assert.deepEqual([g.lastAction.tip,g.lastAction.verdict,g.score],['속도 부족','도약 중단',0]);
+  assert.deepEqual([g.lastAction.tip,g.lastAction.verdict,g.score],['Low Speed','Takeoff Aborted',0]);
   assert.deepEqual([g.speed,g.stamina,g.falls,g.busy,g.last],[speed,stamina,0,false,null]);
   g.speed=g.stamina=100;
   perform(g);g.advance(prep+flight);
@@ -176,18 +176,18 @@ test('stamina before the jump cost alone controls the landing once moving fast e
   const fall=stamina<minimumStamina;
   assert.equal(g.last.fall,fall);assert.equal(g.score,fall?0:score);
   if(!fall)continue;
-  assert.equal(g.last.quality,'bad');assert.equal(g.last.tip,'체력 부족');
+  assert.equal(g.last.quality,'bad');assert.equal(g.last.tip,'Low Stamina');
   assert.equal(g.falls,1);assert.equal(g.recovery-g.now,60);
   assert.ok(g.speed<=Math.max(0,speed-speedLoss));assert.ok(g.stamina>=0);
  }
 });
 
 test('the command guide hints at both outcomes without exposing numbers',()=>{
- const hint=guide.find(d=>d.name==='백플립').hint;
+ const hint=guide.find(d=>d.name==='Backflip').hint;
  for(const [language,words] of [['ko',/속도.*도약.*체력.*넘어/],['ja',/速度.*踏み切れず.*体力.*転倒/],['en',/speed.*takeoff.*stamina.*fall/]]){
   setLocale(language);
   assert.match(msg(hint),words);
-  for(const text of [hint,'도약 중단','속도 부족','체력 부족']){
+  for(const text of [hint,'Takeoff Aborted','Low Speed','Low Stamina']){
    assert.doesNotMatch(msg(text),/\d/);
    if(language!=='ko')assert.doesNotMatch(msg(text),/[가-힣]/);
   }
@@ -237,7 +237,7 @@ test('match replays and authored routines preserve a checked takeoff',()=>{
 test('a checked takeoff blends back into the moving glance with both tails still simulated',()=>{
  const {draw,at,rotation}=motionRig({hair:true});
  for(const ft of [null,'L','R'])for(const step of [1,2,3]){
-  const g=Object.assign(new Game('match'),{back:true,foot:ft,edge:ft?'아웃':'플랫',speed:45});
+  const g=Object.assign(new Game('match'),{back:true,foot:ft,edge:ft?'Outside':'Flat',speed:45});
   const tips=()=>[at('Tail11.L'),at('Tail11.R')];
   for(let i=0;i<60;i+=step){draw(g);g.advance(step)}
   perform(g);draw(g);

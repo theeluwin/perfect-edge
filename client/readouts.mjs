@@ -45,7 +45,7 @@ export function createReadouts($,set,f){
    bar.style.width=value+'%';
   };
  }
- const speed=meter('speed','속도 부족'),energy=meter('energy','체력 부족');
+ const speed=meter('speed','Low Speed'),energy=meter('energy','Low Stamina');
  // A hidden sidebar has no layout. Reposition it when a phone rotates or
  // split view grows wide enough to show it at the current replay time.
  function follow(){
@@ -95,18 +95,18 @@ export function createReadouts($,set,f){
   lastAction=r;resultLanguage=language;lastChallenge=challenge;
   if(!r){
    // Some tasks explicitly forbid pushing. Keep general practice advice out of their verdicts.
-   if(challenge)return set('result','<small class="emptyVerdict">'+t('아직 판정된 기술이 없습니다.')+'</small>');
-   const hint=t('LK와 RK를 번갈아 눌러 가속하세요.');
-   set('result','<div><b>'+t('활주 준비')+'</b><span class="score">0.00</span></div><p>'+inputText(hint)+'</p>');
+   if(challenge)return set('result','<small class="emptyVerdict">'+t('No elements judged yet.')+'</small>');
+   const hint=t('Alternate LK and RK to gain speed.');
+   set('result','<div><b>'+t('Ready')+'</b><span class="score">0.00</span></div><p>'+inputText(hint)+'</p>');
    return;
   }
-  const measurements=r.kind==='jump'&&!r.aborted?t('축')+' '+f(r.close)+' · '+t('해제')+' '+f(r.open)+' · '+r.rotations.toFixed(2)+suffix('바퀴'):'';
+  const measurements=r.kind==='jump'&&!r.aborted?t('Axis')+' '+f(r.close)+' · '+t('Open')+' '+f(r.open)+' · '+r.rotations.toFixed(2)+suffix('turns'):'';
   const clean=r.kind==='jump'&&(r.quality==='perfect'||r.quality==='good');
   const detail=[measurements,clean?'':msg(r.tip)].filter(Boolean).join('<br>');
   const bonus=r.bonus?'<small class="bonus">×'+secondHalfMultiplier+' </small>':'';
   const signed=(delta>0?'+':'−')+Math.abs(delta);
-  const change=delta?'<span class="energyDelta'+(delta>0?' gain':'')+'" aria-live="off" title="'+t('체력')+'">'+
-   '<svg role="img" aria-label="'+t('체력')+'"><use href="#bolt"/></svg>'+signed+'</span>':'';
+  const change=delta?'<span class="energyDelta'+(delta>0?' gain':'')+'" aria-live="off" title="'+t('Stamina')+'">'+
+   '<svg role="img" aria-label="'+t('Stamina')+'"><use href="#bolt"/></svg>'+signed+'</span>':'';
   set('result','<div><b>'+msg(r.label)+(r.arm?' '+t(r.arm):'')+'</b>'+
    '<em class="'+verdictTone(r)+'">'+msg(r.verdict)+'</em><span class="score">'+bonus+r.score.toFixed(2)+'</span></div><p>'+change+detail+'</p>');
  }

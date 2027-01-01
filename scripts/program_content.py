@@ -49,12 +49,12 @@ def check_programs(programs, ids, jumps, groups, interface, phrases, choreograph
             if "spin" in item:
                 spin_label = f"{label}: spin"
                 recipe = item["spin"]
-                check(item["k"] in groups["스핀"] and type(recipe) is dict and
+                check(item["k"] in groups["Spins"] and type(recipe) is dict and
                       set(recipe) <= {"stages", "flying", "reverse"}, spin_label)
                 stages = recipe.get("stages")
                 check(type(stages) is list and 0 < len(stages) <= spin["maxStages"], spin_label)
                 check(all(type(recipe.get(k, False)) is bool for k in ("flying", "reverse")), spin_label)
-                family = next((keys[0] for keys in interface["editor"]["patterns"]["스핀"].values()
+                family = next((keys[0] for keys in interface["editor"]["patterns"]["Spins"].values()
                                if item["k"] in keys), None)
                 for j, stage in enumerate(stages):
                     check(type(stage) is dict and set(stage) <= {"pose", "turns", "change", "hop", "tight"}, spin_label)
@@ -79,7 +79,7 @@ def check_programs(programs, ids, jumps, groups, interface, phrases, choreograph
             if "moves" in item:
                 check(item["k"] == "choreo" and 2 <= len(item["moves"]) <= choreography["maxMoves"], label)
                 for move in item["moves"]:
-                    spec = groups["안무"][move["k"]]
+                    spec = groups["Choreo"][move["k"]]
                     check(spec.get("feet") and 60 <= move["hold"] <= spec["max"] * 60, f"{label}: {move}")
                     check(move.get("join", "flow") in choreography["transitions"], label)
             if item.get("ending") == "beat" or "freeze" in item:

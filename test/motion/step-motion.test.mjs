@@ -19,7 +19,7 @@ const kneeFlex=id=>{
 };
 
 function enter(g,key){
- const spec=sections['스텝'][key];
+ const spec=sections['Steps'][key];
  g.act('Turn',spec.entry,'',spec.switchFoot?other(g.foot):null);
  assert.equal(g.motion?.stepKey,key);
  return g.motion;
@@ -29,7 +29,7 @@ test('single-blade pivots: correct runner end, edge change and independent free-
  for(const code of edgeCodes)for(const key of ['three','bracket','rocker','counter']){
   const g=load(code),foot=g.foot,free=other(foot),m=enter(g,key),label=key+' '+code;
   const reverse=key==='bracket'||key==='counter',switchEdge=key==='three'||key==='bracket';
-  const entryRoll=(foot==='L'?1:-1)*(m.fromEdge==='인'?1:-1);
+  const entryRoll=(foot==='L'?1:-1)*(m.fromEdge==='Inside'?1:-1);
   let rotation=0,prior=draw(g).angle;
   for(let t=1;t<=m.duration;t++){
    g.advance(1);

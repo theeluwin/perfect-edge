@@ -1,5 +1,5 @@
 # Cello Suite No. 1 in G major
-# 첼로의 반복 음형에 맞춰 양쪽 엣지를 길게 교대한다. 저음의 싯에서 시작해 마지막 화음은 몸을 펴서 받는다.
+# Alternate long edges to the repeated cello figure. Begin in a sit spin on the low notes and stretch tall for the final chord.
 - {k: gap, n: 3.1, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, join: soft}
 - {k: connect, n: 3.3, path: arc}
 - {k: bauer, n: 4.5}

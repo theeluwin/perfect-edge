@@ -115,7 +115,7 @@ test('holding the catch through a donut then changing feet matches the authored 
  up(g,'KeyS');tap(g,'KeyF');g.advance(spinTiming.variation);
  roll(g,{side:'ArrowLeft',code:'KeyA'});hold(3);tap(g,'ShiftLeft');
  const row=run.rows[0];
- assert.deepEqual(row.cmd,['→+Pose','↓↘→+AK','→+Arm','←+Pose','Arm 해제','RK','↓↙←+Pose','Turn']);
+ assert.deepEqual(row.cmd,['→+Pose','↓↘→+AK','→+Arm','←+Pose','Arm Release','RK','↓↙←+Pose','Turn']);
  assert.deepEqual(row.spinSegments,g.spinExit.segments);
  assert.equal(row.spinEnd,g.now);assert.equal(row.score,g.score);
  assert.deepEqual(run.play(g.now).spinExit,g.spinExit);
@@ -136,8 +136,8 @@ test('a skate never consumes a variation roll or hop inside the chord window',()
 
 test('the pose drill resets on a new axis while the direction drill keeps the whole spin',()=>{
  const g=new Game();
- const pose=monitor(drills.find(d=>d.name==='카멜'),g);
- const direction=monitor(drills.find(d=>d.name==='역방향 스핀'),g);
+ const pose=monitor(drills.find(d=>d.name==='Camel'),g);
+ const direction=monitor(drills.find(d=>d.name==='Reverse Spin'),g);
  function update(){pose.update(g);direction.update(g)}
  flying(g);g.advance(31);update();
  tap(g,'KeyF');g.advance(25);update();
@@ -165,12 +165,12 @@ test('the practice and playback counters show the current foot, completed tenths
  while(Math.abs(g.spin.turns)<1.95)g.advance(.1);
  for(const lang of Object.keys(locales))for(const practice of [true,false]){
   setLocale(lang);panel.paint(g,null,practice,false);
-  assert.ok(get('timingName').innerHTML.includes(t('왼발')));
+  assert.ok(get('timingName').innerHTML.includes(t('Left Foot')));
   assert.match(get('spinData').innerHTML,/1\.9<small>/);
-  assert.ok(get('spinData').innerHTML.includes(t('총 {n}회전',{n:1})));
+  assert.ok(get('spinData').innerHTML.includes(t('Total · {n} rev',{n:1})));
   assert.match(get('spinData').innerHTML,/rpm/);
  }
  tap(g,'KeyF');panel.paint(g,null,true,false);
- assert.ok(get('timingName').innerHTML.includes(t('오른발')));
+ assert.ok(get('timingName').innerHTML.includes(t('Right Foot')));
  assert.match(get('spinData').innerHTML,/0\.0<small>/);
 });

@@ -1,26 +1,26 @@
-# 프로그램 구성. 스핀의 tick은 시작 후 프레임, part는 전체 길이에 대한 비율입니다.
-활주:
+# Program elements. For spins, tick counts frames from the start and part is a fraction of the total duration.
+"Skating":
   push:
-    name: 교대 활주
+    name: "Alternating Strokes"
     default: 5
     max: 12
   connect:
-    name: 연결 활주
+    name: "Linking Strokes"
     min: 0.1
     default: 3
     max: 12
   glide:
-    name: 한 발 활주
+    name: "One-Foot Glide"
     default: 2
     max: 6
   rest:
-    name: 양발 회복
+    name: "Two-Foot Recovery"
     default: 6
     max: 6
-스핀:
+"Spins":
   upright:
     code: USp
-    name: 업라이트 스핀
+    name: "Upright Spin"
     default: 4
     max: 8
     entry: ↑
@@ -32,7 +32,7 @@
       action: release
   sit:
     code: SSp
-    name: 싯 스핀
+    name: "Sit Spin"
     default: 4
     max: 8
     entry: ↓
@@ -44,7 +44,7 @@
       action: release
   camel:
     code: CSp
-    name: 카멜 스핀
+    name: "Camel Spin"
     default: 4
     max: 8
     entry: →
@@ -56,7 +56,7 @@
       action: release
   lay:
     code: LSp
-    name: 레이백 스핀
+    name: "Layback Spin"
     default: 4
     max: 8
     entry: ←
@@ -68,7 +68,7 @@
       action: release
   comb:
     code: CCoSp
-    name: 체인지 풋 스핀 컴비네이션
+    name: "Spin Combination with Change of Foot"
     default: 4
     max: 12
     entry: →
@@ -87,7 +87,7 @@
       action: pose
       direction: ↑
   biell:
-    name: 비엘만 스핀
+    name: "Biellmann Spin"
     default: 4
     max: 8
     entry: ←
@@ -102,7 +102,7 @@
       action: release
   flying:
     code: FCSp
-    name: 플라잉 카멜
+    name: "Flying Camel"
     default: 4
     max: 8
     entry: →
@@ -115,7 +115,7 @@
       action: release
   flySit:
     code: FSSp
-    name: 플라잉 싯 스핀
+    name: "Flying Sit Spin"
     default: 4
     max: 8
     entry: ↓
@@ -128,7 +128,7 @@
       action: release
   changeCamel:
     code: CCSp
-    name: 체인지 풋 카멜 스핀
+    name: "Camel Spin with Change of Foot"
     default: 4
     max: 12
     entry: →
@@ -137,7 +137,7 @@
       action: changeFoot
   flyComb:
     code: FCCoSp
-    name: 플라잉 체인지 풋 스핀 컴비네이션
+    name: "Flying Spin Combination with Change of Foot"
     default: 4
     max: 12
     entry: →
@@ -157,7 +157,7 @@
       action: pose
       direction: ↑
   donut:
-    name: 도넛 스핀
+    name: "Donut Spin"
     default: 4
     max: 8
     entry: →
@@ -171,7 +171,7 @@
     - part: 1
       action: release
   pancake:
-    name: 팬케이크 스핀
+    name: "Pancake Spin"
     default: 4
     max: 8
     entry: ↘
@@ -182,7 +182,7 @@
     - part: 1
       action: release
   yspin:
-    name: Y 스핀
+    name: "Y Spin"
     default: 4
     max: 8
     entry: ↗
@@ -193,7 +193,7 @@
     - part: 1
       action: release
   yuna:
-    name: 연아 스핀
+    name: "Yuna Spin"
     default: 4
     max: 8
     entry: →
@@ -205,7 +205,7 @@
     - tick: 20
       action: variation
   broken:
-    name: 브로큰 레그 스핀
+    name: "Broken Leg Spin"
     default: 4
     max: 8
     entry: ↓
@@ -217,7 +217,7 @@
     - tick: 20
       action: variation
   aframe:
-    name: A프레임 스핀
+    name: "A-Frame Spin"
     default: 4
     max: 8
     entry: ↑
@@ -229,7 +229,7 @@
     - tick: 20
       action: variation
   illusion:
-    name: 일루전 스핀
+    name: "Illusion Spin"
     default: 4
     max: 8
     entry: →
@@ -241,7 +241,7 @@
     - tick: 20
       action: variation
   scratch:
-    name: 스크래치 스핀
+    name: "Scratch Spin"
     default: 4
     max: 8
     entry: ↑
@@ -249,7 +249,7 @@
     actions:
     - {tick: 20, action: variation}
   sitbehind:
-    name: 싯 비하인드 스핀
+    name: "Sit Behind Spin"
     default: 4
     max: 8
     entry: ↓
@@ -257,7 +257,7 @@
     actions:
     - {tick: 20, action: variation}
   attitude:
-    name: 애티튜드 스핀
+    name: "Attitude Spin"
     default: 4
     max: 8
     entry: ↑
@@ -265,7 +265,7 @@
     actions:
     - {tick: 20, action: variation}
   sidecamel:
-    name: 사이드 카멜 스핀
+    name: "Side Camel Spin"
     default: 4
     max: 8
     entry: →
@@ -273,7 +273,7 @@
     actions:
     - {tick: 20, action: variation}
   layover:
-    name: 레이오버 카멜 스핀
+    name: "Layover Camel Spin"
     default: 4
     max: 8
     entry: →
@@ -281,7 +281,7 @@
     actions:
     - {tick: 20, action: variation}
   layoverCombo:
-    name: 레이오버 · 싯 비하인드 · 스크래치
+    name: "Layover · Sit Behind · Scratch"
     default: 8
     min: 6
     max: 12
@@ -294,7 +294,7 @@
     - {part: 0.69, action: pose, direction: ↑}
     - {part: 0.79, action: variation, target: scratch}
   flyingAttitudeCombo:
-    name: 플라잉 싯 · 사이드 카멜 · 애티튜드
+    name: "Flying Sit · Side Camel · Attitude"
     default: 7
     min: 5
     max: 11
@@ -305,51 +305,51 @@
     - {part: 0.37, action: variation, target: sidecamel}
     - {part: 0.62, action: pose, direction: ↑}
     - {part: 0.76, action: variation, target: attitude}
-스텝:
+"Steps":
   steps:
     code: StSq
-    name: 스텝 시퀀스
+    name: "Step Sequence"
     min: 4
     default: 0
     max: 30
   twizzle:
-    name: 트위즐
+    name: "Twizzle"
   three:
     exitEdge: opposite
     entry: ·
-    name: 쓰리턴
+    name: "Three-Turn"
   bracket:
     exitEdge: opposite
     reverse: true
     entry: ←
-    name: 브래킷
+    name: "Bracket"
   rocker:
     entry: ↓
-    name: 로커
+    name: "Rocker"
   counter:
     reverse: true
     entry: ↙
-    name: 카운터
+    name: "Counter"
   mohawk:
     entry: ↓
     switchFoot: true
-    name: 모호크
+    name: "Mohawk"
   chasse:
     exitEdge: opposite
-    name: 샤세
+    name: "Chassé"
     entry: ↑
     switchFoot: true
     transfer: true
     ticks: 25
   crossRoll:
     exitEdge: outside
-    name: 크로스 롤
+    name: "Cross Roll"
     entry: →
     switchFoot: true
     transfer: true
     ticks: 25
   toeStep:
-    name: 토 스텝
+    name: "Toe Step"
     entry: ←
     switchFoot: true
     transfer: true
@@ -358,28 +358,28 @@
     exitEdge: opposite
     entry: ·
     switchFoot: true
-    name: 촉토
-안무:
+    name: "Choctaw"
+"Choreo":
   gap:
-    name: 안무
+    name: "Choreo"
     min: 0.1
     default: 1
     max: 12
   choreo:
     code: ChSq
-    name: 안무 시퀀스
+    name: "Choreo Sequence"
     min: 6
     default: 12
     max: 15
   spiral:
     max: 7
-    name: 스파이럴
+    name: "Spiral"
     default: 3
     feet: 1
     entry: →
   catch:
     max: 6
-    name: 캐치풋 스파이럴
+    name: "Catch-Foot Spiral"
     default: 3
     feet: 1
     entry: →
@@ -387,7 +387,7 @@
   bauer:
     rightEntry: →
     max: 6
-    name: 이나바우어
+    name: "Ina Bauer"
     default: 3
     feet: 2
     entry: ←
@@ -395,13 +395,13 @@
   eagle:
     rightEntry: ↓
     max: 6
-    name: 스프레드 이글
+    name: "Spread Eagle"
     default: 3
     feet: 2
     entry: ↑
   hydro:
     max: 6
-    name: 하이드로블레이딩
+    name: "Hydroblading"
     default: 3
     feet: 1
     entry: ↙
@@ -409,29 +409,29 @@
   lunge:
     rightEntry: ↘
     max: 4
-    name: 런지
+    name: "Lunge"
     default: 3
     feet: 2
     entry: ↙
   fan:
     max: 5
-    name: 팬 스파이럴
+    name: "Fan Spiral"
     default: 3
     feet: 1
     entry: ↗
   Y:
     max: 5
-    name: Y 스파이럴
+    name: "Y Spiral"
     default: 3
     feet: 1
     entry: ↗
     hold: →
   charlotte:
-    name: 샬럿 스파이럴
+    name: "Charlotte Spiral"
     default: 3
     max: 5
     feet: 1
     entry: →
     change: {from: camel, motion: →↘↓↙←, pose: charlotte}
   backflip:
-    name: 백플립
+    name: "Backflip"

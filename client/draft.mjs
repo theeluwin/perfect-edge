@@ -1,6 +1,7 @@
 import {workspace} from './generated/session.mjs';
 import {editor as defaults} from './generated/interface.mjs';
 import {trackOf} from './catalog.mjs';
+import {programKey} from './legacy-wire.mjs';
 import {entry,motions,durationValue,maxDuration,gapItem,paths,byCode} from './plan.mjs';
 import {customMovements} from './choreography.mjs';
 import {customSteps} from './steps.mjs';
@@ -12,10 +13,8 @@ export const programFormat=format=>format==='EX'||matchFormat(format);
 // the file codec still bounds the total bytes, depth and nodes on import.
 export const maxElements=format=>format==='EX'?Infinity:workspace.maxElements;
 
-// These labels remain valid in saved v1 files even though the exercises
-// are no longer included in the sample picker.
-const retiredNames=['쿼드 연결','더블 연습','오일러 연결','쇼트 구성','변형 스핀'];
-export const validDefaultName=name=>name==='내 구성'||!!trackOf(name)||retiredNames.includes(name);
+// Active samples use track IDs. Earlier drafts used the program title as a key.
+export const defaultProgramKey=name=>trackOf(name)?.id??programKey(name);
 
 // Restore local drafts tolerantly. Exchange files go through the strict file codec.
 export function readSnapshot(data){
@@ -44,7 +43,7 @@ export function readSnapshot(data){
   }
   items.push(e);
  }
- const defaultName=validDefaultName(data.defaultName)?data.defaultName:'내 구성';
+ const defaultName=defaultProgramKey(data.defaultName)??'My Program';
  return {items,defaultName,index:Math.max(0,Math.min(items.length-1,Number.isInteger(data.index)?data.index:0)),music:typeof data.music==='string'?data.music:'',format,name:String(data.name||'').slice(0,workspace.titleLength)};
 }
 export const adjacentJumps=(items,i)=>!!(byCode[items[i]?.k]&&byCode[items[i-1]?.k]);

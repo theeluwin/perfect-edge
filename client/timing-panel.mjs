@@ -39,40 +39,40 @@ export function createTimingPanel($,set,seek){
   const b=rail.children[i],part=parts[i];
   b.setAttribute('aria-current','step');
   rail.scrollLeft=b.offsetLeft+(b.offsetWidth-rail.clientWidth)/2;
-  set('timingName',t(row.item?.k==='choreo'?'안무 시퀀스':'스텝 시퀀스')+' · '+(i+1)+' / '+parts.length);
+  set('timingName',t(row.item?.k==='choreo'?'Choreo Sequence':'Step Sequence')+' · '+(i+1)+' / '+parts.length);
   set('info','<strong>'+part.inCode+' → '+part.outCode+'</strong> · '+positionText(part.from)+' → '+positionText(part.to));
  }
  function reset(){
   layout=guide=trackedParts=lastMeasure=null;
  }
  function updateGuide(j,tr,goal,air,close){
-  set('timingName',t('점프 타이밍'));
+  set('timingName',t('Jump Timing'));
   const slow=!air&&!canJump(j.speed);
   $('lift').hidden=$('land').hidden=slow;
   const ts=slow?[]:targets(j),tg=ts.find(x=>x.turns===goal),max=ts.at(-1)?.turns??0;
   const c=close??tg?.close,w=c==null?null:windowFor(j,goal,c),duration=j.frames+PRE;
   const mark=t=>(PRE+t)/duration;
   pct($('lift'),mark(0));pct($('land'),1);
-  set('land','<span>'+t('착지')+' '+f(j.frames)+'</span>');
+  set('land','<span>'+t('Landing')+' '+f(j.frames)+'</span>');
   for(const id of ['window','lock','release'])$(id).hidden=!w;
   if(w){
    pct($('window'),mark(w.minOpen-STEP/2));$('window').style.width=frameCount(w)*STEP*100/duration+'%';
    pct($('lock'),mark(c));pct($('release'),mark((w.maxOpen+w.minOpen)/2));
-   set('lock','<span>'+t('축')+' '+(close==null&&tg?.minClose!=null?ranges(tg.minClose,tg.maxClose):f(c))+'</span>');set('release','<span>'+t('해제')+' '+ranges(w.minOpen,w.maxOpen)+'</span>');
+   set('lock','<span>'+t('Axis')+' '+(close==null&&tg?.minClose!=null?ranges(tg.minClose,tg.maxClose):f(c))+'</span>');set('release','<span>'+t('Open')+' '+ranges(w.minOpen,w.maxOpen)+'</span>');
   }
   $('actual').hidden=close==null;$('cursor').hidden=!air;
   const limitedByStamina=!slow&&!tg&&(!max||targets({...j,stamina:100}).some(candidate=>candidate.turns===goal));
-  const timingLabel=limitedByStamina?t('착지 체력 부족'):
-   goal===1?t('팔을 펼친 채 착지'):!tg?t('최대 {n}회전 · 가속 필요',{n:max}):
-   !w?t('축 형성 시점 이탈'):t('해제 허용 {n}f',{n:frameCount(w)});
+  const timingLabel=limitedByStamina?t('Low Landing Stamina'):
+   goal===1?t('Keep Arms Open'):!tg?t('Max {n} rev · Build Speed',{n:max}):
+   !w?t('Missed Pull-In Window'):t('{n}f to Open',{n:frameCount(w)});
   for(const b of $('goals').children){
    markChoice(b,+b.dataset.goal===goal);
    const code=b.dataset.goal+tr.code;
    if(b.dataset.jump!==code)b.dataset.jump=code;
   }
   const prefix='<strong>'+(tr.code==='Eu'?'Eu':goal+tr.code)+' '+t(tr.name)+'</strong> · ';
-  const timingSuffix=' · '+(j.frames/TICKS).toFixed(2)+suffix('초')+' · '+timingLabel;
-  if(!air)set('info',prefix+(slow?t('속도 부족'):j.apex.toFixed(1)+' cm'+timingSuffix));
+  const timingSuffix=' · '+(j.frames/TICKS).toFixed(2)+suffix('s')+' · '+timingLabel;
+  if(!air)set('info',prefix+(slow?t('Low Speed'):j.apex.toFixed(1)+' cm'+timingSuffix));
   return {j,goal,air,close,mark,duration,prefix,timingSuffix};
  }
  function showJump(g){
@@ -119,7 +119,7 @@ export function createTimingPanel($,set,seek){
    const {jump,trick,lift}=g.air;
    set('timingName',t(trick.name));
    set('spinData','<strong>'+f(Math.max(0,g.now-lift))+'</strong><span>/ '+f(jump.frames)+'</span>');
-   set('info',msg(g.stateName)+' · '+t('높이')+' '+jump.apex.toFixed(1)+' cm');
+   set('info',msg(g.stateName)+' · '+t('Height')+' '+jump.apex.toFixed(1)+' cm');
    return;
   }
   const spin=g.spin;
@@ -128,16 +128,16 @@ export function createTimingPanel($,set,seek){
    const turns=currentSpinSegment(g)?.turns??0;
    const held=(Math.floor((turns+1e-6)*10)/10).toFixed(1);
    const total=Math.floor(Math.abs(spin.turns)+1e-6);
-   const foot=t(g.foot==='L'?'왼발':'오른발');
+   const foot=t(g.foot==='L'?'Left Foot':'Right Foot');
    set('timingName',msg(g.stateName)+' <span class="spinFoot">'+foot+'</span>');
-   set('spinData','<strong class="spinRevs">'+held+'<small>'+t('바퀴')+'</small></strong>'+
-    '<span class="spinTotals"><b>'+t('총 {n}회전',{n:total})+'</b><span>'+Math.round(spin.rpm*60)+' rpm</span></span>');
+   set('spinData','<strong class="spinRevs">'+held+'<small>'+t('turns')+'</small></strong>'+
+    '<span class="spinTotals"><b>'+t('Total · {n} rev',{n:total})+'</b><span>'+Math.round(spin.rpm*60)+' rpm</span></span>');
    const stage=row?.spinParts?.findIndex(p=>p.start<=g.now&&g.now<p.end)??-1;
    if(stage>=0){
     const stages=row.item.spin.stages,part=row.spinParts[stage];
-    const target=g.now<part.poseStart?t('진입 준비'):t('목표 회전수')+' '+stages[stage].turns;
+    const target=g.now<part.poseStart?t('Entry Setup'):t('Target Revolutions')+' '+stages[stage].turns;
     set('info',(stage+1)+' / '+stages.length+' · '+target);
-   }else set('info',t('진입 속도')+' '+resourceUnits(spin.entrySpeed??g.speed)+' · '+t('이탈 속도')+' '+resourceUnits(spin.exitSpeed??g.speed));
+   }else set('info',t('Entry Speed')+' '+resourceUnits(spin.entrySpeed??g.speed)+' · '+t('Exit Speed')+' '+resourceUnits(spin.exitSpeed??g.speed));
    return;
   }
   showJump(g);

@@ -1,5 +1,5 @@
-# 녹턴 20번 · 쇼팽
-# 서주의 두 악구를 좌우로 마주 보게 그린다. 샬럿에서 낮춘 시선을 선율이 되돌아올 때 열고, 코다에서 다시 안는다.
+# Nocturne No. 20 · Chopin
+# Face left and right in the two opening phrases. Lower the gaze in the Charlotte, look up as the melody returns, and fold the arms in again in the coda.
 - {k: gap, n: 2.8, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle}
 - {k: toeStep, n: 0}
 - {k: gap, n: 2.3, phrase: port, gesture: ripple, lead: L, gaze: sweep, accent: late, join: soft}
@@ -40,7 +40,7 @@
 - {k: gap, n: 2.4, phrase: rise, gesture: unfurl, lead: L, gaze: high, accent: late, join: soft}
 - {k: gap, n: 2.1, phrase: halo, gesture: circle, lead: R, gaze: sweep, accent: held, join: soft}
 - {k: gap, n: 3.4, phrase: extend, lead: R}
-# 중간부의 긴 선율 위에서 스파이럴을 펼치고, 점차 무게중심을 내린 뒤 레이백으로 돌아온다.
+# Extend into a spiral through the long middle melody, gradually lower the center of gravity, then return to a layback.
 - k: choreo
   n: 12
   moves:
@@ -77,7 +77,7 @@
 - {k: gap, n: 2.3, phrase: arabesque, gesture: wings, lead: L, gaze: away, accent: gentle, join: soft}
 - {k: gap, n: 2.3, phrase: developpe, gesture: unfurl, lead: R, gaze: high, accent: late}
 - {k: connect, n: 3.2, path: quick}
-# 빠른 음형이 돌아오면 좌우 턴과 트위즐을 교차한다. 마지막 러츠 착지 후 콤비네이션 스핀에 들어간다.
+# As the fast figure returns, alternate turns and twizzles on each side. Enter a combination spin after landing the last Lutz.
 - k: steps
   n: 0
   steps:
@@ -118,7 +118,7 @@
       - {pose: low, turns: 6}
       - {pose: up, turns: 6, change: true, tight: true}
       - {pose: Y, turns: 6}
-# 코다에서 속도를 낮추고 마지막 화음의 여운에 맞춰 첫 자세로 돌아간다.
+# Slow down in the coda and return to the opening pose as the last chord fades.
 - {k: gap, n: 1.8, phrase: moon, gesture: circle, lead: R, gaze: sweep, accent: held}
 - {k: connect, n: 4.2, path: quick}
 - {k: spiral, n: 5}

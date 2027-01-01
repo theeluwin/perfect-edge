@@ -13,7 +13,7 @@ test('a standalone Mohawk after landing is scored like an opening StSq Mohawk',(
  const p=simulate([jump,step]);
  const sequence=simulate([jump,{...entry('steps'),steps:[step]}]);
  const g=p.play(p.end);
- assert.equal(g.lastAction.label,'모호크');
+ assert.equal(g.lastAction.label,'Mohawk');
  assert.equal(g.link,false);
  assert.equal(g.sequence,false);
  assert.ok(p.rows[1].score>0);
@@ -37,7 +37,7 @@ test('raised-arm singles use real Arm inputs, preserve a single rotation and sur
    const replay=replayOf(p);
    const g=replay.play(replay.end);
    assert.equal(g.last.turns,1);
-   assert.equal(g.last.verdict,'클린');
+   assert.equal(g.last.verdict,'Clean');
    assert.equal(g.last.variant,variant);
    assert.equal(g.last.open,r.open);
    assert.ok(g.last.cost>natural.cost);
@@ -52,7 +52,7 @@ test('an exhausted single keeps the arm choice and pays the actual landing cost'
  const p=simulate([{...entry('A',1),variant:'rippon'}],{stamina:9});
  const g=p.play(p.end);
  assert.equal(g.last.variant,'rippon');
- assert.equal(g.last.verdict,'착지 체력 부족');
+ assert.equal(g.last.verdict,'Low Landing Stamina');
  assert.equal(p.rows[0].issue,g.last.verdict);
  assert.equal(g.stamina,0);
 });
@@ -68,7 +68,7 @@ test('an early twizzle exit reports completed rotations without moving later cue
   assert.equal(rested.issues,0);
   assert.equal(part.turns,1);
   assert.equal(part.spec.revs,8);
-  assert.equal(part.issue,'최대 1회전');
+  assert.equal(part.issue,'Max 1 rev');
   assert.equal(tired.rows[0].issue,part.issue);
   assert.equal(next.start,rested.rows[0].parts[1].start);
   assert.equal(tired.play(tired.end).score,tired.score);
@@ -78,7 +78,7 @@ test('an early twizzle exit reports completed rotations without moving later cue
   const g=p.play(),run=g.twizzle;
   g.advance(p.end);
   assert.equal(p.rows[0].rotations,run.complete);
-  assert.equal(p.rows[0].issue,stamina===1?'최대 1회전':'');
+  assert.equal(p.rows[0].issue,stamina===1?'Max 1 rev':'');
  }
 });
 
@@ -129,7 +129,7 @@ test('spin entry and exit edges and unrounded revolutions match the replay, incl
  assert.ok(p.rows.at(-1).repeatLoss>0);
  const tired=simulate([entry('comb',6)],{stamina:7});
  const row=tired.rows[0],g=tired.play(tired.end);
- assert.equal(row.issue,'스핀 조기 종료');
+ assert.equal(row.issue,'Early Spin Exit');
  assert.equal(row.spinEnd,g.lastAction.at);
  assert.equal(row.rotations,Math.abs(g.spinExit.turns));
 });
@@ -161,7 +161,7 @@ test('step and glide entries describe the actual support after setup, and StSq a
  const prep=entry('rest',1);
  for(const k of ['mohawk','twizzle','spiral']){
   const run=simulate([prep,entry(k)]);
-  assert.equal(run.rows[1].at,'전진 왼발 아웃');
+  assert.equal(run.rows[1].at,'Forward Left Foot Outside');
  }
  const seq=simulate([prep,{...entry('steps'),steps:['mohawk','three','bracket','twizzle'].map(k=>({k}))}]);
  const row=seq.rows[1];

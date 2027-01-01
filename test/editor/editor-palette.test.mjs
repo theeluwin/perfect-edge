@@ -39,20 +39,20 @@ test('element codes always show a localized name and the palette keeps its long 
   const buttonFor=k=>palette.split('data-add="'+k+'"')[1].split('</button>')[0];
   for(const [k,code] of Object.entries(elementCode)){
    const alias=translate(motions[k]);
-   if(!groups['스핀'].includes(k))assert.ok(buttonFor(k).includes(alias),locale+' '+code);
+   if(!groups['Spins'].includes(k))assert.ok(buttonFor(k).includes(alias),locale+' '+code);
    const name=k==='steps'||k==='choreo'?locales[locale].palette[k]:alias;
    assert.equal(rowLabel({item:entry(k)},true),code+' · '+name);
    if(locale!=='ko')assert.doesNotMatch(alias,/[가-힣]/);
   }
   const list=node('lineItems').innerHTML;
-  assert.ok(list.includes(translate('백플립')));
+  assert.ok(list.includes(translate('Backflip')));
   assert.doesNotMatch(list,/class="outcome"/);
   if(locale!=='ko')assert.doesNotMatch(list,/[가-힣]/);
   assert.deepEqual(Object.keys(locales[locale].palette).sort(),Object.keys(locales.en.palette).sort());
   for(const [k,short] of Object.entries(locales[locale].palette)){
    assert.ok(motions[k]&&short);
    const full=translate(motions[k]);
-   if(groups['스핀'].includes(k)){
+   if(groups['Spins'].includes(k)){
     studio.load([entry(k)],'SP','');
     const fields=node('editor').innerHTML;
     assert.ok(fields.includes(full),locale+' '+k);
@@ -78,16 +78,16 @@ test('every recipe remains reachable in exactly one palette base, never as a bas
   setLocale(locale);studio.refresh();
   const palette=node('library').innerHTML;
   const buttons=Array.from(palette.matchAll(/data-add="([^"]+)"/g),m=>m[1]);
-  assert.deepEqual(buttons.filter(k=>groups.점프.includes(k)),groups.점프);
-  assert.equal(groups.점프.length,7);
-  assert.deepEqual(buttons.filter(k=>groups.스핀.includes(k)),['upright','sit','camel','lay','comb']);
-  assert.deepEqual(buttons.filter(k=>groups.스텝.includes(k)),['steps','twizzle','three','mohawk','chasse']);
-  assert.deepEqual(buttons.filter(k=>groups.안무.includes(k)),['choreo','spiral','bauer','eagle','hydro','lunge','backflip']);
+  assert.deepEqual(buttons.filter(k=>groups.Jumps.includes(k)),groups.Jumps);
+  assert.equal(groups.Jumps.length,7);
+  assert.deepEqual(buttons.filter(k=>groups.Spins.includes(k)),['upright','sit','camel','lay','comb']);
+  assert.deepEqual(buttons.filter(k=>groups.Steps.includes(k)),['steps','twizzle','three','mohawk','chasse']);
+  assert.deepEqual(buttons.filter(k=>groups.Choreo.includes(k)),['choreo','spiral','bauer','eagle','hydro','lunge','backflip']);
   const reachable=buttons.flatMap(key=>owner.has(key)?families.find(([,keys])=>keys[0]===key)[1]:[key]);
   assert.deepEqual(reachable.sort(),[...Object.values(groups).flat(),'gap','gap:glide'].sort());
   const paletteButton=k=>palette.split('data-add="'+k+'"')[1].split('</button>')[0];
   for(const key of buttons){
-   const editable=groups.스핀.includes(key)||['steps','choreo'].includes(key);
+   const editable=groups.Spins.includes(key)||['steps','choreo'].includes(key);
    assert.equal(paletteButton(key).includes('href="#edit"'),editable,key);
    assert.equal(paletteButton(key).includes('data-sequence='),editable,key);
   }
@@ -98,7 +98,7 @@ test('every recipe remains reachable in exactly one palette base, never as a bas
     studio.load([item],'SP','');
     const fields=node('editor').innerHTML;
     assert.doesNotMatch(fields,/data-edit="spinGroup"|기본 동작/);
-    const spin=groups.스핀.includes(k);
+    const spin=groups.Spins.includes(k);
     const variants=spin?fields.split('data-edit="pattern">')[1].split('</select>')[0]:
      fields.split('data-group="pattern">')[1].split('</div>')[0];
     assert.equal(fields.includes('class="radioList"'),!spin);
@@ -148,17 +148,17 @@ test('only sibling recipes can replace a pattern, with duration clamped and undo
 test('element codes are unambiguous when searching the guide or reading a program',t=>{
  const f=contentFixture(t);
  f.rejects('elements',[
-  [groups=>groups.스핀.sit.code=groups.스텝.steps.code.toLowerCase(),/duplicate code/],
-  [groups=>groups.스핀.sit.code='A',/duplicate code/]
+  [groups=>groups.Spins.sit.code=groups.Steps.steps.code.toLowerCase(),/duplicate code/],
+  [groups=>groups.Spins.sit.code='A',/duplicate code/]
  ]);
 });
 
 test('authoring rejects empty groups, duplicate recipes, foreign elements and sequence swaps',t=>{
  contentFixture(t).rejects('interface',[
-  [ui=>ui.editor.patterns.스핀['싯 스핀']=[],/patterns/],
-  [ui=>ui.editor.patterns.스핀['싯 스핀'].push('camel'),/invalid pattern camel/],
-  [ui=>ui.editor.patterns.스텝['한 발 턴'].push('sit'),/invalid pattern sit/],
-  [ui=>ui.editor.patterns.안무.스파이럴.push('choreo'),/invalid pattern choreo/]
+  [ui=>ui.editor.patterns.Spins['Sit Spin']=[],/patterns/],
+  [ui=>ui.editor.patterns.Spins['Sit Spin'].push('camel'),/invalid pattern camel/],
+  [ui=>ui.editor.patterns.Steps['One-Foot Turns'].push('sit'),/invalid pattern sit/],
+  [ui=>ui.editor.patterns.Choreo.Spiral.push('choreo'),/invalid pattern choreo/]
  ]);
 });
 
@@ -234,8 +234,8 @@ test('English uses short sequence names in the editor and full names in help',()
  assert.equal(locales.en.palette.rest,'Two Feet');
  assert.equal(rowLabel({item:entry('steps')},true),'StSq · Step Seq');
  assert.equal(rowLabel({item:entry('choreo')},true),'ChSq · Choreo Seq');
- assert.equal(translate('스텝 시퀀스'),'Step Sequence');
- assert.match(translate('한 발로 진입하세요.'),/on one foot/);
+ assert.equal(translate('Step Sequence'),'Step Sequence');
+ assert.match(translate('Enter on one foot.'),/on one foot/);
 });
 
 test('narrow editor keeps one keyboard-selectable tab per family and restores the expanded desktop palette',t=>{

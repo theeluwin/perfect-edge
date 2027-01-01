@@ -15,7 +15,7 @@ test('one-foot strokes default to outside in either direction, including queued 
   for(const foot of ['L','R'])for(let d=1;d<=9;d++){
    const g=new Game();g.back=back;g.act(foot+'K',d);g.advance(18);
    const inside=(foot==='L'?[3,6,9]:[1,4,7]).includes(d);
-   assert.equal(g.edge,inside?'인':'아웃');
+   assert.equal(g.edge,inside?'Inside':'Outside');
    assert.equal(signal(g),inside?'IN':'OUT');
   }
   const g=new Game();g.back=back;
@@ -33,7 +33,7 @@ test('the cue crosses flat at mid-roll and vanishes on two feet',()=>{
   g.act(foot+'K',foot==='L'?6:4);
   assert.equal(signal(g),'OUT');g.advance(5);
   assert.equal(signal(g),'');
-  assert.equal(g.edge,'인');
+  assert.equal(g.edge,'Inside');
   for(const locale of ['en','ko','ja']){
    setLocale(locale);
    const label=positionText(position(edgeCue(g)),false,true);

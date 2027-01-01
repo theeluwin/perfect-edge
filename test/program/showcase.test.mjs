@@ -88,7 +88,8 @@ function checkFreeLayout(jumps,spins,id){
 test('short and free skates offer the same number of tracks, including Danse macabre',()=>{
  const count=format=>tracks.filter(t=>t.program===format).length;
  assert.equal(count('SP'),count('FS'));
- assert.equal(trackOf('SP12').title,'죽음의 무도');
+ assert.equal(trackOf('SP12').title,'Danse macabre, Op. 40');
+ assert.equal(trackOf('SP12').titleKo,'죽음의 무도');
  assert.equal(trackOf('FS12').program,'FS');
  assert.equal(tracks.at(-1).title,'Me');
  assert.equal(tracks.at(-1).id,'FS11');
@@ -120,7 +121,7 @@ test('a backflip in the final bars leaves two seconds to close a short program',
  const landing=run.play(r.lift+r.air);
  assert.equal(landing.last.kind,'acro');
  assert.equal(landing.foot,'R');
- assert.equal(landing.edge,'아웃');
+ assert.equal(landing.edge,'Outside');
  assert.equal(landing.back,true);
  assert.equal(run.end-r.end,2*TICKS);
 });

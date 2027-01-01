@@ -20,12 +20,12 @@ export function matchSnapshot(session,chapter){
  const rec=session.snapshot(),date=new Date(rec.date);
  const two=n=>String(n).padStart(2,'0');
  const day=[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-');
- rec.name=[rec.format,chapter&&t('챕터{n}',{n:chapter}),day].filter(Boolean).join(' · ');
+ rec.name=[rec.format,chapter&&t('Chapter {n}',{n:chapter}),day].filter(Boolean).join(' · ');
  rec.music=session.music;
  return rec;
 }
 export function titleOf(record,song=musicName(resolveMusic(record.music))){
- return record.name||song||t(record.kind==='plan'?'프로그램':'경기');
+ return record.name||song||t(record.kind==='plan'?'Program':'Competition');
 }
 export function playbackTitle(record){
  const song=musicName(record.music);
@@ -36,7 +36,7 @@ export function playbackTitle(record){
 }
 function segmentBadge(format){
  const badge=el('b',format,'segment '+format);
- badge.title=t(format==='EX'?'갈라쇼':format==='FS'?'프리 스케이팅':'쇼트 프로그램');
+ badge.title=t(format==='EX'?'Gala':format==='FS'?'Free Skating':'Short Program');
  return badge;
 }
 
@@ -62,7 +62,7 @@ export function recordsPanel({open,play,edit}){
  const db=archive(storage),drafts=programWorkspace(storage);
  let filter='plan',pending=null,status='',list=$('archiveList'),message=$('archiveStatus');
  const reveal={plan:null,match:null};
- const icons={'이름 변경':'rename','삭제':'trash','편집':'edit','내보내기':'exportIcon','재생':'play','편집 이어서 하기':'edit','저장':'checkMark','삭제 확인':'trash'};
+ const icons={'Rename':'rename','Delete':'trash','Edit':'edit','Export':'exportIcon','Play':'play','Resume Editing':'edit','Save':'checkMark','Confirm Deletion':'trash'};
  const action=(key,job,cls='')=>{
   const button=el('button',null,cls),symbol=icons[key];
   button.type='button';button.onclick=job;button.dataset.action=key;
@@ -85,11 +85,11 @@ export function recordsPanel({open,play,edit}){
     const stored=save(rec);
     reveal[rec.kind]=rec.id;
     if(filter!==rec.kind){
-     notify(!stored?'현재 세션에서만 볼 수 있습니다.':rec.kind==='plan'?'프로그램 목록에 추가했습니다.':'경기 리플레이에 추가했습니다.');
+     notify(!stored?'This replay is only available during this session.':rec.kind==='plan'?'Added to Programs.':'Added to competition replays.');
      return;
     }
     clear();
-    status=stored?(warning||(filter==='plan'?'프로그램을 불러왔습니다.':'리플레이를 불러왔습니다.')):'현재 세션에서만 볼 수 있습니다.';
+    status=stored?(warning||(filter==='plan'?'Program imported.':'Replay imported.')):'This replay is only available during this session.';
     render({revealId:rec.id});
    }
   });
@@ -102,9 +102,9 @@ export function recordsPanel({open,play,edit}){
   const info=el('div',null,'recordInfo');
   const song=musicName(resolveMusic(data.music));
   info.append(el('strong',titleOf({...data,kind:'plan'},song)),el('small',song));
-  info.title=t('현재 편집 중인 프로그램이 있습니다.');
+  info.title=t('You have an unfinished program.');
   const source=rows.find(r=>r.id===draft.sourceId);
-  item.append(segmentBadge(data.format),info,action('편집 이어서 하기',()=>edit(source,draft),'resumeCopy'));
+  item.append(segmentBadge(data.format),info,action('Resume Editing',()=>edit(source,draft),'resumeCopy'));
   return item;
  }
  function row(r){
@@ -125,22 +125,22 @@ export function recordsPanel({open,play,edit}){
    const target=list.querySelector(remove?'.rowChoice button':'input');
    target.focus({preventScroll:true});if(!remove)target.select();
   };
-  const rename=action('이름 변경',()=>change(false));
-  const remove=action('삭제',()=>change(true),'destructive');
+  const rename=action('Rename',()=>change(false));
+  const remove=action('Delete',()=>change(true),'destructive');
   const actions=[rename,remove],program=r.kind==='plan';
-  const download=action('내보내기',()=>{
+  const download=action('Export',()=>{
    try{
     const {items,format,name,music}=r;
     downloadYml(program?{items,format,name,music}:r,titleOf(r,song),!program);notify('');
    }
-   catch{notify('파일을 내보낼 수 없습니다.')}
+   catch{notify('Unable to export this file.')}
   },'exportYml');
-  download.title=t(program?'프로그램 내보내기':'리플레이 내보내기');
-  actions.push(download,action(program?'편집':'재생',()=>{
+  download.title=t(program?'Export Program':'Export Replay');
+  actions.push(download,action(program?'Edit':'Play',()=>{
    reveal[r.kind]=r.id;
    if(program)return edit(r);
    try{play({...r,music})}
-   catch{status='기록을 불러올 수 없습니다.';render()}
+   catch{status='Unable to load this replay.';render()}
   },program?'accent editAction':'accent'));
   // Leave every other row in place, including its focus and scroll position.
   // Only move the current buttons into the reserved space while editing.
@@ -160,37 +160,37 @@ export function recordsPanel({open,play,edit}){
    state.cancel=cancel;
    if(state.remove){
     // Keep the title and song in place so the user can verify the target.
-    const warning=el('span',t(program?'이 프로그램을 삭제할까요?':'이 리플레이를 삭제할까요?'));
+    const warning=el('span',t(program?'Delete this program?':'Delete this replay?'));
     warning.setAttribute('role','alert');
-    const confirm=action('삭제 확인',()=>{
-     clear();if(!db.remove(r.id))status='삭제할 수 없습니다.';render();
+    const confirm=action('Confirm Deletion',()=>{
+     clear();if(!db.remove(r.id))status='Unable to delete.';render();
     },'warn');
     confirm.title=warning.textContent;
-    choice.append(warning,action('취소',cancel),confirm);
+    choice.append(warning,action('Cancel',cancel),confirm);
     return;
    }
-   const input=el('input');input.maxLength=workspace.titleLength;input.value=state.draft;input.setAttribute('aria-label',t(program?'프로그램 이름':'리플레이 이름'));
+   const input=el('input');input.maxLength=workspace.titleLength;input.value=state.draft;input.setAttribute('aria-label',t(program?'Program Name':'Replay Name'));
    info.replaceChildren(input,subtitle);
    const commit=()=>{
     const fresh=state.draft.trim().slice(0,input.maxLength);
     if(!fresh)return;
     const ok=db.rename(r,fresh);
     pending=null;
-    if(!ok)notify('현재 세션에서만 볼 수 있습니다.');
+    if(!ok)notify('This replay is only available during this session.');
     // The score and its timeline are unchanged. Keep the existing row.
     r={...r,name:fresh};
     heading=recordHeading(r,song);
     restore();
-    item.querySelector?.('[data-action="이름 변경"]')?.focus({preventScroll:true});
+    item.querySelector?.('[data-action="Rename"]')?.focus({preventScroll:true});
    };
-   const save=action('저장',commit,'accent');save.disabled=!state.draft.trim();
+   const save=action('Save',commit,'accent');save.disabled=!state.draft.trim();
    input.oninput=()=>{state.draft=input.value;save.disabled=!state.draft.trim()};
    input.onkeydown=e=>{
     if(e.isComposing)return;
     if(e.key==='Enter'){e.preventDefault();commit()}
     if(e.key==='Escape'){e.preventDefault();cancel()}
    };
-   choice.append(action('취소',cancel),save);
+   choice.append(action('Cancel',cancel),save);
   }
   if(pending?.id===r.id)showChoice(pending);else restore();
   return item;
@@ -200,7 +200,7 @@ export function recordsPanel({open,play,edit}){
   const scroll=list.scrollTop;
   const rows=records.map(row);
   list.replaceChildren(...working.map(d=>workingRow(d,records)),...rows);
-  if(!list.children.length)list.append(el('p',t(filter==='match'?'저장된 경기가 없습니다.':'저장된 프로그램이 없습니다.'),'emptyRecords'));
+  if(!list.children.length)list.append(el('p',t(filter==='match'?'No saved competitions yet.':'No saved programs yet.'),'emptyRecords'));
   list.scrollTop=scroll;
   if(revealId)rows[records.findIndex(r=>r.id===revealId)]?.querySelector?.('.accent')?.focus();
   message.textContent=t(status);

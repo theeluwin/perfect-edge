@@ -7,7 +7,7 @@ import {clockTenths} from './plan.mjs';
 import {language,msg,points,t} from './i18n.mjs';
 
 const html=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const groups={jump:'점프',spin:'스핀',step:'스텝',choreo:'안무'};
+const groups={jump:'Jumps',spin:'Spins',step:'Steps',choreo:'Choreo'};
 
 // As in the second-half scoring ledger, a combination or sequence is
 // one jump element. Each landing still gets its own call and points.
@@ -22,21 +22,21 @@ export function elementCounts(log){
 }
 
 export function scoreText(format,score){
- return '<small>'+html(format)+'</small> '+points(score,'<small>'+t('점')+'</small>');
+ return '<small>'+html(format)+'</small> '+points(score,'<small>'+t('pts')+'</small>');
 }
 // The engine awards a spin only when it meets the rotation threshold.
 // A routine completion stays neutral. Never infer quality from a translated call.
-export const verdictTone=row=>row.quality==='good'&&row.kind!=='spin'&&row.verdict!=='클린'?'neutral':row.quality;
+export const verdictTone=row=>row.quality==='good'&&row.kind!=='spin'&&row.verdict!=='Clean'?'neutral':row.quality;
 function elementRow(row,index,rows){
  const jump=row.kind==='jump';
  const mark=judgedIcon(row,rows[index-1],rows[index+1]);
  const name=jump&&row.trick?row.label+' · '+t(row.trick.name):msg(row.label);
  const arm=row.arm?' · '+t(row.arm):'';
- const seq=jump&&row.chain?.endsWith(' + SEQ')?' · '+t('점프 시퀀스'):'';
- const call=msg(row.verdict==='착지 체력 부족'?'착지 불안정':row.verdict);
+ const seq=jump&&row.chain?.endsWith(' + SEQ')?' · '+t('Jump Sequence'):'';
+ const call=msg(row.verdict==='Low Landing Stamina'?'Unstable Landing':row.verdict);
  const repeat=row.rep?'<small class="factor" title="BV ×'+row.repeat+'">+REP</small>':
   row.repeat<1?'<small class="factor">×'+row.repeat+'</small>':'';
- const bonus=row.stepBonus?'<small class="bonus">StSq +'+row.stepBonus.toFixed(2)+'</small>':row.bonus?'<small class="bonus" title="'+t('후반 가산점')+'">+'+row.bonus.toFixed(2)+'</small>':'';
+ const bonus=row.stepBonus?'<small class="bonus">StSq +'+row.stepBonus.toFixed(2)+'</small>':row.bonus?'<small class="bonus" title="'+t('Second-Half Bonus')+'">+'+row.bonus.toFixed(2)+'</small>':'';
  return '<tr><td>'+clockTenths(row.at)+'</td><td><span class="scoredElement">'+mark+'<span>'+html(name+arm+seq)+'</span></span></td>'+
   '<td class="'+verdictTone(row)+'">'+html(call)+'</td>'+
   '<td>'+repeat+row.score.toFixed(2)+bonus+'</td></tr>';
@@ -58,18 +58,18 @@ export function scoreSheet(game,best=false,result=null){
   const name=t(label);
   return '<div><dt>'+familyIcon(label)+name+'</dt><dd>'+counts[key]+'</dd></div>';
  }).join('');
- const badge=best?recordBadge(t('최고 기록')):'';
+ const badge=best?recordBadge(t('New Personal Best')):'';
  // Practice is open-ended. Keep its sum and counts scoped to the same rows.
  const limited=mode==='practice'&&log.length===practiceLogLimit;
  const score=limited?log.reduce((sum,row)=>sum+row.score,0):result?.total??game.score;
  const title=game.rule?.kind==='free'?badgeTasks[game.exercise][language][0]:
-  game.exercise?t('테스트'):mode==='practice'?t(fixed?'시범':'연습'):format;
- const note=limited?'<small class="recent">'+t('최근 {n}개',{n:log.length})+'</small>':
-  secondHalf.total?'<small class="bonus">'+t('후반 가산점')+' +'+secondHalf.total.toFixed(2)+'</small>':'';
+  game.exercise?t('Tests'):mode==='practice'?t(fixed?'Demo':'Practice'):format;
+ const note=limited?'<small class="recent">'+t('Last {n} Elements',{n:log.length})+'</small>':
+  secondHalf.total?'<small class="bonus">'+t('Second-Half Bonus')+' +'+secondHalf.total.toFixed(2)+'</small>':'';
  const total='<div class="scoreTotal"><strong>'+scoreText(title,score)+'</strong>'+note+'</div>';
  const summary='<div class="totalLine">'+total+badge+'</div>'+breakdown(result)+'<dl>'+stats+'</dl>';
- if(!log.length)return summary+'<p class="emptySheet">'+t('아직 판정된 기술이 없습니다.')+'</p>';
- const headers=['시간','기술','판정','점수'].map(k=>'<th scope="col">'+t(k)+'</th>').join('');
+ if(!log.length)return summary+'<p class="emptySheet">'+t('No elements judged yet.')+'</p>';
+ const headers=['Time','Element','Judgment','Score'].map(k=>'<th scope="col">'+t(k)+'</th>').join('');
  return summary+'<table class="ledger"><thead><tr>'+headers+'</tr></thead><tbody tabindex="0">'+
   log.slice().reverse().map(elementRow).join('')+'</tbody></table>';
 }
@@ -108,7 +108,7 @@ export function createScoreSheet({$,set,open,home,watch}){
 export function paintReplayStatus(status,saved){
  // Only a failed durable save needs a message, even on a re-opened sheet.
  status.hidden=saved!==false;
- status.textContent=status.hidden?'':t('임시 저장');
- status.title=status.hidden?'':t('현재 세션에서만 볼 수 있습니다.');
+ status.textContent=status.hidden?'':t('Session Only');
+ status.title=status.hidden?'':t('This replay is only available during this session.');
  status.classList.toggle('warn',!status.hidden);
 }

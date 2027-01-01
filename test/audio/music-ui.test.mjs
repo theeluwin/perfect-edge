@@ -19,7 +19,7 @@ test('gala offers the full catalog and follows the duration of imported music',a
  const [,select,,,file,status]=get('planAudio').children;
  assert.equal(select.value,'FS11');
  const groups=select.children;
- assert.deepEqual(groups.map(g=>g.label),['갈라쇼','쇼트 프로그램','프리 스케이팅'].map(k=>translate(k)));
+ assert.deepEqual(groups.map(g=>g.label),['Gala','Short Program','Free Skating'].map(k=>translate(k)));
  assert.equal(groups.flatMap(g=>g.children).length,tracks.length);
  for(const [i,format] of ['EX','SP','FS'].entries()){
   const options=groups[i].children;
@@ -53,7 +53,7 @@ test('gala offers the full catalog and follows the duration of imported music',a
  assert.deepEqual(changed,[local.id]);
  assert.equal(select.value,local.id);
  assert.equal(select.children[0].children[0].value,'EX01');
- assert.equal(select.children[1].label,translate('내 음악'));
+ assert.equal(select.children[1].label,translate('My Music'));
  assert.equal(select.children[1].children[0].value,local.id);
  assert.equal(select.children.at(-1).children.at(-1).value,'FS11');
  assert.equal(musicLimit(local.id,'EX'),301.25*60);
@@ -82,12 +82,12 @@ test('both music pickers pause and resume the same excerpt, then reset on end or
   const first=sources.at(-1);
   assert.deepEqual(first.args,[ctx.currentTime,mark,20]);
   assert.match(button.innerHTML,/#pause/);
-  assert.equal(button.title,translate('일시 정지'));
+  assert.equal(button.title,translate('Pause Playback'));
   ctx.currentTime+=3.5;
   await button.onclick();
   assert.ok(first.stopped&&ui.previewing);
   assert.match(button.innerHTML,/#play/);
-  assert.equal(button.title,translate('계속하기'));
+  assert.equal(button.title,translate('Resume'));
   ctx.currentTime+=60;
   await button.onclick();
   first.onended();
@@ -96,7 +96,7 @@ test('both music pickers pause and resume the same excerpt, then reset on end or
   const resumed=sources.at(-1);
   assert.deepEqual(resumed.args,[ctx.currentTime,mark+3.5,16.5]);
   resumed.onended();
-  assert.equal(button.title,translate('미리듣기'));
+  assert.equal(button.title,translate('Preview Music'));
   assert.equal(ui.previewing,false);
   await button.onclick();ctx.currentTime+=2;await button.onclick();
   select.value='SP02';select.onchange();
@@ -120,14 +120,14 @@ test('a program preview returns to the editor excerpt, preserving both position 
  await restore();
  sources[0].onended();
  assert.deepEqual(sources[1].args,[ctx.currentTime,mark+7,13]);
- assert.equal(button.title,translate('일시 정지'));
+ assert.equal(button.title,translate('Pause Playback'));
  ctx.currentTime+=3;
  await button.onclick();
  const paused=ui.suspend();
  ctx.currentTime+=60;
  await paused();
  assert.equal(sources.length,2);assert.equal(ui.previewing,true);
- assert.equal(button.title,translate('계속하기'));
+ assert.equal(button.title,translate('Resume'));
  await button.onclick();
  assert.deepEqual(sources[2].args,[ctx.currentTime,mark+10,10]);
  sources[2].onended();assert.equal(ui.previewing,false);
@@ -156,12 +156,12 @@ test('a paused decode cannot begin playing or override the next preview',async t
  await button.onclick();
  settle({duration:160});await loading;
  assert.equal(sources.length,0);
- assert.equal(button.title,translate('계속하기'));
+ assert.equal(button.title,translate('Resume'));
  const retry=button.onclick();
  ui.silence();
  settle({duration:160});await retry;
  assert.equal(sources.length,0);
- assert.equal(button.title,translate('미리듣기'));
+ assert.equal(button.title,translate('Preview Music'));
 });
 test('import blocks premature starts, keeps competition tracks fixed and recovers on decode failure',async t=>{
  const get=fixture(t);
@@ -180,7 +180,7 @@ test('import blocks premature starts, keeps competition tracks fixed and recover
  await reading;
  assert.equal(get('playPlan').inert,false);
  assert.equal(chosen,'local:sample');
- assert.equal(status.textContent,translate('경기 종료 시 음악도 끝납니다.'));
+ assert.equal(status.textContent,translate('Music stops when the program ends.'));
  const choices=get('matchAudio').children[1].children.map(option=>option.value);
  assert.ok(!choices.includes(chosen)&&choices.every(id=>id.startsWith('FS')));
  const songs=get('planAudio').children[1].children.map(option=>option.value);
@@ -197,10 +197,10 @@ test('import blocks premature starts, keeps competition tracks fixed and recover
  await next;
  assert.equal(get('playPlan').inert,false);
  assert.equal(chosen,'local:sample');
- assert.equal(status.textContent,translate('음악 파일을 읽을 수 없습니다.'));
+ assert.equal(status.textContent,translate('Unable to load this audio file.'));
  select.onchange();
- assert.equal(status.textContent,translate('경기 종료 시 음악도 끝납니다.'));
- for(const [duration,note] of [[153,'곡이 끝나면 남은 구간은 음악 없이 진행됩니다.'],[160,'']]){
+ assert.equal(status.textContent,translate('Music stops when the program ends.'));
+ for(const [duration,note] of [[153,'If the track ends early, the program continues without music.'],[160,'']]){
   const upload=file.onchange();
   done({id:'local:sample',duration,name:'Test',persisted:true});
   await upload;

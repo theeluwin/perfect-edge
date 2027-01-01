@@ -53,7 +53,7 @@ test('balance YAML changes live inputs, scoring and authored playback together',
  assert.equal(g.speed,40);
  const flying=simulate([entry('flySit')]);
  assert.equal(flying.play(flying.rows[0].spinStart).spin.flying,false);
- assert.equal(flying.rows[0].issue,'속도 부족');
+ assert.equal(flying.rows[0].issue,'Low Speed');
  const {drillHint,drills}=await load('guide');
  assert.match(drillHint(drills.find(d=>d.flying)),/≥ 52/);
  assert.equal((await load('generated/badges')).badgeRules.pose5.aboveSpeed,53);

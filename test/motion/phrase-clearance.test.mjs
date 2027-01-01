@@ -57,7 +57,7 @@ test('the free skate swings clear between a high arabesque and a low forward ext
 });
 
 test('a slow phrase leaves only one blade track on entry and exit',()=>{
- for(const [speed,edge] of [[0,'아웃'],[5,'플랫'],[16,'인']]){
+ for(const [speed,edge] of [[0,'Outside'],[5,'Flat'],[16,'Inside']]){
   const plan=simulate([{...entry('gap',1),phrase:'current'},entry('glide',1)],{speed});
   for(const foot of ['L','R']){
    const g=Object.assign(plan.play(0),{foot,edge});
@@ -74,7 +74,7 @@ test('a slow phrase leaves only one blade track on entry and exit',()=>{
 
 test('releasing Pose during the rise or the hold preserves the pose and clears the returning skate',()=>{
  for(const foot of ['L','R'])for(const cut of [15,44]){
-  const g=Object.assign(new Game('practice'),{foot,edge:'인',speed:5});
+  const g=Object.assign(new Game('practice'),{foot,edge:'Inside',speed:5});
   const free=foot==='L'?'R':'L';
   g.input('KeyA',true);
   g.advance(cut);

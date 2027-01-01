@@ -47,7 +47,7 @@ def elements(jumps):
                 if field in spec:
                     check(spec[field] in DIRECTIONS, f"{label}: {field}")
                     spec[field] = DIRECTIONS[spec[field]]
-            if category == "안무" and key not in ("gap", "backflip", "choreo"):
+            if category == "Choreo" and key not in ("gap", "backflip", "choreo"):
                 check(spec["feet"] in (1, 2) and cap and "entry" in spec, label)
                 if spec["feet"] == 2:
                     check("rightEntry" in spec, f"{label}: mirrored entry")
@@ -57,7 +57,7 @@ def elements(jumps):
                 signature = (category, change["from"], change["seq"])
                 check(signature not in changes, f"{label}: duplicate variation")
                 changes.add(signature)
-            if category != "스핀":
+            if category != "Spins":
                 continue
             check("entry" in spec and spec.get("actions"), label)
             for step in spec["actions"]:
@@ -85,7 +85,7 @@ def jump_table(balance):
         validate_jump(code, item, balance)
         item["seq"] = inputs(item.pop("motion"))
         check(item["foot"] in ("L", "R") and item["exitFoot"] in ("L", "R"), code)
-        check(item["edge"] in ("인", "아웃") and item["rig"] and item["base"], code)
+        check(item["edge"] in ("Inside", "Outside") and item["rig"] and item["base"], code)
         combo = (item["seq"], item["foot"], item["back"], item["edge"])
         check(item["seq"] != flip["seq"], f"backflip input conflicts with {code}")
         check(combo not in jump_inputs, f"jumps.yml: duplicate entry for {code}")
@@ -106,7 +106,7 @@ def choreography_table(groups):
             if k in grip:
                 grip[k] = DIRECTIONS[grip[k]]
     spin_poses = set(poses) | spin["grips"].keys()
-    for spec in groups["스핀"].values():
+    for spec in groups["Spins"].values():
         if "change" in spec:
             check(spec["change"]["from"] in poses, "spinEditor: variation")
             spin_poses.add(spec["change"]["pose"])
@@ -114,7 +114,7 @@ def choreography_table(groups):
     for grip_pose, grip in spin["grips"].items():
         if grip["from"] in spin["flying"]:
             flight_poses.add(grip_pose)
-    for spec in groups["스핀"].values():
+    for spec in groups["Spins"].values():
         change = spec.get("change")
         if change and change["from"] in spin["flying"]:
             flight_poses.add(change["pose"])
@@ -130,10 +130,10 @@ def choreography_table(groups):
     check(0 < spin["defaultTurns"] <= spin["maxTurns"] and spin["maxStages"] >= 2, "spinEditor: limits")
     check(set(spin["flying"]) <= poses.keys() and all(type(n) is int and n > 0 for n in spin["timing"].values()),
           "spinEditor: flying or timing")
-    turns = set(groups["스텝"]) - {"steps"}
+    turns = set(groups["Steps"]) - {"steps"}
     step_inputs = set()
     for key in turns - {"twizzle"}:
-        spec = groups["스텝"][key]
+        spec = groups["Steps"][key]
         check(spec.get("exitEdge", "same") in ("opposite", "same", "outside"), f"{key}: exitEdge")
         check(type(spec.get("reverse", False)) is bool, f"{key}: reverse")
         combo = (spec.get("switchFoot", False), spec["entry"])

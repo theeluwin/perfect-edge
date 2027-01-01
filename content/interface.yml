@@ -49,37 +49,37 @@ camera:
 # Program and badge artwork use the same 24 × 24 coordinate system.
 families:
   glide:
-    label: 활주
+    label: "Skating"
     id: glide
     color: '#087b81'
     first: [connect]
     path: 'M2.5 8.5H13V3l9 9-9 9v-5.5H2.5Z'
   jump:
-    label: 점프
+    label: "Jumps"
     id: jump
     color: '#176ab0'
     first: []
     path: 'M5 10l7-7 7 7M12 3v13M5 21h14'
   spin:
-    label: 스핀
+    label: "Spins"
     id: spin
     color: '#7550ad'
     first: []
     path: 'M12 2v11m0 7v2M7.5 7.7C4.2 8.5 2 10.1 2 12c0 2.8 4.5 5 10 5s10-2.2 10-5c0-1.9-2.2-3.5-5.5-4.3M20 5l-3.5 2.7 2.2 3.4'
   step:
-    label: 스텝
+    label: "Steps"
     id: steps
     color: '#ad5a19'
     first: [steps]
     path: 'M7 11.5C7.6 5.6 11.8 .5 16.2 2.6s2.6 8.4-1.5 12.2ZM5.9 15l7.2 3-.6 1.4a3.9 3.9 0 0 1-7.2-3Z'
   pose:
-    label: 안무
+    label: "Choreo"
     id: choreo
     color: '#ac456e'
     first: [choreo, gap]
     path: 'M12 2Q13.5 10.5 22 12 13.5 13.5 12 22 10.5 13.5 2 12 10.5 10.5 12 2Z'
   link:
-    label: 연결
+    label: "Link"
     id: link
     color: '#267855'
     first: []
@@ -91,21 +91,21 @@ display:
 editor:
   defaultJump: 3
   stepSeconds: 18
-  glidingLabels: {push: 교대 스트로크, connect: 연결 스트로크, glide: 한 발, rest: 양발 회복}
-  arms: {normal: 기본, rippon: 리폰, tanoL: 타노 L, tanoR: 타노 R}
+  glidingLabels: {push: "Alternate Strokes", connect: "Link Strokes", glide: "One Foot", rest: "Two-Foot Recovery"}
+  arms: {normal: "Default", rippon: "Rippon", tanoL: "Tano L", tanoR: "Tano R"}
 
   # The first ID is the palette default. Groups are fixed when inserted.
   # Omitted elements stay standalone. These are editing choices, not scores.
   patterns:
-    스핀:
-      업라이트 스핀: [upright, scratch, attitude, yspin, aframe]
-      싯 스핀: [sit, flySit, pancake, broken, sitbehind]
-      카멜 스핀: [camel, flying, changeCamel, donut, yuna, sidecamel, layover, illusion]
-      레이백 스핀: [lay, biell]
-      컴비네이션 스핀: [comb, flyComb, layoverCombo, flyingAttitudeCombo]
-    스텝:
-      한 발 턴: [three, bracket, rocker, counter]
-      발 바꿈 턴: [mohawk, choctaw]
-      연결 스텝: [chasse, crossRoll, toeStep]
-    안무:
-      스파이럴: [spiral, catch, charlotte, fan, Y]
+    "Spins":
+      "Upright Spin": [upright, scratch, attitude, yspin, aframe]
+      "Sit Spin": [sit, flySit, pancake, broken, sitbehind]
+      "Camel Spin": [camel, flying, changeCamel, donut, yuna, sidecamel, layover, illusion]
+      "Layback Spin": [lay, biell]
+      "Combination Spin": [comb, flyComb, layoverCombo, flyingAttitudeCombo]
+    "Steps":
+      "One-Foot Turns": [three, bracket, rocker, counter]
+      "Change-Foot Turns": [mohawk, choctaw]
+      "Linking Steps": [chasse, crossRoll, toeStep]
+    "Choreo":
+      "Spiral": [spiral, catch, charlotte, fan, Y]

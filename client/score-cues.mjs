@@ -5,7 +5,7 @@ function command({key,d,seq,foot}){
  const path=seq?[...seq].map(n=>arrows[n]).join(''):d===5?'':arrows[d];
  const button=key==='Fly'?'AK+Jump':key+(foot?'+'+foot+'K':'');
  const hold=key==='Arm'||key==='Turn'&&seq;
- return (path?path+'+':'')+button+(hold?' 홀드':'');
+ return (path?path+'+':'')+button+(hold?' Hold':'');
 }
 
 // A scripted passage has no physical inputs. In a match, holding Pose
@@ -17,10 +17,10 @@ function passageCues(rows,first,last,cues){
  for(let i=0;i<count;i++){
   const at=start+Math.floor((end-start)*i/count);
   while(row<last&&rows[row].end<=at)row++;
-  if(i)cues.push({at,cmd:'Pose 해제',row});
-  cues.push({at,cmd:'Pose 홀드',row});
+  if(i)cues.push({at,cmd:'Pose Release',row});
+  cues.push({at,cmd:'Pose Hold',row});
  }
- cues.push({at:end,cmd:'Pose 해제',row:last});
+ cues.push({at:end,cmd:'Pose Release',row:last});
 }
 
 // Read a simulate(..., {collectCues:true}) result in its execution order.

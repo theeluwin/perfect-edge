@@ -6,8 +6,8 @@ import {motionRig} from '../support/rig.mjs';
 test('the free leg folds below the skater on pancake entry and an aborted spin',()=>{
  const {draw,at,onIce}=motionRig({snapshotHair:false});
  const cases=[
-  ['spiral',100,100,''],['spiral',15,100,'속도 부족'],
-  ['Lz',100,100,''],...['S','Lo','F','Lz'].map(k=>[k,100,10,'체력 부족'])
+  ['spiral',100,100,''],['spiral',15,100,'Low Speed'],
+  ['Lz',100,100,''],...['S','Lo','F','Lz'].map(k=>[k,100,10,'Low Stamina'])
  ];
  for(const [key,speed,stamina,issue] of cases){
   const run=simulate([entry(key),entry('pancake'),entry('glide',1)],{speed,stamina});

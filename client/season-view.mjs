@@ -10,7 +10,7 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const stat=(label,value)=>'<div><small>'+t(label)+'</small><strong>'+value+'</strong></div>';
 function song({music,format}){
  const track=trackOf(music),seconds=Math.floor(track.durationSec);
- return '<div class="seasonSong"><span>'+icon('musicNote')+t('지정곡')+'</span><b>'+format+'</b><div>'+
+ return '<div class="seasonSong"><span>'+icon('musicNote')+t('Assigned Music')+'</span><b>'+format+'</b><div>'+
   esc(trackName(track,language))+' <small>'+esc(artist(track,language))+'</small></div>'+
   '<time>'+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+'</time></div>';
 }
@@ -19,7 +19,7 @@ function identity({look,name,code}){
   (code?' <small>'+code+'</small>':'')+'</div></div>';
 }
 function standingsTable(rows,format){
- return '<div class="seasonRows" tabindex="0" role="region" aria-label="'+esc(t('순위표'))+'"><table class="seasonTable"><thead><tr><th>'+t('순위')+'</th><th>'+t('선수')+
+ return '<div class="seasonRows" tabindex="0" role="region" aria-label="'+esc(t('Standings'))+'"><table class="seasonTable"><thead><tr><th>'+t('Rank')+'</th><th>'+t('Skater')+
   '</th><th>'+format+'</th></tr></thead><tbody>'+
   rows.map(p=>'<tr'+(p.id==='you'?' class="seasonMe"':'')+'><td>'+p.rank+'</td><th scope="row">'+
    identity(p)+'</th><td>'+pointsOf(p.total)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -35,14 +35,14 @@ function action(parent,label,run,primary=false){
 export function seasonDesk({$,open,look,silence,launch,back,saved,save,onSelection,onReplays}){
  const model=createSeason({save,saved});
  const body=$('seasonBody'),actions=$('seasonActions'),panel=$('seasonContent'),controls=$('seasonControls');
- const warning=()=>model.persistent?'':'<p class="seasonNote" role="status">'+t('시즌 진행 상황을 저장하지 못했습니다.')+'</p>';
+ const warning=()=>model.persistent?'':'<p class="seasonNote" role="status">'+t('Season progress could not be saved.')+'</p>';
  let selected=model.state.chapter;
  function chapterButtons(no){
   const nav=document.createElement('div');
   nav.className='seasonChapters';
-  nav.setAttribute('role','group');nav.setAttribute('aria-label',t('챕터 선택'));
+  nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Select Chapter'));
   for(const item of chapters){
-   const label=t('챕터{n}',{n:item.no});
+   const label=t('Chapter {n}',{n:item.no});
    const b=action(nav,label,()=>{
     render(item.no);
     body.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -65,15 +65,15 @@ export function seasonDesk({$,open,look,silence,launch,back,saved,save,onSelecti
   selected=no;
   const {best}=model.state,item=chapters[no-1];
   const rival=item.focus&&seasonField(no,language).find(p=>p.id===item.focus);
-  const badge=no===final&&model.state.champion?recordBadge(t('우승')):'';
+  const badge=no===final&&model.state.champion?recordBadge(t('Champion')):'';
   body.innerHTML='<div class="seasonBanner"><div><h3>'+t(item.title)+badge+'</h3>'+
    '<p>'+esc(t(item.story,{name:rival?.name}))+'</p></div>'+portrait(rival?.look??look())+'</div>'+
-   '<div class="seasonStats">'+stat('목표 점수',points(item.target/100))+
-   stat(language==='ko'?'최고 기록':'최고 점수',best[no]==null?'—':points(best[no]/100))+
+   '<div class="seasonStats">'+stat('Target Score',points(item.target/100))+
+   stat(language==='ko'?'New Personal Best':'Personal Best',best[no]==null?'—':points(best[no]/100))+
    '</div>'+song(item)+warning();
   chapterButtons(no);
   actions.replaceChildren();
-  action(actions,'연기 시작',()=>play(no),true);
+  action(actions,'Start Performance',()=>play(no),true);
   onSelection?.(item);
   $('matchPanels').scrollTop=0;
  }
@@ -101,23 +101,23 @@ export function seasonDesk({$,open,look,silence,launch,back,saved,save,onSelecti
  $('seasonTab').onclick=()=>show(true);
  $('standardTab').onclick=()=>show(false);
  function ranked({no,rows}){
-  const field=[{id:'you',name:t('나'),look:look()},...seasonField(no,language)];
+  const field=[{id:'you',name:t('You'),look:look()},...seasonField(no,language)];
   return rows.map(r=>({...r,...field.find(p=>p.id===r.id)}));
  }
  function results(result){
   const {no,total,pass}=result,item=chapters[no-1];
   const rows=ranked(result),place=rows.find(r=>r.id==='you').rank;
   const won=champion(result);
-  const status=won?'우승':pass?'목표 달성':'목표 미달';
+  const status=won?'Champion':pass?'Target Reached':'Below Target';
   const scores='<div class="seasonStats">'+stat(status,points(total/100))+
-   stat('목표 점수',points(item.target/100))+stat('순위',place+' / '+rows.length)+'</div>';
-  $('seasonHeading').textContent=t(item.title)+' · '+t('순위표');
+   stat('Target Score',points(item.target/100))+stat('Rank',place+' / '+rows.length)+'</div>';
+  $('seasonHeading').textContent=t(item.title)+' · '+t('Standings');
   panel.innerHTML=podium(rows.slice(0,3).map(r=>({...r,total:r.total/100})))+
    scores+warning()+standingsTable(rows,item.format);
   controls.replaceChildren();
-  if(!pass)action(controls,'시즌으로',()=>back(no));
-  const retry=action(controls,'다시 도전',()=>play(no),!pass);
-  const next=pass?action(controls,no===final?'챕터 선택':'다음 챕터',
+  if(!pass)action(controls,'Back to Season',()=>back(no));
+  const retry=action(controls,'Retry Challenge',()=>play(no),!pass);
+  const next=pass?action(controls,no===final?'Select Chapter':'Next Chapter',
    ()=>back(Math.min(no+1,final)),true):retry;
   open('seasonView');
   next.focus({preventScroll:true});

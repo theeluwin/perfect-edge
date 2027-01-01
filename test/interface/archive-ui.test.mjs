@@ -70,7 +70,7 @@ test('compact season titles preserve the full date and the editable name in ever
   assert.equal(heading.title,rec.name);
   assert.equal(heading.children[2].textContent,'#5');
   assert.ok(rec.name.endsWith(heading.children[3].textContent));
-  click('이름 변경',replays.children[0]);
+  click('Rename',replays.children[0]);
   assert.equal(info.children[0].value,rec.name);
   records.cancelChoice();
  }
@@ -84,14 +84,14 @@ test('renaming an automatic title keeps the song and score in place and updates 
  const row=replays.children[0],[,info,stats]=row.children,[title,song]=info.children;
  assert.equal(title.textContent,rec.name);
  assert.equal(song.textContent,musicName(live.music));
- click('이름 변경',row);
+ click('Rename',row);
  const input=info.children[0];
  assert.equal(input.value,rec.name);
  input.value='New name';input.oninput();input.onkeydown({key:'Enter',preventDefault(){}});
  assert.equal(row.children[2],stats);
  assert.equal(info.children[1],song);
  assert.equal(info.children[0].textContent,'New name');
- click('재생',row);
+ click('Play',row);
  assert.equal(playbackTitle(played.at(-1)),'SP · '+song.textContent+' · New name');
  records.replays();
  assert.equal(replays.children[0].children[1].children[0].textContent,'New name');
@@ -128,7 +128,7 @@ test('imported replay files are routed to the appropriate list and never overwri
  await select(writeReplay(rec));
  assert.equal(localStorage.length,2);
  assert.equal(list.children.length,2);
- for(const row of list.children)click('편집',row);
+ for(const row of list.children)click('Edit',row);
  assert.equal(played.length,0);
  assert.equal(new Set(edited.map(r=>r.id)).size,2);
  for(const program of edited)assert.deepEqual(program,{...rec,id:program.id});
@@ -139,7 +139,7 @@ test('imported replay files are routed to the appropriate list and never overwri
  assert.equal(list.children.length,2);
  records.replays();
  assert.equal(replays.children.length,1);
- click('재생',replays.children[0]);
+ click('Play',replays.children[0]);
  assert.deepEqual(played.at(-1),{...match,id:played.at(-1).id});
  assert.notEqual(played.at(-1).id,match.id);
  const row=replays.children[0];
@@ -173,12 +173,12 @@ test('an input tape selected in the editor goes to Competition without replacing
  bindYmlImport({},input,{format:()=>'SP',accept(){assert.fail('would replace draft')},
   notice:key=>notices.push(key),importMatch:records.importMatch});
  await input.onchange();
- assert.deepEqual(notices,['경기 리플레이에 추가했습니다.']);
+ assert.deepEqual(notices,['Added to competition replays.']);
  assert.equal(localStorage.length,2);
  assert.equal(localStorage.getItem(localStorage.key(0)),saved);
  records.replays();
  assert.equal(replays.children[0].children[0].className,'segment FS');
- click('재생',replays.children[0]);
+ click('Play',replays.children[0]);
  assert.deepEqual(played[0],{...tape,music:'',id:played[0].id});
 });
 
@@ -200,7 +200,7 @@ test('archive playback silences missing built-ins without changing stored replay
   assert.ok(records.save({...rec,music}));
   const key='if.replay.'+rec.id,before=localStorage.getItem(key);
   records.replays();
-  click('재생',replays.children[0]);
+  click('Play',replays.children[0]);
   assert.equal(played.at(-1).music,expected);
   assert.equal(played.at(-1).id,rec.id);
   assert.equal(localStorage.getItem(key),before);
@@ -215,11 +215,11 @@ test('program edit keeps identity and only competition replays expose playback',
  assert.equal(edit.id,first.id);
  assert.deepEqual(records.programs(),[edit]);
  records.open();
- assert.deepEqual(actions().map(b=>b.dataset.action),['이름 변경','삭제','내보내기','편집']);
+ assert.deepEqual(actions().map(b=>b.dataset.action),['Rename','Delete','Export','Edit']);
  records.replays();
  const replay=actions(replays.children[0]);
- assert.deepEqual(replay.map(b=>b.dataset.action),['이름 변경','삭제','내보내기','재생']);
- assert.match(replay.find(b=>b.dataset.action==='내보내기').innerHTML,/exportIcon/);
+ assert.deepEqual(replay.map(b=>b.dataset.action),['Rename','Delete','Export','Play']);
+ assert.match(replay.find(b=>b.dataset.action==='Export').innerHTML,/exportIcon/);
 });
 
 test('EX saves stay editable and show only their duration outside the competition picker',t=>{
@@ -236,7 +236,7 @@ test('EX saves stay editable and show only their duration outside the competitio
  assert.equal(row.children[0].className,'segment EX');
  assert.equal(row.children[0].title,'갈라쇼');
  assert.deepEqual(row.children[2].children.map(node=>node.textContent),[clockTenths(run.end)]);
- click('편집',row);
+ click('Edit',row);
  assert.deepEqual(edited,[latest]);
 });
 
@@ -263,14 +263,14 @@ test('program rows keep their song, score and duration while editing',t=>{
  records.open();
  const info=()=>list.children[0].children.find(node=>node.className==='recordInfo').children;
  const actions=buttons().map(b=>b.dataset.action);
- assert.deepEqual(actions,['이름 변경','삭제','내보내기','편집']);
+ assert.deepEqual(actions,['Rename','Delete','Export','Edit']);
  assert.ok(buttons().every(b=>b.innerHTML.includes('<svg')));
  const stats=()=>list.children[0].children.find(node=>node.className==='recordStats').children.map(node=>node.textContent);
  assert.equal(list.children[0].children[0].className,'segment SP');
  assert.deepEqual(info().map(node=>node.textContent),['River',musicName('SP12')]);
  assert.deepEqual(stats(),[points(total),clockTenths(rec.end)]);
  assert.ok(buttons().every(b=>b.getAttribute('aria-label')));
- click('이름 변경');
+ click('Rename');
  assert.equal(buttons()[0].inert,true);
  assert.deepEqual(buttons()[0].children.map(b=>b.dataset.action),actions);
  assert.deepEqual(stats(),[points(total),clockTenths(rec.end)]);
@@ -278,7 +278,7 @@ test('program rows keep their song, score and duration while editing',t=>{
  field.value='Lake';field.oninput();field.onkeydown({key:'Enter',preventDefault(){}});
  assert.equal(info()[0].textContent,'Lake');
  assert.equal(localStorage.length,1);
- click('이름 변경');
+ click('Rename');
  info()[0].onkeydown({key:'Escape',preventDefault(){}});
  assert.equal(info()[0].textContent,'Lake');
  assert.deepEqual(stats(),[points(total),clockTenths(rec.end)]);
@@ -300,14 +300,14 @@ test('opening the archive reads once and in-place edits preserve unrelated rows'
  const name=row=>row.children[1].children[0];
  assert.equal(first.children.find(node=>node.className==='recordStats').children[0].textContent,points(evaluatePCS(plan).total));
  const otherTitle=name(second);
- click('이름 변경',first);
+ click('Rename',first);
  assert.equal(name(first).value,'Moon');
  assert.equal(name(second),otherTitle);
- click('삭제',second);
+ click('Delete',second);
  assert.equal(name(first).textContent,'Moon');
- actions(second)[1].children.find(button=>button.dataset.action==='취소').onclick();
+ actions(second)[1].children.find(button=>button.dataset.action==='Cancel').onclick();
  assert.equal(name(second),otherTitle);
- click('이름 변경',first);
+ click('Rename',first);
  const input=name(first);
  input.value='Day';input.oninput();input.onkeydown({key:'Enter',preventDefault(){}});
  assert.equal(name(first).textContent,'Day');
@@ -337,7 +337,7 @@ test('Back cancels an open archive action before dismissing the archive itself',
  records.open();
  const row=list.children[0];
  assert.equal(records.cancelChoice(),false);
- for(const key of ['삭제','이름 변경']){
+ for(const key of ['Delete','Rename']){
   click(key);
   assert.equal(records.cancelChoice(),true);
   assert.equal(records.cancelChoice(),false);
@@ -359,7 +359,7 @@ test('confirming removal only replaces the action strip in either list',t=>{
   container.scrollTop=48;
   const row=container.children[0],info=row.children[1],subtitle=info.children[1];
   const open=()=>{
-   click('삭제',row);
+   click('Delete',row);
    assert.equal(info.children[1],subtitle);
    assert.equal(status.textContent,'Imported');
    assert.equal(container.scrollTop,48);
@@ -370,7 +370,7 @@ test('confirming removal only replaces the action strip in either list',t=>{
   };
   const size=localStorage.length;
   const buttons=open();
-  assert.deepEqual(buttons.map(b=>b.dataset.action),['취소','삭제 확인']);
+  assert.deepEqual(buttons.map(b=>b.dataset.action),['Cancel','Confirm Deletion']);
   buttons[0].onclick();
   assert.equal(info.children[1],subtitle);
   assert.equal(status.textContent,'Imported');

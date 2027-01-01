@@ -3,7 +3,7 @@
 import {choreography,sections} from './generated/elements.mjs';
 import {patternOf} from './patterns.mjs';
 
-const recipes=sections['스핀'],config=choreography.spinEditor;
+const recipes=sections['Spins'],config=choreography.spinEditor;
 export const {maxStages,maxTurns,defaultTurns,timing:spinTiming}=config;
 export const poseDirections=Object.fromEntries(Object.entries(config.poses).map(([pose,d])=>[d,pose]));
 export const gripPoses={};
@@ -26,7 +26,7 @@ export const hasSpinCombo=poses=>new Set(poses.map(spinFamily)).size>1;
 export const isSpinCombo=k=>patternOf(k)?.base==='comb';
 export function spinIssue(k,spin,format){
  if(format!=='EX'&&spin&&isSpinCombo(k)&&!hasSpinCombo(spin.stages.map(s=>s.pose)))
-  return '업라이트·싯·카멜 중 두 계열 이상을 섞으세요. 레이백은 업라이트에 포함됩니다.';
+  return 'Combine at least two basic spin positions (upright, sit or camel). A layback counts as upright.';
  return '';
 }
 

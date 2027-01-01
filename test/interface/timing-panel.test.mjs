@@ -45,7 +45,7 @@ test('a steady launch does not redraw its guide, while speed, goal and airborne 
  g.air=null;paint();assert.equal(get('cursor').hidden,true);
  for(const lang of ['ko','ja','en']){
   setLocale(lang);panel.reset();paint();
-  assert.equal(get('timingName').innerHTML,t('점프 타이밍'));
+  assert.equal(get('timingName').innerHTML,t('Jump Timing'));
  }
 });
 
@@ -72,7 +72,7 @@ test('the same panel follows a practice drill, a live spin, a preview and a demo
  for(const id of ['speedBar','energyBar'])get(id).parentElement=get(id+'Meter');
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
  const panel=createAnalysisPanel({$:get,set:(id,html)=>get(id).innerHTML=html,seek(){},trainer,replayLabel:()=>'<b>current move</b>',invalidate(){}});
- trainer.select(drills.find(d=>d.name==='스파이럴').index);
+ trainer.select(drills.find(d=>d.name==='Spiral').index);
  panel.paint(g,null,false);
  assert.equal(get('demo').hidden,false);
  assert.equal(get('goals').hidden,true);
@@ -94,7 +94,7 @@ test('the same panel follows a practice drill, a live spin, a preview and a demo
  panel.paint(preview,{rows:[]},false);
  assert.equal(get('hint').innerHTML,'');
  assert.doesNotMatch(get('spinData').hidden?'':get('spinData').innerHTML,/drillMetric/);
- trainer.select(drills.find(d=>d.name==='악셀').index);
+ trainer.select(drills.find(d=>d.name==='Axel').index);
  panel.reset();panel.paint(trainer.example(),null,true);
  assert.equal(get('demo').hidden,false);
  assert.equal(get('goals').hidden,false);
@@ -201,7 +201,7 @@ test('live touch practice and badge trials defer launch previews until pause',ct
   get preview(){previews++;return super.preview}
  }();
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
- trainer.select(drills.find(d=>d.name==='악셀').index);
+ trainer.select(drills.find(d=>d.name==='Axel').index);
  const panel=createAnalysisPanel({$:get,set:(id,html)=>get(id).innerHTML=html,trainer});
  for(const challenge of [null,{hint:'Trial',measure:null}]){
   panel.reset();
@@ -214,7 +214,7 @@ test('live touch practice and badge trials defer launch previews until pause',ct
   live=false;paint();
   assert.equal(previews,1);
   assert.equal(get('demo').hidden,!!challenge);
-  assert.ok(get('info').innerHTML.includes(t('속도 부족')));
+  assert.ok(get('info').innerHTML.includes(t('Low Speed')));
  }
 });
 
@@ -223,7 +223,7 @@ test('the timing guide hides impossible takeoff cues and restores them at speed'
  for(const speed of [80,0,jump.minimumSpeed-.01,jump.minimumSpeed]){
   g.speed=speed;panel.paint(g,null,true,true);
   const blocked=speed<jump.minimumSpeed;
-  assert.equal(get('info').innerHTML.includes(t('속도 부족')),blocked);
+  assert.equal(get('info').innerHTML.includes(t('Low Speed')),blocked);
   for(const name of ['lift','land'])assert.equal(get(name).hidden,blocked);
   if(blocked)for(const name of ['window','lock','release'])assert.ok(get(name).hidden);
  }
@@ -263,10 +263,10 @@ test('finishing or interrupting a held Pose clears the previous touch cue and pr
   // A tap that never starts choreography should leave the latest call alone.
   g.input('KeyA',true);g.input('KeyA',false);
   assert.equal(hint(),'1A · 악셀');
-  g.notify('한 발로 진입하세요.');
+  g.notify('Enter on one foot.');
   g.input('KeyA',true);g.advance(12);
   assert.ok(g.choreo?.manual);
-  assert.equal(hint(),g.stateName);
+  assert.equal(hint(),t(g.stateName));
   if(exit==='complete'){
    g.advance(g.choreo.start+g.choreo.duration-g.now);
    assert.ok(g.held.has('KeyA'));

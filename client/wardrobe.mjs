@@ -9,7 +9,7 @@ import {emblemPath} from './rig/emblems.mjs';
 // Preview poses have their own state, driven by the title clock. They never
 // advance a practice, consume controls or enter a recorded command stream.
 export function fittingRoom(reduceMotion={matches:false}){
- const still=Object.assign(new Game(),{fixed:true,fitting:true,speed:0,foot:null,edge:'플랫'});
+ const still=Object.assign(new Game(),{fixed:true,fitting:true,speed:0,foot:null,edge:'Flat'});
  const turn=Object.assign(new Game(),{fixed:true,speed:0,pose:'up',poseFrom:'up',
   spin:{start:-100,sign:1,rpm:1.65,turns:0,entryRate:0,segments:[]}});
  let stopAt=0;
@@ -45,12 +45,12 @@ export function fittingRoom(reduceMotion={matches:false}){
  };
 }
 
-const colors=['아이보리','남색','연보라','하늘색','비취색','살구 골드','벚꽃 핑크','체리 레드'];
-const categories={hair:'헤어',clothes:'의상',extras:'장식'};
-const poses={still:'기본',spiral:'스파이럴',spin:'스핀'};
-const label={hair:'헤어스타일',hairColor:'머리색',skinColor:'피부색',
- top:'상의',bottom:'하의',topColor:'상의 색상',bottomColor:'하의 색상',skirtColor:'치마 색상',
- bracelet:'팔찌',legBand:'발찌',emblem:'가슴 장식',accentColor:'장식 색상',bootColor:'스케이트 부츠'};
+const colors=['Ivory','Navy','Lavender','Sky Blue','Jade Green','Apricot Gold','Cherry Blossom Pink','Cherry Red'];
+const categories={hair:'Hair',clothes:'Outfit',extras:'Accessories'};
+const poses={still:'Default',spiral:'Spiral',spin:'Spins'};
+const label={hair:'Hairstyle',hairColor:'Hair Color',skinColor:'Skin Tone',
+ top:'Top',bottom:'Bottoms',topColor:'Top Color',bottomColor:'Bottoms Color',skirtColor:'Skirt Color',
+ bracelet:'Bracelet',legBand:'Anklet',emblem:'Chest Emblem',accentColor:'Accent Color',bootColor:'Skating Boots'};
 
 // Five small silhouettes echo the shapes in the rig, including the hair ties.
 function portrait(style){
@@ -125,23 +125,23 @@ function presets(){
  const shirt='<svg viewBox="0 0 32 32" aria-hidden="true">'+
   '<path fill="var(--upper)" d="M11 3Q16 10 21 3L26 5L31 13L25 16L24 14V28H8V14L7 16L1 13L6 5Z"/>'+
   '<path fill="var(--lower)" d="M8 21H24V28H8Z"/></svg>';
- return '<div class="fitPresets" role="group" aria-label="'+t('선수 프리셋')+'">'+
-  ['선수 1','선수 2'].map((name,i)=>'<button data-field="preset" data-value="'+i+'" title="'+t(name)+
+ return '<div class="fitPresets" role="group" aria-label="'+t('Skater Presets')+'">'+
+  ['Skater 1','Skater 2'].map((name,i)=>'<button data-field="preset" data-value="'+i+'" title="'+t(name)+
    '" aria-label="'+t(name)+'">'+shirt+(i+1)+'</button>').join('')+'</div>';
 }
 function panel(){
- return '<div class="fitPane"><div class="fitHeading"><h2 id="fitTitle">'+t('선수 꾸미기')+'</h2>'+presets()+'</div>'+
+ return '<div class="fitPane"><div class="fitHeading"><h2 id="fitTitle">'+t('Customize Skater')+'</h2>'+presets()+'</div>'+
   '<div class="fitNav">'+options('category',categories)+'</div>'+
   '<div class="fitScroll">'+
   '<div data-page="hair">'+select('hair')+palette('hairColor')+palette('skinColor')+'</div>'+
   '<div data-page="clothes">'+select('top')+palette('topColor')+select('bottom')+palette('skirtColor')+palette('bottomColor')+'</div>'+
   '<div data-page="extras">'+section('emblem',options('emblem',styles.emblem),'fitBar fitEmblems')+
   toggle('bracelet')+toggle('legBand')+palette('accentColor')+palette('bootColor')+'</div></div>'+
-  '<div class="fitActions"><button data-action="reset">'+icon('reset')+t('기본값')+'</button>'+
-  '<button data-action="cancel">'+t('취소')+'</button><button data-action="save">'+t('저장')+'</button></div></div>'+
-  '<div class="fitView"><div class="fitDrag" role="slider" tabindex="0" aria-label="'+t('수평각')+'" aria-valuemin="-180" aria-valuemax="180"></div>'+
-  '<div class="fitTip">'+icon('orbit')+t('선수를 드래그해 회전하세요.')+'</div>'+
-  '<div class="fitBar fitPoses" role="group" aria-label="'+t('미리보기')+'">'+options('pose',poses)+'</div></div>';
+  '<div class="fitActions"><button data-action="reset">'+icon('reset')+t('Defaults')+'</button>'+
+  '<button data-action="cancel">'+t('Cancel')+'</button><button data-action="save">'+t('Save')+'</button></div></div>'+
+  '<div class="fitView"><div class="fitDrag" role="slider" tabindex="0" aria-label="'+t('Azimuth')+'" aria-valuemin="-180" aria-valuemax="180"></div>'+
+  '<div class="fitTip">'+icon('orbit')+t('Drag to rotate the skater.')+'</div>'+
+  '<div class="fitBar fitPoses" role="group" aria-label="'+t('Preview')+'">'+options('pose',poses)+'</div></div>';
 }
 
 export function wardrobe({stage,skaters,screen,trigger,save,redraw,invalidate,reduceMotion}){
@@ -171,7 +171,7 @@ export function wardrobe({stage,skaters,screen,trigger,save,redraw,invalidate,re
   find('[data-group="emblem"]').hidden=look.top==='shirt';
   const skirt=look.bottom==='skirt';
   find('[data-group="skirtColor"]').hidden=!skirt;
-  find('#fit-bottomColor').textContent=skirt?t('레깅스 색상'):t('하의 색상');
+  find('#fit-bottomColor').textContent=skirt?t('Leggings Color'):t('Bottoms Color');
  }
  function rotate(yaw){
   preview.yaw=yaw===180?180:((yaw+180)%360+360)%360-180;
@@ -212,7 +212,7 @@ export function wardrobe({stage,skaters,screen,trigger,save,redraw,invalidate,re
     // The selected skater remains available for this session.
     const notice=document.createElement('div');
     notice.className='fitNotice';notice.role='status';
-    notice.textContent=t('현재 세션에서만 사용할 수 있습니다.');
+    notice.textContent=t('Available only for this session.');
     document.body.append(notice);setTimeout(()=>notice.remove(),3200);
    }
   }else if(skaters.look!==stage.look)stage.setLook(skaters.look);

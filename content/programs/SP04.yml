@@ -1,5 +1,5 @@
-# 왈츠 7번 · 쇼팽
-# 반달과 원을 그리는 팔을 길게 잇는다. 살코와 토루프에서 서로 다른 손을 들어 올린다.
+# Waltz No. 7 · Chopin
+# Trace crescents and full circles in one continuous arm movement. Raise opposite hands for the Salchow and toe loop.
 - {k: gap, n: 2, phrase: reflect, lead: R, join: soft}
 - {k: gap, n: 2.2, phrase: moon, lead: R}
 - {k: connect, n: 2.9, path: arc}

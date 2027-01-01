@@ -85,14 +85,14 @@ function bend(id){
 }
 
 test('alternating pushes extend while loaded and track the blade from rest to full speed',()=>{
- for(const back of [false,true])for(const foot of ['L','R'])for(const edge of ['인','아웃']){
+ for(const back of [false,true])for(const foot of ['L','R'])for(const edge of ['Inside','Outside']){
   const g=Object.assign(new Game(),{speed:0,back,foot,edge});
   const slip=measureSlip();
   draw(g);slip(g);
   for(let i=0;i<9;i++){
    const old=g.foot,next=old==='L'?'R':'L',d=g.distance,v=g.speed;
    const label=[back?'backward':'forward',foot,edge,i].join(' ');
-   g.act(next+'K',(next==='L')===(edge==='인')?6:4);
+   g.act(next+'K',(next==='L')===(edge==='Inside')?6:4);
    assert.equal(g.motion.duration,18);
    let loaded;
    for(let j=1;j<=18;j++){
@@ -135,7 +135,7 @@ test('an immediate push after a three turn completes its extension without waiti
 
 test('a low-speed Bauer or eagle settles onto both skates without snapping the knees at unlock',()=>{
  for(const speed of [0,15])for(const foot of ['L','R'])for(const back of [false,true])
- for(const edge of ['인','아웃'])for(const dir of [2,4,6,8]){
+ for(const edge of ['Inside','Outside'])for(const dir of [2,4,6,8]){
   const g=Object.assign(new Game(),{speed,foot,back,edge}),slip=measureSlip();
   g.act('AK',dir);
   assert.equal(g.shortage?.reason,'speed');

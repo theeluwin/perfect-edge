@@ -1,5 +1,5 @@
-# 이탈리아 · 멘델스존
-# 손목과 발끝의 짧은 악센트를 쌍으로 묶는다. 플립에서 한 손, 마지막 토루프에서 두 손을 머리 위로 올린다.
+# Italian Symphony · Mendelssohn
+# Pair quick accents of the wrists and toes. Raise one hand overhead on the Flip and both on the final toe loop.
 - {k: gap, n: 1.8, phrase: burst, lead: R}
 - {k: connect, n: 2.3, path: quick}
 - {k: twizzle, n: 0}

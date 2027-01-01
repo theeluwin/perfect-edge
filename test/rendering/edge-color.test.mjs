@@ -23,14 +23,14 @@ function shade(edge){
  paint({foot:'L',edge},both);
  return tint('L');
 }
-const silver=shade('플랫'),blue=shade('아웃'),red=shade('인');
+const silver=shade('Flat'),blue=shade('Outside'),red=shade('Inside');
 const near=(a,b)=>Math.abs(a-b)<1e-6;
 
 test('rolls blend blue and red on the loaded blade without painting the scored flat silver',()=>{
  for(const code of edgeCodes){
   const g=Object.assign(new Game(),edgeView(code)),foot=g.foot;
-  g.act(foot+'K',(foot==='L')===(g.edge==='아웃')?6:4);
-  const m=g.motion,inside=m.fromEdge==='인';
+  g.act(foot+'K',(foot==='L')===(g.edge==='Outside')?6:4);
+  const m=g.motion,inside=m.fromEdge==='Inside';
   const start=inside?red:blue,end=inside?blue:red;
   const frames=[];
   let last;
@@ -60,8 +60,8 @@ test('rolls blend blue and red on the loaded blade without painting the scored f
 test('turns and exchanges carry a single tint through contact, including the early cross-roll edge',()=>{
  for(const code of edgeCodes)for(const key of ['stroke','three','bracket','rocker','counter','mohawk','choctaw','chasse','crossRoll','toeStep']){
   const g=Object.assign(new Game(),edgeView(code)),next=g.foot==='L'?'R':'L';
-  const spec=sections['스텝'][key];
-  if(key==='stroke')g.act(next+'K',(next==='L')===(g.edge==='아웃')?6:4);
+  const spec=sections['Steps'][key];
+  if(key==='stroke')g.act(next+'K',(next==='L')===(g.edge==='Outside')?6:4);
   else g.act('Turn',spec.entry,'',spec.switchFoot?next:null);
   const {duration}=g.motion;
   for(let i=0;i<=duration;i++,g.advance(1)){
@@ -81,7 +81,7 @@ test('a mid-roll tint still respects true flats, loss of contact, disabled feedb
  const g=new Game();
  g.act('LK',6);g.advance(5);
  for(const reset of [()=>paint(g,{point:{}}),()=>paint(g,both,false),()=>paint({...g,spin:{}},both),
-  ()=>paint({...g,twizzle:{}},both),()=>paint({foot:null},both),()=>paint({foot:'L',edge:'플랫'},both)]){
+  ()=>paint({...g,twizzle:{}},both),()=>paint({foot:null},both),()=>paint({foot:'L',edge:'Flat'},both)]){
   paint(g,both);
   assert.notDeepEqual(tint('L'),silver);
   reset();

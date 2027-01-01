@@ -73,38 +73,38 @@ function liveRoute(g,info){
  const glide=r.field==='glide',state=g.trial;
  let goal='';
  if(glide){
-  const current='<div><small>'+t('현재 자세')+'</small>'+blade(g)+'</div>';
+  const current='<div><small>'+t('Position')+'</small>'+blade(g)+'</div>';
   if(r.kind==='alternate'){
    const from=resourceUnits(state.startSpeed),to=resourceUnits(state.resetting?state.endSpeed:g.speed);
-   goal='<div class="pushLesson"><div>'+t('속도')+' <b>'+from+' → '+to+'</b></div>'+
+   goal='<div class="pushLesson"><div>'+t('Speed')+' <b>'+from+' → '+to+'</b></div>'+
     '<div class="pushMeter"><div style="width:'+to+'%"></div><i style="left:'+r.minSpeed+'%"></i></div>'+
-    '<div>'+t('교대 가속')+' <b>'+countText(state.resetting?r.pushes:state.progress,r.pushes)+'</b></div></div>';
+    '<div>'+t('Build Speed')+' <b>'+countText(state.resetting?r.pushes:state.progress,r.pushes)+'</b></div></div>';
   }else{
-   const title=code?t(jumps[code].name)+' <b>'+countText(state.progress%r.repetitions+1,r.repetitions)+'</b>':t('목표 자세');
+   const title=code?t(jumps[code].name)+' <b>'+countText(state.progress%r.repetitions+1,r.repetitions)+'</b>':t('Target Position');
    const target=r.kind==='flat'&&!state.progress&&entry.foot?
-    t(entry.foot==='L'?'왼발':'오른발')+' › '+t('양발'):blade(entry);
+    t(entry.foot==='L'?'Left Foot':'Right Foot')+' › '+t('Two Feet'):blade(entry);
    goal='<div class="stanceLesson"><div><small>'+title+'</small><strong>'+target+'</strong></div>'+current+'</div>';
-   if(r.seconds)checks.push('<span class="condition holdTime"><i aria-hidden="true"></i>'+t('유지')+' '+r.seconds+suffix('초')+'</span>');
+   if(r.seconds)checks.push('<span class="condition holdTime"><i aria-hidden="true"></i>'+t('Hold')+' '+r.seconds+suffix('s')+'</span>');
   }
  }else if(code){
   checks.push('<strong>'+code+'</strong>');
   if(r.kind==='jumpChain'||r.kind==='axelSequence')goal='<div class="chainEntry"><b>'+t(jumps[code].name)+'</b>'+blade(entry)+'</div>';
  }
  if(entry&&(!glide||r.kind==='entries'))checks.push(bladeChecks(g,entry));
- if(r.kind==='recovery')checks.push(condition(t('후진'),g.back));
+ if(r.kind==='recovery')checks.push(condition(t('Backward'),g.back));
  if(g.spin&&r.turns&&!g.spinMark?.invalid){
   const turns=(r.kind==='spinSpeed'||r.kind==='spinJump')?Math.abs(g.spin.turns):state.value;
-  checks.push(condition(countText(Math.floor(turns+1e-6),t('{n}회전',{n:r.turns})),turns+1e-6>=r.turns));
+  checks.push(condition(countText(Math.floor(turns+1e-6),t('{n} rev',{n:r.turns})),turns+1e-6>=r.turns));
  }
- if(minimum||r.aboveSpeed!=null)checks.push(condition(t('속도')+(minimum?' ≥ '+minimum:' > '+r.aboveSpeed),!info.low));
- if(energy)checks.push(condition(t('체력')+' ≥ '+energy,hasEnergy(g,energy)));
+ if(minimum||r.aboveSpeed!=null)checks.push(condition(t('Speed')+(minimum?' ≥ '+minimum:' > '+r.aboveSpeed),!info.low));
+ if(energy)checks.push(condition(t('Stamina')+' ≥ '+energy,hasEnergy(g,energy)));
  const header=goal+'<div class="entryChecks">'+checks.join('')+'</div>';
  if(state.resetting)return {header,inputs:''};
  const correction=fix.length?'<span class="entryFix"><span class="drillKey isCurrent" aria-current="step">'+cmd(fix[0])+'</span>'+
   (fix.length>1?between+route(fix.slice(1)):'')+'</span>':'';
  // Keep both physical input events in the preview and the simulator.
  // Only the live jump guide combines them into one stationary cue.
- const pair=(r.kind==='jump'||r.kind==='spinJump')&&words.at(-2)==='Arm 홀드'&&words.at(-1)==='Arm 해제';
+ const pair=(r.kind==='jump'||r.kind==='spinJump')&&words.at(-2)==='Arm Hold'&&words.at(-1)==='Arm Release';
  const steps=pair?words.slice(0,-1):words;
  const timed=pair&&stage>=steps.length-1;
  const cues=steps.map((word,index)=>{
@@ -114,7 +114,7 @@ function liveRoute(g,info){
   // Let the current spin segment settle before cueing the next key.
   const active=index===stage&&!fix.length&&!info.wait;
   return '<span class="drillKey'+(done?' checked':active?' isCurrent':'')+'"'+(active?' aria-current="step"':'')+'>'+
-   (done?icon('checkMark'):'')+cmd(word)+(active&&hold&&!/ (홀드|해제)$/.test(word)?'<small>'+t('자세 유지')+'</small>':'')+'</span>';
+   (done?icon('checkMark'):'')+cmd(word)+(active&&hold&&!/ (Hold|Release)$/.test(word)?'<small>'+t('Hold Position')+'</small>':'')+'</span>';
  }).join(between);
  return {header,inputs:correction+cues,timed};
 }
@@ -140,17 +140,17 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
   const verdict=$('freeVerdict'),pass=run.state.done;
   // Keep the bench and the score visible. This is the only finish
   // screen for a free skate, including the final badge in the set.
-  const target=t('목표')+' '+points(run.game.rule.threshold);
-  const label=run.award?t(families[field()].label)+' · '+t('뱃지 획득'):t('통과');
+  const target=t('Target')+' '+points(run.game.rule.threshold);
+  const label=run.award?t(families[field()].label)+' · '+t('Badge Earned'):t('Passed');
   verdict.dataset.effect=run.award?'award':pass?'pass':'retry';
   verdict.innerHTML=(pass?emblem(field(),progress.passed)+'<strong>'+label+'</strong>':target)+
-   (progress.sessionOnly?'<small>'+t('현재 세션에서만 사용할 수 있습니다.')+'</small>':'');
+   (progress.sessionOnly?'<small>'+t('Available only for this session.')+'</small>':'');
   verdict.hidden=false;
   if(pass&&!announced){announced=1;chime(run.award?'award':'pass')}
  }
  const field=()=>family(progress.selected);
  function tabs(){
-  shelf.innerHTML='<div role="tablist" aria-label="'+t('테스트')+'" class="badgeStrip choiceTabs">'+fields.map(f=>{
+  shelf.innerHTML='<div role="tablist" aria-label="'+t('Tests')+'" class="badgeStrip choiceTabs">'+fields.map(f=>{
    const name=t(families[f].label),active=f===field();
    return '<button role="tab" style="--inkBadge:'+families[f].color+'" aria-controls="badgeTasks" aria-selected="'+active+
     '" tabindex="'+(active?0:-1)+'" id="tab-'+f+'" data-field="'+f+'" aria-label="'+name+' · '+countText(progress.count(f),inField(f).length)+'">'+
@@ -163,11 +163,11 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
    const [name,note]=taskDetails(id),done=progress.passed.has(id);
    return '<button data-task="'+id+'" aria-current="'+(id===run.id)+'">'+
     '<span class="taskNo">'+taskNumber(id)+'</span><span class="taskCopy"><b>'+name+'</b><small>'+note+'</small></span>'+
-    (done?'<span class="taskCount" role="img" aria-label="'+t('통과')+'">'+check()+'</span>':'')+'</button>';
+    (done?'<span class="taskCount" role="img" aria-label="'+t('Passed')+'">'+check()+'</span>':'')+'</button>';
   }).join('');
   desk.innerHTML='<div id="badgeTasks" role="tabpanel" aria-labelledby="tab-'+field()+'" class="taskMenu">'+rows+'</div>'+
    '<div class="sampleBar"><div class="sampleRoute drillRoute" id="badgeCues"></div></div>'+
-   control('start','도전하기','play','mainAction');
+   control('start','Start Challenge','play','mainAction');
   const menu=$('badgeTasks'),selected=menu.querySelector('[aria-current=true]');
   if(selected.offsetTop+selected.offsetHeight>menu.clientHeight)menu.scrollTop=selected.offsetTop;
  }
@@ -175,16 +175,16 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
   const [name,note]=taskDetails(run.id),r=run.game.rule;
   const {live}=lessons[run.id];
   const explain=live===undefined?note:live?t(live,r):'';
-  trial.innerHTML='<button type="button" class="trialRestart" data-badge="retry" title="'+t('다시 도전')+'" aria-label="'+t('다시 도전')+'">'+icon('reset')+'</button>'+
+  trial.innerHTML='<button type="button" class="trialRestart" data-badge="retry" title="'+t('Retry Challenge')+'" aria-label="'+t('Retry Challenge')+'">'+icon('reset')+'</button>'+
    '<span class="drillGroup">'+t(families[field()].label)+' '+taskNumber(run.id)+'</span>'+
    '<div class="drillHeading"><strong class="drillTitle">'+name+'</strong></div>'+
    (explain?'<div class="taskGoal">'+goalText(explain)+'</div>':'')+
    '<div id="taskStatus" role="status" aria-atomic="true"></div>'+
    '<div id="liveRoute"></div>'+
-   '<div class="trialInputs"><button type="button" id="showHint" data-badge="hint" aria-controls="trialCues" title="'+t('입력 보기')+'" aria-label="'+t('입력 보기')+'" hidden>'+
-    icon('keyboard')+'<span>'+t('입력 보기')+'</span></button>'+
+   '<div class="trialInputs"><button type="button" id="showHint" data-badge="hint" aria-controls="trialCues" title="'+t('Show Inputs')+'" aria-label="'+t('Show Inputs')+'" hidden>'+
+    icon('keyboard')+'<span>'+t('Show Inputs')+'</span></button>'+
     '<div id="trialCues" class="sampleRoute drillRoute"></div></div>'+
-   '<small id="taskStorage" hidden>'+t('현재 세션에서만 사용할 수 있습니다.')+'</small>';
+   '<small id="taskStorage" hidden>'+t('Available only for this session.')+'</small>';
   $('drill').scrollTop=0;
   statusKey=routeKey='';lastInputs=null;timing=false;lastFraction=lastHold=-1;
  }

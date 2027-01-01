@@ -4,10 +4,10 @@ import {TICKS,durationTicks} from './time.mjs';
 // here preserves the musical timing of an automatic ChSq after edits.
 import {choreography,sections} from './generated/elements.mjs';
 export const {transitions,maxMoves,maxSequence}=choreography;
-const positions=Object.entries(sections['안무']).filter(([,spec])=>spec.feet);
+const positions=Object.entries(sections['Choreo']).filter(([,spec])=>spec.feet);
 export const movementNames=Object.fromEntries(positions.map(([k,spec])=>[k,spec.name]));
 export const maxHold=Object.fromEntries(positions.map(([k,spec])=>[k,spec.max]));
-export const twoFeet=k=>sections['안무'][k]?.feet===2;
+export const twoFeet=k=>sections['Choreo'][k]?.feet===2;
 export function movement(raw){
  const k=Object.hasOwn(maxHold,raw?.k)?raw.k:'spiral';
  const hold=Math.max(TICKS,Math.min(durationTicks(maxHold[k]),Math.round(Number(raw?.hold??2*TICKS))||TICKS));
@@ -19,7 +19,7 @@ export function customMovements(raw){
  return Array.isArray(raw)&&raw.length>=2?raw.slice(0,maxMoves).map(movement):null;
 }
 export function automaticMovements(seconds,needsFoot=false){
- const spec=sections['안무'].choreo;
+ const spec=sections['Choreo'].choreo;
  const span=durationTicks(Math.max(spec.min,Math.min(spec.max,Number(seconds)||spec.default)));
  const first=Math.floor(span*.32),second=Math.floor(span*.23);
  // Account for blade transfers (19F), the Bauer entry (14F) and the

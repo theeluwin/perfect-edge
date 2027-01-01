@@ -1,5 +1,5 @@
-# 전주곡 24번 · 쇼팽
-# 낮게 모은 왼손에서 시작해 트리플 플립과 토루프에서 선을 높인다. 마지막 트위즐 뒤 두 팔을 접어 첫 저음에 답한다.
+# Prelude No. 24 · Chopin
+# Start with the left hand low and close, then lift the line through the triple Flip and toe loop. After the last twizzle, fold both arms in to echo the opening bass note.
 - {k: gap, n: 2.6, phrase: dive, gesture: hush, lead: L, gaze: low, accent: early, join: snap}
 - {k: gap, n: 1.8, phrase: pull, lead: L}
 - {k: connect, n: 3.1, path: quick}

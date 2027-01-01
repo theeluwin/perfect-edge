@@ -8,9 +8,9 @@
 # For a joint target use world [x, y, z] offsets, for a blade use [along, up, across].
 # contact: [second foot, solved angle, start, end]. The order of bounds sets the search direction.
 poses:
-  rest:  # 기본
+  rest:  # Default
     support: both
-  glide:  # 활주
+  glide:  # Glide
     support: L
     body: [19, 23, -5]
     gaze: [-2, 13, -7]
@@ -18,7 +18,7 @@ poses:
     legR: [36, 8, -15, 6, 27, 0, -22]
     armL: [76, 21, 15, 8, -8, 7]
     armR: [68, -42, 12, 9, -4, 6]
-  doubleglide:  # 양발 활주
+  doubleglide:  # Two-foot glide
     support: both
     body: [11, 0, 0, 5]
     gaze: [-1, 0]
@@ -26,7 +26,7 @@ poses:
     legR: [-16, 31, -0.5, 0]
     armL: [61, -9, 14, 7, -6, 6]
     armR: [61, -9, 14, 7, -6, 6]
-  edge:  # 아웃에지
+  edge:  # Outside edge
     support: R
     body: [19, 34, 21, 8, 12, 17]
     gaze: [-2, -20, 7]
@@ -34,7 +34,7 @@ poses:
     legR: [-25, 45, 26, -9, null, 18]
     armL: [87, -41, 9, -8, -12, 3]
     armR: [93, 36, 20, 19, -19, 7]
-  arabesque:  # 스파이럴
+  arabesque:  # Spiral
     support: L
     body: [67, 8, -4, 60, 5, -5]
     gaze: [1, -12, -5]
@@ -42,7 +42,7 @@ poses:
     legR: [108, 3, -6, -1, 32, 0, -18]
     armL: [92, -20, 6, 14, -14, 3]
     armR: [101, 16, 6, 5, -12, 3]
-  spin:  # 업라이트
+  spin:  # Upright
     support: L
     body: [-3, 1, -1]
     gaze: [-4, 5]
@@ -50,7 +50,7 @@ poses:
     legR: [-38, 74, 0, -3, 24]
     armL: [40, 70, 113, 4, -24, 6, 0.28]
     armR: [37, 72, 85, 6, -19, 6, 0.31]
-  sitTuck:  # 싯 스핀 팔 모으기
+  sitTuck:  # Draw arms in for sit spin
     support: L
     body: [42, -4, 2, 23]
     gaze: [2, -8]
@@ -58,14 +58,14 @@ poses:
     legR: [-89, 5, -4, -3, 29]
     armL: [54, -19, 98, -26, -12, 4, 0.17]
     armR: [54, -19, 98, -26, -12, 4, 0.17]
-  sitChange:  # 체인지 풋
+  sitChange:  # Change of foot
     support: both
     body: [42, 0, 0, 23]
     legL: [-88, 116, -2, 0]
     legR: [-88, 116, 2, 0]
     armL: [73, 36, 23, 12, -4, 5]
     armR: [73, 36, 23, 12, -4, 5]
-  sit:  # 싯 스핀
+  sit:  # Sit spin
     support: L
     body: [42, -4, 2, 23]
     gaze: [2, -8]
@@ -73,7 +73,7 @@ poses:
     legR: [-89, 5, -4, -3, 29]
     armL: [68, 68, 25, 19, -3, 3]
     armR: [68, 68, 25, 19, -3, 3]
-  camel:  # 카멜 스핀
+  camel:  # Camel spin
     support: L
     body: [84, 8, -4, 70, 5, -5]
     gaze: [20, -31, -5]
@@ -81,7 +81,7 @@ poses:
     legR: [99, 3, -6, -1, 32, 0, -18]
     armL: [83, -47, 13, 12, -10, 3]
     armR: [89, -37, 12, 8, -6, 4]
-  jump:  # 점프
+  jump:  # Jump
     support: air
     body: [-2, 5, 1, 0, 0, 0]
     gaze: [-4, -8, 0]
@@ -89,7 +89,7 @@ poses:
     legR: [1, 3, 6, -3, 41]
     armL: [40, 70, 113, 4, -24, 6, 0.28]
     armR: [37, 72, 85, 6, -19, 6, 0.31]
-  salute:  # 인사 준비
+  salute:  # Prepare to bow
     support: both
     body: [-3, -5, 0, 0, 0, 0]
     gaze: [-5, 1, -3]
@@ -97,7 +97,7 @@ poses:
     legR: [-6, 11, 1.3, -11]
     armL: [60, 22, 18, 2, -9, 12]
     armR: [57, 7, 21, -4, -8, 11]
-  bow:  # 인사
+  bow:  # Bow
     support: both
     body: [53, -6, 0, 35, 0, 0]
     gaze: [60, -3]
@@ -105,7 +105,7 @@ poses:
     legR: [-6, 11, 1.3, -11]
     armL: [25, 56, 101, 2, -30, 8]
     armR: [29, -44, 14, -5, 14, 8]
-  reach:  # 피니시
+  reach:  # Finish
     support: R
     body: [-17, -21, -8]
     gaze: [-19, 12, -9]
@@ -114,7 +114,7 @@ poses:
     contact: [L, bank, 6, 31]
     armL: [141, 17, 19, 8, -32, -6]
     armR: [69, -5, 15, -6, -18, 10]
-  cross:  # 크로스
+  cross:  # Cross
     support: R
     body: [27, -26, 14]
     gaze: [-2, -30, 9]
@@ -122,11 +122,11 @@ poses:
     legR: [-37, 57, 19, 4, null, 12]
     armL: [94, 38, 15, -7, -8, 4]
     armR: [65, -31, 17, 12, -8, 6]
-  tpose:  # T 포즈
+  tpose:  # T-pose
     support: both
     armL: [90, 0, 0, 0, 0, 0, 0]
     armR: [90, 0, 0, 0, 0, 0, 0]
-  inside:  # 인에지
+  inside:  # Inside edge
     support: L
     body: [17, -28, 13, 10, -12, 13]
     gaze: [0, -30, 5]
@@ -134,7 +134,7 @@ poses:
     legR: [24, 37, -5, 12, 25, 0, -22]
     armL: [68, 50, 28, 27, -6, 6]
     armR: [92, -26, 19, 3, -19, 11]
-  lowArch:  # 낮은 후굴
+  lowArch:  # Low backbend
     support: L
     body: [-27, -12, 12, 10, -5, 6]
     gaze: [-42, -14, 11]
@@ -142,7 +142,7 @@ poses:
     legR: [39, 38, -9, 5, 21, 0, -10]
     armL: [128, -10, 8, 15, -13, 3]
     armR: [64, -22, 12, 9, -13, 6]
-  low:  # 낮은 활주
+  low:  # Low glide
     support: L
     body: [49, 9, 3, 24]
     gaze: [5, 6, 0]
@@ -150,7 +150,7 @@ poses:
     legR: [37, 32, -7, 5, 22, 0, -9]
     armL: [68, 45, 26, 22, -19, 7]
     armR: [66, -52, 7, -6, -12, 3]
-  turn:  # 한 발 턴
+  turn:  # One-foot turn
     support: L
     body: [7, -39, -6, 4, -6, -3]
     gaze: [-2, -51, -2]
@@ -158,7 +158,7 @@ poses:
     legR: [-3, 50, -7, 2, 28, 0, -19]
     armL: [84, 34, 28, 15, 3, 9]
     armR: [89, -47, 12, -12, -2, 10]
-  cstep:  # 모호크
+  cstep:  # Mohawk
     support: R
     body: [14, 17, 0, 6, 0, 0]
     gaze: [0, 37]
@@ -166,7 +166,7 @@ poses:
     legR: [-24, 46, 2, -84, null, 12]
     armL: [85, -24, 16, -8, -7, 8]
     armR: [75, 21, 18, 7, -5, 6]
-  sstep:  # 촉토
+  sstep:  # Choctaw
     support: L
     body: [14, -17, 0, 6, 0, 0]
     gaze: [0, -37]
@@ -174,7 +174,7 @@ poses:
     legR: [-24, 46.06, 2, -84, null, -12]
     armL: [75, 21, 18, 7, -5, 6]
     armR: [85, -24, 16, -8, -7, 8]
-  twizzle:  # 트위즐
+  twizzle:  # Twizzle
     support: R
     body: [-2, -13, 3]
     gaze: [-4, -19]
@@ -182,7 +182,7 @@ poses:
     legR: [-11, 17, 6, -1]
     armL: [115, 11, 16, -27, -7, 2]
     armR: [43, 64, 93, 26, -4, 9]
-  axel:  # 악셀
+  axel:  # Axel
     support: L
     body: [8, -13, -8]
     gaze: [-7, 8, -4]
@@ -190,7 +190,7 @@ poses:
     legR: [-77, 80, 2, 1, 22]
     armL: [66, 55, 34, 51, 1, 4]
     armR: [58, 73, 54, 71, 8, 1]
-  salchow:  # 살코
+  salchow:  # Salchow
     support: L
     body: [27, -32, 9, 17, -13, 10]
     gaze: [-7, -52, 6]
@@ -198,7 +198,7 @@ poses:
     legR: [27, 29, -25, -4, 22, 0, -24]
     armL: [82, 49, 31, 17, -14, 10]
     armR: [64, -53, 14, 7, -18, 2]
-  flip:  # 플립
+  flip:  # Flip
     support: L
     body: [37, -19, 7, 18, -5, 4]
     gaze: [7, -6, 2]
@@ -207,7 +207,7 @@ poses:
     contact: [R, pitch, 5, 60]
     armL: [78, 52, 25, 6, -13, 5]
     armR: [66, -62, 9, -4, -13, 5]
-  lutz:  # 러츠
+  lutz:  # Lutz
     support: L
     body: [42, -36, -9, 18, -10, -5]
     gaze: [7, -39, -3]
@@ -216,7 +216,7 @@ poses:
     contact: [R, pitch, 5, 60]
     armL: [89, 24, 15, 6, -13, 5]
     armR: [66, -62, 9, -4, -13, 5]
-  toeloop:  # 토루프
+  toeloop:  # Toe loop
     support: R
     body: [37, -19, 7, 18, -5, 4]
     gaze: [7, -6, 2]
@@ -225,7 +225,7 @@ poses:
     contact: [L, pitch, 5, 60]
     armL: [78, 52, 25, 6, -13, 5]
     armR: [66, -62, 9, -4, -13, 5]
-  loop:  # 루프
+  loop:  # Loop
     support: R
     body: [32, -31, 10, 14.72, -8.68, 5.5]
     gaze: [5, -6, 3.5]
@@ -233,7 +233,7 @@ poses:
     legR: [-55, 83, 10, 0, null, 10]
     armL: [78, 43, 19, 2, -13, 5]
     armR: [73, -48, 15, 5, -13, 5]
-  euler:  # 오일러
+  euler:  # Euler
     support: air
     body: [-5, -24, 6]
     gaze: [-4, -26, 4]
@@ -241,7 +241,7 @@ poses:
     legR: [-39, 50, 7, -6, 24]
     armL: [87, 5, 10, -9, -6, 3]
     armR: [77, -20, 14, 7, -15, 4]
-  tano:  # 타노
+  tano:  # Tano
     support: air
     body: [-2, 5, 1, 0, 0, 0]
     gaze: [-4, -8, 0]
@@ -249,7 +249,7 @@ poses:
     legR: [1, 3, 6, -3, 41]
     armL: [157, 13, 21, -18, 10, 5, 0.075]
     armR: [37, 72, 85, 6, -19, 6, 0.31]
-  rippon:  # 리폰
+  rippon:  # Rippon
     support: air
     body: [-2, 5, 1, 0, 0, 0]
     gaze: [-4, -8, 0]
@@ -257,7 +257,7 @@ poses:
     legR: [1, 3, 6, -3, 41]
     armL: [156, 63, 38, 32, -21, 5]
     armR: [156, 63, 38, 32, -21, 5]
-  land:  # 착지
+  land:  # Landing
     support: R
     body: [22, -15, 8]
     gaze: [-4, -14, 6]
@@ -265,7 +265,7 @@ poses:
     legR: [-35, 56, 12, -4, null, 9]
     armL: [91, 28, 11, 2, -25, 5]
     armR: [87, -6, 11, 1, -10, 7]
-  entry:  # 스핀 진입
+  entry:  # Spin entry
     support: L
     body: [29, 44, -12, 16, 11, -8]
     gaze: [3, 58, -10]
@@ -273,7 +273,7 @@ poses:
     legR: [28, 8, -28, -1, 24, 0, -22]
     armL: [67, -55, 13, 15, 8, 4]
     armR: [83, 56, 19, 18, -6, 8]
-  layback:  # 레이백
+  layback:  # Layback
     support: L
     body: [-58, -13, -7, -17, 0, -5]
     gaze: [-98, -14, -12]
@@ -281,7 +281,7 @@ poses:
     legR: [41, 51, -27, -8, 26, 0, -31]
     armL: [142, 22, 44, 7, -10, 10]
     armR: [132, 26, 48, 11, -8, 8]
-  sitback:  # 싯 후굴
+  sitback:  # Sit backbend
     support: L
     body: [-36, -16, 6, 14, -6, 2]
     gaze: [-58, -17, 6]
@@ -289,7 +289,7 @@ poses:
     legR: [-89, 5, -4, -3, 29]
     armL: [134, -24, 17, 7, -15, 4]
     armR: [75, -31, 19, 3, -15, 7]
-  pancake:  # 팬케이크
+  pancake:  # Pancake
     support: L
     body: [98, 0, 6, 49]
     gaze: [121, 13, 6]
@@ -297,7 +297,7 @@ poses:
     legR: [-108, 132, -30, -8, 28]
     armL: [51, 20, 82, 18, 12, 9]
     armR: [62, 9, 89, 24, 16, 14]
-  sideways:  # 사이드웨이즈
+  sideways:  # Sideways
     support: L
     body: [-14, 17, -58, -4, 4, -13]
     gaze: [-17, 19, -76]
@@ -305,7 +305,7 @@ poses:
     legR: [32, 51, -15, -4, 24, 0, -24]
     armL: [60, 7, 7, 7, -14, 4]
     armR: [147, 13, 35, 56, -23, 10]
-  catchfoot:  # 캐치풋
+  catchfoot:  # Catch-foot
     support: L
     body: [78, 6, -3, 64, 0, -4]
     gaze: [20, -18, -5]
@@ -313,7 +313,7 @@ poses:
     legR: [97, 131, -5, 0, 6]
     armL: [83, -8, 15, -8, -11, 6]
     gripR: [[bladeR, -11, -56, -20], [-1, 0.11, -0.2], 5]
-  catchboth:  # 양손 캐치
+  catchboth:  # Two-handed catch
     support: L
     body: [78, 6, -3, 64, 0, -4]
     gaze: [20, -18, -5]
@@ -321,7 +321,7 @@ poses:
     legR: [97, 131, -5, 0, 6]
     gripL: [[bladeR, 33, -56, 20], [1, 0.11, -0.2], 5]
     gripR: [[bladeR, -11, -56, -20], [-1, 0.11, -0.2], 5]
-  donutHold:  # 한 손 도넛
+  donutHold:  # One-handed donut
     support: L
     body: [41, 6, -3, 64, 0, -4]
     gaze: [-6, -18, -5]
@@ -329,7 +329,7 @@ poses:
     legR: [97, 118, -4, -1, 21]
     armL: [83, -8, 15, -8, -11, 6]
     gripR: [[bladeR, -11, -56, -20], [-1, 0.11, -0.2], 5]
-  donutCross:  # 반대 손 도넛
+  donutCross:  # Opposite-hand donut
     support: L
     body: [41, 6, -3, 64, 0, -4]
     gaze: [-6, -18, -5]
@@ -337,7 +337,7 @@ poses:
     legR: [97, 118, -4, -1, 21]
     armR: [83, -8, 15, -8, -11, 6]
     gripL: [[bladeR, 33, -56, 20], [1, 0.11, -0.2], 5]
-  yboth:  # 양손 Y
+  yboth:  # Two-handed Y
     support: L
     body: [17, -14, 29, -6, 5, 7]
     gaze: [-2, 18, 9]
@@ -345,7 +345,7 @@ poses:
     legR: [-150, 3, 0, -48, 32]
     gripL: [[bladeR, 6, -1, 30], [0.27, -0.22, 1], 32, 35]
     gripR: [[bladeR, 14, 2, -22], [-1, 0.25, 0.08], 31, 17]
-  donut:  # 양손 도넛
+  donut:  # Two-handed donut
     support: L
     body: [41, 6, -3, 64, 0, -4]
     gaze: [-6, -18, -5]
@@ -353,7 +353,7 @@ poses:
     legR: [97, 118, -4, -1, 21]
     gripL: [[bladeR, 33, -56, 20], [1, 0.11, -0.2], 5]
     gripR: [[bladeR, -11, -56, -20], [-1, 0.11, -0.2], 5]
-  haircut:  # 헤어커터
+  haircut:  # Haircutter
     support: L
     body: [-54, -2, 0, -13, 0, 0]
     gaze: [-97, 0, -2]
@@ -361,7 +361,7 @@ poses:
     legR: [91, 64, -4, -3, 18, 0, -3]
     armL: [83, -8, 15, -8, -11, 6]
     gripR: [[bladeR, -8, -67, -29], [-1, 1.1, 0.24], 23]
-  hairboth:  # 양손 헤어커터
+  hairboth:  # Two-handed haircutter
     support: L
     body: [-54, -2, 0, -13, 0, 0]
     gaze: [-97, 0, -2]
@@ -369,7 +369,7 @@ poses:
     legR: [91, 64, -4, -3, 18, 0, -3]
     gripL: [[bladeR, 30, -67, 29], [1, 1.1, 0.24], 23]
     gripR: [[bladeR, -8, -67, -29], [-1, 1.1, 0.24], 23]
-  biellmann:  # 비엘만
+  biellmann:  # Biellmann
     support: L
     body: [-21, -2, 2, 23, 0, -2]
     gaze: [-26, -4, -1]
@@ -377,7 +377,7 @@ poses:
     legR: [122, 63, -7, -1, 22]
     gripL: [[bladeR, 33, -57, 29], [1, -0.05, 0.2], 35, -13]
     gripR: [[bladeR, -5, -57, -29], [-1, -0.05, 0.2], 35, -13]
-  fan:  # 팬 스파이럴
+  fan:  # Fan spiral
     support: L
     body: [13, 14, 30, -6, 5, 7]
     gaze: [-2, 18, 9]
@@ -385,7 +385,7 @@ poses:
     legR: [-139, 3, 0, -72, 32]
     armL: [100, 4, 6, 8, -14, 3]
     armR: [145, 14, 16, 22, -11, 6]
-  yspin:  # Y 스핀
+  yspin:  # Y spin
     support: L
     body: [13, 14, 30, -6, 5, 7]
     gaze: [-2, 18, 9]
@@ -393,7 +393,7 @@ poses:
     legR: [-139, 3, 0, -72, 32]
     armL: [88, 7, 15, 3, -11, 5]
     gripR: [[bladeR, 14, 2, -22], [-1, 0.25, 0.08], 21, -10]
-  ispin:  # I 스핀
+  ispin:  # I spin
     support: L
     body: [23, 6, 6, -20, 5, 16]
     gaze: [-2, 18, 7]
@@ -401,7 +401,7 @@ poses:
     legR: [-161, 3, 0, -5, 32]
     gripL: [[bladeR, 7, -2, 29], [1, 0.25, 0.08], 26, 9]
     gripR: [[bladeR, 21, -1, -29], [-1, 0.25, 0.08], 27, 17]
-  hydro:  # 하이드로
+  hydro:  # Hydroblade
     support: L
     body: [34, 0, 72, 27, 0, 35]
     gaze: [2, -13, 48]
@@ -409,7 +409,7 @@ poses:
     legR: [33, 7, 69, -7, 22]
     armL: [100, -18, 7, 8, -14, 4]
     armR: [17, 4, 19, -5, -9, 5]
-  eagle:  # 아웃 이글
+  eagle:  # Outside spread eagle
     support: both
     body: [-17, 22, -4, -6, 0, 0]
     gaze: [-5, 39, -4]
@@ -417,7 +417,7 @@ poses:
     legR: [-24, 8, 15, -85, null, 13]
     armL: [94, 12, 6, 6, -15, 3]
     armR: [85, -20, 7, 10, -14, 4]
-  eaglein:  # 인 이글
+  eaglein:  # Inside spread eagle
     support: both
     body: [16, 22, -4, 4, 0, 0]
     gaze: [-5, 39, -4]
@@ -425,7 +425,7 @@ poses:
     legR: [-36, 35, -12, -85, null, -11]
     armL: [90, 16, 7, 8, -17, 4]
     armR: [80, -22, 9, 9, -14, 5]
-  bauer:  # 이나바우어
+  bauer:  # Ina Bauer
     support: both
     body: [-5, 16, -4, -8, 0, 0]
     gaze: [-8, 32, -4]
@@ -434,7 +434,7 @@ poses:
     contact: [R, pitch, -4, -75]
     armL: [104, 12, 7, 9, -13, 3]
     armR: [69, -20, 10, 12, -12, 6]
-  bauerback:  # 레이백 바우어
+  bauerback:  # Layback Ina Bauer
     support: both
     body: [-61, 16, -4, -8, 0, 0]
     gaze: [-92, 32, -4]
@@ -443,7 +443,7 @@ poses:
     contact: [R, pitch, -4, -75]
     armL: [90, -15, 7, 15, -16, 4]
     armR: [90, -15, 7, 15, -16, 4]
-  bauerup:  # 양팔 바우어
+  bauerup:  # Two-arm Ina Bauer
     support: both
     body: [-61, 16, -4, -8, 0, 0]
     gaze: [-92, 32, -4]
@@ -452,7 +452,7 @@ poses:
     contact: [R, pitch, -4, -75]
     armL: [130, -56, 10, -15, -10, 4]
     armR: [130, -56, 10, -15, -10, 4]
-  brokenleg:  # 브로큰 레그
+  brokenleg:  # Broken leg
     support: L
     body: [48, 15, 19, 26, -8, 7]
     gaze: [6, 36, 12]
@@ -460,7 +460,7 @@ poses:
     legR: [-72, 7, -6, -76, 24, 0, -15]
     armL: [73, 27, 17, 12, -9, 5]
     armR: [56, 7, 14, 2, 8, 5]
-  sitbehind:  # 싯 비하인드
+  sitbehind:  # Sit behind
     support: L
     body: [87, 7, 0, 43]
     gaze: [51, 26]
@@ -468,7 +468,7 @@ poses:
     legR: [-85, 137, -17, -7, 23, 0, -35]
     armL: [26, 27, 98, 14, -20, 8]
     armR: [45, 24, 107, 14, -12, 8]
-  scratch:  # 스크래치
+  scratch:  # Scratch
     support: L
     body: [1, 4]
     gaze: [-3, 4]
@@ -476,7 +476,7 @@ poses:
     legR: [-29, 35, 14, 3, 14]
     armL: [40, 70, 113, 4, -24, 6, 0.28]
     armR: [37, 72, 85, 6, -19, 6, 0.31]
-  attitude:  # 애티튜드 스핀
+  attitude:  # Attitude spin
     support: L
     body: [-7, 12, -7, 8, 0, -4]
     gaze: [-14, -18, -5]
@@ -484,7 +484,7 @@ poses:
     legR: [63, 64, -14, 13, 27, 0, -23]
     armL: [157, 13, 21, -18, 10, 5, 0.075]
     armR: [92, -5, 16, -11, 7, 5]
-  aframe:  # A 스핀
+  aframe:  # A spin
     support: L
     body: [149, 2, 2, 84]
     gaze: [165, 4]
@@ -492,22 +492,22 @@ poses:
     legR: [42, 3, -14, 9, 29, 0, -12]
     gripL: [[Shin.L, 48, -37, 0], [1, -0.5, 0.3], 2]
     gripR: [[Shin.L, -48, -37, 0], [-1, -0.5, 0.3], 2]
-  sidecamel:  # 사이드 카멜
+  sidecamel:  # Side camel
     support: L
     roll: [-86, 89, 78, 65]
     legL: [-4, 7, -5.1, 0]
     legR: [100, 4, -6, 0, 32, 0, -81]
-  layover:  # 레이오버 카멜
+  layover:  # Layover camel
     support: L
     roll: [-157, 101, 110, 123]
     legL: [-4, 7, -5.1, 0]
     legR: [100, 4, -6, 0, 32, 0, -152]
-  yuna:  # 연아 스핀
+  yuna:  # Yuna spin
     support: L
     roll: [-172, 101, 110, 123]
     legL: [-4, 7, -5.1, 0]
     legR: [94, 105, -6, 0, 18, 0, -167]
-  illusion:  # 일루전
+  illusion:  # Illusion
     support: L
     body: [149, 6, -4, 107, 1, -4]
     gaze: [164, 9, -5]
@@ -515,7 +515,7 @@ poses:
     legR: [150, 3, -6, 0, 32, 0, -10]
     armL: [49, 32, 12, 4, -11, 8]
     armR: [18, 37, 13, 2, 6, 3]
-  charlotte:  # 샬럿 스파이럴
+  charlotte:  # Charlotte spiral
     support: L
     body: [169, 6, -4, 118, 1, -4]
     gaze: [193, 9, -5]
@@ -523,7 +523,7 @@ poses:
     legR: [173, 3, -6, 0, 32, 0, -10]
     gripL: [[Foot.L, 46, 143, 0], [1, 0, 0.4], 4]
     gripR: [[Foot.L, -46, 143, 0], [-1, 0, 0.4], 4]
-  fanGlide:  # 옆으로 다리 뻗기
+  fanGlide:  # Side leg extension
     support: L
     body: [5, -8, -13, -2, -3, -3]
     gaze: [-9, -19, -12]
@@ -531,7 +531,7 @@ poses:
     legR: [-23, 5, -73, -5, 33, 0, -12]
     armL: [120, 18, 8, 13, -20, 5]
     armR: [92, 10, 7, 6, -16, 3]
-  port:  # 포르 드 브라
+  port:  # Port de bras
     support: L
     body: [24, 34, -14, 16, 9, -9]
     gaze: [9, 36, -8]
@@ -539,7 +539,7 @@ poses:
     legR: [14, 66, -9, -15, 26, 0, -14]
     armL: [60, 39, 36, 29, -7, 10]
     armR: [132, 31, 44, 41, -18, 12]
-  lift:  # 팔을 높이 뻗기
+  lift:  # High arm reach
     support: L
     body: [-21, -19, 8, -5, -4, 3]
     gaze: [-30, -15, 3]
@@ -547,7 +547,7 @@ poses:
     legR: [36, 22, -24, 0, 36, 0, -20]
     armL: [91, -23, 8, 16, -15, 4]
     armR: [155, 13, 6, 18, -12, 3]
-  passeGlide:  # 파세
+  passeGlide:  # Passé
     support: L
     body: [1, -14, -5, 0, -5, -2]
     gaze: [-6, -15, -4]
@@ -555,7 +555,7 @@ poses:
     legR: [-65, 129, -5, -56, 26, 0, -6]
     armL: [146, 18, 33, 47, -18, 9]
     armR: [84, 12, 9, 6, -14, 5]
-  ankleGlide:  # 쿠드피에
+  ankleGlide:  # Cou-de-pied
     support: L
     body: [8, 24, -7, 4, 6, -3]
     gaze: [3, 32, -6]
@@ -563,7 +563,7 @@ poses:
     legR: [-21, 62, -3, -30, 24]
     armL: [48, 53, 46, 11, 11, 14]
     armR: [56, -17, 12, 11, -18, 8]
-  tenduGlide:  # 앞으로 발끝 뻗기
+  tenduGlide:  # Point toe forward
     support: L
     body: [-10, 12, -9, -1, 4, -6]
     gaze: [-10, 26, -6]
@@ -571,7 +571,7 @@ poses:
     legR: [-33, 5, -19, -5, 34, 0, -15]
     armL: [73, -18, 8, 7, -14, 5]
     armR: [109, 24, 10, 12, -14, 6]
-  bowGlide:  # 활처럼 뒤로 젖히기
+  bowGlide:  # Arch backward
     support: L
     body: [-46, -12, -7, -12, -5, -3]
     gaze: [-54, -22, -16]
@@ -579,7 +579,7 @@ poses:
     legR: [24, 74, -14, 4, 30, 0, -18]
     armL: [136, -14, 7, 18, -13, 4]
     armR: [129, -16, 9, 14, -15, 6]
-  sideGlide:  # 옆으로 기울이기
+  sideGlide:  # Side lean
     support: L
     body: [13, -15, -38, 2, -9, -9]
     gaze: [-5, -35, -32]
@@ -587,7 +587,7 @@ poses:
     legR: [20, 24, -46, 2, 32, 0, -18]
     armL: [59, 8, 7, 8, -11, 4]
     armR: [148, 12, 34, 56, -18, 9]
-  crossGlide:  # 뒤로 교차하기
+  crossGlide:  # Cross behind
     support: L
     body: [20, 33, 9, 8, 12, 3]
     gaze: [1, 42, 1]
@@ -595,7 +595,7 @@ poses:
     legR: [14, 56, 17, 1, 26, 0, -10]
     armL: [87, 41, 9, 10, -12, 4]
     armR: [65, -32, 8, 4, -11, 5]
-  riseGlide:  # 무릎 끌어올리기
+  riseGlide:  # Knee lift
     support: L
     body: [-9, 24, 4, -3, 10, 3]
     gaze: [-14, 24, 3]
@@ -603,7 +603,7 @@ poses:
     legR: [-93, 107, -8, -10, 28, 0, -9]
     armL: [134, 23, 7, 18, -13, 4]
     armR: [122, -16, 10, 14, -14, 5]
-  diveGlide:  # 낮게 숙이기
+  diveGlide:  # Low bow
     support: L
     body: [63, -12, -8, 43, -8, -3]
     gaze: [35, -25, -8]
@@ -611,7 +611,7 @@ poses:
     legR: [49, 18, -26, 3, 30, 0, -22]
     armL: [73, -42, 8, 7, -12, 4]
     armR: [79, 34, 8, 12, -14, 5]
-  developpeGlide:  # 데벨로페
+  developpeGlide:  # Développé
     support: L
     body: [-18, 11, -10, -5, 0, -4]
     gaze: [-6, -19, -4]
@@ -619,7 +619,7 @@ poses:
     legR: [-91, 6, -18, -17, 34, 0, -22]
     armL: [114, 14, 23, 19, -14, 10]
     armR: [83, -23, 8, 11, -12, 4]
-  stride:  # 밀어내기
+  stride:  # Push off
     support: L
     body: [21, 11, -5, 12, 3, -4]
     gaze: [-3, 8, -5]
@@ -627,7 +627,7 @@ poses:
     legR: [16, 13, -24, 0, 28, 0, -13]
     armL: [81, 18, 15, 6, -8, 8]
     armR: [72, -21, 17, 13, -12, 5]
-  reverseStride:  # 뒤로 밀어내기
+  reverseStride:  # Backward push
     support: L
     body: [11, -14, -5, 5, 3, -4]
     gaze: [-3, 19, -5]
@@ -635,7 +635,7 @@ poses:
     legR: [-13, 15, -32, 0, 18, 0, -13]
     armL: [81, -16, 15, 6, -8, 8]
     armR: [72, 20, 17, 13, -12, 5]
-  shootduck:  # 슛 더 덕
+  shootduck:  # Shoot the duck
     support: L
     body: [47, 3, 0, 27]
     gaze: [7, 5]
@@ -643,7 +643,7 @@ poses:
     legR: [-76, 3, -4, -2, 14]
     armL: [74, 69, 8, 12, -8, 4]
     armR: [78, 74, 7, 10, -9, 3]
-  uprightGlide:  # 몸 세우기
+  uprightGlide:  # Rise
     support: L
     body: [1, 9, -3]
     gaze: [-4, -8, -1]
@@ -651,7 +651,7 @@ poses:
     legR: [19, 22, -12, 5, 28, 0, -9]
     armL: [87, 5, 10, -9, -6, 3]
     armR: [77, -20, 14, 7, -15, 4]
-  catchcross:  # 반대 손 캐치풋
+  catchcross:  # Opposite-hand catch-foot
     support: L
     body: [78, 6, -3, 64, 0, -4]
     gaze: [20, -18, -5]
@@ -659,7 +659,7 @@ poses:
     legR: [97, 131, -5, 0, 6]
     armR: [83, -8, 15, -8, -11, 6]
     gripL: [[bladeR, 33, -56, 20], [1, 0.11, -0.2], 5]
-  haircross:  # 반대 손 헤어커터
+  haircross:  # Opposite-hand haircutter
     support: L
     body: [-54, -2, 0, -13, 0, 0]
     gaze: [-97, 0, -2]
@@ -667,7 +667,7 @@ poses:
     legR: [91, 64, -4, -3, 18, 0, -3]
     armR: [83, -8, 15, -8, -11, 6]
     gripL: [[bladeR, 30, -67, 29], [1, 1.1, 0.24], 23]
-  ycross:  # 반대 손 Y
+  ycross:  # Opposite-hand Y
     support: L
     body: [17, -14, 29, -6, 5, 7]
     gaze: [-2, 18, 9]
@@ -675,7 +675,7 @@ poses:
     legR: [-150, 3, 0, -48, 32]
     armR: [80, -13, 21, 5, -13, 4]
     gripL: [[bladeR, 6, -1, 30], [0.27, -0.22, 1], 32, 35]
-  tanoR:  # 오른팔 타노
+  tanoR:  # Right-arm Tano
     support: air
     body: [-2, 5, 1, 0, 0, 0]
     gaze: [-4, -8, 0]
@@ -683,7 +683,7 @@ poses:
     legR: [1, 3, 6, -3, 41]
     armL: [40, 70, 113, 4, -24, 6, 0.28]
     armR: [157, 13, 21, -18, 10, 5, 0.075]
-  attitudeGlide:  # 애티튜드 활주
+  attitudeGlide:  # Attitude glide
     support: L
     body: [32, 12, -7, 31, 0, -4]
     gaze: [0, -18, -5]
@@ -691,7 +691,7 @@ poses:
     legR: [82, 64, -14, 13, 27, 0, -23]
     armL: [111, 41, 7, 11, -11, 4]
     armR: [73, -38, 8, 5, -14, 4]
-  lunge:  # 런지
+  lunge:  # Lunge
     support: L
     body: [34, 23, -7, 18, 10, -5]
     gaze: [-3, 22]

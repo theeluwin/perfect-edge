@@ -1,5 +1,5 @@
-# 산왕의 궁전에서 · 그리그
-# 발끝을 낮추고 어깨 너머를 살핀다. 짧은 발짓과 스텝이 빨라질수록 팔을 열어 마지막 합주에서 양팔을 높인다.
+# In the Hall of the Mountain King · Grieg
+# Lower the toes and glance over the shoulder. Open the arms as the quick foot gestures and steps accelerate, then raise both arms for the final tutti.
 - {k: gap, n: 2.1, phrase: dive, gesture: hush, lead: L, gaze: low, accent: early, join: snap}
 - {k: gap, n: 2.1, phrase: turnHead, lead: L}
 - {k: connect, n: 3.1, path: arc}

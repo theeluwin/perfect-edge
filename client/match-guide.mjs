@@ -9,7 +9,7 @@ import {isSpin} from './spins.mjs';
 import {language,suffix} from './i18n.mjs';
 import {TICKS} from './time.mjs';
 
-const seconds=ticks=>Math.max(.1,ticks/TICKS).toFixed(1)+suffix('초');
+const seconds=ticks=>Math.max(.1,ticks/TICKS).toFixed(1)+suffix('s');
 const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
 // Only the defining input belongs on the card. A change of edge, an Arm
@@ -32,7 +32,7 @@ export function schedule({items,format,music}){
  const plan=simulate(items,{format,limit:musicLimit(music,format),collectCues:true});
  const inputs=plan.rows.map(()=>[]);
  for(const {at,cmd,row} of scoreCues(plan)){
-  if(!cmd.includes('Arm')&&!cmd.endsWith(' 해제'))inputs[row].push({at,cmd:cmd.replace(/ 홀드$/,'')});
+  if(!cmd.includes('Arm')&&!cmd.endsWith(' Release'))inputs[row].push({at,cmd:cmd.replace(/ Hold$/,'')});
  }
  const rows=plan.rows.filter(r=>r.end>r.start);
  for(const row of rows)row.hint=hint(row,inputs[row.index])||'';

@@ -50,7 +50,7 @@ for(const route of site.routes){
 }
 await writeFile('dist/sitemap.xml',site.sitemap(releaseDate()));
 const musicCredits=creditTracks.map(song=>
- [song.id+' · '+song.titleEn+' · '+song.composerEn,song.credit,song.licenseNote,song.sourceUrl].filter(Boolean).join('\n'));
+ [song.id+' · '+song.title+' · '+song.composer,song.credit,song.licenseNote,song.sourceUrl].filter(Boolean).join('\n'));
 await writeFile('dist/licenses/audio.txt',musicCredits.join('\n\n')+'\n');
 await verifyPages(site,outputs);
 for(const {file,sha256} of creditTracks){

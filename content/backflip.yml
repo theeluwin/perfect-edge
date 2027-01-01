@@ -1,6 +1,6 @@
-# 곡예 동작. 시간 단위는 60Hz 프레임입니다.
+# Acrobatic moves. Time is measured in frames at 60 Hz.
 motion: ↓↑↓↑
-# 속도가 부족하면 도약을 중단하고, 체력이 부족하면 착지할 때 넘어집니다.
+# Low speed cancels takeoff. Low stamina causes a fall on landing.
 minimumSpeed: 80
 minimumStamina: 80
 cost: 24

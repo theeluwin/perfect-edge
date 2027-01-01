@@ -1,5 +1,5 @@
-# 아니트라의 춤 · 그리그
-# 피치카토를 발끝으로 짚고 팔로 짧게 답한다. 마지막 로커에서 첫 인사를 반대쪽으로 되돌린다.
+# Anitra’s Dance · Grieg
+# Mark the pizzicato with the toes and answer with quick arm gestures. Mirror the opening bow on the final rocker.
 - {k: gap, n: 2.1, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: late, join: snap}
 - {k: gap, n: 2.2, phrase: salute, lead: L}
 - {k: connect, n: 2.9}

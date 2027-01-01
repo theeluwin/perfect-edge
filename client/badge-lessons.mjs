@@ -21,12 +21,12 @@ const line=(key,r)=>key?'<p>'+inputText(t(key,r),key)+'</p>':'';
 export const goalText=note=>inputText(note,note.replaceAll('→',''));
 const stance=g=>positionText(position(g));
 const familyName=r=>t(families[r.field].label);
-const two=back=>({foot:null,edge:'플랫',back});
-const footName=f=>t(f==='L'?'왼발':f==='R'?'오른발':'양발');
+const two=back=>({foot:null,edge:'Flat',back});
+const footName=f=>t(f==='L'?'Left Foot':f==='R'?'Right Foot':'Two Feet');
 export const taskNumber=id=>String(badgeRules[id].ordinal);
 
 export function blade(g){
- return bladeTag(g.foot?g.edge:'플랫',stance(g));
+ return bladeTag(g.foot?g.edge:'Flat',stance(g));
 }
 export const taskDetails=id=>badgeTasks[id][language];
 
@@ -48,18 +48,18 @@ const targets=(...items)=>'<div class="lessonTargets">'+items.join('')+'</div>';
 
 function facts(r){
  switch(r.kind){
-  case 'alternate':return targets(metric('speed','속도',r.start.speed),minimum('speed','목표',r.minSpeed));
-  case 'flat':return [...new Set(r.supports)].map(f=>pair(footName(f),t('양발')+' · '+r.seconds+suffix('초'))).join('');
+  case 'alternate':return targets(metric('speed','Speed',r.start.speed),minimum('speed','Target',r.minSpeed));
+  case 'flat':return [...new Set(r.supports)].map(f=>pair(footName(f),t('Two Feet')+' · '+r.seconds+suffix('s'))).join('');
   case 'turn':return [false,true].map(back=>pair(blade(two(back)),commandLine('Turn')+' <span aria-hidden="true">›</span> '+blade(two(!back)))).join('');
   case 'edges':return '<div class="lessonEntries">'+r.edges.map(edge=>{
    const target={...r.start,edge};
    return '<div>'+commandLine(bladeCommand(target))+blade(target)+'</div>';
-  }).join('')+'</div>'+'<p><strong>'+t('엣지 색은 경기에서 보이지 않습니다.')+'</strong></p>';
+  }).join('')+'</div>'+'<p><strong>'+t('Edge colors are hidden in competition.')+'</strong></p>';
   case 'entries':case 'jumpChain':case 'axelSequence':return entries(r);
   case 'jump':return pair(blade(jumps[r.jump]),commandLine(jumpCommand(jumps[r.jump])));
-  case 'flyingSpin':return targets(minimum('speed','속도',spin.minimumFlyingSpeed));
-  case 'recovery':return targets(minimum('stamina','체력',backflip.minimumStamina),minimum('speed','속도',backflip.minimumSpeed));
-  case 'free':return targets(minimum('score','목표',points(r.threshold)));
+  case 'flyingSpin':return targets(minimum('speed','Speed',spin.minimumFlyingSpeed));
+  case 'recovery':return targets(minimum('stamina','Stamina',backflip.minimumStamina),minimum('speed','Speed',backflip.minimumSpeed));
+  case 'free':return targets(minimum('score','Target',points(r.threshold)));
   default:return '';
  }
 }
@@ -88,7 +88,7 @@ export function lessonPage(run,page,binding){
  const {concept,extra}=lessons[id],[,note]=taskDetails(id);
  const heading=key=>'<h3>'+t(key)+'</h3>';
  if(page===0){
-  return heading('목표')+'<p class="lessonGoal">'+goalText(note)+'</p>'+controls(r,run.tape,binding);
+  return heading('Target')+'<p class="lessonGoal">'+goalText(note)+'</p>'+controls(r,run.tape,binding);
  }
  return heading(lessons[id].heading)+line(concept,r)+facts(r)+(extra?'<p>'+goalText(t(extra,r))+'</p>':'');
 }
@@ -103,11 +103,11 @@ function readout(g){
   const i=done?g.progressTotal-1:progress;
   return (resetting?'':'<b>'+t(entryJump(r,i).name)+'</b> ')+blade(g);
  }
- if(r.kind==='alternate')return metric('speed','속도',resourceUnits(g.trial.endSpeed??g.speed));
- if(r.kind==='recovery')return metric('stamina','체력',resourceUnits(g.stamina))+metric('speed','속도',resourceUnits(g.speed));
+ if(r.kind==='alternate')return metric('speed','Speed',resourceUnits(g.trial.endSpeed??g.speed));
+ if(r.kind==='recovery')return metric('stamina','Stamina',resourceUnits(g.stamina))+metric('speed','Speed',resourceUnits(g.speed));
  if(g.air)return '<b>'+t(g.air.trick.name)+'</b>';
  if(g.spin||g.twizzle){
-  const turns=t('{n}회전',{n:Math.abs((g.spin||g.twizzle).turns).toFixed(1)});
+  const turns=t('{n} rev',{n:Math.abs((g.spin||g.twizzle).turns).toFixed(1)});
   if(!g.spin||!(r.kind==='changeFoot'||r.sequence?.includes('changeFoot')))return turns;
   // The key press chooses the next foot. Wait for weight transfer
   // before changing the caption to match the skate on the ice.
@@ -132,7 +132,7 @@ export function lessonCards({canvas,binding,openDialog,closeDialog,emblem,progre
   const final=page===1;
   $('lessonPrev').hidden=!final;
   $('lessonSkip').hidden=final;
-  $('lessonNext').innerHTML=final?icon('play')+t('도전하기'):t('다음')+icon('back');
+  $('lessonNext').innerHTML=final?icon('play')+t('Start Challenge'):t('Next')+icon('back');
   $('lessonPage').scrollTop=0;
  }
  function intro(run){
@@ -174,7 +174,7 @@ export function lessonCards({canvas,binding,openDialog,closeDialog,emblem,progre
  function complete(run){
   const {id,game:{rule:r},award}=run;
   const next=progress.next();
-  const storage=progress.sessionOnly?line('현재 세션에서만 사용할 수 있습니다.'):'';
+  const storage=progress.sessionOnly?line('Available only for this session.'):'';
   const summary=$('passSummary');
   const focus=id=>$(id).focus({preventScroll:true});
   function navigation(){
@@ -187,7 +187,7 @@ export function lessonCards({canvas,binding,openDialog,closeDialog,emblem,progre
   }
   result.dataset.effect='pass';
   summary.innerHTML='<div class="passSeal" aria-hidden="true"><svg><use href="#checkMark"/></svg></div>'+
-   '<h2 id="passTitle">'+t('과제 통과')+'</h2>'+
+   '<h2 id="passTitle">'+t('Task Passed')+'</h2>'+
    '<div class="passField">'+familyName(r)+' '+taskNumber(id)+'</div>'+
    '<strong>'+taskDetails(id)[0]+'</strong>'+storage;
   awardPage=null;
@@ -197,7 +197,7 @@ export function lessonCards({canvas,binding,openDialog,closeDialog,emblem,progre
    awardPage=()=>{
     result.dataset.effect='award';
     summary.innerHTML=emblem(r.field,progress.passed)+
-     '<h2 id="passTitle">'+t('뱃지 획득')+'</h2><strong>'+familyName(r)+'</strong>'+storage;
+     '<h2 id="passTitle">'+t('Badge Earned')+'</h2><strong>'+familyName(r)+'</strong>'+storage;
     summary.scrollTop=0;navigation();
    };
   }

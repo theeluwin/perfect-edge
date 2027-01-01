@@ -1,4 +1,4 @@
-# {name} 형태의 변수는 그대로 유지합니다.
+# Preserve placeholders such as {name}.
 # Use title case in labels. Lowercase internal articles, conjunctions, prepositions and infinitive to.
 # Keep action particles (Pull In, Take Off), edge names and codes intact.
 # Keep prose, placeholders and units (f, s, rev, pts) in their original case.
@@ -7,972 +7,969 @@ search:
   genre: "Figure Skating Simulation Game"
   description: "Control jumps and spins, choreograph your own programs to music, and compete in this 3D figure skating simulator."
 messages:
-  "동시 입력": "Together"
-  "순차 입력": "Then"
-  "다음 동작": "Next Move"
-  "자동 조명": "Auto Lighting"
-  "민소매": "Sleeveless Top"
-  "재킷": "Jacket"
-  "갈라쇼": "Gala"
-  "프로그램 종류": "Program Type"
-  "자유 구성": "Free Layout"
-  "갈라쇼는 음악의 처음 {time}까지 재생됩니다.": "Gala playback stops at {time}."
-  "테스트": "Tests"
-  "인형": "Plushies"
-  "외형": "Style"
-  "왼쪽 방향판을 누르거나 드래그하세요. 오른쪽 버튼은 동시에 누르거나 길게 누를 수 있습니다.": "Tap or drag on the left pad. You can hold down the buttons on the right or press several at once."
-  "악보": "Program Guide"
-  "새 프로그램": "New Program"
-  "프로그램 목록": "Programs"
-  "프로그램 저장": "Save Program"
-  "이 프로그램을 삭제할까요?": "Delete this program?"
-  "저장할까요?": "Save changes?"
-  "편집 이어서 하기": "Resume Editing"
-  "예제": "Examples"
-  "프로그램 보기": "View Program"
-  "저장하기": Save
-  "프로그램 목록에 추가했습니다.": "Added to Programs."
-  "경기 리플레이에 추가했습니다.": "Added to competition replays."
-  "현재 편집 중인 프로그램이 있습니다.": "You have an unfinished program."
-  "편집 내용 버리기": "Discard Changes"
-  "일반": "Standard"
-  "시즌": "Season"
-  "프롤로그": "Prologue"
-  "국내 예선": "National Qualifier"
-  "국내 본선": "National Final"
-  "국제 예선": "International Qualifier"
-  "국제 본선": "International Final"
-  "챕터 선택": "Select Chapter"
-  "챕터{n}": "Chapter {n}"
-  "목표 점수": "Target Score"
-  "지정곡": "Assigned Music"
-  "순위표": "Standings"
-  "순위": "Rank"
-  "선수": "Skater"
-  "나": "You"
-  "합계": "Total"
-  "우승": "Champion"
-  "목표 달성": "Target Reached"
-  "목표 미달": "Below Target"
-  "다음 챕터": "Next Chapter"
-  "시즌으로": "Back to Season"
-  "첫 쇼트 프로그램에서 국내 예선 출전 자격을 얻으세요.": "Earn a place in the national qualifier with your first short program."
-  "안정적인 착지가 강점인 {name}도 예선에 출전합니다.": "{name}, known for steady landings, is also in the qualifier."
-  "대표 선발이 걸린 본선입니다. {name}의 특기는 고난도 점프입니다.": "A place on the national team is at stake. {name} specializes in difficult jumps."
-  "첫 국제 대회입니다. 지난 대회 우승자 {name}도 출전합니다.": "Your first international event. Defending champion {name} is competing too."
-  "시즌 마지막 경기입니다. 프리 스케이팅으로 우승자가 결정됩니다.": "The season finale is here. The free skate decides the champion."
-  "시즌 진행 상황을 저장하지 못했습니다.": "Season progress could not be saved."
-  "최종 결과": "Final Results"
-  "{n}회전 이상": "At Least {n} rev"
-  "{n}초 이상": "At Least {n} s"
-  "각 자세 {n}회전 이상": "At Least {n} rev in Each Position"
-  "각 발 {n}회전 이상": "At Least {n} rev on Each Foot"
-  "인형 도감": "Plush Collection"
-  "경기를 마치면 성공한 기술에 따라 인형을 받습니다.": "Finish a competition to earn plushies for the elements you complete successfully."
-  "이번 경기": "This Competition"
-  "새 인형": "New Plushie"
-  "수집 완료": "Collected"
-  "미수집": "Not Collected"
-  "획득 조건": "How to Earn"
-  "목도리": "Scarf"
-  "나비넥타이": "Bow Tie"
-  "털모자": "Beanie"
-  "메달": "Medal"
-  "호랑이": "Tiger"
-  "곰": "Bear"
-  "토끼": "Rabbit"
-  "펭귄": "Penguin"
-  "판다": "Panda"
-  "고양이": "Cat"
-  "병아리": "Chick"
-  "물범": "Seal"
-  "여우": "Fox"
-  "강아지": "Puppy"
-  "코알라": "Koala"
-  "수달": "Otter"
-  "다람쥐": "Squirrel"
-  "라쿤": "Raccoon"
-  "고슴도치": "Hedgehog"
-  "늑대": "Wolf"
-  "햄스터": "Hamster"
-  "쥐": "Mouse"
-  "돼지": "Pig"
-  "소": "Cow"
-  "양": "Sheep"
-  "사슴": "Deer"
-  "코끼리": "Elephant"
-  "사자": "Lion"
-  "레서판다": "Red Panda"
-  "기타": "Other"
-  "선수 꾸미기": "Customize Skater"
-  "선수 프리셋": "Skater Presets"
-  "선수 1": "Skater 1"
-  "선수 2": "Skater 2"
-  "헤어": "Hair"
-  "의상": "Outfit"
-  "장식": "Accessories"
-  "헤어스타일": "Hairstyle"
-  "숏컷": "Short"
-  "단발": "Bob"
-  "올림머리": "Bun"
-  "포니테일": "Ponytail"
-  "트윈테일": "Twin Tails"
-  "머리색": "Hair Color"
-  "피부색": "Skin Tone"
-  "상의": "Top"
-  "셔츠": "Shirt"
-  "연습복": "Practice Top"
-  "하의": "Bottoms"
-  "바지": "Pants"
-  "레깅스": "Leggings"
-  "치마": "Skirt"
-  "상의 색상": "Top Color"
-  "하의 색상": "Bottoms Color"
-  "치마 색상": "Skirt Color"
-  "레깅스 색상": "Leggings Color"
-  "팔찌": "Bracelet"
-  "발찌": "Anklet"
-  "가슴 장식": "Chest Emblem"
-  "장식 없음": "No Emblem"
-  "별": "Star"
-  "눈꽃": "Snowflake"
-  "초승달": "Crescent Moon"
-  "하트": "Heart"
-  "장식 색상": "Accent Color"
-  "스케이트 부츠": "Skating Boots"
-  "아이보리": "Ivory"
-  "남색": "Navy"
-  "연보라": "Lavender"
-  "하늘색": "Sky Blue"
-  "비취색": "Jade Green"
-  "살구 골드": "Apricot Gold"
-  "벚꽃 핑크": "Cherry Blossom Pink"
-  "체리 레드": "Cherry Red"
-  "기본값": "Defaults"
-  "선수를 드래그해 회전하세요.": "Drag to rotate the skater."
-  "키 지정 해제": "Unbind Key"
-  "이미 사용 중인 키입니다. 다른 키를 선택하세요.": "This key is already in use. Choose another key."
-  "다시 실행": "Redo"
-  "남은 시간 {time}": "{time} Left"
-  "이 기기에 음원이 없어 기본 곡을 선택했습니다.": "Track unavailable on this device. The default track is selected."
-  "체력이 떨어지면 가속이 어려워집니다. 천천히 활주하며 Pose를 길게 눌러 체력을 회복한 뒤, 두 발로 번갈아 밀어 속도를 높이세요.": "Low stamina makes it harder to accelerate and land. Glide slowly and hold Pose to recover, then alternate pushes to build speed."
-  "카멜에서 같은 발로 싯 자세까지 낮추세요. 싯 자세로 축발을 바꾼 뒤 업라이트로 일어서세요.": "Lower from a camel spin into a sit spin on the same foot. Stay low as you change feet, then rise into an upright spin."
-  "동작 설명": "How It Works"
-  "직접 저장": "Save Manually"
-  "다음": "Next"
-  "이전": "Previous"
-  "힌트": "Hint"
-  "다음 과제": "Next Task"
-  "바로 시작": "Start Now"
-  "과제 통과": "Task Passed"
-  "속도가 높을수록 더 오래 떠 있을 수 있어요.": "More speed means a higher jump and more time in the air to complete your rotations."
-  "처음엔 한 발을 고르세요. 이후 반대 발로 바꿀 때마다 가속합니다.": "Start on either foot. Each push with the opposite foot builds speed."
-  "Turn을 누를 때마다 방향이 바뀝니다. 각 방향을 {seconds}초간 유지하세요.": "Each tap of Turn reverses direction. Hold each direction for {seconds} s."
-  "세 점프는 도약 명령이 같습니다. 진행 방향과 지지발, 엣지가 점프를 결정합니다.": "All three jumps use the same takeoff command. Direction, skating foot and edge determine the jump."
-  "후진 왼발 인에서 토픽 없이 뛰어 후진 오른발 아웃으로 착지합니다.": "Take off from the left back inside edge without a toe assist and land on the right back outside edge."
-  "목표 자세": "Target Position"
-  "왼발 → 양발, 오른발 → 양발 순서로 반복하세요.": "Repeat the sequence left foot → both feet → right foot → both feet."
-  "엣지 색은 경기에서 보이지 않습니다.": "Edge colors are hidden in competition."
-  "입력 보기": "Show Inputs"
-  "싱글은 Arm 없이, 더블부터는 속도와 Arm 해제 타이밍을 맞춰 보세요.": "Skip Arm for singles. For doubles and above, build speed and time your Arm release."
-  "도전하기": "Start"
-  "과제 목록": "Task List"
-  "성공 횟수": "Successes"
-  "다시 도전": "Retry"
-  "업라이트·싯·카멜 중 두 계열 이상을 섞으세요. 레이백은 업라이트에 포함됩니다.": "Combine at least two basic spin positions (upright, sit or camel). A layback counts as upright."
-  "편집하면 유지 시간 대신 목표 회전수로 스핀 길이가 정해집니다.": "After you edit a spin, target revolutions determine its duration instead of hold time."
-  "스핀 편집": "Edit Spin"
-  "자세 추가": "Add Position"
-  "자세 순서": "Position Order"
-  "스핀 자세": "Spin Position"
-  "축발 교체": "Change Foot"
-  "홉": "Hop"
-  "자세를 잡은 뒤부터 회전수를 셉니다. 준비 동작도 전체 시간에 포함됩니다.": "Revolutions count once you reach the position. Setup time counts toward the total duration."
-  "목표 회전수": "Target Revolutions"
-  "직접 구성": "Custom"
-  "스핀 시간 초과": "Spin Time Limit Exceeded"
-  "총 {n}회전": "Total · {n} rev"
+  "Together": "Together"
+  "Then": "Then"
+  "Next Move": "Next Move"
+  "Auto Lighting": "Auto Lighting"
+  "Sleeveless Top": "Sleeveless Top"
+  "Jacket": "Jacket"
+  "Gala": "Gala"
+  "Program Type": "Program Type"
+  "Free Layout": "Free Layout"
+  "Gala playback stops at {time}.": "Gala playback stops at {time}."
+  "Tests": "Tests"
+  "Plushies": "Plushies"
+  "Style": "Style"
+  "Tap or drag on the left pad. You can hold down the buttons on the right or press several at once.": "Tap or drag on the left pad. You can hold down the buttons on the right or press several at once."
+  "Program Guide": "Program Guide"
+  "New Program": "New Program"
+  "Programs": "Programs"
+  "Save Program": "Save Program"
+  "Delete this program?": "Delete this program?"
+  "Save changes?": "Save changes?"
+  "Resume Editing": "Resume Editing"
+  "Examples": "Examples"
+  "View Program": "View Program"
+  "Save Changes": "Save"
+  "Added to Programs.": "Added to Programs."
+  "Added to competition replays.": "Added to competition replays."
+  "You have an unfinished program.": "You have an unfinished program."
+  "Discard Changes": "Discard Changes"
+  "Standard": "Standard"
+  "Season": "Season"
+  "Prologue": "Prologue"
+  "National Qualifier": "National Qualifier"
+  "National Final": "National Final"
+  "International Qualifier": "International Qualifier"
+  "International Final": "International Final"
+  "Select Chapter": "Select Chapter"
+  "Chapter {n}": "Chapter {n}"
+  "Target Score": "Target Score"
+  "Assigned Music": "Assigned Music"
+  "Standings": "Standings"
+  "Rank": "Rank"
+  "Skater": "Skater"
+  "You": "You"
+  "Total": "Total"
+  "Champion": "Champion"
+  "Target Reached": "Target Reached"
+  "Below Target": "Below Target"
+  "Next Chapter": "Next Chapter"
+  "Back to Season": "Back to Season"
+  "Earn a place in the national qualifier with your first short program.": "Earn a place in the national qualifier with your first short program."
+  "{name}, known for steady landings, is also in the qualifier.": "{name}, known for steady landings, is also in the qualifier."
+  "A place on the national team is at stake. {name} specializes in difficult jumps.": "A place on the national team is at stake. {name} specializes in difficult jumps."
+  "Your first international event. Defending champion {name} is competing too.": "Your first international event. Defending champion {name} is competing too."
+  "The season finale is here. The free skate decides the champion.": "The season finale is here. The free skate decides the champion."
+  "Season progress could not be saved.": "Season progress could not be saved."
+  "Final Results": "Final Results"
+  "At Least {n} rev": "At Least {n} rev"
+  "At Least {n} s": "At Least {n} s"
+  "At Least {n} rev in Each Position": "At Least {n} rev in Each Position"
+  "At Least {n} rev on Each Foot": "At Least {n} rev on Each Foot"
+  "Plush Collection": "Plush Collection"
+  "Finish a competition to earn plushies for the elements you complete successfully.": "Finish a competition to earn plushies for the elements you complete successfully."
+  "This Competition": "This Competition"
+  "New Plushie": "New Plushie"
+  "Collected": "Collected"
+  "Not Collected": "Not Collected"
+  "How to Earn": "How to Earn"
+  "Scarf": "Scarf"
+  "Bow Tie": "Bow Tie"
+  "Beanie": "Beanie"
+  "Medal": "Medal"
+  "Tiger": "Tiger"
+  "Bear": "Bear"
+  "Rabbit": "Rabbit"
+  "Penguin": "Penguin"
+  "Panda": "Panda"
+  "Cat": "Cat"
+  "Chick": "Chick"
+  "Seal": "Seal"
+  "Fox": "Fox"
+  "Puppy": "Puppy"
+  "Koala": "Koala"
+  "Otter": "Otter"
+  "Squirrel": "Squirrel"
+  "Raccoon": "Raccoon"
+  "Hedgehog": "Hedgehog"
+  "Wolf": "Wolf"
+  "Hamster": "Hamster"
+  "Mouse": "Mouse"
+  "Pig": "Pig"
+  "Cow": "Cow"
+  "Sheep": "Sheep"
+  "Deer": "Deer"
+  "Elephant": "Elephant"
+  "Lion": "Lion"
+  "Red Panda": "Red Panda"
+  "Other": "Other"
+  "Customize Skater": "Customize Skater"
+  "Skater Presets": "Skater Presets"
+  "Skater 1": "Skater 1"
+  "Skater 2": "Skater 2"
+  "Hair": "Hair"
+  "Outfit": "Outfit"
+  "Accessories": "Accessories"
+  "Hairstyle": "Hairstyle"
+  "Short": "Short"
+  "Bob": "Bob"
+  "Bun": "Bun"
+  "Ponytail": "Ponytail"
+  "Twin Tails": "Twin Tails"
+  "Hair Color": "Hair Color"
+  "Skin Tone": "Skin Tone"
+  "Top": "Top"
+  "Shirt": "Shirt"
+  "Practice Top": "Practice Top"
+  "Bottoms": "Bottoms"
+  "Pants": "Pants"
+  "Leggings": "Leggings"
+  "Skirt": "Skirt"
+  "Top Color": "Top Color"
+  "Bottoms Color": "Bottoms Color"
+  "Skirt Color": "Skirt Color"
+  "Leggings Color": "Leggings Color"
+  "Bracelet": "Bracelet"
+  "Anklet": "Anklet"
+  "Chest Emblem": "Chest Emblem"
+  "No Emblem": "No Emblem"
+  "Star": "Star"
+  "Snowflake": "Snowflake"
+  "Crescent Moon": "Crescent Moon"
+  "Heart": "Heart"
+  "Accent Color": "Accent Color"
+  "Skating Boots": "Skating Boots"
+  "Ivory": "Ivory"
+  "Navy": "Navy"
+  "Lavender": "Lavender"
+  "Sky Blue": "Sky Blue"
+  "Jade Green": "Jade Green"
+  "Apricot Gold": "Apricot Gold"
+  "Cherry Blossom Pink": "Cherry Blossom Pink"
+  "Cherry Red": "Cherry Red"
+  "Defaults": "Defaults"
+  "Drag to rotate the skater.": "Drag to rotate the skater."
+  "Unbind Key": "Unbind Key"
+  "This key is already in use. Choose another key.": "This key is already in use. Choose another key."
+  "Redo": "Redo"
+  "{time} Left": "{time} Left"
+  "Track unavailable on this device. The default track is selected.": "Track unavailable on this device. The default track is selected."
+  "Low stamina makes it harder to accelerate and land. Glide slowly and hold Pose to recover, then alternate pushes to build speed.": "Low stamina makes it harder to accelerate and land. Glide slowly and hold Pose to recover, then alternate pushes to build speed."
+  "Lower from a camel spin into a sit spin on the same foot. Stay low as you change feet, then rise into an upright spin.": "Lower from a camel spin into a sit spin on the same foot. Stay low as you change feet, then rise into an upright spin."
+  "How It Works": "How It Works"
+  "Save Manually": "Save Manually"
+  "Next": "Next"
+  "Previous": "Previous"
+  "Hint": "Hint"
+  "Next Task": "Next Task"
+  "Start Now": "Start Now"
+  "Task Passed": "Task Passed"
+  "More speed means a higher jump and more time in the air to complete your rotations.": "More speed means a higher jump and more time in the air to complete your rotations."
+  "Start on either foot. Each push with the opposite foot builds speed.": "Start on either foot. Each push with the opposite foot builds speed."
+  "Each tap of Turn reverses direction. Hold each direction for {seconds} s.": "Each tap of Turn reverses direction. Hold each direction for {seconds} s."
+  "All three jumps use the same takeoff command. Direction, skating foot and edge determine the jump.": "All three jumps use the same takeoff command. Direction, skating foot and edge determine the jump."
+  "Take off from the left back inside edge without a toe assist and land on the right back outside edge.": "Take off from the left back inside edge without a toe assist and land on the right back outside edge."
+  "Target Position": "Target Position"
+  "Repeat the sequence left foot → both feet → right foot → both feet.": "Repeat the sequence left foot → both feet → right foot → both feet."
+  "Edge colors are hidden in competition.": "Edge colors are hidden in competition."
+  "Show Inputs": "Show Inputs"
+  "Skip Arm for singles. For doubles and above, build speed and time your Arm release.": "Skip Arm for singles. For doubles and above, build speed and time your Arm release."
+  "Start Challenge": "Start"
+  "Task List": "Task List"
+  "Successes": "Successes"
+  "Retry Challenge": "Retry"
+  "Combine at least two basic spin positions (upright, sit or camel). A layback counts as upright.": "Combine at least two basic spin positions (upright, sit or camel). A layback counts as upright."
+  "After you edit a spin, target revolutions determine its duration instead of hold time.": "After you edit a spin, target revolutions determine its duration instead of hold time."
+  "Edit Spin": "Edit Spin"
+  "Add Position": "Add Position"
+  "Position Order": "Position Order"
+  "Spin Position": "Spin Position"
+  "Change Foot": "Change Foot"
+  "Hop": "Hop"
+  "Revolutions count once you reach the position. Setup time counts toward the total duration.": "Revolutions count once you reach the position. Setup time counts toward the total duration."
+  "Target Revolutions": "Target Revolutions"
+  "Custom": "Custom"
+  "Spin Time Limit Exceeded": "Spin Time Limit Exceeded"
+  "Total · {n} rev": "Total · {n} rev"
   "Y": "Y"
   "I": "I"
-  "음악 강세": "Music Accents"
-  "직접 입력": "Manual Entry"
-  "오차": "Offset"
-  "반복 감점": "Repetition Penalty"
-  "다음 경고": "Next Warning"
-  "종료 시간에 맞추기": "Fit to End Time"
-  컴비네이션 스핀: Combination Spin
-  "최근 {n}개": "Last {n} Elements"
-  "기술 추가": "Add Element"
-  "앞에 추가": "Insert Before"
-  "뒤에 추가": "Insert After"
-  "추가": "Add"
-  "기술을 선택해 추가하세요.": "Choose an element to add it."
-  "기술을 누르면 선택한 기술 앞뒤에 추가할 수 있습니다. 손잡이를 끌어 순서를 바꾸세요.": "Tap an element to insert it before or after the selected row. Drag a handle to reorder."
-  "눌러서 추가 위치를 선택하세요.": "Tap to choose where to insert."
-  "오디오를 포함할 수 없습니다. 소리 설정과 브라우저 지원을 확인하세요.": "Could not include audio. Check your sound settings and browser support."
-  "팔 해제 구간": "Arm Release Window"
-  "실제 해제": "Actual Release"
-  "회전수": "Revolutions"
-  "공통 도약 입력": "Shared Takeoff Input"
-  "회전 속도": "Spin Speed"
-  Turn으로 스핀을 마치세요.: Use Turn to exit the spin.
-  한 손만 사용해 자유발을 잡으세요.: Catch the free foot with one hand only.
-  "토루프가 뜨면 모호크와 악셀을 미리 입력하세요. 두 점프 모두 Arm은 쓰지 않습니다.": "Queue the Mohawk and Axel while the Toe Loop is in the air. Do not press Arm on either jump."
-  "악셀의 착지 엣지에서 오일러를 뛰면 플립의 진입 엣지로 착지합니다. 세 점프 모두 Arm을 누르지 마세요.": "Take off for the Euler from the Axel landing edge and land on the Flip takeoff edge. Do not press Arm on any of the three jumps."
-  스텝 사이의 간격을 줄이세요.: Shorten the gap between steps.
-  "스핀을 마친 뒤 속도가 부족하면 다시 가속하세요.": "If you need more speed, build it up again after the spin."
-  "목록": "All Tasks"
-  "다시 하기": "Retry"
-  "통과": "Passed"
-  "완료": "Complete"
-  "내 연기 보기": "Watch My Performance"
-  "뱃지 획득": "Badge Earned"
-  "시범 보기": "Watch Demo"
-  "시범 중": "Demo"
-  "조작 예시": "Example Inputs"
-  "이탈": "Exit"
-  "현재 자세": "Position"
-  "회복량": "Stamina Recovered"
-  "전환 중": "Changing"
-  "클린 점프": "Clean Jump"
-  "스핀 {turns}회전": "{turns} Spin Revolutions"
-  "서로 다른 스텝 연결": "Link Two Different Steps"
-  "안무 자세 {seconds}초": "Hold a Move for {seconds} s"
-  "조작": "Controls"
-  "재생 종료": "End Playback"
-  "유지": "Hold"
-  "지금": "Now"
-  "자유 연기 시범": "Free Skate Demo"
-  "시작": "Start"
-  "진행": "Progress"
-  "종료": "End"
-  "활주 중": "Gliding"
-  속도와 체력을 확인하거나 목표 회전 수를 낮추세요.: Check your speed and stamina or aim for fewer rotations.
-  편집: Edit
-  효과음: Sound Effects
-  이전 화면으로: Back
-  프로그램 가져오기: Import Program
-  프로그램 내보내기: Export Program
-  리플레이 가져오기: Import Replay
-  리플레이 내보내기: Export Replay
-  가져오기: Import
-  내보내기: Export
-  제목: Title
-  불러오기: Load
-  샘플 불러오기: Load Sample
-  현재 구성을 바꿀까요?: Replace the current program?
-  「{name}」 샘플이 현재 작업을 덮어씁니다.: Loading “{name}” will replace your draft.
-  불러온 뒤에도 되돌릴 수 있습니다.: You can undo this change.
-  '예: {name}': 'e.g. {name}'
-  자유: Free
-  임시 저장: Session Only
-  파일을 내보낼 수 없습니다.: Unable to export this file.
-  2MB 이하의 파일을 선택하세요.: Choose a file of 2 MB or less.
-  프로그램을 열 수 없습니다. 현재 구성은 그대로입니다.: Could not open this program. Your draft is unchanged.
-  파일을 열 수 없습니다. 기존 리플레이는 그대로입니다.: Could not open this file. Your replays are unchanged.
-  이 버전의 리플레이는 지원하지 않습니다.: This replay version is not supported.
-  경기 파일은 리플레이 목록에서 가져오세요.: Import competition files from Replays.
-  리플레이를 불러왔습니다.: Replay imported.
-  프로그램을 불러왔습니다.: Program imported.
-  이 기기에 없는 음원은 무음으로 재생됩니다.: This track is unavailable on this device. Playback will continue without music.
-  기술을 원하는 위치에 끌어다 놓으세요. 순서를 바꾸려면 손잡이를 끌어 옮기세요.: Drag an element into place. To reorder it, drag its handle.
-  기본 시점: Default View
-  진행 중: Live
-  퍼펙트 엣지: Perfect Edge
-  연습: Practice
-  프로그램: Program
-  일시 정지: Pause
-  조작법: Controls
-  빙판 위에서 훈련하는 피겨 선수: Figure Skater Practicing on the Ice
-  속도: Speed
-  체력: Stamina
-  시범 종료: End Demo
-  전체 기술표: Full Element Guide
-  진입 자세 맞추기: Set Entry
-  계속하기: Resume
-  입력 기록: Input History
-  점프 타이밍: Jump Timing
-  가능한 점프: Available Jumps
-  시범: Demo
-  싱글: Single
-  더블: Double
-  트리플: Triple
-  쿼드: Quad
-  준비: Setup
-  도약: Takeoff
-  기술 판정: Element Result
-  기록: Replays
-  조작과 판정: Controls and Scoring
-  닫기: Close
-  속도와 체력: Speed and Stamina
-  회전과 판정: Rotation and Scoring
-  정지: Pause
-  도움말: Help
-  기술표: Element Guide
-  확대: Zoom
-  적용: Apply
-  기술 또는 커맨드 검색: Search Elements or Commands
-  기술 검색: Search Elements
-  "총점은 기술점(TES)과 구성점(PCS)의 합입니다.": "Your total combines the technical element score (TES) and the program component score (PCS)."
-  "점프는 클린 착지를 노리세요. 다양한 기술과 안무를 자연스럽게 이으면 구성점에 유리합니다.": "Aim for clean landings. For a higher PCS, link a variety of elements and poses smoothly."
-  취소: Cancel
-  연기 시작: Start Performance
-  프로그램 구성: Program Editor
-  기술 순서: Element Order
-  되돌리기: Undo
-  비우기: Clear
-  기본기: Basics
-  점프: Jumps
-  턴·스텝: Turns & Steps
-  스핀: Spins
-  변형 스핀: Spin Variations
-  활주 자세: Glide Positions
-  양발 기술: Two-Foot Moves
-  연속기: Linked Moves
-  기본: Standard
-  싯: Sit
-  후굴 싯: Layback Sit
-  사이드: Side Lean
-  인 이글: Inside Spread Eagle
-  아웃 이글: Outside Spread Eagle
-  이나바우어 L: Ina Bauer L
-  이나바우어 R: Ina Bauer R
-  런지 L: Lunge L
-  런지 R: Lunge R
-  캐치풋: Catch-Foot
-  상체 세우기: Stand Tall
-  전굴: Forward Bend
-  교대 활주: Alternating Strokes
-  양발 회복: Two-Foot Recovery
-  한 발 활주: One-Foot Glide
-  샤세: Chassé
-  반대 발을 나란히 놓고 체중을 옮깁니다. 같은 곡선을 유지하며 이전 발을 빙판에서 살짝 들어 올립니다.: Set the other skate alongside the skating foot. Transfer your weight and lift the first foot on the same curve.
-  크로스 롤: Cross Roll
-  아웃 엣지에서 반대 발의 아웃 엣지로 넘어갑니다. 전진은 앞에서, 후진은 뒤에서 발을 교차합니다.: Roll from one outside edge to the other. Cross in front when skating forward and behind when skating backward.
-  토 스텝: Toe Step
-  토픽에서 반대 발의 토픽으로 체중을 옮긴 뒤 날로 내려섭니다. 전후진은 바뀌지 않습니다.: Step from one toe pick to the other and roll down onto the blade without changing direction.
-  모호크: Mohawk
-  촉토: Choctaw
-  스텝 시퀀스: Step Sequence
-  업라이트 스핀: Upright Spin
-  카멜 스핀: Camel Spin
-  레이백 스핀: Layback Spin
-  비엘만 스핀: Biellmann Spin
-  도넛 스핀: Donut Spin
-  팬케이크 스핀: Pancake Spin
-  이나바우어: Ina Bauer
-  스프레드 이글: Spread Eagle
-  런지: Lunge
-  활주: Skating
-  스텝: Steps
-  안무: Choreo
-  쿼드 연결: Quad Combination
-  더블 연습: Double Jumps
-  오일러 연결: Euler Combination
-  쇼트 구성: SP Practice
-  교대 가속: Build Speed
-  한 발씩 번갈아 빙판을 밀어 가속합니다. 다음 두 동작까지 미리 입력할 수 있습니다.: Push against the ice with alternating feet to build speed. You can queue the next two moves.
-  왼발 활주: Left-Foot Glide
-  오른발 활주: Right-Foot Glide
-  양발 활주: Two-Foot Glide
-  양발을 동시에 눌러 활주합니다. 한 발로 활주할 때보다 체력이 조금 더 빨리 회복됩니다.: Press both skate keys together to glide. Stamina recovers a little faster on two feet than on one.
-  전후진 전환: Change Direction
-  양발 활주에서 전진과 후진을 바꿉니다.: Switch between forward and backward while gliding on two feet.
-  왼발 아웃: Left Outside Edge
-  전진에서 악셀, 후진에서 러츠를 준비합니다.: Set up an Axel going forward or a Lutz going backward.
-  왼발 인: Left Inside Edge
-  후진에서 살코와 플립을 준비합니다.: Glide backward to set up a Salchow or Flip.
-  오른발 아웃: Right Outside Edge
-  후진에서 토루프, 루프, 오일러를 준비합니다.: Glide backward to set up a Toe Loop, Loop or Euler.
-  오른발 인: Right Inside Edge
-  전진에서 쓰리턴을 하면 후진 오른발 아웃이 됩니다.: A three-turn from right forward inside exits on right back outside.
-  팔 모으기: Pull In
-  Arm을 누르는 동안 양팔을 모읍니다. 자유발을 잡을 수 있는 자세에서는 ↓+Arm을 사용합니다.: Hold Arm to pull both arms in. Use ↓+Arm in a position that allows a catch.
-  팔 올리기: Raise Arms
-  ↖는 왼팔, ↑는 양팔, ↗는 오른팔을 올립니다. 방향키를 놓아도 Arm을 누르는 동안 유지됩니다.: Raise the left arm with ↖, both arms with ↑ or the right arm with ↗. You can release the direction key while holding Arm.
-  자유발 잡기: Catch the Free Foot
-  스파이럴·카멜·레이백·옆들기에서 방향키를 놓고 Arm을 누르면 양손으로 잡습니다. ←는 왼손, →는 오른손입니다. Arm을 누른 채 Pose로 자세를 바꿀 수 있습니다.: In a spiral, camel, layback or side leg lift, release the arrows and hold Arm for both hands. Use ← for the left hand or → for the right. Keep holding Arm while changing position with Pose.
-  팔 펼치기: Open Arms
-  Arm을 놓으면 팔을 펼치거나 잡고 있던 자유발을 놓습니다.: Release Arm to open your arms or let go of the free foot.
-  악셀: Axel
-  "전진 왼발 아웃에서 뛰어 후진 오른발 아웃에 착지합니다. 표기보다 반 바퀴 더 돕니다.": "Take off from the left forward outside edge and land on the right back outside edge. Add half a turn to the listed count."
-  토루프: Toe Loop
-  "후진 오른발 아웃에서 왼발 토픽을 찍고 도약해 같은 엣지로 착지합니다. 착지 직후 바로 연결할 수 있습니다.": "Take off from the right back outside edge with the left toe pick and land on the same edge. You can link it directly after a landing."
-  살코: Salchow
-  "후진 왼발 인에서 뛰어 후진 오른발 아웃에 착지합니다. 오일러 뒤에 같은 명령으로 이어집니다.": "Take off from left back inside and land on right back outside. After an Euler, repeat the same input."
-  루프: Loop
-  "후진 오른발 아웃에서 토픽 보조 없이 뛰어 같은 발의 같은 엣지로 착지합니다.": "Jump from right back outside without a toe assist and land on the same foot and edge."
-  플립: Flip
-  "후진 왼발 인에서 오른발 토픽을 찍고 뛰어 후진 오른발 아웃에 착지합니다. 전진 왼발 아웃에서 쓰리턴으로 진입할 수 있습니다.": "Jump from left back inside with the right toe pick and land on right back outside. You can enter with a left forward outside three-turn."
-  러츠: Lutz
-  "후진 왼발 아웃에서 오른발 토픽을 찍고 진입 곡선과 반대로 돌아 후진 오른발 아웃에 착지합니다.": "Use the right toe pick from left back outside. Rotate against the entry curve and land on right back outside."
-  오일러: Euler
-  후진 오른발 아웃. Arm 없이 한 바퀴 돌고 후진 왼발 인으로 착지합니다.: Take off from the right back outside edge. Rotate once without pressing Arm and land on the left back inside edge.
-  축 형성 · 해제: Pull In and Open
-  "더블 이상은 매번 도약 후 0~2f에 팔을 모으고 착지 전에 놓으세요. Jump 직후부터 Arm을 미리 눌러도 됩니다. 체력이 충분하면 3·4회전의 해제 허용 구간은 최소 3f입니다.": "For doubles and above, pull in 0–2f after each takeoff and open before landing. You can hold Arm right after pressing Jump. With enough stamina, triples and quads allow at least 3f to release."
-  타노: Tano
-  도약 후 ↖+Arm으로 왼팔, ↗+Arm으로 오른팔을 머리 위로 뻗습니다. 착지 전에 Arm을 놓습니다.: After takeoff, hold ↖+Arm for the left arm overhead or ↗+Arm for the right. Release Arm before landing.
-  리폰: Rippon
-  도약 후 양팔을 머리 위로 모았다가 착지 전에 풉니다.: Bring both arms together overhead after takeoff. Open before landing.
-  쓰리턴: Three-Turn
-  한 발 엣지에서 곡선을 따라 돕니다. 같은 발로 전후진과 인·아웃을 바꿉니다.: Turn with the entry curve on one foot. Switch between forward and backward and change edges.
-  브래킷: Bracket
-  진입 곡선 반대로 돕니다. 같은 발로 전후진과 인·아웃을 바꿉니다.: Turn against the entry curve on one foot. Switch between forward and backward and change edges.
-  로커: Rocker
-  진입 곡선을 따라 돕니다. 지지발과 엣지를 유지하며 전후진을 바꿉니다.: Turn with the entry curve. Switch between forward and backward on the same foot and edge.
-  카운터: Counter
-  진입 곡선 반대로 돕니다. 지지발과 엣지를 유지하며 전후진을 바꿉니다.: Turn against the entry curve. Switch between forward and backward on the same foot and edge.
-  촉토 · S 스텝: Choctaw · S Step
-  반대 발을 선택합니다. 지지발, 전후진, 인·아웃을 모두 바꿉니다.: Step onto the other foot. Switch between forward and backward and change edges.
-  모호크 · C 스텝: Mohawk · C Step
-  반대 발을 선택합니다. 인·아웃은 유지하고 지지발과 전후진을 바꿉니다.: Step onto the other foot. Switch between forward and backward while keeping the same edge type.
-  왼발 곡선 스텝: Left-Foot Curve
-  왼발 인으로 나갑니다.: Exit on the left inside edge.
-  오른발 곡선 스텝: Right-Foot Curve
-  오른발 아웃으로 나갑니다.: Exit on the right outside edge.
-  왼발 역곡선 스텝: Left-Foot Reverse Curve
-  왼발 아웃으로 나갑니다.: Exit on the left outside edge.
-  오른발 역곡선 스텝: Right-Foot Reverse Curve
-  오른발 인으로 나갑니다.: Exit on the right inside edge.
-  트위즐: Twizzle
-  한 발로 이동하며 돕니다. Turn을 놓으면 돌던 한 바퀴를 마치고 활주합니다.: Travel while turning on one foot. Release Turn to finish the current rotation and glide out.
-  역방향 트위즐: Reverse Twizzle
-  발을 바꾸지 않고 반대 방향으로 돕니다. Turn을 놓아 끝냅니다.: Rotate the other way on the same foot. Release Turn to finish.
-  회전 자세 전환: Turning Rise
-  한 발로 한 바퀴 돌면서 몸을 세우고 원래 엣지로 돌아옵니다.: Rise through a full turn on one foot and return to the entry edge.
-  제자리 스핀: Stationary Spin
-  한 발 활주에서 지지발을 축으로 돕니다. 스파이럴에서 진입하면 카멜이 됩니다.: Spin on your skating foot. Enter from a spiral for a camel spin.
-  역방향 스핀: Reverse Spin
-  한 발에서 같은 축발로 반대 방향 회전을 시작합니다.: Start rotating the other way on the same skating foot.
-  스핀 가속: Accelerate the Spin
-  어떤 기본 자세에서도 ↓+Arm으로 팔을 모아 가속합니다. 자유발을 잡을 수 없는 자세에서는 Arm만 눌러도 됩니다.: Use ↓+Arm to pull in and spin faster in any basic position. Arm alone works when the free foot is out of reach.
-  스핀 감속: Slow the Spin
-  팔을 펼쳐 속도를 줄입니다. 스핀은 유지됩니다.: Open your arms to slow down while staying in the spin.
-  체인지 풋: Change of Foot
-  스핀 중 반대 발을 눌러 왼발 또는 오른발로 축을 옮깁니다.: Select the other foot to shift the spin axis onto it.
-  스핀 종료: Spin Exit
-  기본 회전에서 왼발 축은 후진 왼발 인, 오른발 축은 후진 오른발 아웃으로 나갑니다.: In the standard direction, exit on left back inside or right back outside, depending on the spinning foot.
-  기본 자세 복귀: Return to Basic Position
-  업라이트: Upright
-  스핀 중 몸을 곧게 세웁니다.: Stand tall as you spin.
-  싯 스핀: Sit Spin
-  "지지 다리의 허벅지가 빙판과 수평이 되거나 엉덩이가 더 낮아질 때까지 앉아 돕니다.": "Bend the skating leg until its thigh is parallel to the ice or the hip is lower than the knee."
-  카멜: Camel
-  "한 발로 돌며 자유 다리를 뒤로 뻗고 무릎을 골반보다 높이 듭니다.": "Spin on one foot with the free leg extended behind you and its knee above hip level."
-  레이백: Layback
-  스핀 중 상체를 뒤로 젖힙니다.: Arch backward as you spin.
-  팬케이크: Pancake
-  스핀 중 몸을 낮추고 상체를 앞으로 접습니다.: Sink low and fold forward as you spin.
-  싯 후굴: Layback Sit
-  스핀 중 낮게 앉아 몸을 뒤로 젖힙니다.: Sit low and arch backward as you spin.
-  옆들기: Side Leg Lift
-  스핀 중 몸을 세우고 자유발을 옆으로 듭니다.: Stand tall and lift the free leg to the side as you spin.
-  사이드웨이즈 리닝: Sideways Lean
-  스핀 중 상체를 옆으로 기울입니다.: Lean to the side as you spin.
-  캐치풋 카멜: Catch-Foot Camel
-  카멜 스핀에서 →+Arm으로 오른손, ←+Arm으로 왼손을 써서 자유발을 잡습니다.: In a camel spin, use →+Arm to catch the free foot with the right hand or ←+Arm for the left.
-  양손 캐치풋 카멜: Two-Handed Catch-Foot Camel
-  스핀 중 상체를 수평으로 유지한 채 양손으로 잡습니다.: Catch the free foot with both hands while keeping your torso level.
-  도넛: Donut
-  카멜에서 자유발을 잡고 Arm을 누른 채 ←+Pose로 등을 젖힙니다.: Catch the foot in a camel spin. Keep holding Arm and press ←+Pose to arch your back.
-  헤어커터: Haircutter
-  스핀 중 레이백을 만든 뒤 한 손으로 자유발을 잡습니다.: Enter a layback and catch the free foot with one hand.
-  양손 헤어커터: Two-Handed Haircutter
-  스핀 중 레이백을 만든 뒤 양손으로 자유발을 잡습니다.: Enter a layback and catch the free foot with both hands.
-  비엘만: Biellmann
-  레이백에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 머리 위까지 당깁니다.: In a layback, release the arrows and catch the free foot with Arm. Keep holding Arm and press ↑+Pose to pull it overhead.
-  Y 스핀: Y Spin
-  스핀 중 옆으로 든 자유발을 한 손으로 잡아당깁니다.: Lift the free leg to the side and pull it up with one hand.
-  I 스핀: I Spin
-  옆들기에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 다리를 위로 폅니다.: With the leg raised to the side, release the arrows and catch the foot with Arm. Keep holding Arm and press ↑+Pose to extend the leg vertically.
-  플라잉 카멜: Flying Camel Spin
-  한 발 활주에서 뛰어 카멜 스핀으로 진입합니다.: Jump from a one-foot glide into a camel spin.
-  플라잉 싯: Flying Sit Spin
-  한 발 활주에서 뛰어 싯 스핀으로 진입합니다.: Jump from a one-foot glide into a sit spin.
-  점프 체인지: Spin Hop
-  스핀 중 작게 뛰어오릅니다. 공중에서 다음 자세나 축발을 정합니다.: Hop during a spin. Choose the next position or foot in the air.
-  점프 카멜 전환: Hop to Camel
-  스핀 중 뛰어올라 카멜로 바꿉니다.: Hop during a spin and land in a camel position.
-  점프 싯 전환: Hop to Sit
-  스핀 중 뛰어올라 싯으로 바꿉니다.: Hop during a spin and land in a sit position.
-  점프 체인지 풋: Jumped Change of Foot
-  스핀 중 뛰어올라 공중에서 반대쪽 축발을 선택합니다.: Hop during a spin and select the other foot in the air.
-  자세 복귀: Reset Position
-  잡은 손을 놓은 다음 상체와 자유발을 기본 자세로 되돌립니다.: Let go of the free foot and return to the basic position.
-  몸 세우기: Stand Tall
-  한 발로 몸을 곧게 세웁니다.: Stand upright on one foot.
-  낮은 활주: Low Glide
-  한 발로 지지 무릎을 굽혀 자세를 낮춥니다.: Bend the skating knee to glide low on one foot.
-  후굴: Backbend
-  상체를 뒤로 젖힙니다.: Arch your upper body backward.
-  깊은 전굴: Deep Forward Bend
-  상체를 앞으로 깊이 숙입니다.: Fold your upper body forward deeply.
-  낮은 후굴: Low Backbend
-  낮게 앉은 채로 등을 뒤로 젖힙니다.: Stay low and arch backward.
-  측굴: Side Bend
-  상체를 옆으로 기울입니다.: Lean your upper body to the side.
-  스파이럴: Spiral
-  "한 발로 활주하며 자유 다리를 뒤로 뻗고 무릎과 발을 골반보다 높이 듭니다.": "Glide on one foot, stretching the free leg back with both knee and foot above hip level."
-  캐치풋 스파이럴: Catch-Foot Spiral
-  →+Arm으로 오른손을, ←+Arm으로 왼손을 써서 뒤로 뻗은 자유발을 잡습니다.: Use →+Arm to catch the extended foot with the right hand or ←+Arm for the left.
-  양손 캐치풋 스파이럴: Two-Handed Catch-Foot Spiral
-  뒤로 뻗은 자유발을 양손으로 잡습니다.: Catch the extended foot behind you with both hands.
-  비엘만 스파이럴: Biellmann Spiral
-  스파이럴에서 방향키를 놓고 Arm으로 자유발을 잡습니다. Arm을 누른 채 ↑+Pose로 머리 위까지 당깁니다.: In a spiral, release the arrows and catch the free foot with Arm. Keep holding Arm and press ↑+Pose to pull it overhead.
-  팬 스파이럴: Fan Spiral
-  한 발로 활주하며 자유발을 옆으로 높이 듭니다.: Glide on one foot and lift the free leg high to the side.
-  Y 스파이럴: Y Spiral
-  옆으로 든 자유발을 한 손으로 잡습니다.: Lift the free leg to the side and catch it with one hand.
-  I 스파이럴: I Spiral
-  하이드로블레이딩: Hydroblading
-  한 발로 낮게 앉은 채 상체를 빙판 가까이 기울입니다.: Sink low on one leg and lean close to the ice.
-  아웃 스프레드 이글: Outside Spread Eagle
-  두 발을 벌리고 같은 곡선에서 아웃엣지로 활주합니다.: Turn both feet out and glide on both outside edges along the same curve.
-  인 스프레드 이글: Inside Spread Eagle
-  두 발을 벌리고 같은 곡선에서 인엣지로 활주합니다.: Turn both feet out and glide on both inside edges along the same curve.
-  왼발 앞 이나바우어: Ina Bauer · Left Lead
-  왼발을 앞에 두고 양발로 평행한 두 궤적을 그립니다.: Lead with the left foot and trace two parallel curves.
-  오른발 앞 이나바우어: Ina Bauer · Right Lead
-  오른발을 앞에 두고 양발로 평행한 두 궤적을 그립니다.: Lead with the right foot and trace two parallel curves.
-  레이백 이나바우어: Layback Ina Bauer
-  왼발 앞 자세에서 등을 젖힙니다. 오른발 앞은 →+AK로 시작합니다.: Arch back with the left foot leading. Start with →+AK for a right lead.
-  팔 올린 이나바우어: Ina Bauer · Arms Up
-  상체를 뒤로 젖히고 양팔을 올립니다.: Arch your back and lift both arms overhead.
-  왼발 런지: Left Lunge
-  왼쪽 무릎을 굽히고 오른발을 뒤로 뻗습니다.: Bend the left knee and extend the right leg behind you.
-  오른발 런지: Right Lunge
-  오른쪽 무릎을 굽히고 왼발을 뒤로 뻗습니다.: Bend the right knee and extend the left leg behind you.
-  양발 자세 풀기: Exit Two-Foot Move
-  양발 활주로 돌아갑니다. 원하는 발과 엣지를 바로 지정해도 됩니다.: Return to a two-foot glide or choose a foot and edge directly.
-  쓰리턴 · 플립: Three-Turn · Flip
-  전진 왼발 아웃에서 후진 왼발 인으로 전환합니다.: Turn from left forward outside to left back inside.
-  로커 · 러츠: Rocker · Lutz
-  전진 왼발 아웃에서 엣지를 유지하고 후진합니다.: Start on left forward outside and turn backward on the same edge.
-  악셀 · 토루프: Axel · Toe Loop
-  두 도약 모두 Arm을 눌렀다 놓습니다. 첫 착지 뒤 발을 그대로 둡니다.: Hold and release Arm on both jumps. Keep the landing foot after the Axel.
-  러츠 · 토루프: Lutz · Toe Loop
-  도약마다 Arm을 눌렀다 놓습니다. 러츠 착지 뒤 후진 오른발 아웃을 유지합니다.: Hold and release Arm on each jump. Stay on right back outside after the Lutz.
-  플립 · 루프: Flip · Loop
-  두 도약 모두 Arm을 눌렀다 놓습니다. 착지 뒤 턴 없이 루프로 연결합니다.: Hold and release Arm on both jumps. Go straight into the Loop without turning.
-  러츠 · 오일러 · 살코: Lutz · Euler · Salchow
-  러츠와 살코에서만 Arm을 눌렀다 놓습니다. 오일러 착지로 지지발이 바뀝니다.: Hold and release Arm only on the Lutz and Salchow. The Euler changes your landing foot.
-  악셀 · 오일러 · 플립: Axel · Euler · Flip
-  악셀과 플립에서만 Arm을 눌렀다 놓습니다. 오일러가 후진 왼발 인을 만듭니다.: Use Arm only on the Axel and Flip. The Euler lands on left back inside.
-  토루프 · 모호크 · 악셀: Toe Loop · Mohawk · Axel
-  도약마다 Arm을 눌렀다 놓습니다. 모호크로 전진 왼발 아웃을 만듭니다.: Hold and release Arm on both jumps. Use a Mohawk to reach left forward outside.
-  이나바우어 · 악셀: Ina Bauer · Axel
-  전진에서 등을 세운 뒤 왼발 아웃으로 체중을 옮깁니다.: Glide forward, straighten up and shift onto the left forward outside edge.
-  카멜 · 싯 · 업라이트: Camel · Sit · Upright
-  "왼발 카멜과 싯, 오른발 업라이트를 각각 2회전 이상 유지합니다. 후진 오른발 아웃으로 나갑니다.": "Hold a camel spin and a sit spin on the left foot, then an upright spin on the right. Complete at least two revolutions in each position. Exit on the right back outside edge."
-  언어: Language
-  방향: Direction
-  구성 편집: Edit Program
-  최고 점수: Personal Best
-  최고 기록: New Personal Best
-  아직 판정된 기술이 없습니다.: No elements judged yet.
-  시간: Time
-  기술: Element
-  결과: Result
-  축 형성: Pull In
-  해제: Open
-  체공: Airtime
-  착지 속도: Landing Speed
-  점수: Score
-  점: pts
-  전체: All
-  일치하는 기술이 없습니다.: No matching elements.
-  축: Pull In
-  착지: Landing
-  초: s
-  "회전": "rev"
-  회: ×
-  팔을 펼친 채 착지: Keep Arms Open
-  최대 {n}회전 · 가속 필요: Max {n} rev · Build Speed
-  축 형성 시점 이탈: Missed Pull-In Window
-  해제 허용 {n}f: "{n}f to Open"
-  연결 가능: Can Link
-  체력 회복 중: Recovering
-  ↓+Arm으로 가속 · Turn으로 종료: ↓+Arm to Speed Up · Turn to Exit
-  연결: Link
-  필요: Required
-  "바퀴": "rev"
-  활주 준비: Ready
-  LK와 RK를 번갈아 눌러 가속하세요.: Alternate LK and RK to gain speed.
-  내 구성: My Program
-  목표: Target
-  팔: Arms
-  타노 L: Tano L
-  타노 R: Tano R
-  앞 점프와 연결: Link to Previous Jump
-  교대 횟수: Strokes
-  유지 시간: Duration
-  앞으로: Earlier
-  뒤로: Later
-  삭제: Delete
-  진입 속도: Entry Speed
-  높이: Height
-  프로그램의 속도와 체력 변화: Speed and Stamina over Time
-  확인 {n}건: "{n} to Review"
-  완료 가능: Feasible
-  최대 {n}개까지 배치할 수 있습니다.: Limit of {n} elements.
-  이 브라우저에서는 저장할 수 없습니다.: This browser cannot save your data.
-  도약 후에 팔을 모으세요.: Pull in after takeoff.
-  균형을 회복하는 중입니다.: Recovering balance.
-  한 발로 진입하세요.: Enter on one foot.
-  손을 놓은 뒤 자세를 바꾸세요.: Release the skate before changing position.
-  먼저 지지발을 선택하세요.: Select the skating foot first.
-  두 바퀴 이상 유지하세요.: Hold for at least two revolutions.
-  진입: Entry
-  성공: Valid
-  턴: Turn
-  곡선 스텝: Curved Step
-  자세 1초 유지: Position Held for 1 s
-  플라잉: Flying
-  '{n}개 자세': "Positions · {n}"
-  축발 교체 {n}회: Changes of Foot · {n}
-  왼발: Left Foot
-  오른발: Right Foot
-  양발: Two Feet
-  전진: Forward
-  후진: Backward
-  인: Inside
-  아웃: Outside
-  플랫: Flat
-  개방: Opening
-  시간 초과: Over Time
-  연결 불가: Cannot Link
-  단독 진입: Solo Entry
-  최대 {n}회전: Max {n} rev
-  도약 불가: Cannot Take Off
-  스핀 진입 속도·체력 부족: Insufficient Speed or Stamina
-  착지 체력 부족: Low Landing Stamina
-  도약 전에 속도를 낮춰 안무로 체력을 회복하세요.: "Slow down and recover stamina with choreo before takeoff."
-  스핀 조기 종료: Early Spin Exit
-  속도 또는 유지 시간 부족: Insufficient Speed or Time
-  시간 종료: Time Up
-  넘어짐: Fall
-  클린: Clean
-  왼발 인엣지 착지 · 살코나 플립으로 연결하세요.: Land on the left back inside edge to link a Salchow or Flip.
-  착지 최소 4f 전에 팔을 풀어 주세요.: Open at least 4f before landing.
-  싱글은 축을 잡지 않아도 됩니다.: Keep your arms open for singles.
-  싱글은 팔을 펴고, 더블은 축을 더 오래 유지하세요.: Keep your arms open for a single. For a double, keep them pulled in longer.
-  도약 후 2f에 축을 잡아 보세요.: Pull in 2f after takeoff.
-  회전과 축 해제 타이밍이 정확합니다.: Rotation and opening on target.
-  축을 안정적으로 풀고 착지했습니다.: Controlled release and landing.
-  팔을 {n}f 더 일찍 풀어 보세요.: Open {n}f earlier.
-  팔을 {n}f 더 늦게 풀어 보세요.: Open {n}f later.
-  점프 시퀀스: Jump Sequence
-  게임 판정: Game Scoring
-  착지 불안정: Unstable Landing
-  판정 기준: Reference
-  기술 용어: Skating Terms
-  프레임: Frames
-  회전 수: Revolutions
-  시범 재생: Play Demo
-  단독 점프: Solo Jump
-  쿼드러플: Quadruple
-  '{direction} 양발': '{direction} · Two Feet'
-  '{direction} {foot} {edge}': '{foot} {direction} {edge}'
-  왼발 엣지: Left
-  오른발 엣지: Right
-  전진 엣지: Forward
-  후진 엣지: Back
-  인 엣지: Inside
-  아웃 엣지: Outside
-  플랫 엣지: Flat
-  '{n}회전': '{n} rev'
-  "{key} 홀드": "Hold {key}"
-  '{key} 해제': Release {key}
-  플라잉 {spin}: Flying {spin}
-  '{pose} 스핀': '{pose} Spin'
-  스핀 컴비네이션: Spin Combination
-  체인지 풋 스핀 컴비네이션: Spin Combination with Change of Foot
-  한 발 스핀: One-Foot Spin
-  목표 회전 미달: Below Target
-  회전 오차: Rotation Error
-  4분의 1 회전 부족 (q): Landed on the Quarter (q)
-  회전 부족: Under-Rotated
-  연결 가능 기술: Available Jumps
-  '{jump} 진입': '{jump} Entry'
-  판정: Result
-  점프 컴비네이션: Jump Combination
-  한 팔 머리 위: One Arm Overhead
-  양팔 머리 위: Both Arms Overhead
-  플라잉 카멜 스핀: Flying Camel Spin
-  플라잉 싯 스핀: Flying Sit Spin
-  '{jump} · {phase}': '{jump} · {phase}'
-  해제 시점: "Release Timing"
-  콤비네이션 점프: Jump Combination
-  양팔 올리기: Arms Overhead
-  가속 중: Accelerating
-  연결 실패: Combination Broken
-  점프 진입: Jump Entry
-  스핀 중 자유발을 놓은 뒤 상체를 기본 자세로 되돌립니다.: Let go of the free foot and return to the basic spin position.
-  여기에 기술을 끌어다 놓으세요.: Drop an element here.
-  '{n}번째 위치 · Enter로 놓기 · Esc로 취소': 'Position {n} · Enter to Drop · Esc to Cancel'
-  4분의 1 회전 부족: Landed on the Quarter
-  언더로테이티드: Under-Rotated (More than ¼ but Less than ½ Turn Short)
-  다운그레이드: Downgraded (Short by ½ Turn or More)
-  프로그램 이름: Program Name
-  경기 종목: Segment
-  안무 길이 (초): Choreo Duration (s)
-  안무 길이 늘리기: Extend by 0.1 s
-  안무 길이 줄이기: Shorten by 0.1 s
-  경기: Competition
-  판정표: Score Sheet
-  카메라: Camera
-  배속: Playback Speed
-  수평각: Azimuth
-  시점: View
-  자동 시점: Auto-Follow
-  고도각: Elevation
-  시점 초기화: Reset View
-  측면: Side
-  정면: Front
-  후면: Rear
-  위에서: Overhead
-  이전 프레임: Previous Frame
-  다음 프레임: Next Frame
-  시간 이동: Seek
-  연기 종료: End Performance
-  저장: Save
-  리플레이 보기: Watch Replay
-  리플레이: Replay
-  쇼트 프로그램: Short Program
-  프리 스케이팅: Free Skating
-  이 리플레이를 삭제할까요?: Delete this replay?
-  삭제 확인: Confirm Deletion
-  삭제할 수 없습니다.: Unable to delete.
-  리플레이 이름: Replay Name
-  이름 변경: Rename
-  재생: Play
-  기록을 불러올 수 없습니다.: Unable to load this replay.
-  현재 세션에서만 볼 수 있습니다.: This replay is only available during this session.
-  진행 중인 경기: Live Competition
-  자유 연기: Free Skate
-  진행 중인 경기가 있습니다.: A competition is in progress.
-  경기 종료: End Competition
-  자동: Automatic
-  이름: Name
-  연결 활주: Linking Strokes
-  안무 시퀀스: Choreo Sequence
-  체인지 풋 카멜 스핀: Camel Spin with Change of Foot
-  플라잉 체인지 풋 스핀 컴비네이션: Flying Spin Combination with Change of Foot
-  연결 활주 중: Linking Strokes
-  "후진 오른발 아웃에서 전진 왼발 아웃으로 바로 옮겨 악셀을 뜁니다. 클린 착지는 {linkTicks}f, 흔들린 착지는 {unsteadyLinkTicks}f 안에 연결하세요. ↓를 누른 채 ↘→+Jump로 이어도 됩니다. 두 입력 모두 공중에서 예약할 수 있습니다.": "Step from right back outside to left forward outside for the Axel. Link within {linkTicks}f of a clean landing or {unsteadyLinkTicks}f of an unsteady one. Hold ↓ and roll through ↘→+Jump. You can queue both inputs in the air."
-  키 설정: Key Bindings
-  예약: Queued
-  연결 동작: Transition
-  연아: Yuna
-  브로큰 레그: Broken Leg
-  일루전: Illusion
-  A프레임: A-Frame
-  연아 스핀: Yuna Spin
-  브로큰 레그 스핀: Broken-Leg Sit Spin
-  일루전 스핀: Illusion Spin
-  A프레임 스핀: A-Frame Spin
-  스핀 중 카멜에서 상체를 옆으로 열고 자유 무릎을 굽힙니다. 벤트 레이오버 카멜의 별칭입니다.: From a camel spin, turn your torso to the side and bend the free knee. This is known as a bent-leg layover camel.
-  싯 스핀에서 자유 다리를 옆으로 접어 내미는 싯 사이드웨이즈 변형입니다.: From a sit spin, bend the free leg and extend it to the side for a sit sideways variation.
-  업라이트 스핀에서 지지 다리를 펴고 상체를 깊이 접습니다.: In an upright spin, straighten the skating leg and fold the torso forward.
-  카멜에서 상체를 내리며 자유 다리를 높게 넘기는 윈드밀 동작입니다.: From a camel spin, dip the torso while sweeping the free leg high in a windmill motion.
-  재생 단축키: Playback Shortcuts
-  시간 막대나 기술을 선택하면 재생 상태를 유지한 채 이동합니다. 한 프레임씩 이동하면 일시 정지합니다.: Select a time or element to jump to it. Playback stays paused or continues as before. Stepping one frame pauses playback.
-  후반 가산점: Second-Half Bonus
-  "후반 가산점 (짧게)": "2nd-Half Bonus"
-  이탈 속도: Exit Speed
-  활주 속도를 높여 체공 시간을 확보하세요.: Build speed to stay in the air longer.
-  시작 화면: Title Screen
-  스텝 편집: Edit Steps
-  스텝 추가: Add Step
-  자동 구성으로 복원: Restore Automatic Sequence
-  스텝 순서: Step Order
-  진입 엣지: Entry Edge
-  이전 동작에서 연결: Keep Previous Edge
-  스텝 종류: Step Type
-  진입 준비: Setup
-  스텝 후 활주: Glide after Step
-  역곡선 스텝: Reverse-Curve Step
-  낮은 아라베스크: Low Arabesque
-  애티튜드: Attitude
-  옆으로 다리 뻗기: Side Extension
-  포르 드 브라: Port De Bras
-  팔을 높이 뻗기: High Reach
-  앞으로 다리 뻗기: Front Extension
-  기본 활주: Simple Glide
-  기초 원리: Fundamentals
-  소리: Sound
-  음악: Music
-  내 음악: My Music
-  음소거: Mute
-  빙상장 소리: Rink Sounds
-  크레딧: Credits
-  제작: Created by
-  미리듣기: Preview Music
-  곡이 끝나면 남은 구간은 음악 없이 진행됩니다.: If the track ends early, the program continues without music.
-  경기 종료 시 음악도 끝납니다.: Music stops when the program ends.
-  현재 세션에서만 사용할 수 있습니다.: Available only for this session.
-  음악 파일을 읽을 수 없습니다.: Unable to load this audio file.
-  분석: Analysis
-  세부 조정: Details
-  영상 만들기: Create Video
-  사선: Three-Quarter View
-  현재 각도: Current Angle
-  영상을 만들 수 없습니다. 음원과 브라우저 지원을 확인하세요.: Could not export. Check the audio file and browser support.
-  이 브라우저에서는 영상을 만들 수 없습니다.: This browser cannot export video.
-  영상 만드는 중: Rendering Video
-  스케이트 날은 아웃 엣지에서 파란빛, 인 엣지에서 붉은빛을 띱니다. 플랫과 양발 활주에서는 은색입니다.: The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat edge or when gliding on two feet.
-  진행 중인 연기를 종료할까요?: End this performance?
-  저장 없이 종료: End without Saving
-  저장 후 종료: Save and End
-
-  저장된 경기가 없습니다.: No saved competitions yet.
-  미리보기: Preview
-  설정: Settings
-  저장 완료: Saved
-  활주 방식: Skating Pattern
-  긴 곡선: Long Arcs
-  턴 연결: Linked Turns
-  짧은 스트로크: Short Strokes
-  "두 발을 번갈아 밀어 가속하세요. 빠를수록 더 높이 뜁니다.": "Alternate feet to speed up. More speed lets you jump higher."
-  "부족하면 가속과 착지가 어려워집니다. 안무로 체력을 회복하세요.": "Low stamina makes it harder to accelerate and land. Use choreo to recover."
-  "방향 입력 없이 같은 발을 한 번 더 선택하면 인과 아웃이 바뀝니다.": "Select the same foot again without a direction to switch between inside and outside edges."
-  "같은 발을 방향 없이 다시 누르면 인·아웃 엣지가 바뀝니다.": "Press a direction and a skate key together to choose an edge. You can also tap the same skate key again without a direction to switch edges."
-  왼발로 활주합니다. 같은 발을 다시 누르면 엣지가 바뀝니다.: Glide on the left foot. Tap again to change edges.
-  오른발로 활주합니다. 같은 발을 다시 누르면 엣지가 바뀝니다.: Glide on the right foot. Tap again to change edges.
-  공중에서 누르면 축을 잡고 놓으면 풉니다. 자세에 따라 자유발을 잡습니다.: Hold in the air to pull in. Release to open. In certain positions, hold to catch your free foot.
-  건너뛰기: Skip
-  키스 앤 크라이: Kiss & Cry
-  단축키: Shortcuts
-  연결 안무: Linking Choreo
-  방향키 없이 길게 누르세요. 속도 {recoverySpeed} 이하로 활주할 때 체력이 가장 빠르게 회복됩니다.: Hold Pose without pressing a direction key. Stamina recovers fastest when you glide at a speed of {recoverySpeed} or less.
-  교대 스트로크: Alternating Strokes
-  연결 스트로크: Linking Strokes
-  한 발: One Foot
-  자동 안무: Automatic Choreo
-  동작: Move
-  안무 편집: Edit Choreo
-  동작 추가: Add Move
-  동작 순서: Move Order
-  동작 종류: Move Type
-  바로 연결: Direct Transition
-  한 번 밀기: One Stroke
-  두 번 밀기: Two Strokes
-  지지발: Skating Foot
-  왼쪽: Left
-  오른쪽: Right
-  시퀀스는 {n}초까지 편집할 수 있습니다.: Sequences are limited to {n} seconds.
-  유지 시간 (초): Hold (s)
-  왼발부터: Left Foot First
-  오른발부터: Right Foot First
-  총 길이: Total Duration
-  좌우로 드래그해 회전하고 위아래로 고도를 바꿉니다. 휠이나 두 손가락으로 확대합니다.: Drag left or right to orbit and up or down to tilt. Scroll or pinch to zoom.
-  현재 각도 고정: Fixed · Current Angle
-  기본 시점 고정: Fixed · Default View
-  측면 고정: Fixed · Side View
-  사선 고정: Fixed · Three-Quarter View
-  활주 중 방향 입력 없이 길게 누르면 안무로 체력을 더 빨리 회복합니다.: While gliding, hold Pose without pressing a direction to perform choreo and recover stamina faster.
-  파세: Passé
-  쿠드피에: Cou-De-Pied
-  앞으로 발끝 뻗기: Point Toe Forward
-  활처럼 뒤로 젖히기: Back Arch
-  옆으로 기울이기: Side Lean
-  뒤로 교차하기: Cross Behind
-  무릎 끌어올리기: High Knee
-  낮게 숙이기: Deep Crouch
-  데벨로페: Développé
-  날개 펼치기: Open Wings
-  머리 위로 둥글게: Rounded Overhead
-  두 손 내밀기: Both Hands Forward
-  사선으로 뻗기: Diagonal Reach
-  가슴에 모으기: Draw to Chest
-  가슴에서 펼치기: Open from Chest
-  옆으로 활 그리기: Side Arc
-  팔 물결: Arm Wave
-  활시위 당기기: Draw a Bow
-  낮게 쓸어 올리기: Low Sweep
-  나비 날갯짓: Butterfly
-  한 손 내밀기: One-Hand Reach
-  뒤로 흘리기: Sweep Back
-  얼굴 옆 감싸기: Frame the Face
-  부채처럼 펼치기: Fan Out
-  양팔 브이 자: High V
-  양팔 원 그리기: Arm Circle
-  낮게 모으기: Gather Low
-  자유 안무: Free Choreo
-  팔 동작: Arms
-  시선: Gaze
-  주도하는 팔: Lead Arm
-  강세: Accent
-  다음 안무: Transition
-  마무리: Ending
-  미리 마무리: Finish Early
-  정지 시간 (초): "Final Hold (s)"
-  자세 유지: "Hold Position"
-  여기서 재생: Play from Here
-  길이 (초): Duration (s)
-  기술 사이에 자유 안무를 넣으면 기본 활주보다 체력이 빨리 회복됩니다. 연속 안무는 연결 방식을, 마지막 안무는 마무리 자세를 정할 수 있습니다.: Free choreo between elements restores stamina faster than a simple glide. Choose how to link consecutive moves and set a finishing pose for the last one.
-  한 팔로 인사하기: One-Arm Salute
-  날개 펴고 활공하기: Soaring Glide
-  반달 그리기: Crescent Bend
-  가슴을 감싸고 숙이기: Fold Inward
-  꽃처럼 피어나기: Blossom
-  활 당기기: Archer’s Draw
-  물결 따라 흐르기: Flowing Wave
-  나비처럼 날아오르기: Butterfly Rise
-  몸을 낮추고 팔 흘리기: Low Trailing Sweep
-  어깨 너머 돌아보기: Look Back
-  두 손으로 건네기: Offer with Both Hands
-  대각선으로 솟아오르기: Diagonal Rise
-  머리 위로 원 그리기: Overhead Circle
-  하늘을 향해 펼치기: Reach for the Sky
-  기본 동작 그대로: Original Arms
-  위로: Up
-  아래로: Down
-  팔을 향해: Toward Lead Arm
-  반대 어깨로: Opposite Shoulder
-  좌우로 훑기: Side to Side
-  앞에 강세: Early
-  뒤에 강세: Late
-  길게 유지: Sustained
-  두 번 강조: Double Accent
-  여리게: Soft
-  길게 연결: Long Blend
-  짧게 연결: Short Blend
-  풀고 시작: Release First
-  백플립: Backflip
-  후진 중 두 발로 뛰어올라 오른발로 착지합니다. 속도가 부족하면 도약을 멈추고, 체력이 부족하면 착지할 때 넘어집니다. Arm 조작은 필요 없습니다.: Take off from both feet while skating backward and land on your right foot. Too little speed stops the takeoff. Low stamina leads to a fall on landing. No Arm input is needed.
-  도약 중단: "Takeoff Aborted"
-  속도 부족: Low Speed
-  체력 부족: Low Stamina
-  후진 활주에서 백플립을 시작하세요.: Start the backflip while skating backward.
-  "저장된 프로그램이 없습니다.": "No saved programs yet."
-
-  스크래치: Scratch
-  스크래치 스핀: Scratch Spin
-  업라이트 스핀에서 자유 다리를 축에 붙이고 두 팔을 모아 회전 속도를 높입니다.: In an upright spin, pull the free leg and both arms in to accelerate.
-  싯 비하인드: Sit Behind
-  싯 비하인드 스핀: Sit Behind Spin
-  싯 스핀에서 상체를 낮추고 자유 다리를 축발 뒤로 접습니다.: Lower the torso in a sit spin and fold the free leg behind the skating leg.
-  애티튜드 스핀: Attitude Spin
-  업라이트 스핀에서 자유 무릎을 굽혀 뒤로 들고 한 팔을 올립니다.: From an upright spin, bend the free knee behind you and lift one arm.
-  사이드 카멜: Side Camel
-  사이드 카멜 스핀: Side Camel Spin
-  카멜 스핀에서 자유 다리를 곧게 펴고 어깨를 옆으로 엽니다.: In a camel spin, turn the shoulders sideways and keep the free leg straight.
-  레이오버 카멜: Layover Camel
-  레이오버 카멜 스핀: Layover Camel Spin
-  카멜 스핀에서 자유 다리를 편 채 가슴을 위로 돌립니다. 연아 스핀은 자유 무릎을 굽힙니다.: In a camel spin, rotate the chest upward with a straight free leg. The Yuna spin uses a bent knee.
-  샬럿: Charlotte
-  샬럿 스파이럴: Charlotte Spiral
-  스파이럴에서 상체를 지지 다리 쪽으로 깊게 숙이고 자유 다리를 수직으로 뻗습니다.: From a spiral, fold toward the skating leg and extend the free leg vertically.
-  레이오버 · 싯 비하인드 · 스크래치: Layover · Sit Behind · Scratch
-  "왼발에서 레이오버와 싯 비하인드를 거쳐 오른발에서 스크래치로 돕니다. 세 자세를 각각 2회전 이상 유지합니다.": "Hold a layover camel and a sit behind spin on the left foot, then a scratch spin on the right. Complete at least two revolutions in each position."
-  플라잉 싯 · 사이드 카멜 · 애티튜드: Flying Sit · Side Camel · Attitude
-  "플라잉 싯, 사이드 카멜, 애티튜드를 같은 발로 각각 2회전 이상 유지합니다.": "Go from a flying sit spin to a side camel and then an attitude spin on the same foot. Hold each position for at least two revolutions."
-
-  한 발 턴: One-Foot Turns
-  발 바꿈 턴: Change-Foot Turns
-  연결 스텝: Linking Steps
-  패턴: Pattern
+  "Music Accents": "Music Accents"
+  "Manual Entry": "Manual Entry"
+  "Offset": "Offset"
+  "Repetition Penalty": "Repetition Penalty"
+  "Next Warning": "Next Warning"
+  "Fit to End Time": "Fit to End Time"
+  "Combination Spin": "Combination Spin"
+  "Last {n} Elements": "Last {n} Elements"
+  "Add Element": "Add Element"
+  "Insert Before": "Insert Before"
+  "Insert After": "Insert After"
+  "Add": "Add"
+  "Choose an element to add it.": "Choose an element to add it."
+  "Tap an element to insert it before or after the selected row. Drag a handle to reorder.": "Tap an element to insert it before or after the selected row. Drag a handle to reorder."
+  "Tap to choose where to insert.": "Tap to choose where to insert."
+  "Could not include audio. Check your sound settings and browser support.": "Could not include audio. Check your sound settings and browser support."
+  "Arm Release Window": "Arm Release Window"
+  "Actual Release": "Actual Release"
+  "Revolutions": "Revolutions"
+  "Shared Takeoff Input": "Shared Takeoff Input"
+  "Spin Speed": "Spin Speed"
+  "Use Turn to exit the spin.": "Use Turn to exit the spin."
+  "Catch the free foot with one hand only.": "Catch the free foot with one hand only."
+  "Queue the Mohawk and Axel while the Toe Loop is in the air. Do not press Arm on either jump.": "Queue the Mohawk and Axel while the Toe Loop is in the air. Do not press Arm on either jump."
+  "Take off for the Euler from the Axel landing edge and land on the Flip takeoff edge. Do not press Arm on any of the three jumps.": "Take off for the Euler from the Axel landing edge and land on the Flip takeoff edge. Do not press Arm on any of the three jumps."
+  "Shorten the gap between steps.": "Shorten the gap between steps."
+  "If you need more speed, build it up again after the spin.": "If you need more speed, build it up again after the spin."
+  "All Tasks": "All Tasks"
+  "Retry": "Retry"
+  "Passed": "Passed"
+  "Complete": "Complete"
+  "Watch My Performance": "Watch My Performance"
+  "Badge Earned": "Badge Earned"
+  "Watch Demo": "Watch Demo"
+  "Demo Playing": "Demo"
+  "Example Inputs": "Example Inputs"
+  "Exit": "Exit"
+  "Position": "Position"
+  "Stamina Recovered": "Stamina Recovered"
+  "Changing": "Changing"
+  "Clean Jump": "Clean Jump"
+  "{turns} Spin Revolutions": "{turns} Spin Revolutions"
+  "Link Two Different Steps": "Link Two Different Steps"
+  "Hold a Move for {seconds} s": "Hold a Move for {seconds} s"
+  "Controls": "Controls"
+  "End Playback": "End Playback"
+  "Hold": "Hold"
+  "Now": "Now"
+  "Free Skate Demo": "Free Skate Demo"
+  "Start": "Start"
+  "Progress": "Progress"
+  "End": "End"
+  "Gliding": "Gliding"
+  "Check your speed and stamina or aim for fewer rotations.": "Check your speed and stamina or aim for fewer rotations."
+  "Edit": "Edit"
+  "Sound Effects": "Sound Effects"
+  "Back": "Back"
+  "Import Program": "Import Program"
+  "Export Program": "Export Program"
+  "Import Replay": "Import Replay"
+  "Export Replay": "Export Replay"
+  "Import": "Import"
+  "Export": "Export"
+  "Title": "Title"
+  "Load": "Load"
+  "Load Sample": "Load Sample"
+  "Replace the current program?": "Replace the current program?"
+  "Loading “{name}” will replace your draft.": "Loading “{name}” will replace your draft."
+  "You can undo this change.": "You can undo this change."
+  "e.g. {name}": "e.g. {name}"
+  "Free": "Free"
+  "Session Only": "Session Only"
+  "Unable to export this file.": "Unable to export this file."
+  "Choose a file of 2 MB or less.": "Choose a file of 2 MB or less."
+  "Could not open this program. Your draft is unchanged.": "Could not open this program. Your draft is unchanged."
+  "Could not open this file. Your replays are unchanged.": "Could not open this file. Your replays are unchanged."
+  "This replay version is not supported.": "This replay version is not supported."
+  "Import competition files from Replays.": "Import competition files from Replays."
+  "Replay imported.": "Replay imported."
+  "Program imported.": "Program imported."
+  "This track is unavailable on this device. Playback will continue without music.": "This track is unavailable on this device. Playback will continue without music."
+  "Drag an element into place. To reorder it, drag its handle.": "Drag an element into place. To reorder it, drag its handle."
+  "Default View": "Default View"
+  "Live": "Live"
+  "Perfect Edge": "Perfect Edge"
+  "Practice": "Practice"
+  "Program": "Program"
+  "Pause Playback": "Pause"
+  "How to Play": "Controls"
+  "Figure Skater Practicing on the Ice": "Figure Skater Practicing on the Ice"
+  "Speed": "Speed"
+  "Stamina": "Stamina"
+  "End Demo": "End Demo"
+  "Full Element Guide": "Full Element Guide"
+  "Set Entry": "Set Entry"
+  "Resume": "Resume"
+  "Input History": "Input History"
+  "Jump Timing": "Jump Timing"
+  "Available Jumps": "Available Jumps"
+  "Demo": "Demo"
+  "Single": "Single"
+  "Double": "Double"
+  "Triple": "Triple"
+  "Quad": "Quad"
+  "Setup": "Setup"
+  "Takeoff": "Takeoff"
+  "Element Result": "Element Result"
+  "Replays": "Replays"
+  "Controls and Scoring": "Controls and Scoring"
+  "Close": "Close"
+  "Speed and Stamina": "Speed and Stamina"
+  "Rotation and Scoring": "Rotation and Scoring"
+  "Pause": "Pause"
+  "Help": "Help"
+  "Element Guide": "Element Guide"
+  "Zoom": "Zoom"
+  "Apply": "Apply"
+  "Search Elements or Commands": "Search Elements or Commands"
+  "Search Elements": "Search Elements"
+  "Your total combines the technical element score (TES) and the program component score (PCS).": "Your total combines the technical element score (TES) and the program component score (PCS)."
+  "Aim for clean landings. For a higher PCS, link a variety of elements and poses smoothly.": "Aim for clean landings. For a higher PCS, link a variety of elements and poses smoothly."
+  "Cancel": "Cancel"
+  "Start Performance": "Start Performance"
+  "Program Editor": "Program Editor"
+  "Element Order": "Element Order"
+  "Undo": "Undo"
+  "Clear": "Clear"
+  "Basics": "Basics"
+  "Jumps": "Jumps"
+  "Turns & Steps": "Turns & Steps"
+  "Spins": "Spins"
+  "Spin Variations": "Spin Variations"
+  "Glide Positions": "Glide Positions"
+  "Two-Foot Moves": "Two-Foot Moves"
+  "Linked Moves": "Linked Moves"
+  "Default": "Standard"
+  "Sit": "Sit"
+  "Sit Layback": "Layback Sit"
+  "Side Lean": "Side Lean"
+  "Inside Eagle": "Inside Spread Eagle"
+  "Outside Eagle": "Outside Spread Eagle"
+  "Ina Bauer L": "Ina Bauer L"
+  "Ina Bauer R": "Ina Bauer R"
+  "Lunge L": "Lunge L"
+  "Lunge R": "Lunge R"
+  "Catch-Foot": "Catch-Foot"
+  "Raise Torso": "Stand Tall"
+  "Forward Bend": "Forward Bend"
+  "Alternating Strokes": "Alternating Strokes"
+  "Two-Foot Recovery": "Two-Foot Recovery"
+  "One-Foot Glide": "One-Foot Glide"
+  "Chassé": "Chassé"
+  "Set the other skate alongside the skating foot. Transfer your weight and lift the first foot on the same curve.": "Set the other skate alongside the skating foot. Transfer your weight and lift the first foot on the same curve."
+  "Cross Roll": "Cross Roll"
+  "Roll from one outside edge to the other. Cross in front when skating forward and behind when skating backward.": "Roll from one outside edge to the other. Cross in front when skating forward and behind when skating backward."
+  "Toe Step": "Toe Step"
+  "Step from one toe pick to the other and roll down onto the blade without changing direction.": "Step from one toe pick to the other and roll down onto the blade without changing direction."
+  "Mohawk": "Mohawk"
+  "Choctaw": "Choctaw"
+  "Step Sequence": "Step Sequence"
+  "Upright Spin": "Upright Spin"
+  "Camel Spin": "Camel Spin"
+  "Layback Spin": "Layback Spin"
+  "Biellmann Spin": "Biellmann Spin"
+  "Donut Spin": "Donut Spin"
+  "Pancake Spin": "Pancake Spin"
+  "Ina Bauer": "Ina Bauer"
+  "Spread Eagle": "Spread Eagle"
+  "Lunge": "Lunge"
+  "Skating": "Skating"
+  "Steps": "Steps"
+  "Choreo": "Choreo"
+  "Quad Combination": "Quad Combination"
+  "Double Jumps": "Double Jumps"
+  "Euler Combination": "Euler Combination"
+  "SP Practice": "SP Practice"
+  "Build Speed": "Build Speed"
+  "Push against the ice with alternating feet to build speed. You can queue the next two moves.": "Push against the ice with alternating feet to build speed. You can queue the next two moves."
+  "Left-Foot Glide": "Left-Foot Glide"
+  "Right-Foot Glide": "Right-Foot Glide"
+  "Two-Foot Glide": "Two-Foot Glide"
+  "Press both skate keys together to glide. Stamina recovers a little faster on two feet than on one.": "Press both skate keys together to glide. Stamina recovers a little faster on two feet than on one."
+  "Change Direction": "Change Direction"
+  "Switch between forward and backward while gliding on two feet.": "Switch between forward and backward while gliding on two feet."
+  "Left Outside Edge": "Left Outside Edge"
+  "Set up an Axel going forward or a Lutz going backward.": "Set up an Axel going forward or a Lutz going backward."
+  "Left Inside Edge": "Left Inside Edge"
+  "Glide backward to set up a Salchow or Flip.": "Glide backward to set up a Salchow or Flip."
+  "Right Outside Edge": "Right Outside Edge"
+  "Glide backward to set up a Toe Loop, Loop or Euler.": "Glide backward to set up a Toe Loop, Loop or Euler."
+  "Right Inside Edge": "Right Inside Edge"
+  "A three-turn from right forward inside exits on right back outside.": "A three-turn from right forward inside exits on right back outside."
+  "Arms In": "Pull In"
+  "Hold Arm to pull both arms in. Use ↓+Arm in a position that allows a catch.": "Hold Arm to pull both arms in. Use ↓+Arm in a position that allows a catch."
+  "Raise Arms": "Raise Arms"
+  "Raise the left arm with ↖, both arms with ↑ or the right arm with ↗. You can release the direction key while holding Arm.": "Raise the left arm with ↖, both arms with ↑ or the right arm with ↗. You can release the direction key while holding Arm."
+  "Catch the Free Foot": "Catch the Free Foot"
+  "In a spiral, camel, layback or side leg lift, release the arrows and hold Arm for both hands. Use ← for the left hand or → for the right. Keep holding Arm while changing position with Pose.": "In a spiral, camel, layback or side leg lift, release the arrows and hold Arm for both hands. Use ← for the left hand or → for the right. Keep holding Arm while changing position with Pose."
+  "Open Arms": "Open Arms"
+  "Release Arm to open your arms or let go of the free foot.": "Release Arm to open your arms or let go of the free foot."
+  "Axel": "Axel"
+  "Take off from the left forward outside edge and land on the right back outside edge. Add half a turn to the listed count.": "Take off from the left forward outside edge and land on the right back outside edge. Add half a turn to the listed count."
+  "Toe Loop": "Toe Loop"
+  "Take off from the right back outside edge with the left toe pick and land on the same edge. You can link it directly after a landing.": "Take off from the right back outside edge with the left toe pick and land on the same edge. You can link it directly after a landing."
+  "Salchow": "Salchow"
+  "Take off from left back inside and land on right back outside. After an Euler, repeat the same input.": "Take off from left back inside and land on right back outside. After an Euler, repeat the same input."
+  "Loop": "Loop"
+  "Jump from right back outside without a toe assist and land on the same foot and edge.": "Jump from right back outside without a toe assist and land on the same foot and edge."
+  "Flip": "Flip"
+  "Jump from left back inside with the right toe pick and land on right back outside. You can enter with a left forward outside three-turn.": "Jump from left back inside with the right toe pick and land on right back outside. You can enter with a left forward outside three-turn."
+  "Lutz": "Lutz"
+  "Use the right toe pick from left back outside. Rotate against the entry curve and land on right back outside.": "Use the right toe pick from left back outside. Rotate against the entry curve and land on right back outside."
+  "Euler": "Euler"
+  "Take off from the right back outside edge. Rotate once without pressing Arm and land on the left back inside edge.": "Take off from the right back outside edge. Rotate once without pressing Arm and land on the left back inside edge."
+  "Pull In and Open": "Pull In and Open"
+  "For doubles and above, pull in 0–2f after each takeoff and open before landing. You can hold Arm right after pressing Jump. With enough stamina, triples and quads allow at least 3f to release.": "For doubles and above, pull in 0–2f after each takeoff and open before landing. You can hold Arm right after pressing Jump. With enough stamina, triples and quads allow at least 3f to release."
+  "Tano": "Tano"
+  "After takeoff, hold ↖+Arm for the left arm overhead or ↗+Arm for the right. Release Arm before landing.": "After takeoff, hold ↖+Arm for the left arm overhead or ↗+Arm for the right. Release Arm before landing."
+  "Rippon": "Rippon"
+  "Bring both arms together overhead after takeoff. Open before landing.": "Bring both arms together overhead after takeoff. Open before landing."
+  "Three-Turn": "Three-Turn"
+  "Turn with the entry curve on one foot. Switch between forward and backward and change edges.": "Turn with the entry curve on one foot. Switch between forward and backward and change edges."
+  "Bracket": "Bracket"
+  "Turn against the entry curve on one foot. Switch between forward and backward and change edges.": "Turn against the entry curve on one foot. Switch between forward and backward and change edges."
+  "Rocker": "Rocker"
+  "Turn with the entry curve. Switch between forward and backward on the same foot and edge.": "Turn with the entry curve. Switch between forward and backward on the same foot and edge."
+  "Counter": "Counter"
+  "Turn against the entry curve. Switch between forward and backward on the same foot and edge.": "Turn against the entry curve. Switch between forward and backward on the same foot and edge."
+  "Choctaw · S Step": "Choctaw · S Step"
+  "Step onto the other foot. Switch between forward and backward and change edges.": "Step onto the other foot. Switch between forward and backward and change edges."
+  "Mohawk · C Step": "Mohawk · C Step"
+  "Step onto the other foot. Switch between forward and backward while keeping the same edge type.": "Step onto the other foot. Switch between forward and backward while keeping the same edge type."
+  "Left-Foot Curve": "Left-Foot Curve"
+  "Exit on the left inside edge.": "Exit on the left inside edge."
+  "Right-Foot Curve": "Right-Foot Curve"
+  "Exit on the right outside edge.": "Exit on the right outside edge."
+  "Left-Foot Reverse Curve": "Left-Foot Reverse Curve"
+  "Exit on the left outside edge.": "Exit on the left outside edge."
+  "Right-Foot Reverse Curve": "Right-Foot Reverse Curve"
+  "Exit on the right inside edge.": "Exit on the right inside edge."
+  "Twizzle": "Twizzle"
+  "Travel while turning on one foot. Release Turn to finish the current rotation and glide out.": "Travel while turning on one foot. Release Turn to finish the current rotation and glide out."
+  "Reverse Twizzle": "Reverse Twizzle"
+  "Rotate the other way on the same foot. Release Turn to finish.": "Rotate the other way on the same foot. Release Turn to finish."
+  "Turning Rise": "Turning Rise"
+  "Rise through a full turn on one foot and return to the entry edge.": "Rise through a full turn on one foot and return to the entry edge."
+  "Stationary Spin": "Stationary Spin"
+  "Spin on your skating foot. Enter from a spiral for a camel spin.": "Spin on your skating foot. Enter from a spiral for a camel spin."
+  "Reverse Spin": "Reverse Spin"
+  "Start rotating the other way on the same skating foot.": "Start rotating the other way on the same skating foot."
+  "Accelerate the Spin": "Accelerate the Spin"
+  "Use ↓+Arm to pull in and spin faster in any basic position. Arm alone works when the free foot is out of reach.": "Use ↓+Arm to pull in and spin faster in any basic position. Arm alone works when the free foot is out of reach."
+  "Slow the Spin": "Slow the Spin"
+  "Open your arms to slow down while staying in the spin.": "Open your arms to slow down while staying in the spin."
+  "Change of Foot": "Change of Foot"
+  "Select the other foot to shift the spin axis onto it.": "Select the other foot to shift the spin axis onto it."
+  "Spin Exit": "Spin Exit"
+  "In the standard direction, exit on left back inside or right back outside, depending on the spinning foot.": "In the standard direction, exit on left back inside or right back outside, depending on the spinning foot."
+  "Return to Basic Position": "Return to Basic Position"
+  "Upright": "Upright"
+  "Stand tall as you spin.": "Stand tall as you spin."
+  "Sit Spin": "Sit Spin"
+  "Bend the skating leg until its thigh is parallel to the ice or the hip is lower than the knee.": "Bend the skating leg until its thigh is parallel to the ice or the hip is lower than the knee."
+  "Camel": "Camel"
+  "Spin on one foot with the free leg extended behind you and its knee above hip level.": "Spin on one foot with the free leg extended behind you and its knee above hip level."
+  "Layback": "Layback"
+  "Arch backward as you spin.": "Arch backward as you spin."
+  "Pancake": "Pancake"
+  "Sink low and fold forward as you spin.": "Sink low and fold forward as you spin."
+  "Layback Sit": "Layback Sit"
+  "Sit low and arch backward as you spin.": "Sit low and arch backward as you spin."
+  "Side Leg Lift": "Side Leg Lift"
+  "Stand tall and lift the free leg to the side as you spin.": "Stand tall and lift the free leg to the side as you spin."
+  "Sideways Lean": "Sideways Lean"
+  "Lean to the side as you spin.": "Lean to the side as you spin."
+  "Catch-Foot Camel": "Catch-Foot Camel"
+  "In a camel spin, use →+Arm to catch the free foot with the right hand or ←+Arm for the left.": "In a camel spin, use →+Arm to catch the free foot with the right hand or ←+Arm for the left."
+  "Two-Handed Catch-Foot Camel": "Two-Handed Catch-Foot Camel"
+  "Catch the free foot with both hands while keeping your torso level.": "Catch the free foot with both hands while keeping your torso level."
+  "Donut": "Donut"
+  "Catch the foot in a camel spin. Keep holding Arm and press ←+Pose to arch your back.": "Catch the foot in a camel spin. Keep holding Arm and press ←+Pose to arch your back."
+  "Haircutter": "Haircutter"
+  "Enter a layback and catch the free foot with one hand.": "Enter a layback and catch the free foot with one hand."
+  "Two-Handed Haircutter": "Two-Handed Haircutter"
+  "Enter a layback and catch the free foot with both hands.": "Enter a layback and catch the free foot with both hands."
+  "Biellmann": "Biellmann"
+  "In a layback, release the arrows and catch the free foot with Arm. Keep holding Arm and press ↑+Pose to pull it overhead.": "In a layback, release the arrows and catch the free foot with Arm. Keep holding Arm and press ↑+Pose to pull it overhead."
+  "Y Spin": "Y Spin"
+  "Lift the free leg to the side and pull it up with one hand.": "Lift the free leg to the side and pull it up with one hand."
+  "I Spin": "I Spin"
+  "With the leg raised to the side, release the arrows and catch the foot with Arm. Keep holding Arm and press ↑+Pose to extend the leg vertically.": "With the leg raised to the side, release the arrows and catch the foot with Arm. Keep holding Arm and press ↑+Pose to extend the leg vertically."
+  "Flying Camel": "Flying Camel Spin"
+  "Jump from a one-foot glide into a camel spin.": "Jump from a one-foot glide into a camel spin."
+  "Flying Sit": "Flying Sit Spin"
+  "Jump from a one-foot glide into a sit spin.": "Jump from a one-foot glide into a sit spin."
+  "Spin Hop": "Spin Hop"
+  "Hop during a spin. Choose the next position or foot in the air.": "Hop during a spin. Choose the next position or foot in the air."
+  "Hop to Camel": "Hop to Camel"
+  "Hop during a spin and land in a camel position.": "Hop during a spin and land in a camel position."
+  "Hop to Sit": "Hop to Sit"
+  "Hop during a spin and land in a sit position.": "Hop during a spin and land in a sit position."
+  "Jumped Change of Foot": "Jumped Change of Foot"
+  "Hop during a spin and select the other foot in the air.": "Hop during a spin and select the other foot in the air."
+  "Reset Position": "Reset Position"
+  "Let go of the free foot and return to the basic position.": "Let go of the free foot and return to the basic position."
+  "Stand Tall": "Stand Tall"
+  "Stand upright on one foot.": "Stand upright on one foot."
+  "Low Glide": "Low Glide"
+  "Bend the skating knee to glide low on one foot.": "Bend the skating knee to glide low on one foot."
+  "Backbend": "Backbend"
+  "Arch your upper body backward.": "Arch your upper body backward."
+  "Deep Forward Bend": "Deep Forward Bend"
+  "Fold your upper body forward deeply.": "Fold your upper body forward deeply."
+  "Low Backbend": "Low Backbend"
+  "Stay low and arch backward.": "Stay low and arch backward."
+  "Side Bend": "Side Bend"
+  "Lean your upper body to the side.": "Lean your upper body to the side."
+  "Spiral": "Spiral"
+  "Glide on one foot, stretching the free leg back with both knee and foot above hip level.": "Glide on one foot, stretching the free leg back with both knee and foot above hip level."
+  "Catch-Foot Spiral": "Catch-Foot Spiral"
+  "Use →+Arm to catch the extended foot with the right hand or ←+Arm for the left.": "Use →+Arm to catch the extended foot with the right hand or ←+Arm for the left."
+  "Two-Handed Catch-Foot Spiral": "Two-Handed Catch-Foot Spiral"
+  "Catch the extended foot behind you with both hands.": "Catch the extended foot behind you with both hands."
+  "Biellmann Spiral": "Biellmann Spiral"
+  "In a spiral, release the arrows and catch the free foot with Arm. Keep holding Arm and press ↑+Pose to pull it overhead.": "In a spiral, release the arrows and catch the free foot with Arm. Keep holding Arm and press ↑+Pose to pull it overhead."
+  "Fan Spiral": "Fan Spiral"
+  "Glide on one foot and lift the free leg high to the side.": "Glide on one foot and lift the free leg high to the side."
+  "Y Spiral": "Y Spiral"
+  "Lift the free leg to the side and catch it with one hand.": "Lift the free leg to the side and catch it with one hand."
+  "I Spiral": "I Spiral"
+  "Hydroblading": "Hydroblading"
+  "Sink low on one leg and lean close to the ice.": "Sink low on one leg and lean close to the ice."
+  "Outside Spread Eagle": "Outside Spread Eagle"
+  "Turn both feet out and glide on both outside edges along the same curve.": "Turn both feet out and glide on both outside edges along the same curve."
+  "Inside Spread Eagle": "Inside Spread Eagle"
+  "Turn both feet out and glide on both inside edges along the same curve.": "Turn both feet out and glide on both inside edges along the same curve."
+  "Ina Bauer · Left Lead": "Ina Bauer · Left Lead"
+  "Lead with the left foot and trace two parallel curves.": "Lead with the left foot and trace two parallel curves."
+  "Ina Bauer · Right Lead": "Ina Bauer · Right Lead"
+  "Lead with the right foot and trace two parallel curves.": "Lead with the right foot and trace two parallel curves."
+  "Layback Ina Bauer": "Layback Ina Bauer"
+  "Arch back with the left foot leading. Start with →+AK for a right lead.": "Arch back with the left foot leading. Start with →+AK for a right lead."
+  "Ina Bauer · Arms Up": "Ina Bauer · Arms Up"
+  "Arch your back and lift both arms overhead.": "Arch your back and lift both arms overhead."
+  "Left Lunge": "Left Lunge"
+  "Bend the left knee and extend the right leg behind you.": "Bend the left knee and extend the right leg behind you."
+  "Right Lunge": "Right Lunge"
+  "Bend the right knee and extend the left leg behind you.": "Bend the right knee and extend the left leg behind you."
+  "Exit Two-Foot Move": "Exit Two-Foot Move"
+  "Return to a two-foot glide or choose a foot and edge directly.": "Return to a two-foot glide or choose a foot and edge directly."
+  "Three-Turn · Flip": "Three-Turn · Flip"
+  "Turn from left forward outside to left back inside.": "Turn from left forward outside to left back inside."
+  "Rocker · Lutz": "Rocker · Lutz"
+  "Start on left forward outside and turn backward on the same edge.": "Start on left forward outside and turn backward on the same edge."
+  "Axel · Toe Loop": "Axel · Toe Loop"
+  "Hold and release Arm on both jumps. Keep the landing foot after the Axel.": "Hold and release Arm on both jumps. Keep the landing foot after the Axel."
+  "Lutz · Toe Loop": "Lutz · Toe Loop"
+  "Hold and release Arm on each jump. Stay on right back outside after the Lutz.": "Hold and release Arm on each jump. Stay on right back outside after the Lutz."
+  "Flip · Loop": "Flip · Loop"
+  "Hold and release Arm on both jumps. Go straight into the Loop without turning.": "Hold and release Arm on both jumps. Go straight into the Loop without turning."
+  "Lutz · Euler · Salchow": "Lutz · Euler · Salchow"
+  "Hold and release Arm only on the Lutz and Salchow. The Euler changes your landing foot.": "Hold and release Arm only on the Lutz and Salchow. The Euler changes your landing foot."
+  "Axel · Euler · Flip": "Axel · Euler · Flip"
+  "Use Arm only on the Axel and Flip. The Euler lands on left back inside.": "Use Arm only on the Axel and Flip. The Euler lands on left back inside."
+  "Toe Loop · Mohawk · Axel": "Toe Loop · Mohawk · Axel"
+  "Hold and release Arm on both jumps. Use a Mohawk to reach left forward outside.": "Hold and release Arm on both jumps. Use a Mohawk to reach left forward outside."
+  "Ina Bauer · Axel": "Ina Bauer · Axel"
+  "Glide forward, straighten up and shift onto the left forward outside edge.": "Glide forward, straighten up and shift onto the left forward outside edge."
+  "Camel · Sit · Upright": "Camel · Sit · Upright"
+  "Hold a camel spin and a sit spin on the left foot, then an upright spin on the right. Complete at least two revolutions in each position. Exit on the right back outside edge.": "Hold a camel spin and a sit spin on the left foot, then an upright spin on the right. Complete at least two revolutions in each position. Exit on the right back outside edge."
+  "Language": "Language"
+  "Direction": "Direction"
+  "Edit Program": "Edit Program"
+  "Personal Best": "Personal Best"
+  "New Personal Best": "New Personal Best"
+  "No elements judged yet.": "No elements judged yet."
+  "Time": "Time"
+  "Element": "Element"
+  "Result": "Result"
+  "Pull In": "Pull In"
+  "Open": "Open"
+  "Airtime": "Airtime"
+  "Landing Speed": "Landing Speed"
+  "Score": "Score"
+  "pts": "pts"
+  "All": "All"
+  "No matching elements.": "No matching elements."
+  "Axis": "Pull In"
+  "Landing": "Landing"
+  "s": "s"
+  "rev": "rev"
+  "×": "×"
+  "Keep Arms Open": "Keep Arms Open"
+  "Max {n} rev · Build Speed": "Max {n} rev · Build Speed"
+  "Missed Pull-In Window": "Missed Pull-In Window"
+  "{n}f to Open": "{n}f to Open"
+  "Can Link": "Can Link"
+  "Recovering": "Recovering"
+  "↓+Arm to Speed Up · Turn to Exit": "↓+Arm to Speed Up · Turn to Exit"
+  "Link": "Link"
+  "Required": "Required"
+  "turns": "rev"
+  "Ready": "Ready"
+  "Alternate LK and RK to gain speed.": "Alternate LK and RK to gain speed."
+  "My Program": "My Program"
+  "Target": "Target"
+  "Arms": "Arms"
+  "Tano L": "Tano L"
+  "Tano R": "Tano R"
+  "Link to Previous Jump": "Link to Previous Jump"
+  "Strokes": "Strokes"
+  "Duration": "Duration"
+  "Earlier": "Earlier"
+  "Later": "Later"
+  "Delete": "Delete"
+  "Entry Speed": "Entry Speed"
+  "Height": "Height"
+  "Speed and Stamina over Time": "Speed and Stamina over Time"
+  "{n} to Review": "{n} to Review"
+  "Feasible": "Feasible"
+  "Limit of {n} elements.": "Limit of {n} elements."
+  "This browser cannot save your data.": "This browser cannot save your data."
+  "Pull in after takeoff.": "Pull in after takeoff."
+  "Recovering balance.": "Recovering balance."
+  "Enter on one foot.": "Enter on one foot."
+  "Release the skate before changing position.": "Release the skate before changing position."
+  "Select the skating foot first.": "Select the skating foot first."
+  "Hold for at least two revolutions.": "Hold for at least two revolutions."
+  "Entry": "Entry"
+  "Valid": "Valid"
+  "Skating Turn": "Turn"
+  "Curved Step": "Curved Step"
+  "Position Held for 1 s": "Position Held for 1 s"
+  "Flying": "Flying"
+  "Positions · {n}": "Positions · {n}"
+  "Changes of Foot · {n}": "Changes of Foot · {n}"
+  "Left Foot": "Left Foot"
+  "Right Foot": "Right Foot"
+  "Two Feet": "Two Feet"
+  "Forward": "Forward"
+  "Backward": "Backward"
+  "Inside": "Inside"
+  "Outside": "Outside"
+  "Flat": "Flat"
+  "Opening": "Opening"
+  "Over Time": "Over Time"
+  "Cannot Link": "Cannot Link"
+  "Solo Entry": "Solo Entry"
+  "Max {n} rev": "Max {n} rev"
+  "Cannot Take Off": "Cannot Take Off"
+  "Insufficient Speed or Stamina": "Insufficient Speed or Stamina"
+  "Low Landing Stamina": "Low Landing Stamina"
+  "Slow down and recover stamina with choreo before takeoff.": "Slow down and recover stamina with choreo before takeoff."
+  "Early Spin Exit": "Early Spin Exit"
+  "Insufficient Speed or Time": "Insufficient Speed or Time"
+  "Time Up": "Time Up"
+  "Fall": "Fall"
+  "Clean": "Clean"
+  "Land on the left back inside edge to link a Salchow or Flip.": "Land on the left back inside edge to link a Salchow or Flip."
+  "Open at least 4f before landing.": "Open at least 4f before landing."
+  "Keep your arms open for singles.": "Keep your arms open for singles."
+  "Keep your arms open for a single. For a double, keep them pulled in longer.": "Keep your arms open for a single. For a double, keep them pulled in longer."
+  "Pull in 2f after takeoff.": "Pull in 2f after takeoff."
+  "Rotation and opening on target.": "Rotation and opening on target."
+  "Controlled release and landing.": "Controlled release and landing."
+  "Open {n}f earlier.": "Open {n}f earlier."
+  "Open {n}f later.": "Open {n}f later."
+  "Jump Sequence": "Jump Sequence"
+  "Game Scoring": "Game Scoring"
+  "Unstable Landing": "Unstable Landing"
+  "Reference": "Reference"
+  "Skating Terms": "Skating Terms"
+  "Frames": "Frames"
+  "Rotation Count": "Revolutions"
+  "Play Demo": "Play Demo"
+  "Solo Jump": "Solo Jump"
+  "Quadruple": "Quadruple"
+  "{direction} · Two Feet": "{direction} · Two Feet"
+  "{direction} {foot} {edge}": "{foot} {direction} {edge}"
+  "Left Foot Edge": "Left"
+  "Right Foot Edge": "Right"
+  "Forward Edge": "Forward"
+  "Backward Edge": "Back"
+  "Inside Edge": "Inside"
+  "Outside Edge": "Outside"
+  "Flat Edge": "Flat"
+  "{n} rev": "{n} rev"
+  "Hold {key}": "Hold {key}"
+  "Release {key}": "Release {key}"
+  "Flying {spin}": "Flying {spin}"
+  "{pose} Spin": "{pose} Spin"
+  "Spin Combination": "Spin Combination"
+  "Spin Combination with Change of Foot": "Spin Combination with Change of Foot"
+  "One-Foot Spin": "One-Foot Spin"
+  "Below Target Rotation": "Below Target"
+  "Rotation Error": "Rotation Error"
+  "Landed on the Quarter (q)": "Landed on the Quarter (q)"
+  "Under-Rotated": "Under-Rotated"
+  "Available Links": "Available Jumps"
+  "{jump} Entry": "{jump} Entry"
+  "Judgment": "Result"
+  "Jump Combination": "Jump Combination"
+  "One Arm Overhead": "One Arm Overhead"
+  "Both Arms Overhead": "Both Arms Overhead"
+  "Flying Camel Spin": "Flying Camel Spin"
+  "Flying Sit Spin": "Flying Sit Spin"
+  "{jump} · {phase}": "{jump} · {phase}"
+  "Release Timing": "Release Timing"
+  "Combination Jump": "Jump Combination"
+  "Arms Overhead": "Arms Overhead"
+  "Accelerating": "Accelerating"
+  "Combination Broken": "Combination Broken"
+  "Jump Entry": "Jump Entry"
+  "Let go of the free foot and return to the basic spin position.": "Let go of the free foot and return to the basic spin position."
+  "Drop an element here.": "Drop an element here."
+  "Position {n} · Enter to Drop · Esc to Cancel": "Position {n} · Enter to Drop · Esc to Cancel"
+  "Landed on the Quarter": "Landed on the Quarter"
+  "Under-Rotated (More than ¼ but Less than ½ Turn Short)": "Under-Rotated (More than ¼ but Less than ½ Turn Short)"
+  "Downgraded (Short by ½ Turn or More)": "Downgraded (Short by ½ Turn or More)"
+  "Program Name": "Program Name"
+  "Segment": "Segment"
+  "Choreo Duration (s)": "Choreo Duration (s)"
+  "Extend by 0.1 s": "Extend by 0.1 s"
+  "Shorten by 0.1 s": "Shorten by 0.1 s"
+  "Competition": "Competition"
+  "Score Sheet": "Score Sheet"
+  "Camera": "Camera"
+  "Playback Speed": "Playback Speed"
+  "Azimuth": "Azimuth"
+  "View": "View"
+  "Auto-Follow": "Auto-Follow"
+  "Elevation": "Elevation"
+  "Reset View": "Reset View"
+  "Side": "Side"
+  "Front": "Front"
+  "Rear": "Rear"
+  "Overhead": "Overhead"
+  "Previous Frame": "Previous Frame"
+  "Next Frame": "Next Frame"
+  "Seek": "Seek"
+  "End Performance": "End Performance"
+  "Save": "Save"
+  "Watch Replay": "Watch Replay"
+  "Replay": "Replay"
+  "Short Program": "Short Program"
+  "Free Skating": "Free Skating"
+  "Delete this replay?": "Delete this replay?"
+  "Confirm Deletion": "Confirm Deletion"
+  "Unable to delete.": "Unable to delete."
+  "Replay Name": "Replay Name"
+  "Rename": "Rename"
+  "Play": "Play"
+  "Unable to load this replay.": "Unable to load this replay."
+  "This replay is only available during this session.": "This replay is only available during this session."
+  "Live Competition": "Live Competition"
+  "Free Skate": "Free Skate"
+  "A competition is in progress.": "A competition is in progress."
+  "End Competition": "End Competition"
+  "Automatic": "Automatic"
+  "Name": "Name"
+  "Linking Strokes": "Linking Strokes"
+  "Choreo Sequence": "Choreo Sequence"
+  "Camel Spin with Change of Foot": "Camel Spin with Change of Foot"
+  "Flying Spin Combination with Change of Foot": "Flying Spin Combination with Change of Foot"
+  "Linking": "Linking Strokes"
+  "Step from right back outside to left forward outside for the Axel. Link within {linkTicks}f of a clean landing or {unsteadyLinkTicks}f of an unsteady one. Hold ↓ and roll through ↘→+Jump. You can queue both inputs in the air.": "Step from right back outside to left forward outside for the Axel. Link within {linkTicks}f of a clean landing or {unsteadyLinkTicks}f of an unsteady one. Hold ↓ and roll through ↘→+Jump. You can queue both inputs in the air."
+  "Key Bindings": "Key Bindings"
+  "Queued": "Queued"
+  "Transition": "Transition"
+  "Yuna": "Yuna"
+  "Broken Leg": "Broken Leg"
+  "Illusion": "Illusion"
+  "A-Frame": "A-Frame"
+  "Yuna Spin": "Yuna Spin"
+  "Broken Leg Spin": "Broken-Leg Sit Spin"
+  "Illusion Spin": "Illusion Spin"
+  "A-Frame Spin": "A-Frame Spin"
+  "From a camel spin, turn your torso to the side and bend the free knee. This is known as a bent-leg layover camel.": "From a camel spin, turn your torso to the side and bend the free knee. This is known as a bent-leg layover camel."
+  "From a sit spin, bend the free leg and extend it to the side for a sit sideways variation.": "From a sit spin, bend the free leg and extend it to the side for a sit sideways variation."
+  "In an upright spin, straighten the skating leg and fold the torso forward.": "In an upright spin, straighten the skating leg and fold the torso forward."
+  "From a camel spin, dip the torso while sweeping the free leg high in a windmill motion.": "From a camel spin, dip the torso while sweeping the free leg high in a windmill motion."
+  "Playback Shortcuts": "Playback Shortcuts"
+  "Select a time or element to jump to it. Playback stays paused or continues as before. Stepping one frame pauses playback.": "Select a time or element to jump to it. Playback stays paused or continues as before. Stepping one frame pauses playback."
+  "Second-Half Bonus": "Second-Half Bonus"
+  "2nd-Half Bonus": "2nd-Half Bonus"
+  "Exit Speed": "Exit Speed"
+  "Build speed to stay in the air longer.": "Build speed to stay in the air longer."
+  "Title Screen": "Title Screen"
+  "Edit Steps": "Edit Steps"
+  "Add Step": "Add Step"
+  "Restore Automatic Sequence": "Restore Automatic Sequence"
+  "Step Order": "Step Order"
+  "Entry Edge": "Entry Edge"
+  "Keep Previous Edge": "Keep Previous Edge"
+  "Step Type": "Step Type"
+  "Entry Setup": "Setup"
+  "Glide after Step": "Glide after Step"
+  "Reverse-Curve Step": "Reverse-Curve Step"
+  "Low Arabesque": "Low Arabesque"
+  "Attitude": "Attitude"
+  "Side Extension": "Side Extension"
+  "Port De Bras": "Port De Bras"
+  "High Reach": "High Reach"
+  "Front Extension": "Front Extension"
+  "Simple Glide": "Simple Glide"
+  "Fundamentals": "Fundamentals"
+  "Sound": "Sound"
+  "Music": "Music"
+  "My Music": "My Music"
+  "Mute": "Mute"
+  "Rink Sounds": "Rink Sounds"
+  "Credits": "Credits"
+  "Created by": "Created by"
+  "Preview Music": "Preview Music"
+  "If the track ends early, the program continues without music.": "If the track ends early, the program continues without music."
+  "Music stops when the program ends.": "Music stops when the program ends."
+  "Available only for this session.": "Available only for this session."
+  "Unable to load this audio file.": "Unable to load this audio file."
+  "Analysis": "Analysis"
+  "Details": "Details"
+  "Create Video": "Create Video"
+  "Three-Quarter View": "Three-Quarter View"
+  "Current Angle": "Current Angle"
+  "Could not export. Check the audio file and browser support.": "Could not export. Check the audio file and browser support."
+  "This browser cannot export video.": "This browser cannot export video."
+  "Rendering Video": "Rendering Video"
+  "The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat edge or when gliding on two feet.": "The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat edge or when gliding on two feet."
+  "End this performance?": "End this performance?"
+  "End without Saving": "End without Saving"
+  "Save and End": "Save and End"
+  "No saved competitions yet.": "No saved competitions yet."
+  "Preview": "Preview"
+  "Settings": "Settings"
+  "Saved": "Saved"
+  "Skating Pattern": "Skating Pattern"
+  "Long Arcs": "Long Arcs"
+  "Linked Turns": "Linked Turns"
+  "Short Strokes": "Short Strokes"
+  "Alternate feet to speed up. More speed lets you jump higher.": "Alternate feet to speed up. More speed lets you jump higher."
+  "Low stamina makes it harder to accelerate and land. Use choreo to recover.": "Low stamina makes it harder to accelerate and land. Use choreo to recover."
+  "Select the same foot again without a direction to switch between inside and outside edges.": "Select the same foot again without a direction to switch between inside and outside edges."
+  "Press a direction and a skate key together to choose an edge. You can also tap the same skate key again without a direction to switch edges.": "Press a direction and a skate key together to choose an edge. You can also tap the same skate key again without a direction to switch edges."
+  "Glide on the left foot. Tap again to change edges.": "Glide on the left foot. Tap again to change edges."
+  "Glide on the right foot. Tap again to change edges.": "Glide on the right foot. Tap again to change edges."
+  "Hold in the air to pull in. Release to open. In certain positions, hold to catch your free foot.": "Hold in the air to pull in. Release to open. In certain positions, hold to catch your free foot."
+  "Skip": "Skip"
+  "Kiss & Cry": "Kiss & Cry"
+  "Shortcuts": "Shortcuts"
+  "Linking Choreo": "Linking Choreo"
+  "Hold Pose without pressing a direction key. Stamina recovers fastest when you glide at a speed of {recoverySpeed} or less.": "Hold Pose without pressing a direction key. Stamina recovers fastest when you glide at a speed of {recoverySpeed} or less."
+  "Alternate Strokes": "Alternating Strokes"
+  "Link Strokes": "Linking Strokes"
+  "One Foot": "One Foot"
+  "Automatic Choreo": "Automatic Choreo"
+  "Move": "Move"
+  "Edit Choreo": "Edit Choreo"
+  "Add Move": "Add Move"
+  "Move Order": "Move Order"
+  "Move Type": "Move Type"
+  "Direct Transition": "Direct Transition"
+  "One Stroke": "One Stroke"
+  "Two Strokes": "Two Strokes"
+  "Skating Foot": "Skating Foot"
+  "Left": "Left"
+  "Right": "Right"
+  "Sequences are limited to {n} seconds.": "Sequences are limited to {n} seconds."
+  "Hold (s)": "Hold (s)"
+  "Left Foot First": "Left Foot First"
+  "Right Foot First": "Right Foot First"
+  "Total Duration": "Total Duration"
+  "Drag left or right to orbit and up or down to tilt. Scroll or pinch to zoom.": "Drag left or right to orbit and up or down to tilt. Scroll or pinch to zoom."
+  "Fixed · Current Angle": "Fixed · Current Angle"
+  "Fixed · Default View": "Fixed · Default View"
+  "Fixed · Side View": "Fixed · Side View"
+  "Fixed · Three-Quarter View": "Fixed · Three-Quarter View"
+  "While gliding, hold Pose without pressing a direction to perform choreo and recover stamina faster.": "While gliding, hold Pose without pressing a direction to perform choreo and recover stamina faster."
+  "Passé": "Passé"
+  "Cou-De-Pied": "Cou-De-Pied"
+  "Point Toe Forward": "Point Toe Forward"
+  "Back Arch": "Back Arch"
+  "Lean Sideways": "Side Lean"
+  "Cross Behind": "Cross Behind"
+  "High Knee": "High Knee"
+  "Deep Crouch": "Deep Crouch"
+  "Développé": "Développé"
+  "Open Wings": "Open Wings"
+  "Rounded Overhead": "Rounded Overhead"
+  "Both Hands Forward": "Both Hands Forward"
+  "Diagonal Reach": "Diagonal Reach"
+  "Draw to Chest": "Draw to Chest"
+  "Open from Chest": "Open from Chest"
+  "Side Arc": "Side Arc"
+  "Arm Wave": "Arm Wave"
+  "Draw a Bow": "Draw a Bow"
+  "Low Sweep": "Low Sweep"
+  "Butterfly": "Butterfly"
+  "One-Hand Reach": "One-Hand Reach"
+  "Sweep Back": "Sweep Back"
+  "Frame the Face": "Frame the Face"
+  "Fan Out": "Fan Out"
+  "High V": "High V"
+  "Arm Circle": "Arm Circle"
+  "Gather Low": "Gather Low"
+  "Free Choreo": "Free Choreo"
+  "Arm Movement": "Arms"
+  "Gaze": "Gaze"
+  "Lead Arm": "Lead Arm"
+  "Accent": "Accent"
+  "Next Choreography": "Transition"
+  "Ending": "Ending"
+  "Finish Early": "Finish Early"
+  "Final Hold (s)": "Final Hold (s)"
+  "Hold Position": "Hold Position"
+  "Play from Here": "Play from Here"
+  "Duration (s)": "Duration (s)"
+  "Free choreo between elements restores stamina faster than a simple glide. Choose how to link consecutive moves and set a finishing pose for the last one.": "Free choreo between elements restores stamina faster than a simple glide. Choose how to link consecutive moves and set a finishing pose for the last one."
+  "One-Arm Salute": "One-Arm Salute"
+  "Soaring Glide": "Soaring Glide"
+  "Crescent Bend": "Crescent Bend"
+  "Fold Inward": "Fold Inward"
+  "Blossom": "Blossom"
+  "Archer’s Draw": "Archer’s Draw"
+  "Flowing Wave": "Flowing Wave"
+  "Butterfly Rise": "Butterfly Rise"
+  "Low Trailing Sweep": "Low Trailing Sweep"
+  "Look Back": "Look Back"
+  "Offer with Both Hands": "Offer with Both Hands"
+  "Diagonal Rise": "Diagonal Rise"
+  "Overhead Circle": "Overhead Circle"
+  "Reach for the Sky": "Reach for the Sky"
+  "Original Arms": "Original Arms"
+  "Up": "Up"
+  "Down": "Down"
+  "Toward Lead Arm": "Toward Lead Arm"
+  "Opposite Shoulder": "Opposite Shoulder"
+  "Side to Side": "Side to Side"
+  "Early": "Early"
+  "Late": "Late"
+  "Sustained": "Sustained"
+  "Double Accent": "Double Accent"
+  "Soft": "Soft"
+  "Long Blend": "Long Blend"
+  "Short Blend": "Short Blend"
+  "Release First": "Release First"
+  "Backflip": "Backflip"
+  "Take off from both feet while skating backward and land on your right foot. Too little speed stops the takeoff. Low stamina leads to a fall on landing. No Arm input is needed.": "Take off from both feet while skating backward and land on your right foot. Too little speed stops the takeoff. Low stamina leads to a fall on landing. No Arm input is needed."
+  "Takeoff Aborted": "Takeoff Aborted"
+  "Low Speed": "Low Speed"
+  "Low Stamina": "Low Stamina"
+  "Start the backflip while skating backward.": "Start the backflip while skating backward."
+  "No saved programs yet.": "No saved programs yet."
+  "Scratch": "Scratch"
+  "Scratch Spin": "Scratch Spin"
+  "In an upright spin, pull the free leg and both arms in to accelerate.": "In an upright spin, pull the free leg and both arms in to accelerate."
+  "Sit Behind": "Sit Behind"
+  "Sit Behind Spin": "Sit Behind Spin"
+  "Lower the torso in a sit spin and fold the free leg behind the skating leg.": "Lower the torso in a sit spin and fold the free leg behind the skating leg."
+  "Attitude Spin": "Attitude Spin"
+  "From an upright spin, bend the free knee behind you and lift one arm.": "From an upright spin, bend the free knee behind you and lift one arm."
+  "Side Camel": "Side Camel"
+  "Side Camel Spin": "Side Camel Spin"
+  "In a camel spin, turn the shoulders sideways and keep the free leg straight.": "In a camel spin, turn the shoulders sideways and keep the free leg straight."
+  "Layover Camel": "Layover Camel"
+  "Layover Camel Spin": "Layover Camel Spin"
+  "In a camel spin, rotate the chest upward with a straight free leg. The Yuna spin uses a bent knee.": "In a camel spin, rotate the chest upward with a straight free leg. The Yuna spin uses a bent knee."
+  "Charlotte": "Charlotte"
+  "Charlotte Spiral": "Charlotte Spiral"
+  "From a spiral, fold toward the skating leg and extend the free leg vertically.": "From a spiral, fold toward the skating leg and extend the free leg vertically."
+  "Layover · Sit Behind · Scratch": "Layover · Sit Behind · Scratch"
+  "Hold a layover camel and a sit behind spin on the left foot, then a scratch spin on the right. Complete at least two revolutions in each position.": "Hold a layover camel and a sit behind spin on the left foot, then a scratch spin on the right. Complete at least two revolutions in each position."
+  "Flying Sit · Side Camel · Attitude": "Flying Sit · Side Camel · Attitude"
+  "Go from a flying sit spin to a side camel and then an attitude spin on the same foot. Hold each position for at least two revolutions.": "Go from a flying sit spin to a side camel and then an attitude spin on the same foot. Hold each position for at least two revolutions."
+  "One-Foot Turns": "One-Foot Turns"
+  "Change-Foot Turns": "Change-Foot Turns"
+  "Linking Steps": "Linking Steps"
+  "Pattern": "Pattern"
 palette:
   connect: Transition
   push: Strokes

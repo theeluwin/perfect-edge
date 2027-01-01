@@ -1,15 +1,15 @@
 // One program per chapter. Scores and targets are in hundredths.
 export const chapters=[
- {no:1,title:'프롤로그',format:'SP',music:'SP04',target:1500,
-  story:'첫 쇼트 프로그램에서 국내 예선 출전 자격을 얻으세요.'},
- {no:2,title:'국내 예선',format:'SP',music:'SP03',target:2000,focus:'a',
-  story:'안정적인 착지가 강점인 {name}도 예선에 출전합니다.'},
- {no:3,title:'국내 본선',format:'FS',music:'FS05',target:4500,focus:'b',
-  story:'대표 선발이 걸린 본선입니다. {name}의 특기는 고난도 점프입니다.'},
- {no:4,title:'국제 예선',format:'SP',music:'SP08',target:4000,focus:'c',
-  story:'첫 국제 대회입니다. 지난 대회 우승자 {name}도 출전합니다.'},
- {no:5,title:'국제 본선',format:'FS',music:'FS10',target:7500,
-  story:'시즌 마지막 경기입니다. 프리 스케이팅으로 우승자가 결정됩니다.'}
+ {no:1,title:'Prologue',format:'SP',music:'SP04',target:1500,
+  story:'Earn a place in the national qualifier with your first short program.'},
+ {no:2,title:'National Qualifier',format:'SP',music:'SP03',target:2000,focus:'a',
+  story:'{name}, known for steady landings, is also in the qualifier.'},
+ {no:3,title:'National Final',format:'FS',music:'FS05',target:4500,focus:'b',
+  story:'A place on the national team is at stake. {name} specializes in difficult jumps.'},
+ {no:4,title:'International Qualifier',format:'SP',music:'SP08',target:4000,focus:'c',
+  story:'Your first international event. Defending champion {name} is competing too.'},
+ {no:5,title:'International Final',format:'FS',music:'FS10',target:7500,
+  story:'The season finale is here. The free skate decides the champion.'}
 ];
 // Each rival keeps their strengths across competitions. A rematch varies
 // each opponent's score by up to 7% without moving the qualifying target.

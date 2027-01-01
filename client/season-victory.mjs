@@ -53,9 +53,9 @@ export function mountVictory(panel,ranked,chime){
   '<div class="victoryTitle"><small></small><strong></strong></div>'+
   '<ol class="victoryStage"></ol>';
  const [back,foil,title,stage]=panel.children;
- title.querySelector('small').textContent=t('국제 본선');
+ title.querySelector('small').textContent=t('International Final');
  const headline=title.querySelector('strong');
- headline.textContent=t('우승');
+ headline.textContent=t('Champion');
  const camera=new OrthographicCamera(-510,510,1220,-20,1,15000);
  camera.position.set(0,180,4000);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const lights=arenaLights(back,foil);

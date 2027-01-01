@@ -8,7 +8,7 @@ import {language,locales,t,positionText} from './i18n.mjs';
 import {jumps,elementCode} from './generated/elements.mjs';
 import {edgeCode} from './steps.mjs';
 
-const categories=['전체',...new Set(guide.map(row=>row.group))];
+const categories=['All',...new Set(guide.map(row=>row.group))];
 const normalize=text=>text.replace(/\s+/g,'').toLowerCase();
 
 // Include the international name and protocol notation in every locale.
@@ -33,13 +33,13 @@ export function guideRows(practice,legend){
   // The edge on a curve drill is its exit, so it must not look like a
   // required entry. Only constrained glides and takeoffs get markers.
   const edge=drill.goal==='glide'&&drill.edge;
-  const label=edge?bladeTag(edge==='I'?'인':'아웃',title):title;
+  const label=edge?bladeTag(edge==='I'?'Inside':'Outside',title):title;
   const stance=jump?positionText(position(jump)):'';
   const entry=jump?'<small title="'+stance+'">'+bladeTag(jump.edge,edgeCode(jump))+'</small>':'';
   const heading='<div class="guideName"><b>'+label+(code?' · '+code:'')+'</b>'+entry+'</div>';
   const markup='<article>'+heading+'<section><div class="guideInputs">'+
    commandLine(command,legend?.hint)+'</div><p>'+inputText(detail,hint)+'</p></section>'+
-   (practice?'<button data-drill="'+index+'">'+t('연습')+'</button>':'')+'</article>';
+   (practice?'<button data-drill="'+index+'">'+t('Practice')+'</button>':'')+'</article>';
   const shown=displayInput(command);
   return {markup,group,search:normalize([title,command,shown,detail,stance,expandFeet(cmd),expandFeet(shown),code,base&&t(base.label),aliases[index]].join(' '))};
  });
@@ -60,7 +60,7 @@ export function createGuidePanel({tabs,entries,search,practice,select,controls})
     button.dataset.category=i;button.textContent=t(key);
     return button;
    }));
-   entries.innerHTML=rows.map(row=>row.markup).join('')+'<p>'+t('일치하는 기술이 없습니다.')+'</p>';
+   entries.innerHTML=rows.map(row=>row.markup).join('')+'<p>'+t('No matching elements.')+'</p>';
   }
   for(const [i,button] of Array.from(tabs.children).entries()){
    markChoice(button,i===category);

@@ -189,7 +189,7 @@ export function transport({scrub,seek,toggle,jump}){
   }
   if(lastPause!==paused){
    lastPause=paused;
-   play.setAttribute('aria-label',t(paused?'계속하기':'일시 정지'));
+   play.setAttribute('aria-label',t(paused?'Resume':'Pause Playback'));
    play.querySelector('use').setAttribute('href',paused?'#play':'#pause');
   }
  }

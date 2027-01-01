@@ -1,5 +1,5 @@
-# 마주르카 16번 · 쇼팽
-# 가벼운 인사와 부채꼴을 지지발 반대편으로 되돌린다. 악셀 뒤 한 발로 긴 선을 그어 루바토의 여백을 남긴다.
+# Mazurka No. 16 · Chopin
+# Repeat the light bow and fan gesture on the side opposite the skating foot. Trace a long line on one foot after the Axel to leave room for rubato.
 - {k: gap, n: 1.6, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: gentle}
 - {k: connect, n: 1.4, path: quick}
 - {k: rocker, n: 0}

@@ -284,7 +284,7 @@ for(const mode of ['download','blocked','manual'])test('finished video keeps a d
  assert.equal(link.download,mode==='manual'?undefined:'Ice Rink.mp4');
  const url=link.href,blob=resolveObjectURL(url);
  assert.equal(blob.type,'video/mp4');
- const status=translate('완료')+' · MP4 · '+(blob.size/1048576).toFixed(1)+' MB';
+ const status=translate('Complete')+' · MP4 · '+(blob.size/1048576).toFixed(1)+' MB';
  assert.equal(get('filmStatus').textContent,status);
  cancelFilm();
  assert.ok(link.hidden&&!link.href);
@@ -303,7 +303,7 @@ test('audio setup failure permits retry, and cancelling a retry cannot start a d
  await go.onclick();
  assert.ok(!go.hidden&&!get('filmSettings').disabled);
  assert.ok(link.hidden&&get('filmCancel').hidden&&!link.href);
- assert.equal(get('filmStatus').textContent,translate('오디오를 포함할 수 없습니다. 소리 설정과 브라우저 지원을 확인하세요.'));
+ assert.equal(get('filmStatus').textContent,translate('Could not include audio. Check your sound settings and browser support.'));
  const retry=go.onclick();
  cancelFilm();
  await retry;

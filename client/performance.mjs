@@ -219,7 +219,7 @@ export function createPerformance(model,{hair=true}={}){
   }
   if(!g.spin&&!g.twizzle&&g.pose==='neutral'){
    const f=g.now/45;
-   const edged=g.foot&&g.edge!=='플랫',inside=g.edge==='인';
+   const edged=g.foot&&g.edge!=='Flat',inside=g.edge==='Inside';
    if(edged)blendTo(bank[sideKey('glide',g.foot)],.46+.064*sin(f));
    // Release the trailing blade diagonally on a push. A new stroke can
    // reuse that extension, while a pause lets it lengthen into an edge.

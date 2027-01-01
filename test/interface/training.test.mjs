@@ -35,9 +35,9 @@ test('every guide entry has a repeatable demonstration resolved through real inp
  }
 });
 test('practice demonstrations show the hold before releasing raised arms',()=>{
- for(const [name,hold] of [['축 형성 · 해제','Arm 홀드'],['타노','↖+Arm 홀드'],['리폰','↑+Arm 홀드']]){
+ for(const [name,hold] of [['Pull In and Open','Arm Hold'],['Tano','↖+Arm Hold'],['Rippon','↑+Arm Hold']]){
   const cues=demonstration(named(name)).practiceCues.map(step=>step.cmd);
-  assert.deepEqual(cues.slice(-2),[hold,'Arm 해제'],name);
+  assert.deepEqual(cues.slice(-2),[hold,'Arm Release'],name);
  }
 });
 
@@ -49,25 +49,25 @@ test('practice checks rotation, jump identity and real combination status',()=>{
   assert.equal(g.last.turns,goal);
   assert.equal(g.last.quality,'perfect',d.name);
  }
- assert.deepEqual(perform('악셀',1,2,['플립','토루프','악셀 · 토루프','리폰']).counts,[0,0,0,0]);
- assert.deepEqual(perform('토루프 · 모호크 · 악셀',1,2,['점프 시퀀스','악셀 · 토루프']).counts,[1,0]);
- const g=demonstration(named('악셀'),2),m=monitor(named('악셀'),g,3);
+ assert.deepEqual(perform('Axel',1,2,['Flip','Toe Loop','Axel · Toe Loop','Rippon']).counts,[0,0,0,0]);
+ assert.deepEqual(perform('Toe Loop · Mohawk · Axel',1,2,['Jump Sequence','Axel · Toe Loop']).counts,[1,0]);
+ const g=demonstration(named('Axel'),2),m=monitor(named('Axel'),g,3);
  g.advance(g.demoEnd);m.update(g);
  assert.equal(m.track.count,0);
 });
 
 test('identical commands on different edges or in different phases do not count as the same skill',()=>{
  const rejected=[
-  ['왼발 곡선 스텝','왼발 역곡선 스텝','오른발 곡선 스텝'],
-  ['역방향 트위즐','트위즐','회전 자세 전환'],
-  ['촉토 · S 스텝','모호크 · C 스텝','쓰리턴'],
-  ['카멜','플라잉 카멜','스파이럴','점프 카멜 전환'],
-  ['양손 캐치풋 카멜','캐치풋 카멜','양손 캐치풋 스파이럴'],
-  ['연아 스핀','일루전 스핀','비엘만','브로큰 레그 스핀'],
-  ['아웃 스프레드 이글','인 스프레드 이글','양발 활주'],
-  ['레이백 이나바우어','팔 올린 이나바우어'],
-  ['체인지 풋','점프 체인지 풋','점프 체인지'],
-  ['타노','리폰'],['리폰','타노']
+  ['Left-Foot Curve','Left-Foot Reverse Curve','Right-Foot Curve'],
+  ['Reverse Twizzle','Twizzle','Turning Rise'],
+  ['Choctaw · S Step','Mohawk · C Step','Three-Turn'],
+  ['Camel','Flying Camel','Spiral','Hop to Camel'],
+  ['Two-Handed Catch-Foot Camel','Catch-Foot Camel','Two-Handed Catch-Foot Spiral'],
+  ['Yuna Spin','Illusion Spin','Biellmann','Broken Leg Spin'],
+  ['Outside Spread Eagle','Inside Spread Eagle','Two-Foot Glide'],
+  ['Layback Ina Bauer','Ina Bauer · Arms Up'],
+  ['Change of Foot','Jumped Change of Foot','Spin Hop'],
+  ['Tano','Rippon'],['Rippon','Tano']
  ];
  for(const [name,...others] of rejected){
   assert.deepEqual(perform(name,1,2,others).counts,others.map(()=>0),name);
@@ -76,7 +76,7 @@ test('identical commands on different edges or in different phases do not count 
 
 test('a hold counts once and cannot be farmed by pausing or by matching the starting stance',()=>{
  const g=new Game();
- const m=monitor(named('스파이럴'),g),l=monitor(named('왼발 아웃'),g);
+ const m=monitor(named('Spiral'),g),l=monitor(named('Left Outside Edge'),g);
  g.advance(600);l.update(g);
  assert.equal(l.track.count,0);
  g.act('Pose',6);m.update(g);g.advance(59);m.update(g);
@@ -98,7 +98,7 @@ test('a saved jump restores its entry and goal while the practice log and score 
  const score=g.score,now=g.now,log=g.log.slice(),distance=g.distance;
  const options={game:()=>g,refresh(){},saved:(k,d)=>data.get(k)||d,save:(k,v)=>data.set(k,v)};
  const trainer=createTrainer(options);
- trainer.reset(g);trainer.select(named('러츠').index);trainer.goals(4);
+ trainer.reset(g);trainer.select(named('Lutz').index);trainer.goals(4);
  assert.ok(!g.link&&!g.busy&&!g.last);
  assert.equal(g.lastAction,log[0]);
  assert.equal(position(g),position(jumpsByCode.Lz));
@@ -175,11 +175,11 @@ test('only solo jump rows cancel a spin, stale pose, pending chord and shortage'
  g.reportShortage({speed:true});
  const {spin,pose,pending}=g;
  assert.ok(spin&&pending);
- for(const name of ['스파이럴','쓰리턴 · 플립','악셀 · 토루프']){
+ for(const name of ['Spiral','Three-Turn · Flip','Axel · Toe Loop']){
   trainer.select(named(name).index);
   assert.equal(g.spin,spin);assert.equal(g.pose,pose);assert.equal(g.pending,pending);
  }
- trainer.select(named('플립').index);
+ trainer.select(named('Flip').index);
  assert.ok(!g.spin&&!g.pending&&!g.shortage&&!g.note);
  assert.equal(g.pose,'neutral');
  g.act('Jump',6,'236');
@@ -199,7 +199,7 @@ test('saved spin and combination routes still select the same drill after the Lo
 });
 
 test('an exhausted jump example can finish without a reachable release window',()=>{
- const g=demonstration(named('악셀'),4,{stamina:0,fixed:false});
+ const g=demonstration(named('Axel'),4,{stamina:0,fixed:false});
  g.advance(g.demoEnd);
  assert.equal(g.held.size,0);
  assert.equal(g.air,null);
@@ -209,7 +209,7 @@ test('the practice title shows one persistent success mark only for the active t
  setLocale('ko');
  const get=documentFixture(t),g=new Game();
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
- trainer.select(named('스파이럴').index);
+ trainer.select(named('Spiral').index);
  trainer.paint(g);
  const heading=get('drill').children.find(e=>e.className==='drillHeading');
  const [name,check]=heading.children;
@@ -227,12 +227,12 @@ test('the practice title shows one persistent success mark only for the active t
  setLocale('en');trainer.paint(g);
  assert.equal(check.getAttribute('aria-label'),'Success');
  assert.equal(check.hidden,false);
- trainer.select(named('악셀').index);trainer.paint(g);
+ trainer.select(named('Axel').index);trainer.paint(g);
  assert.equal(check.hidden,true);
 });
 
 test('combo practice checks two turns per named position on the intended feet, even between monitor updates',()=>{
- const d=named('카멜 · 싯 · 업라이트');
+ const d=named('Camel · Sit · Upright');
  function routine(camel,sit,up,{swap=true,step=true}={}){
   const g=new Game(),m=monitor(d,g);
   function act(t,...args){g.act(...args);g.advance(t);if(step)m.update(g)}
@@ -258,7 +258,7 @@ test('a drill keeps each diagonal in the command, with remapped keys only in its
  const get=documentFixture(ctx),g=new Game();
  let layout=controlLegend();
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){},controls:()=>layout});
- trainer.select(named('루프').index);
+ trainer.select(named('Loop').index);
  const command=get('drill').children.find(el=>el.className==='drillCommand');
  const read=()=>{
   trainer.paint(g);
@@ -273,9 +273,9 @@ test('a drill keeps each diagonal in the command, with remapped keys only in its
  document.body={classList:{contains:cls=>cls==='phoneControls'}};
  assert.doesNotMatch(read(),/title=/);
  assert.equal(g.pinned.code,'Lo');
- trainer.select(named('팔 올리기').index);trainer.paint(g);
+ trainer.select(named('Raise Arms').index);trainer.paint(g);
  assert.equal(command.children.length,1);
- trainer.select(named('러츠 · 오일러 · 살코').index);trainer.paint(g);
+ trainer.select(named('Lutz · Euler · Salchow').index);trainer.paint(g);
  const [first,...rest]=command.children[0].children;
  assert.match(first.children[0].innerHTML,/>→<.*>\+<.*>LK</);
  assert.deepEqual(rest.map(step=>step.children[0].textContent),['»','»','»','»']);
@@ -289,32 +289,32 @@ test('jump checks track each requirement independently and never award the targe
  const panel=kind=>get('drill').children.find(el=>el.className===kind);
  const checks=panel('entryChecks'),success=panel('drillHeading').children[1];
  const met=()=>[...checks.innerHTML.matchAll(/class="condition met">.*?<\/svg>([^<]*)</g)].map(m=>m[1]);
- trainer.select(named('루프').index);
+ trainer.select(named('Loop').index);
  trainer.goals(3);g.speed=65;trainer.paint(g);
  assert.match(checks.innerHTML,/<strong>3Lo<\/strong>/);
  assert.deepEqual(met(),['오른발','후진','아웃','속도 ≥ 65']);
  assert.equal(success.hidden,true);
- Object.assign(g,{foot:'L',edge:'인',speed:64.99});
+ Object.assign(g,{foot:'L',edge:'Inside',speed:64.99});
  trainer.paint(g);
  assert.deepEqual(met(),['후진']);
- Object.assign(g,{foot:null,back:false,edge:'아웃'});
+ Object.assign(g,{foot:null,back:false,edge:'Outside'});
  trainer.paint(g);
  assert.deepEqual(met(),[]);
  trainer.goals(2);trainer.paint(g);
  assert.match(checks.innerHTML,/<strong>2Lo<\/strong>/);
  assert.deepEqual(met(),['속도 ≥ 20']);
- trainer.select(named('오일러').index);trainer.paint(g);
+ trainer.select(named('Euler').index);trainer.paint(g);
  assert.match(checks.innerHTML,/<strong>1Eu<\/strong>/);
  setLocale('en');trainer.paint(g);
  assert.deepEqual(met(),['Right Foot','Backward','Outside','Speed ≥ 20']);
- trainer.select(named('팔 올리기').index);trainer.paint(g);
+ trainer.select(named('Raise Arms').index);trainer.paint(g);
  assert.equal(checks.innerHTML,'');
 });
 
 test('practice follows each combination take-off, including the Euler, without crediting a demo',ctx=>{
  const get=documentFixture(ctx),g=new Game();
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
- trainer.select(named('악셀 · 오일러 · 플립').index);
+ trainer.select(named('Axel · Euler · Flip').index);
  const demo=trainer.example(),seen=new Set();
  const checks=get('drill').children.find(el=>el.className==='entryChecks');
  while(demo.now<demo.demoEnd){
@@ -333,7 +333,7 @@ test('a spin uses its entry speed while the hold check waits for two full turns'
  setLocale('ko');
  const get=documentFixture(ctx),g=new Game();
  const trainer=createTrainer({game:()=>g,refresh(){},saved:()=>null,save(){}});
- trainer.select(named('제자리 스핀').index);
+ trainer.select(named('Stationary Spin').index);
  const checks=get('drill').children.find(el=>el.className==='entryChecks');
  g.startSpin();trainer.update(g);trainer.paint(g);
  assert.equal(g.speed,0);
@@ -347,7 +347,7 @@ test('a spin uses its entry speed while the hold check waits for two full turns'
 test('a loop rolls from right through down-right to down across keyboard layouts',()=>{
  for(const layout of [controlLegend(),controlLegend({Left:'KeyA',Up:'KeyW',Down:'KeyS',Right:'KeyD',Jump:'KeyJ'}),
   controlLegend({Down:'Slash',Right:'Numpad6',Jump:'NumpadEnter'})]){
-  const g=Object.assign(new Game(),{foot:'R',back:true,edge:'아웃',goal:1});
+  const g=Object.assign(new Game(),{foot:'R',back:true,edge:'Outside',goal:1});
   const events=recordInputs(g);
   const {Right,Down,Jump}=layout.bindings;
   for(const [code,down] of [[Right,true],[Down,true],[Right,false],[Jump,true],[Jump,false],[Down,false]]){

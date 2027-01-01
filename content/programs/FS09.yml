@@ -1,5 +1,5 @@
-# 야상곡 · 보로딘
-# 왼팔의 첼로와 오른팔의 바이올린이 긴 호로 답한다. 사이드 카멜과 샬럿에서 두 선율을 교차한다.
+# Nocturne · Borodin
+# The left arm follows the cello and the right the violin, answering each other in long arcs. Cross the melodies in the side camel and Charlotte.
 - {k: gap, n: 1.9, phrase: salute, lead: L, join: soft}
 - {k: gap, n: 2.6, phrase: wing, lead: L}
 - {k: connect, n: 2.6, path: arc}

@@ -1,41 +1,41 @@
-# 첫 카드는 목표와 사용 키, 두 번째 카드는 기술표의 설명(guide) 또는 별도 번역(key)과 추가 힌트(extra)를 보여줍니다.
-# 점프는 도약 코드로 기술표를 찾습니다. heading으로 둘째 카드 제목을 '동작 설명' 또는 '힌트'로 지정합니다.
-# live는 도전 중에 보여 줄 문구입니다. 생략하면 과제 목표, extra면 추가 힌트, null이면 표시하지 않습니다.
-glide1: {key: 속도가 높을수록 더 오래 떠 있을 수 있어요., extra: "처음엔 한 발을 고르세요. 이후 반대 발로 바꿀 때마다 가속합니다."}
-glide2: {live: extra, guide: 양발 활주, extra: "왼발 → 양발, 오른발 → 양발 순서로 반복하세요."}
-glide3: {live: 양발 활주에서 전진과 후진을 바꿉니다., guide: 전후진 전환, extra: "Turn을 누를 때마다 방향이 바뀝니다. 각 방향을 {seconds}초간 유지하세요."}
+# Card one shows the goal and controls. Card two shows the Element Guide entry (guide) or a translation (key), plus an optional hint (extra).
+# Look up jumps by takeoff code. Set heading to choose “How It Works” or “Hint” for the second card.
+# live controls the text shown during a challenge. Omit it to show the goal, use extra for the hint, or set it to null to hide the text.
+glide1: {key: "More speed means a higher jump and more time in the air to complete your rotations.", extra: "Start on either foot. Each push with the opposite foot builds speed."}
+glide2: {live: extra, guide: "Two-Foot Glide", extra: "Repeat the sequence left foot → both feet → right foot → both feet."}
+glide3: {live: "Switch between forward and backward while gliding on two feet.", guide: "Change Direction", extra: "Each tap of Turn reverses direction. Hold each direction for {seconds} s."}
 glide4: &edge
-  key: 스케이트 날은 아웃 엣지에서 파란빛, 인 엣지에서 붉은빛을 띱니다. 플랫과 양발 활주에서는 은색입니다.
-  extra: 같은 발을 방향 없이 다시 누르면 인·아웃 엣지가 바뀝니다.
+  key: "The blade glows blue on an outside edge and red on an inside edge. It stays silver on a flat edge or when gliding on two feet."
+  extra: "Press a direction and a skate key together to choose an edge. You can also tap the same skate key again without a direction to switch edges."
 glide5: *edge
-glide6: {live: null, key: "세 점프는 도약 명령이 같습니다. 진행 방향과 지지발, 엣지가 점프를 결정합니다."}
-jump1: &jump {extra: "싱글은 Arm 없이, 더블부터는 속도와 Arm 해제 타이밍을 맞춰 보세요."}
-jump2: {extra: "싱글은 Arm 없이, 더블부터는 속도와 Arm 해제 타이밍을 맞춰 보세요.", key: 후진 왼발 인에서 토픽 없이 뛰어 후진 오른발 아웃으로 착지합니다.}
+glide6: {live: null, key: "All three jumps use the same takeoff command. Direction, skating foot and edge determine the jump."}
+jump1: &jump {extra: "Skip Arm for singles. For doubles and above, build speed and time your Arm release."}
+jump2: {extra: "Skip Arm for singles. For doubles and above, build speed and time your Arm release.", key: "Take off from the left back inside edge without a toe assist and land on the right back outside edge."}
 jump3: *jump
 jump4: *jump
 jump5: *jump
 jump6: *jump
-spin1: {guide: 제자리 스핀, extra: Turn으로 스핀을 마치세요.}
-spin2: {guide: 싯 스핀, extra: Turn으로 스핀을 마치세요.}
-spin3: {guide: 카멜, extra: Turn으로 스핀을 마치세요.}
-spin4: {guide: 스핀 가속, extra: Turn으로 스핀을 마치세요.}
-spin5: {guide: 체인지 풋, extra: Turn으로 스핀을 마치세요.}
-spin6: {key: "카멜에서 같은 발로 싯 자세까지 낮추세요. 싯 자세로 축발을 바꾼 뒤 업라이트로 일어서세요.", extra: Turn으로 스핀을 마치세요.}
-step1: {guide: 쓰리턴}
-step2: {guide: 로커}
-step3: {guide: 모호크 · C 스텝}
-step4: {guide: 샤세}
-step5: {guide: 크로스 롤}
-step6: {guide: 트위즐}
-pose1: {guide: 스파이럴}
-pose2: {heading: 동작 설명, guide: 캐치풋 스파이럴, extra: 한 손만 사용해 자유발을 잡으세요.}
-pose3: {guide: 아웃 스프레드 이글}
-pose4: {guide: 왼발 앞 이나바우어}
-pose5: {guide: 하이드로블레이딩}
-pose6: {guide: 백플립, extra: "체력이 떨어지면 가속이 어려워집니다. 천천히 활주하며 Pose를 길게 눌러 체력을 회복한 뒤, 두 발로 번갈아 밀어 속도를 높이세요."}
-link1: {guide: 모호크 · C 스텝, extra: "토루프가 뜨면 모호크와 악셀을 미리 입력하세요. 두 점프 모두 Arm은 쓰지 않습니다."}
-link2: {guide: 오일러, extra: "악셀의 착지 엣지에서 오일러를 뛰면 플립의 진입 엣지로 착지합니다. 세 점프 모두 Arm을 누르지 마세요."}
-link3: {guide: 트위즐, extra: 스텝 사이의 간격을 줄이세요.}
-link4: {guide: 브로큰 레그 스핀, extra: Turn으로 스핀을 마치세요.}
-link5: {guide: 스핀 종료, extra: "스핀을 마친 뒤 속도가 부족하면 다시 가속하세요."}
-link6: {key: "총점은 기술점(TES)과 구성점(PCS)의 합입니다.", extra: "점프는 클린 착지를 노리세요. 다양한 기술과 안무를 자연스럽게 이으면 구성점에 유리합니다."}
+spin1: {guide: "Stationary Spin", extra: "Use Turn to exit the spin."}
+spin2: {guide: "Sit Spin", extra: "Use Turn to exit the spin."}
+spin3: {guide: "Camel", extra: "Use Turn to exit the spin."}
+spin4: {guide: "Accelerate the Spin", extra: "Use Turn to exit the spin."}
+spin5: {guide: "Change of Foot", extra: "Use Turn to exit the spin."}
+spin6: {key: "Lower from a camel spin into a sit spin on the same foot. Stay low as you change feet, then rise into an upright spin.", extra: "Use Turn to exit the spin."}
+step1: {guide: "Three-Turn"}
+step2: {guide: "Rocker"}
+step3: {guide: "Mohawk · C Step"}
+step4: {guide: "Chassé"}
+step5: {guide: "Cross Roll"}
+step6: {guide: "Twizzle"}
+pose1: {guide: "Spiral"}
+pose2: {heading: "How It Works", guide: "Catch-Foot Spiral", extra: "Catch the free foot with one hand only."}
+pose3: {guide: "Outside Spread Eagle"}
+pose4: {guide: "Ina Bauer · Left Lead"}
+pose5: {guide: "Hydroblading"}
+pose6: {guide: "Backflip", extra: "Low stamina makes it harder to accelerate and land. Glide slowly and hold Pose to recover, then alternate pushes to build speed."}
+link1: {guide: "Mohawk · C Step", extra: "Queue the Mohawk and Axel while the Toe Loop is in the air. Do not press Arm on either jump."}
+link2: {guide: "Euler", extra: "Take off for the Euler from the Axel landing edge and land on the Flip takeoff edge. Do not press Arm on any of the three jumps."}
+link3: {guide: "Twizzle", extra: "Shorten the gap between steps."}
+link4: {guide: "Broken Leg Spin", extra: "Use Turn to exit the spin."}
+link5: {guide: "Spin Exit", extra: "If you need more speed, build it up again after the spin."}
+link6: {key: "Your total combines the technical element score (TES) and the program component score (PCS).", extra: "Aim for clean landings. For a higher PCS, link a variety of elements and poses smoothly."}

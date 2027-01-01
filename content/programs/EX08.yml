@@ -1,5 +1,5 @@
 # An der schönen blauen Donau
-# 보이지 않는 파트너에게 손을 내밀며 시작한다. 세 박자의 교차와 큰 호를 거울처럼 바꾸고, 마지막 왈츠는 양팔을 크게 펼친다.
+# Reach out to an invisible partner. Mirror the three-beat crossing steps and sweeping arcs, then open both arms wide for the last waltz.
 - {k: gap, n: 3.5, phrase: present, lead: R, gesture: offering, gaze: lead, accent: gentle, join: soft}
 - {k: gap, n: 2.5, phrase: tendu, lead: L, gesture: reach, gaze: away, accent: held}
 - {k: connect, n: 3.1, path: arc}

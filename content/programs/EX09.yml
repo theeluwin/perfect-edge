@@ -1,5 +1,5 @@
 # Gymnopédie No. 1
-# 두 차례의 선율을 서로 다른 발로 받는다. 두 번째에는 왼손을 오른손으로, 낮은 나선을 높은 나선으로 바꾸고 두 손을 다시 가슴에 모은다.
+# Take each statement of the melody on a different foot. On the repeat, switch from left hand to right and from low spiral to high, then bring both hands back to the chest.
 - {k: gap, n: 4.1, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, join: soft}
 - {k: gap, n: 3.8, phrase: tendu, lead: L, gesture: reach, gaze: lead, accent: late, join: soft}
 - {k: connect, n: 3.8, path: arc}

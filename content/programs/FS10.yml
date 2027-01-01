@@ -1,5 +1,5 @@
-# 비창 · 차이콥스키
-# 행진의 잔박을 발끝으로 받아 금관이 울리면 양팔로 연다. 코다에서 다시 활을 당긴다.
+# Pathétique · Tchaikovsky
+# Mark the subdivisions of the march with the toes and open both arms as the brass enters. Draw the bow again in the coda.
 - {k: gap, n: 1.8, phrase: ankle, gesture: hush, lead: R, gaze: away, accent: early, join: soft}
 - {k: gap, n: 1.5, phrase: dive, gesture: trail, lead: L, gaze: low, accent: early}
 - {k: connect, n: 2.5, path: quick}

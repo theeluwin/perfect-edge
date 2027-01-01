@@ -18,7 +18,7 @@ function glide(g,b,unit,hips){
  if(!g.foot)return neutral;
  const foot=g.foot,s=sideSign(foot),v=g.speed;
  const reach=g.motion?.kind==='stroke'?1:1-ease((g.now-(g.strokeEnd??-Infinity))/40);
- const edge=g.edge==='인'?1:g.edge==='아웃'?-1:0;
+ const edge=g.edge==='Inside'?1:g.edge==='Outside'?-1:0;
  const speed=ease(v/90),moving=ease(v/14);
  // On a sustained edge bring the hip over the banked blade. During
  // alternating pushes the pelvis travels between the two contact lanes.
@@ -159,7 +159,7 @@ export function skatingStrides(b,unit){
   // release follows its own clock before the travelling stride resumes.
   if(g.foot&&!m&&!g.spin&&!g.twizzle&&g.pose==='neutral'&&(g.choreo||prev?.choreo?.manual)){
    const blend=prev?.choreo?.manual&&from?t:w;
-   const slow=ease(((g.edge==='인'?26:14)-g.speed)/8);
+   const slow=ease(((g.edge==='Inside'?26:14)-g.speed)/8);
    if(slow&&blend>0&&blend<1)state.cushion=max(state.cushion??0,32*4*blend*(1-blend)*slow);
   }
   if(offset)state.weightShift=offset;

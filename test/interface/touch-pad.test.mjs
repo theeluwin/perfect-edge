@@ -80,7 +80,7 @@ test('a two-foot chord does not interrupt a held Arm, and cancelling clears ever
  pad.clear(1);pad.clear(2);pad.set(4,null,3);
  assert.equal(g.held.size,0);
  assert.equal(g.dir,5);
- assert.deepEqual(g.events.map(e=>e.key),['Arm','AK','↖','Arm 해제']);
+ assert.deepEqual(g.events.map(e=>e.key),['Arm','AK','↖','Arm Release']);
 });
 
 test('a shared key stays pressed until the last keyboard or touch owner releases it',()=>{

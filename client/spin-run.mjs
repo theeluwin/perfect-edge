@@ -5,7 +5,7 @@ import {spin as rules} from './generated/balance.mjs';
 import {sections} from './generated/elements.mjs';
 import {spinPoses,spinTiming,poseDirections,timedSpinParts} from './spins.mjs';
 
-const spins=sections['스핀'];
+const spins=sections['Spins'];
 const path=seq=>[...seq].map(n=>arrows[n]).join('');
 
 // Both timed presets and authored revolutions use the same input recorder.
@@ -28,7 +28,7 @@ export function runSpin(row,{g,one,wait,recordEntry,act,hold,editing}){
  }
  const vary=change=>pose(Number(change.seq.at(-1)),change.seq);
  function arm(dir){
-  cue(dir==null?'Arm 해제':(dir===5?'':arrows[dir]+'+')+'Arm');
+  cue(dir==null?'Arm Release':(dir===5?'':arrows[dir]+'+')+'Arm');
   hold(dir!=null,dir);
  }
  function changeFoot(){
@@ -41,20 +41,20 @@ export function runSpin(row,{g,one,wait,recordEntry,act,hold,editing}){
  }
  if(spin){
   row.spinParts=[];nextPart();
-  if(!g.foot||g.edge==='플랫')cue('←+'+(g.foot||'L')+'K');
+  if(!g.foot||g.edge==='Flat')cue('←+'+(g.foot||'L')+'K');
  }
  one();pose(first);wait(12);recordEntry(row);
  cue(path(seq)+'+AK'+(flying?'+Jump':''));
  act(flying?'Fly':'AK',Number(seq.at(-1)),seq);
  if(!g.spin){
-  row.issue=g.ended?'시간 종료':g.noteResource&&g.now<g.noteEnd?g.note:'스핀 진입 속도·체력 부족';
+  row.issue=g.ended?'Time Up':g.noteResource&&g.now<g.noteEnd?g.note:'Insufficient Speed or Stamina';
   if(part)Object.assign(part,{foot:g.foot,poseStart:g.now,end:g.now,issue:row.issue});
   act('Pose');return;
  }
  const run=g.spin;
  if(flying&&!run.flying){
   row.spinFallback=true;
-  row.issue='속도 부족';
+  row.issue='Low Speed';
  }
  row.spinStart=run.start;
  if(spin){
@@ -89,7 +89,7 @@ export function runSpin(row,{g,one,wait,recordEntry,act,hold,editing}){
    if(part){part.turns+=Math.abs(run.turns-before);part.end=g.now}
   }
  }else{
-  row.issue=g.ended?'시간 종료':g.now-run.start>=rules.maximumTicks?'스핀 시간 초과':'스핀 조기 종료';
+  row.issue=g.ended?'Time Up':g.now-run.start>=rules.maximumTicks?'Spin Time Limit Exceeded':'Early Spin Exit';
   if(part)part.issue=row.issue;
  }
  row.spinEnd=g.spinExit.at;
@@ -117,7 +117,7 @@ export function runSpin(row,{g,one,wait,recordEntry,act,hold,editing}){
   if(!retain&&g.held.has('KeyS'))arm();
   if(stage.hop){
    cue('Jump');act('Jump');
-   if(run.hop==null)row.issue=part.issue='체력 부족';
+   if(run.hop==null)row.issue=part.issue='Low Stamina';
   }
   if(stage.change)changeFoot();
   if(g.pose!==stage.pose&&finishGrip){
@@ -150,6 +150,6 @@ export function runSpin(row,{g,one,wait,recordEntry,act,hold,editing}){
   const from=run.turns;
   while(g.spin&&g.pose===stage.pose&&Math.abs(run.turns-from)+1e-6<stage.turns)wait(1);
   part.end=g.now;part.turns=Math.abs(run.turns-from);
-  if(g.spin&&part.turns+1e-6<stage.turns)row.issue=part.issue='회전 오차';
+  if(g.spin&&part.turns+1e-6<stage.turns)row.issue=part.issue='Rotation Error';
  }
 }

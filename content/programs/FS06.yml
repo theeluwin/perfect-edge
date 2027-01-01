@@ -1,5 +1,5 @@
-# 아침의 기분 · 그리그
-# 플루트와 오보에를 양팔로 나눠 그린다. 낮은 자세에서 피어난 한 손을 코다에서 두 팔로 펼친다.
+# Morning Mood · Grieg
+# Let one arm follow the flute and the other the oboe. The single hand that rose from a low position becomes two open arms in the coda.
 - {k: gap, n: 1.7, phrase: ankle, gesture: embrace, lead: R, gaze: low, accent: gentle, join: soft}
 - {k: gap, n: 1.7, phrase: bloom, lead: R}
 - {k: connect, n: 2.8, path: arc}

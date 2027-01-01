@@ -22,7 +22,7 @@ export function backdropClicks(dialog){
 
 // Pair colour with a localized name or a notation code that includes I/O.
 export function bladeTag(edge,label){
- const kind=edge==='인'?'in':edge==='아웃'?'out':'flat';
+ const kind=edge==='Inside'?'in':edge==='Outside'?'out':'flat';
  return '<span class="bladeTag" data-edge="'+kind+'">'+label+'</span>';
 }
 

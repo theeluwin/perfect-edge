@@ -245,7 +245,7 @@ test('only multi-turn jump cues combine hold and release, including the double a
  for(const id of ['jump1','jump2','jump3','jump4','jump5','jump6','link5']){
   view.select(id);view.start();
   assert.doesNotMatch(strip.innerHTML,/armCue/,id);
-  const tape=demoTape(id),end=tape.cues.find(c=>c.cmd==='Arm 홀드').at;
+  const tape=demoTape(id),end=tape.cues.find(c=>c.cmd==='Arm Hold').at;
   drive(ui,view.run.game,{...tape,end});
   ui.update();
   assert.equal(view.run.game.goal,2);
@@ -269,7 +269,7 @@ test('the preview, briefing and trial share command order and release styling wi
   const briefing=view.get('lessonCues').innerHTML;
   view.get('lessonNext').onclick();view.get('lessonNext').onclick();
   const trial=view.get('trialCues').innerHTML;
-  for(const step of ['Arm 홀드','Arm 해제']){
+  for(const step of ['Arm Hold','Arm Release']){
    const expected=commandLine(t(step));
    for(const bar of [preview,briefing,trial])assert.ok(bar.includes(expected),lang+' '+step);
   }
@@ -285,12 +285,12 @@ test('a buffered hold, live window and release use one stationary cue until land
  const update=()=>{ui.update();paint(view.run.game,ui.timing)};
  view.start();
  const tape=demoTape('jump1'),g=view.run.game;
- drive(ui,g,{...tape,end:tape.cues.find(c=>c.cmd==='Arm 홀드').at-6});
+ drive(ui,g,{...tape,end:tape.cues.find(c=>c.cmd==='Arm Hold').at-6});
  update();
  assert.equal(root.hidden,false);
  assert.equal(meter.dataset.phase,'hold');
- assert.ok(root.innerHTML.includes(commandLine('Arm 홀드')));
- assert.ok(root.innerHTML.includes(commandLine('Arm 해제')));
+ assert.ok(root.innerHTML.includes(commandLine(t('Arm Hold'))));
+ assert.ok(root.innerHTML.includes(commandLine(t('Arm Release'))));
  assert.equal(parseFloat(meter.style['--fill']),0);
  // Painting the flight meter must not reset the command strip's scroll.
  Object.defineProperty(strip,'innerHTML',{writable:false});

@@ -30,7 +30,7 @@ test('a backflip requires both reversals and a timely Jump',()=>{
  }
  const g=Object.assign(new Game(),{started:true,back:true});
  vertical(g,backflip.motion);tap(g,'KeyD');
- assert.equal(g.edge,'인');assert.equal(g.air,null);
+ assert.equal(g.edge,'Inside');assert.equal(g.air,null);
  const queued=Object.assign(new Game(),{back:true,speed:80});
  tap(queued,'KeyF');vertical(queued,backflip.motion,1);tap(queued,'Space');
  assert.equal(queued.air,null);queued.advance(14);
@@ -43,8 +43,8 @@ test('release during a stroke still ends a buffered twizzle after its first revo
   roll(g,{code:'ShiftLeft',side});
   assert.equal(g.twizzle,null);
   g.advance(17);assert.equal(g.twizzle.finish,true);
-  g.advance(28);assert.equal(g.twizzle,null);assert.equal(g.lastAction.verdict,'성공');
-  assert.match(g.lastAction.tip,/^1회전/);
+  g.advance(28);assert.equal(g.twizzle,null);assert.equal(g.lastAction.verdict,'Valid');
+  assert.match(g.lastAction.tip,/^1 rev/);
  }
 });
 
@@ -75,12 +75,12 @@ test('all published commands achieve their goals on live resources',()=>{
 });
 
 test('neutral entry is not a combination and the new spin sequences follow the advertised routes',()=>{
- for(const name of ['카멜','싯 스핀','팬케이크','캐치풋 카멜','도넛']){
+ for(const name of ['Camel','Sit Spin','Pancake','Catch-Foot Camel','Donut']){
   const d=drills.find(row=>row.name===name),g=demonstration(d);
   g.advance(g.demoEnd);
-  assert.doesNotMatch(g.lastAction.label,/컴비네이션/,name);
+  assert.doesNotMatch(g.lastAction.label,/Combination/,name);
  }
- for(const [k,spec] of Object.entries(sections['스핀'])){
+ for(const [k,spec] of Object.entries(sections['Spins'])){
   if(!spec.actions.some(a=>a.target))continue;
   const d=drills.find(d=>d.name===spec.name);assert.ok(d);
   const run=simulate([entry(k)],{speed:90});
@@ -88,6 +88,6 @@ test('neutral entry is not a combination and the new spin sequences follow the a
   const g=run.play();const observed=monitor(d,g);
   for(let i=0;i<run.end;i++){g.advance(1);observed.update(g)}
   assert.equal(observed.track.count,1,d.name);
-  assert.match(g.lastAction.label,/컴비네이션/);
+  assert.match(g.lastAction.label,/Combination/);
  }
 });

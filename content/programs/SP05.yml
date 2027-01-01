@@ -1,5 +1,5 @@
-# 교향곡 40번 · 모차르트
-# 여린 음형의 두 손을 악구가 커지면서 날개처럼 펼친다. 마지막 카멜을 빠져나와 첫 동작으로 돌아간다.
+# Symphony No. 40 · Mozart
+# Follow the quiet figure with both hands, then spread them like wings as the phrase grows. Return to the opening move on exiting the final camel spin.
 - {k: gap, n: 1.9, phrase: reflect, gesture: embrace, lead: R, gaze: low, accent: gentle, join: snap}
 - {k: gap, n: 2, phrase: present, gesture: offering, lead: L, gaze: lead, accent: early}
 - {k: connect, n: 2.5, path: quick}

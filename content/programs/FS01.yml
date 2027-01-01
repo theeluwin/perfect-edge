@@ -1,5 +1,5 @@
-# 현악 4중주 6번 · 베토벤
-# 악센트에 맞춰 샤세와 파세를 교차한다. 도약 뒤 양팔을 차례로 열고 쿠드피에로 돌아온다.
+# String Quartet No. 6 · Beethoven
+# Alternate chassés and passés on the accents. After the jump, open one arm at a time and return to cou-de-pied.
 - {k: gap, n: 2.2, phrase: ankle, gesture: frame, lead: L, gaze: away, accent: late}
 - {k: connect, n: 2.3, path: quick}
 - {k: rocker, n: 0}

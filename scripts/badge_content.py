@@ -19,7 +19,7 @@ GOALS = {
              "free": "threshold"},
 }
 NUMBERS = {"recoveryPerSecond", "jumpTurns", "threshold", "turns", "seconds", "minSpeed", "aboveSpeed", "pushes", "changes", "repetitions", "rateDelta", "coastTicks"}
-CUE = re.compile(r"([↙↓↘←→↖↑↗]+\+)?((?:LK|RK|Pose|Jump|Turn|Arm)(?:\+(?:LK|RK|Pose|Jump|Turn|Arm))*)(?: (홀드|해제))?")
+CUE = re.compile(r"([↙↓↘←→↖↑↗]+\+)?((?:LK|RK|Pose|Jump|Turn|Arm)(?:\+(?:LK|RK|Pose|Jump|Turn|Arm))*)(?: (Hold|Release))?")
 
 
 def require(ok, label):
@@ -33,9 +33,9 @@ def number(n):
 
 def stance(code, label):
     if code == "flat":
-        return dict(foot=None, back=False, edge="플랫")
+        return dict(foot=None, back=False, edge="Flat")
     require(isinstance(code, str) and re.fullmatch("[LR][FB][IO]", code), f"{label}: entry")
-    return dict(foot=code[0], back=code[1] == "B", edge="인" if code[2] == "I" else "아웃")
+    return dict(foot=code[0], back=code[1] == "B", edge="Inside" if code[2] == "I" else "Outside")
 
 
 def cue_sheet(rows, timing, label, end=None, markers=None):
@@ -58,14 +58,14 @@ def cue_sheet(rows, timing, label, end=None, markers=None):
         require(not action or len(roles) == 1, f"{where}: hold/release one key")
         start = at - timing["directionTicks"] * (len(path) - 1 if path else 0)
         require(start > previous, f"{where}: overlapping inputs")
-        if action == "해제":
+        if action == "Release":
             require(not path and keys in held, f"{where}: no matching hold")
             held.remove(keys)
         else:
             require(held.isdisjoint(roles), f"{where}: key held")
-            if action == "홀드":
+            if action == "Hold":
                 held.add(keys)
-        previous = at if action == "해제" else at + timing["tapTicks"]
+        previous = at if action == "Release" else at + timing["tapTicks"]
         result.append([at, cmd])
     require(not held, f"{label}: missing release for {held}")
     require(end is None or previous <= end, f"{label}: demo ends before the last key")
@@ -107,7 +107,7 @@ def validate_goal(rule, field, label, jumps, steps, poses):
             require(all(rule["turns"] <= len(jumps[code]["base"]) for code in codes), f"{label}: jump turns")
             for first, second in zip(codes, codes[1:]):
                 prev, nxt = jumps[first], jumps[second]
-                edge = "인" if prev["exitFoot"] == "L" else "아웃"
+                edge = "Inside" if prev["exitFoot"] == "L" else "Outside"
                 require(nxt["back"] and prev["exitFoot"] == nxt["foot"] and edge == nxt["edge"],
                         f"{label}: incompatible jump exits")
         else:
@@ -116,7 +116,7 @@ def validate_goal(rule, field, label, jumps, steps, poses):
             require(len(motions) == 1, f"{label}: need a shared takeoff motion")
     if kind == "edges":
         require(rule["foot"] in ("L", "R") and isinstance(rule["edges"], list) and
-                rule["edges"] and set(rule["edges"]) <= {"인", "아웃"}, f"{label}: edge sequence")
+                rule["edges"] and set(rule["edges"]) <= {"Inside", "Outside"}, f"{label}: edge sequence")
     if kind == "stepChain":
         require(isinstance(rule["steps"], list) and len(rule["steps"]) > 1 and
                 set(rule["steps"]) <= steps, f"{label}: step sequence")
@@ -140,9 +140,9 @@ def entry_name(jump, messages):
     # Keep the same terminology and word order as positionText in i18n.mjs.
     template = "{direction} {foot} {edge}"
     return messages.get(template, template).format(
-        direction=messages["후진 엣지" if jump["back"] else "전진 엣지"],
-        foot=messages["왼발 엣지" if jump["foot"] == "L" else "오른발 엣지"],
-        edge=messages[jump["edge"] + " 엣지"]).strip()
+        direction=messages["Backward Edge" if jump["back"] else "Forward Edge"],
+        foot=messages["Left Foot Edge" if jump["foot"] == "L" else "Right Foot Edge"],
+        edge=messages[jump["edge"] + " Edge"]).strip()
 
 
 def curriculum(fields, tasks):
@@ -308,8 +308,8 @@ def compile_lessons(cards, rules, commands, jumps, languages):
         concept = card.get("key", hints.get(element))
         require(concept, f"{label} unknown element {element}")
         extra = card.get("extra", "")
-        heading = card.get("heading", "힌트" if extra else "동작 설명")
-        require(heading in ("힌트", "동작 설명"), f"{label} heading")
+        heading = card.get("heading", "Hint" if extra else "How It Works")
+        require(heading in ("Hint", "How It Works"), f"{label} heading")
         # Missing live uses the localized goal. An explicit null hides it.
         note = {"concept": concept, "extra": extra, "heading": heading}
         if "live" in card:

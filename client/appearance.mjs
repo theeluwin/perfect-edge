@@ -8,9 +8,9 @@ export const defaultLook=Object.freeze({
  bracelet:true,legBand:true,emblem:'star',accentColor:gold,bootColor:'#161a31'
 });
 export const styles={
- hair:{short:'숏컷',bob:'단발',bun:'올림머리',pony:'포니테일',twins:'트윈테일'},
- top:{shirt:'셔츠',skating:'연습복',sleeveless:'민소매',royal:'재킷'},bottom:{pants:'바지',leggings:'레깅스',skirt:'치마'},
- emblem:{none:'장식 없음',star:'별',snowflake:'눈꽃',moon:'초승달',heart:'하트'}
+ hair:{short:'Short',bob:'Bob',bun:'Bun',pony:'Ponytail',twins:'Twin Tails'},
+ top:{shirt:'Shirt',skating:'Practice Top',sleeveless:'Sleeveless Top',royal:'Jacket'},bottom:{pants:'Pants',leggings:'Leggings',skirt:'Skirt'},
+ emblem:{none:'No Emblem',star:'Star',snowflake:'Snowflake',moon:'Crescent Moon',heart:'Heart'}
 };
 const cloth=['#fffcf5','#202846','#7784e9','#79bfdb','#23bd9c',gold,'#ffb4d8','#ff4967'];
 // Keep the selected palette position across both earlier sets of swatches.

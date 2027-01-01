@@ -27,7 +27,7 @@ test('the EX score slot names the gala alongside free composition in every local
  for(const locale of Object.keys(locales)){
   setLocale(locale);studio.refresh();
   const html=node('totals').innerHTML;
-  assert.ok(html.startsWith('<div><b>'+translate('갈라쇼')+'</b><span class="showInfo">'+translate('자유 구성')+'</span>'),locale);
+  assert.ok(html.startsWith('<div><b>'+translate('Gala')+'</b><span class="showInfo">'+translate('Free Layout')+'</span>'),locale);
  }
 });
 
@@ -40,13 +40,13 @@ test('the compact summary can hide both resources while keeping the time, bonus 
   setLocale(locale);studio.refresh();
   const html=node('totals').innerHTML;
   const [group,values]=html.match(/<span class="resources">(.+?)<\/span>/);
-  assert.ok(values.includes(translate('속도'))&&values.includes(translate('체력')),locale);
+  assert.ok(values.includes(translate('Speed'))&&values.includes(translate('Stamina')),locale);
   const compact=html.replace(group,'');
   assert.match(compact,/^<div><b>[^<]+<\/b><small class="bonus".*<\/small><\/div><div><span class="clock">2:40\.0 \/ 2:40\.0<\/span>/,locale);
-  const short=translate('후반 가산점 (짧게)');
-  assert.notEqual(short,'후반 가산점 (짧게)',locale);
-  assert.ok(compact.includes('<span>'+translate('후반 가산점')+'</span><span>'+short+'</span> +'+bonus.toFixed(2)),locale);
-  assert.ok(compact.includes(translate('완료 가능')),locale);
+  const short=translate('2nd-Half Bonus');
+  assert.equal(short,locales[locale].messages['2nd-Half Bonus'],locale);
+  assert.ok(compact.includes('<span>'+translate('Second-Half Bonus')+'</span><span>'+short+'</span> +'+bonus.toFixed(2)),locale);
+  assert.ok(compact.includes(translate('Feasible')),locale);
  }
  studio.load([entry('gap',3)],'SP','');
  assert.match(node('totals').innerHTML,/class="bonus" aria-hidden="true".*class="remaining"/);
@@ -145,11 +145,11 @@ test('detail editing begins under the element title, with one play action fixed 
  for(const language of ['ko','en','ja']){
   setLocale(language);studio.refresh();
   for(const [group,keys] of Object.entries(groups)){
-   for(const k of [...keys,...(group==='안무'?['gap']:[])]){
+   for(const k of [...keys,...(group==='Choreo'?['gap']:[])]){
     studio.load([entry(k)],'SP','','local:upload');
     const markup=node('editor').innerHTML;
     const tools=markup.match(/class="editTools">(.+?)<\/div>/)[1];
-    const editor=group==='스핀'||['steps','choreo'].includes(k);
+    const editor=group==='Spins'||['steps','choreo'].includes(k);
     assert.equal((tools.match(/<button/g)||[]).length,1,k);
     assert.match(tools,/data-op="cue"[^>]*><svg[^>]*><use href="#play".*?<span>[^<]+<\/span><\/button>$/,k);
     assert.doesNotMatch(tools,/data-edit-steps/);
@@ -279,7 +279,7 @@ test('normal and aborted jumps keep only stance and resource changes in the deta
  assert.equal((visible.match(/class="metric"/g)||[]).length,2);
  assert.match(visible,/전진 왼발 아웃.*후진 오른발 아웃/);
  assert.doesNotMatch(visible,/1A|착지|클린|회전|도약|체공|형성|허용|높이/);
- const aborted={...row,actual:'악셀',rotations:undefined,verdict:'도약 중단',issue:'속도 부족'};
+ const aborted={...row,actual:'Axel',rotations:undefined,verdict:'Takeoff Aborted',issue:'Low Speed'};
  assert.equal(telemetry(aborted),visible);
  studio.load([entry('gap',1)],'SP','');
  assert.doesNotMatch(node('editor').innerHTML,/type="radio" name="edit-n"/);
@@ -318,7 +318,7 @@ test('duration sliders update the readout during a drag and commit exactly one p
  const panel=node('editor'),field=node('elementValue'),range=node('holdScale');
  Object.assign(range,{id:'holdScale'});
  Object.assign(field,{id:'elementValue'});
- for(const k of ['rest','glide','push',...groups.스핀,...groups.안무.filter(k=>k!=='backflip')]){
+ for(const k of ['rest','glide','push',...groups.Spins,...groups.Choreo.filter(k=>k!=='backflip')]){
   const item=entry(k);
   studio.load([item],'SP','');
   const html=panel.innerHTML;

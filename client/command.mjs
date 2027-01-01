@@ -85,7 +85,7 @@ export function inputSlots(events,n){
  for(let i=events.length-1;i>=0&&slots.length<n;i--){
   const {key,at}=events[i];
   const group=key.split('+').flatMap(k=>[...k].every(c=>arrows.includes(c))?[...k]:[k]);
-  slots.unshift(...group.map(raw=>({at,raw,key:raw==='Arm 해제'?'Arm':raw,released:raw==='Arm 해제'})));
+  slots.unshift(...group.map(raw=>({at,raw,key:raw==='Arm Release'?'Arm':raw,released:raw==='Arm Release'})));
  }
  return slots.slice(-n);
 }

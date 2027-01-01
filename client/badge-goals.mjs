@@ -7,7 +7,7 @@ import {arrows} from './command.mjs';
 
 const byCode=new Map(tricks.map(trick=>[trick.code,trick]));
 export const jumpFor=code=>byCode.get(code);
-export const bladeDirection=({foot,edge})=>(foot==='R')===(edge==='아웃')?6:4;
+export const bladeDirection=({foot,edge})=>(foot==='R')===(edge==='Outside')?6:4;
 export const bladeCommand=stance=>arrows[bladeDirection(stance)]+'+'+stance.foot+'K';
 export const jumpCommand=trick=>[...trick.seq].map(n=>arrows[n]).join('')+'+Jump';
 

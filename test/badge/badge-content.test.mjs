@@ -91,7 +91,7 @@ test('new tasks inherit field settings, keep stable IDs and follow authored orde
  // Moving its neighbors must never transfer an existing completion.
  rules.tasks={pose11:{...rules.tasks.pose1,guided:0},...rules.tasks};
  copy.pose11=copy.pose1;
- cards.pose11={...cards.pose1,heading:'힌트',live:null};
+ cards.pose11={...cards.pose1,heading:'Hint',live:null};
  Object.assign(rules.fields.pose,{required:4,guided:1});
  Object.assign(rules.tasks.pose1,{reset:false});
  compile({'badge-rules':rules,badges:copy,'badge-lessons':cards});
@@ -106,7 +106,7 @@ test('new tasks inherit field settings, keep stable IDs and follow authored orde
  assert.equal(compiled.pose11.reset,true);
  assert.equal(compiled.pose1.reset,false);
  assert.equal(lessons.pose11.live,null);
- assert.equal(lessons.pose11.heading,'힌트');
+ assert.equal(lessons.pose11.heading,'Hint');
  const stored={v:badgeVersion,last:'pose1',passed:['pose1']};
  const shelf=badgeSession({saved:()=>stored,save:()=>true});
  assert.equal(shelf.selected,'pose1');
@@ -130,7 +130,7 @@ test('the free skate demo lands clean jumps and hits the musical markers with li
  assert.deepEqual(jumps.map(r=>r.label).reverse(),['2T','1A','1T','2F']);
  assert.equal(jumps[1].combo,1);
  assert.equal(demo.game.falls,0);
- assert.deepEqual(demo.game.log.filter(r=>r.kind==='spin').map(r=>r.verdict).reverse(),['9회전','13회전']);
+ assert.deepEqual(demo.game.log.filter(r=>r.kind==='spin').map(r=>r.verdict).reverse(),['9 rev','13 rev']);
  assert.equal(demo.game.result.tes,demo.game.score);
  assert.ok(demo.game.result.total>=demo.game.rule.threshold);
  for(const bar of ['bar13','bar17','bar25']){
@@ -170,7 +170,7 @@ test('the compiler rejects broken badge goals and demonstration cues',t=>{
   [b=>b.tasks.glide6.goal.repetitions=1.5,/glide6.*repetitions/],
   [b=>b.tasks.glide6.goal.jumps=['A','A','F'],/glide6.*duplicate/],
   [b=>b.tasks.glide6.start.entry='LFO',/glide6.*start flat/],
-  [b=>b.tasks.step6.demo=[[35,'↓↘→+Turn'],[80,'Turn 해제']],/step6.*hold/],
+  [b=>b.tasks.step6.demo=[[35,'↓↘→+Turn'],[80,'Turn Release']],/step6.*hold/],
   [b=>b.tasks.link6.demo[0][0]='barZ-14',/link6.*marker/],
   [b=>b.tasks.link2.goal.jumps=['A','F'],/link2.*incompatible/],
   [b=>b.tasks.link2.goal.jumps=['A','Eu'],/link2.*jump chain/],

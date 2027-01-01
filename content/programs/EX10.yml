@@ -1,5 +1,5 @@
 # The Entertainer
-# 모자를 들며 인사하는 익살스러운 독무. 토 스텝과 시선으로 엇박을 짚고 되풀이될 때마다 점프와 스핀으로 장난을 키운다.
+# A playful solo that opens with a tip of the hat. Mark the offbeats with toe steps and glances, adding bigger jumps and spins each time the theme returns.
 - {k: gap, n: 2.2, phrase: salute, lead: R, gesture: frame, gaze: lead, accent: early, join: snap}
 - {k: gap, n: 1.9, phrase: ankle, lead: R, gesture: offering, gaze: low, accent: pulse}
 - {k: connect, n: 2.4, path: quick}

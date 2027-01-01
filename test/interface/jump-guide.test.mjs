@@ -28,12 +28,12 @@ test('the available jump names follow the live skate including Euler, not the se
  g.act('LK',6);g.advance(30);assert.deepEqual(codes(g),['S','F']);
  g.act('LK',4);g.advance(30);assert.deepEqual(codes(g),['Lz']);
  g.act('AK');g.advance(30);assert.deepEqual(codes(g),[]);
- Object.assign(g,{foot:'R',edge:'아웃',speed:0});
+ Object.assign(g,{foot:'R',edge:'Outside',speed:0});
  assert.deepEqual(codes(g),[]);
 });
 
 test('each stance lists exactly the jumps the simulator accepts, including shared motions',()=>{
- for(const foot of [null,'R','L'])for(const back of [true,false])for(const edge of foot?['인','아웃']:['플랫']){
+ for(const foot of [null,'R','L'])for(const back of [true,false])for(const edge of foot?['Inside','Outside']:['Flat']){
   const stance={foot,back,edge};
   const eligible=codes(Object.assign(new Game(),stance));
   for(const target of tricks){

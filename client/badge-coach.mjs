@@ -13,8 +13,8 @@ import {backflip} from './backflip.mjs';
 
 const opposite=foot=>foot==='L'?'R':'L';
 const current=g=>({foot:g.foot,edge:g.edge,back:g.back});
-const one=g=>g.foot?current(g):{foot:'L',back:g.back,edge:'아웃'};
-const two=g=>({foot:null,back:g.back,edge:'플랫'});
+const one=g=>g.foot?current(g):{foot:'L',back:g.back,edge:'Outside'};
+const two=g=>({foot:null,back:g.back,edge:'Flat'});
 const rolls=g=>Math.abs(g.twizzle?.turns??g.spin?.turns??0);
 const series=(n,foot)=>Array.from({length:n},(_,i)=>(i%2?opposite(foot):foot)+'K');
 
@@ -93,7 +93,7 @@ export function coach(run){
    const foot=r.supports[Math.min(s.successes,r.supports.length-1)];
    words=[foot+'K','LK+RK'];
    stage=Number(p>0);
-   entry=stage?two(g):{foot,back:g.back,edge:'아웃'};
+   entry=stage?two(g):{foot,back:g.back,edge:'Outside'};
    if(!p&&g.foot)fix.push('LK+RK');
    hold=p===2;
    break;
@@ -134,14 +134,14 @@ export function coach(run){
    else if(resourceUnits(g.speed)>=minimum&&!g.air&&g.preview.code===r.jump&&
     !targets(g.preview).some(t=>t.turns===goal)){
     if(g.link)fix=[opposite(g.foot)+'K'];
-    else if(g.stamina<100)fix=['LK+RK','Pose 홀드'];
+    else if(g.stamina<100)fix=['LK+RK','Pose Hold'];
    }
    break;
   }
   case 'step':case 'stepChain':{
    const step=r.steps?.[p]??r.step;
    entry=one(g);
-   if(step==='crossRoll')entry.edge='아웃';
+   if(step==='crossRoll')entry.edge='Outside';
    // A mirrored entry mirrors transfer keys. Read the previous exits
    // from the same step definitions as the judge, even for one-foot runs.
    let authored=r.start;
@@ -179,7 +179,7 @@ export function coach(run){
    }else{
     entry=jumpFor(r.jump);code=r.jumpTurns+r.jump;
     words=[jumpCommand(entry)];
-    if(r.jumpTurns>1)words.push('Arm 홀드','Arm 해제');
+    if(r.jumpTurns>1)words.push('Arm Hold','Arm Release');
     stage=g.air?.trick.code===r.jump?1+Number(g.air.close!=null)+Number(g.air.open!=null):0;
     const speed=badgeJumpSpeed(r.jump,r.jumpTurns);
     if(!g.air&&resourceUnits(g.speed)<speed)minimum=speed;
@@ -193,13 +193,13 @@ export function coach(run){
    const moving=g.speed>0,ready=g.stamina>=energy;
    const pressing=g.held.has(canonicalKeys.Pose);
    const push=opposite(g.foot)+'K';
-   words=['Pose 홀드','Pose 해제'];
+   words=['Pose Hold','Pose Release'];
    if(!g.back)words.push(...(g.foot?['LK+RK']:[]),'Turn');
    if(g.speed<minimum)words.push(push);
    words.push(backflip.motion+'+Jump');
    stage=!ready?0:pressing?1:2;
    hold=!ready&&moving&&pressing&&!!(g.lineAt||g.choreo?.manual);
-   if(!ready&&pressing&&!hold)fix=['Pose 해제'];
+   if(!ready&&pressing&&!hold)fix=['Pose Release'];
    else if(!ready&&!moving)fix=g.foot?[push]:['LK','RK'];
    else if(!ready&&g.pose!=='neutral')fix=['LK+RK'];
    if(g.air){stage=words.length;hold=true}
@@ -229,7 +229,7 @@ export function coach(run){
  const low=resourceUnits(g.speed)<minimum||r.aboveSpeed!=null&&!enoughSpeed(g.speed,r.aboveSpeed);
  if(!g.spin&&!g.air&&low&&!fix.length&&k!=='alternate'&&!(k==='spinJump'&&p))
   fix=k==='flyingSpin'?[opposite(g.foot)+'K']:[opposite(g.foot)+'K',(g.foot||'L')+'K'];
- if(energy>g.stamina)fix=['LK+RK','Pose 홀드'];
+ if(energy>g.stamina)fix=['LK+RK','Pose Hold'];
  if(g.air||g.spin||g.twizzle)fix=[];
  if(s.resetting){fix=[];hold=true}
  if(g.air&&g.air.trick?.code===entry?.code&&(k==='jumpChain'||k==='axelSequence'&&p===2))stage++;

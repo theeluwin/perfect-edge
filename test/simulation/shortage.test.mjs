@@ -16,7 +16,7 @@ test.beforeEach(isolateLocale);
 
 test('attempted spins name the missing resources without spending them or delaying a retry',()=>{
  for(const [speed,stamina,reason,note] of [
-  [5,90,'speed','속도 부족'],[60,1,'stamina','체력 부족'],[5,1,'stamina','속도 부족 · 체력 부족']
+  [5,90,'speed','Low Speed'],[60,1,'stamina','Low Stamina'],[5,1,'stamina','Low Speed · Low Stamina']
  ]){
   const g=Object.assign(new Game('match'),{speed,stamina});
   g.act('Fly',6,'236');
@@ -86,7 +86,7 @@ test('all seven jump entries check skating speed before reserving the takeoff',(
    if(speed>=min-1e-9){assert.equal(g.air?.trick,t);continue}
    assert.equal(g.noteResource,'speed');
    const call=g.lastAction;
-   assert.deepEqual([call.label,call.verdict,call.tip,call.aborted],[t.name,'도약 중단','속도 부족',true]);
+   assert.deepEqual([call.label,call.verdict,call.tip,call.aborted],[t.name,'Takeoff Aborted','Low Speed',true]);
    assert.equal(g.last,null);
    assert.deepEqual([g.air,g.busy,g.speed,g.stamina,g.score,g.log.length],[null,false,speed,100,0,0]);
    g.advance(35);assert.equal(g.air,null);
@@ -106,14 +106,14 @@ test('a checked takeoff appears in the replay and practice panel without fictiti
  assert.deepEqual(atEnd.lastAction,first);
  assert.equal(replay.rows.length,1);
  const [row]=replay.rows;
- assert.deepEqual([row.label,row.start,row.at,row.issue,row.score],['악셀',1600,1600,true,0]);
+ assert.deepEqual([row.label,row.start,row.at,row.issue,row.score],['Axel',1600,1600,true,0]);
  assert.deepEqual([atEnd.log.length,atEnd.falls,atEnd.score,atEnd.secondHalf.total],[0,0,0,0]);
  const {get,view}=readoutsFixture(ctx);
  view.result(atEnd.lastAction);
  assert.match(get('result').innerHTML,/악셀.*도약 중단.*속도 부족/);
  assert.doesNotMatch(get('result').innerHTML,/회전|축|해제|바퀴|NaN|undefined/);
  const plan=simulate([entry('T',1)],{speed:0}).rows[0];
- assert.deepEqual([plan.verdict,plan.issue,plan.landing,plan.rotations],['도약 중단','속도 부족',undefined,undefined]);
+ assert.deepEqual([plan.verdict,plan.issue,plan.landing,plan.rotations],['Takeoff Aborted','Low Speed',undefined,undefined]);
 });
 
 test('a buffered toe loop checks exit speed, keeps the first landing and releases Arm intent',()=>{
@@ -129,7 +129,7 @@ test('a buffered toe loop checks exit speed, keeps the first landing and release
  assert.deepEqual([g.last.label,g.log.length,g.air,g.armBuffer,g.queue.length],['1A',1,null,null,0]);
  const pair=[entry('A',1),entry('T',1,true)];
  const row=simulate(pair,{speed:jump.minimumSpeed}).rows[1];
- assert.equal(row.issue,'속도 부족');
+ assert.equal(row.issue,'Low Speed');
  assert.ok(!row.linkSlots&&!row.link&&!row.lift);
  assert.ok(simulate(pair,{speed:48}).rows[1].link);
 });
@@ -190,7 +190,7 @@ test('a two-foot spin in free practice checks the turn without a warning, debit 
  ]){
   const g=new Game();g.startPractice();
   g.act('AK');g.advance(30);
-  g.notify('한 발로 진입하세요.');
+  g.notify('Enter on one foot.');
   const before=[g.speed,g.stamina,g.score,g.log.length,g.falls];
   down(g,'ArrowDown');down(g,side);up(g,'ArrowDown');chord(g,keys);up(g,side);
   const check=g.shortage;
@@ -205,8 +205,8 @@ test('a two-foot spin in free practice checks the turn without a warning, debit 
  }
  const training=new Game();training.foot=null;
  training.act('AK',6,'236');
- assert.equal(training.note,'한 발로 진입하세요.');
+ assert.equal(training.note,'Enter on one foot.');
  training.startPractice();training.act('Turn',4,'214');
- assert.equal(training.note,'한 발로 진입하세요.');
+ assert.equal(training.note,'Enter on one foot.');
  assert.equal(training.shortage,null);
 });

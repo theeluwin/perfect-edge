@@ -1,5 +1,5 @@
-# 타란텔라 · 쇼팽
-# 어깨를 번갈아 넘기는 원무를 마지막 스텝에서 양방향으로 되돌린다. 마지막 트위즐 뒤 처음처럼 왼쪽 팔을 접는다.
+# Tarantella · Chopin
+# Roll alternating shoulders in a circle dance, then bring the dance back in both directions in the final steps. Fold the left arm after the last twizzle as in the opening.
 - {k: gap, n: 1.6, phrase: turnHead, gesture: frame, lead: L, gaze: away, accent: early, join: snap}
 - {k: gap, n: 1.9, phrase: passe, gesture: crown, lead: R, gaze: high, accent: pulse}
 - {k: connect, n: 2.1, path: quick}

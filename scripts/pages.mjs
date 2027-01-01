@@ -40,9 +40,9 @@ export async function pages(){
   const code=route||'en',data=languages[code],dictionary=data.messages;
   const t=key=>{
    assert.ok(keys.has(key),'Missing static translation: '+key);
-   return Array.isArray(dictionary)?dictionary[keys.get(key)]:(dictionary[key]??key);
+   return dictionary[keys.get(key)];
   };
-  const name=t('퍼펙트 엣지');
+  const name=t('Perfect Edge');
   const {title,url:canonical,fields,game}=metadata(code,name,data.search,publicURL,route);
   const head=[
    '<title>'+escape(title)+'</title>',
@@ -54,16 +54,14 @@ export async function pages(){
   const intro=escape(fields.description);
   const links=codes.map(id=>'<a lang="'+id+'" hreflang="'+id+'" href="'+prefix+id+'/"'+
    (id===code?' aria-current="true"':'')+'>'+escape(languages[id].name)+'</a>');
-  const picker='<p class="aboutGame">'+intro+'</p><details><summary><!--t'+keys.get('언어')+'-->'+escape(t('언어'))+
+  const picker='<p class="aboutGame">'+intro+'</p><details><summary><!--t'+keys.get('Language')+'-->'+escape(t('Language'))+
    '</summary><nav id="languageLinks">'+links.join(' ')+'</nav></details>';
   // Localize the static strings before the first paint. Mark their keys for
   // subsequent locale changes without adding span wrappers or changing SVG.
   const html=template.replace('<html lang="en"','<html lang="'+code+'"')
-   .replace(/>([^<>]*[가-힣][^<>]*)</gu,(_,raw)=>{
-    const key=raw.trim();
-    return '><!--t'+keys.get(key)+'-->'+raw.replace(key,()=>escape(t(key)))+'<';
-   })
-   .replace(/ (aria-label|placeholder|alt|title)="([^"]*[가-힣][^"]*)"/gu,(_,attr,key)=>
+   .replace(/>(\s*)\{\{([^{}<>]+)\}\}(\s*)</gu,(_,before,key,after)=>
+    '>'+before+'<!--t'+keys.get(key)+'-->'+escape(t(key))+after+'<')
+   .replace(/ (aria-label|placeholder|alt|title)="\{\{([^"{}]+)\}\}"/gu,(_,attr,key)=>
     ' '+attr+'="'+escape(t(key))+'" data-t-'+attr+'="'+keys.get(key)+'"')
    .replace(/(<(?:link|script)\b[^>]*?\b(?:href|src)=")(?!https?:|#|data:)/g,(_,before)=>before+prefix)
    .replace('<!-- metadata -->',()=>head)

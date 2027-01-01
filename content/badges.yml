@@ -1,4 +1,4 @@
-# 각 과제는 [과제명, 통과 조건]입니다. 변수는 badge-rules.yml에서 가져옵니다.
+# Each challenge is a [name, pass condition] pair. Variables come from badge-rules.yml.
 glide1:
   pt-BR: ["Ganhar velocidade", "Dê {pushes} impulsos alternando os pés e atinja uma velocidade de pelo menos {minSpeed}."]
   zh-Hans: ["加速", "左右脚交替蹬冰 {pushes} 次，速度达到 {minSpeed} 以上。"]
@@ -125,7 +125,7 @@ glide6:
   uk: ["Заходи на стрибки", "Дотримуйтеся порядку {entries}. Утримуйте кожен захід по {seconds} с без стрибка. Повторень на кожен захід — {repetitions}."]
   en: ["Jump Entries", "Follow the order {entries} without jumping. Hold each entry {repetitions} times for {seconds} s each before moving to the next."]
   vi: ["Chuẩn bị nhảy", "Theo thứ tự {entries}, giữ mỗi tư thế vào đà {repetitions} lần, mỗi lần {seconds} giây và không bật nhảy."]
-# 점프 이름과 단계는 jumps.yml과 jumpDemo.rotations에서 가져옵니다.
+# Jump names and levels come from jumps.yml and jumpDemo.rotations.
 jump1: &jump
   pt-BR: ["{name}", "Comece em “{entry}”. Execute os saltos na ordem {ladder} e aterrisse sem erros em cada um."]
   zh-Hans: ["{name}", "从{entry}起跳，依次完成 {ladder}，每次都要干净落冰。"]

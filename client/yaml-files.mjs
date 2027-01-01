@@ -22,7 +22,7 @@ export function bindYmlImport(button,input,{format,accept,notice,importMatch,gua
   const file=input.files?.[0];
   input.value=''; // Selecting the same file after a correction must work.
   if(!file||button.disabled)return;
-  if(file.size>MAX_BYTES)return notice('2MB 이하의 파일을 선택하세요.');
+  if(file.size>MAX_BYTES)return notice('Choose a file of 2 MB or less.');
   const current=guard?.();
   button.disabled=true;
   try{
@@ -40,17 +40,17 @@ export function bindYmlImport(button,input,{format,accept,notice,importMatch,gua
     // The match is playable but has no editable sequence. Keep the draft,
     // including its undo stack and selection, exactly as it was.
     const saved=importMatch(data);
-    notice(!saved?'현재 세션에서만 볼 수 있습니다.':unavailable?
-     '이 기기에 없는 음원은 무음으로 재생됩니다.':'경기 리플레이에 추가했습니다.');
+    notice(!saved?'This replay is only available during this session.':unavailable?
+     'This track is unavailable on this device. Playback will continue without music.':'Added to competition replays.');
     return;
    }
-   const warning=format?'이 기기에 음원이 없어 기본 곡을 선택했습니다.':'이 기기에 없는 음원은 무음으로 재생됩니다.';
+   const warning=format?'Track unavailable on this device. The default track is selected.':'This track is unavailable on this device. Playback will continue without music.';
    accept(data,unavailable?warning:'');
   }catch(error){
    if(current&&!current())return;
-   if(error instanceof ReplayVersionError)return notice('이 버전의 리플레이는 지원하지 않습니다.');
-   if(format&&error instanceof MatchFileError)return notice('경기 파일은 리플레이 목록에서 가져오세요.');
-   notice(format?'프로그램을 열 수 없습니다. 현재 구성은 그대로입니다.':'파일을 열 수 없습니다. 기존 리플레이는 그대로입니다.');
+   if(error instanceof ReplayVersionError)return notice('This replay version is not supported.');
+   if(format&&error instanceof MatchFileError)return notice('Import competition files from Replays.');
+   notice(format?'Could not open this program. Your draft is unchanged.':'Could not open this file. Your replays are unchanged.');
   }finally{button.disabled=false}
  };
 }

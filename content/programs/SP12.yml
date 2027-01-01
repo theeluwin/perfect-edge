@@ -1,6 +1,6 @@
-# 생상스 · 죽음의 무도
+# Danse macabre · Saint-Saëns
 
-# 종소리와 두 번의 토 스텝. 시선을 내린 채 발끝을 내밀고, 로커에서 몸을 돌린다.
+# Bells and two toe steps. Extend the toe with the gaze lowered, then turn the body in the rocker.
 - {k: gap, n: 2.6, phrase: reflect, gesture: hush, lead: L, gaze: low, accent: gentle, join: soft}
 - {k: gap, n: 2.2, phrase: turnHead, gesture: frame, lead: R, gaze: away, accent: late}
 - {k: crossRoll, n: 0}
@@ -29,7 +29,7 @@
 - {k: gap, n: 0.7, phrase: salute, gesture: reach, lead: L, gaze: lead, accent: early}
 - {k: mohawk, n: 0}
 
-# 세 번의 긴 지지 구간 사이에 발을 바꾸고 시선을 엇갈린다.
+# Change feet and shift the gaze between three long holds.
 - {k: gap, n: 1.7, phrase: port, gesture: ripple, lead: R, gaze: sweep, accent: held}
 - {k: connect, n: 2.3, path: arc}
 - {k: spiral, n: 5}
@@ -51,7 +51,7 @@
 - {k: connect, n: 1.6, path: quick}
 - {k: A, n: 2}
 
-# 레이백에서 축을 풀었다가, 낮게 돌아 들어가는 플라잉 싯.
+# Release the axis out of the layback, then turn low into a flying sit spin.
 - {k: gap, n: 2.5, phrase: bow, gesture: unfurl, lead: R, gaze: high, accent: late, join: soft}
 - {k: gap, n: 1.4, phrase: pull, gesture: arrow, lead: R, gaze: lead, accent: early}
 - {k: connect, n: 2.1, path: quick}
@@ -75,7 +75,7 @@
 - {k: gap, n: 1.5, phrase: dive, gesture: hush, lead: L, gaze: low, accent: early}
 - {k: connect, n: 2.4, path: quick}
 
-# 한 발 연속 턴은 좌우 교대, 짝을 이루는 트위즐은 서로 반대 방향이다.
+# Alternate feet between sets of one-foot turns. Skate paired twizzles in opposite directions.
 - k: steps
   n: 0
   steps:
@@ -103,7 +103,7 @@
     - {k: mohawk, glide: 18}
     - {k: twizzle, revs: 3, glide: 30}
 
-# 끝에서 첫 두 악센트를 되받고 시작 자세로 돌아간다.
+# Echo the first two accents and return to the opening pose.
 - {k: gap, n: 1.5, phrase: fall, gesture: trail, lead: L, gaze: low, accent: held}
 - {k: gap, n: 1.2, phrase: ankle, gesture: hush, lead: L, gaze: low, accent: gentle, join: soft}
 - {k: connect, n: 3.1, path: turns}

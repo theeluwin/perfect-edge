@@ -1,5 +1,5 @@
-# 몰다우 · 스메타나
-# 반대편에서 시작한 두 물줄기가 나란히 흐른다. 급류의 양방향 트위즐 뒤 브래킷으로 꺾어 마지막 화음을 받는다.
+# The Moldau · Smetana
+# Two streams start on opposite sides and flow together. Twizzle in both directions through the rapids, then turn with a bracket on the final chord.
 - {k: gap, n: 1.9, phrase: reflect, lead: L, join: soft}
 - {k: gap, n: 2.5, phrase: current, lead: R}
 - {k: connect, n: 3.6, path: arc}

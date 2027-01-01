@@ -4,7 +4,7 @@ import {input} from './generated/balance.mjs';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const side=foot=>foot==='L'?-1:foot==='R'?1:0;
-const edgeSide=(foot,edge)=>side(foot)*(edge==='인'?-1:edge==='아웃'?1:0);
+const edgeSide=(foot,edge)=>side(foot)*(edge==='Inside'?-1:edge==='Outside'?1:0);
 // +Z is forward, +X is the left of a forward skater. Travelling
 // backwards reverses the signed curvature of an otherwise identical edge.
 export const curveSign=(foot,edge,back)=>edgeSide(foot,edge)*(back?1:-1);
@@ -62,9 +62,9 @@ export function edgeCue(g){
   const enter={foot:m.fromFoot,back:m.fromBack,edge:from};
   // A cross roll always pushes from an outside edge. If the preceding
   // element ends inside, roll off that edge before crossing the skates.
-  if(m.stepKey==='crossRoll'&&from==='인'&&phase>=.08){
+  if(m.stepKey==='crossRoll'&&from==='Inside'&&phase>=.08){
     if(phase<.18)return {...enter,edge:null};
-    return phase<.5?{...enter,edge:'아웃'}:g;
+    return phase<.5?{...enter,edge:'Outside'}:g;
   }
   if(m.stepKey==='toeStep'&&phase>=.36&&phase<=.67)return {foot:null,back:m.toBack,edge:null};
   const crossing=m.kind==='stroke'?[plant,pushOff]:[.4,.6];
@@ -78,5 +78,5 @@ export function edgeCue(g){
 }
 export function edgeSignal(cue){
   if(!cue.foot)return '';
-  return cue.edge==='인'?'IN':cue.edge==='아웃'?'OUT':'';
+  return cue.edge==='Inside'?'IN':cue.edge==='Outside'?'OUT':'';
 }

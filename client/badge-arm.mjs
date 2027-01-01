@@ -10,7 +10,7 @@ import {icon} from './ui.mjs';
 function armCue(){
  const step=phase=>commandLine(t('Arm '+phase));
  return '<span class="drillKey armCue" role="img"><span class="armVerb">'+
-  '<span class="hold">'+step('홀드')+'</span><span class="release">'+step('해제')+'</span>'+
+  '<span class="hold">'+step('Hold')+'</span><span class="release">'+step('Release')+'</span>'+
   '<span class="hit">'+moveToken('Arm')+icon('checkMark')+'</span>'+
   '<span class="miss">'+moveToken('Arm')+icon('x')+'</span></span></span>';
 }
@@ -43,7 +43,7 @@ export function armMeter(el){
   if(phase!==next){
    phase=el.dataset.phase=next;
    el.setAttribute('aria-label',next==='hit'?'Arm ✓':next==='miss'?'Arm ×':
-    t(next==='release'?'Arm 해제':'Arm 홀드'));
+    t(next==='release'?'Arm Release':'Arm Hold'));
   }
   if(next==='hit'||next==='miss')return;
   const percent=held?(frame+PRE)*scale:0;

@@ -17,7 +17,7 @@ test('a plain three changes blade and direction while remaining score-neutral, e
   const g=new Game(mode);
   for(let i=0;i<6;i++){
    tap(g,'ShiftLeft');g.advance(24);
-   assert.deepEqual([g.back,g.edge],[i%2===0,i%2===0?'인':'아웃']);
+   assert.deepEqual([g.back,g.edge],[i%2===0,i%2===0?'Inside':'Outside']);
    const r=g.lastAction;
    assert.equal(r.stepKey,'three');
    assert.equal(r.quality,'good');
@@ -109,7 +109,7 @@ test('opposite curves, a pose turn and a flat reversal cannot supply a missing f
   g.act('Turn',4);g.advance(22);
   if(key==='pose'){
    g.act('Pose',6,'236');g.advance(30);
-   assert.equal(g.lastAction.label,'회전 자세 전환');
+   assert.equal(g.lastAction.label,'Turning Rise');
   }else{
    g.act('AK');g.advance(12);g.act('Turn');g.advance(18);g.act('LK');g.advance(10);
   }

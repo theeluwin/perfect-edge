@@ -22,7 +22,7 @@ const viewports=[
  [320,568],[360,640],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],
  [768,1024],[820,1180],[1024,768],[1180,820],[1280,720],[1440,900],[1920,1080]
 ];
-const titles={de:'',vi:'',ko:'퍼펙트 엣지',ja:'パーフェクトエッジ',en:'','zh-Hans':'完美冰刃','zh-Hant':'完美冰刃'};
+const titles={ko:'퍼펙트 엣지',en:'',de:'',vi:'',ja:'パーフェクトエッジ','zh-Hans':'完美冰刃','zh-Hant':'完美冰刃'};
 const layout=page=>page.evaluate(()=>['main canvas','#transport','footer'].map(selector=>{
  const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();
  return [x,y,width,height];
@@ -389,12 +389,12 @@ async function verify(lang){
    Math.abs(badge.height-title.height)<1&&Math.abs(title.y-stats.y)<1;
  }),lang+' · mobile program card alignment');
  const beforeDelete=await records();
- await tap('#archiveList [data-action="삭제"]');
- assert.ok(await archive.locator('[data-action="삭제 확인"]').isVisible());
+ await tap('#archiveList [data-action="Delete"]');
+ assert.ok(await archive.locator('[data-action="Confirm Deletion"]').isVisible());
  assert.deepEqual(await records(),beforeDelete,lang+' · stable delete prompt');
- await tap('#archiveList [data-action="취소"]');
+ await tap('#archiveList [data-action="Cancel"]');
  assert.deepEqual(await records(),beforeDelete,lang+' · stable delete cancellation');
- await tap('#archiveList [data-action="이름 변경"]');
+ await tap('#archiveList [data-action="Rename"]');
  assert.deepEqual(await records(),beforeDelete,lang+' · stable rename field');
  await page.keyboard.press('Escape');
  await archive.locator('#archiveList input').waitFor({state:'hidden'});
@@ -405,7 +405,7 @@ async function verify(lang){
  await page.keyboard.press('Escape');
  await archive.waitFor({state:'hidden'});
  await tap('#mode [data-mode=plan]');
- assert.equal(await page.locator('#archiveList [data-action="미리보기"]').count(),0);
+ assert.equal(await page.locator('#archiveList [data-action="Preview"]').count(),0);
  await tap('#archiveList .editAction');
  await tap('#playPlan');
  await page.waitForSelector('#transport');

@@ -53,7 +53,7 @@ function land(g,turns=2,arm='Arm',raised=false){
   }
   g.advance(a.lift+a.jump.frames-g.now);
   assert.equal(g.air,null);
-  assert.equal(g.last.verdict,'클린');
+  assert.equal(g.last.verdict,'Clean');
   assert.equal(g.last.turns,turns);
   near(g.last.at,a.lift+a.jump.frames);
   return g.last;
@@ -69,7 +69,7 @@ test('all seven strict motions resolve by direction, foot and edge, independentl
     const euler=t.code==='Eu',r=land(g,euler?1:2);
     assert.equal(r.label,euler?'Eu':'2'+t.code);
     assert.equal(r.score===0,euler);
-    assert.deepEqual(stance(g),[true,euler?'L':'R',euler?'인':'아웃']);
+    assert.deepEqual(stance(g),[true,euler?'L':'R',euler?'Inside':'Outside']);
   }
 });
 test('each dedicated diagonal enters and leaves in one change without extra cardinal inputs',()=>{
@@ -227,8 +227,8 @@ test('a held input does not repeat and movement queues resolve before departure'
 });
 test('turns preserve or exchange edge and support as indicated in the guide',()=>{
   for(const [name,keys,foot,edge] of [
-    ['쓰리턴',[],'L','인'],['브래킷',['l'],'L','인'],['로커',['d'],'L','아웃'],
-    ['카운터',['d','l'],'L','아웃'],['촉토',['RK'],'R','인'],['모호크',['d','RK'],'R','아웃']
+    ['Three-Turn',[],'L','Inside'],['Bracket',['l'],'L','Inside'],['Rocker',['d'],'L','Outside'],
+    ['Counter',['d','l'],'L','Outside'],['Choctaw',['RK'],'R','Inside'],['Mohawk',['d','RK'],'R','Outside']
   ]){
     const g=new Game();
     chord(g,...keys,'Turn');g.advance(20);
@@ -242,7 +242,7 @@ test('a held twizzle exits at a whole revolution, keeping foot and edge',()=>{
   g.advance(40);assert.ok(g.twizzle);
   lift(g,'Turn');g.advance(8);assert.ok(g.twizzle);
   g.advance(16);assert.equal(g.twizzle,null);assert.deepEqual(stance(g),before);
-  assert.equal(g.lastAction.label,'트위즐');
+  assert.equal(g.lastAction.label,'Twizzle');
 });
 test('two-foot chord, hydroblade, side catch and release preserve the intended pose',()=>{
   const g=new Game();
@@ -258,7 +258,7 @@ test('two-foot chord, hydroblade, side catch and release preserve the intended p
   lift(g,'Arm');assert.equal(g.pose,'side');
 });
 test('spin entry, grip pose history, hops, foot change and exit use the active foot',()=>{
-  for(const [path,edge] of [[forward,'아웃'],[reverse,'인']]){
+  for(const [path,edge] of [[forward,'Outside'],[reverse,'Inside']]){
     const g=new Game();
     chord(g,'r','Pose');roll(g,path,'AK+Jump');
     assert.equal(g.spin.flying,true);assert.equal(g.pose,'camel');
@@ -383,11 +383,11 @@ test('FrameClock emits 60 Hz decisions at equal real time regardless of refresh 
 
 test('manual 4Lz + 3T follows the physical landing edge and the previewed release window',()=>{
   const g=new Game();
-  Object.assign(g,{back:true,foot:'L',edge:'아웃',speed:100,stamina:94.6,goal:4});
+  Object.assign(g,{back:true,foot:'L',edge:'Outside',speed:100,stamina:94.6,goal:4});
   roll(g,paths.Lz);
   const first=land(g,4);
   assert.equal(first.label,'4Lz');
-  assert.deepEqual(stance(g),[true,'R','아웃']);
+  assert.deepEqual(stance(g),[true,'R','Outside']);
   g.advance(16);g.goal=3;
   roll(g,paths.T);
   assert.equal(g.air.combo,1);
@@ -421,7 +421,7 @@ test('direction assist is retained for buffered Jump inputs',()=>{
  assert.equal(g.air.trick.code,'A');assert.equal(g.air.assisted,true);
 });
 test('a variation alone does not produce a spin combination',()=>{
- for(const [k,name] of [['biell','비엘만 스핀'],['donut','도넛 스핀'],['comb','체인지 풋 스핀 컴비네이션']]){
+ for(const [k,name] of [['biell','Biellmann Spin'],['donut','Donut Spin'],['comb','Spin Combination with Change of Foot']]){
   const p=simulate([entry('push',4),entry(k,4)]);
   const g=p.play();g.advance(p.end);
   assert.equal(g.lastAction.label,name);
@@ -434,8 +434,8 @@ test('two buffered strokes preserve order and edge, and clearing inputs cancels 
  chord(g,'l','LK');g.advance(4);
  chord(g,'r','RK');g.advance(4);
  assert.equal(g.queue.length,2);assert.equal(g.foot,'R');
- g.advance(6);assert.equal(g.now,18);assert.deepEqual(stance(g),[false,'L','아웃']);
- g.advance(18);assert.deepEqual(stance(g),[false,'R','아웃']);
+ g.advance(6);assert.equal(g.now,18);assert.deepEqual(stance(g),[false,'L','Outside']);
+ g.advance(18);assert.deepEqual(stance(g),[false,'R','Outside']);
  assert.equal(g.queue.length,0);
  tap(g,'LK');tap(g,'RK');assert.equal(g.queue.length,2);
  g.clearKeys();g.advance(60);assert.equal(g.foot,'R');
@@ -511,8 +511,8 @@ test('only a direct step on the landing edge links the Axel in a jump sequence',
 
 test('spin variations accept either AK or both feet without combining Turn and Pose',()=>{
  for(const [direction,path,pose,name] of [
-  ['r',reverse,'yuna','연아 스핀'],['d',reverse,'broken','브로큰 레그 스핀'],
-  ['u',reverse,'aframe','A프레임 스핀'],['r',forward,'illusion','일루전 스핀']
+  ['r',reverse,'yuna','Yuna Spin'],['d',reverse,'broken','Broken Leg Spin'],
+  ['u',reverse,'aframe','A-Frame Spin'],['r',forward,'illusion','Illusion Spin']
  ])for(const action of ['AK','LK+RK']){
   const g=new Game();
   chord(g,direction,'Pose');g.advance(15);roll(g,forward,action);
@@ -539,12 +539,12 @@ test('a step sequence exposes the actual entry and exit for each turn without al
 test('neutral skate repeats toggle edges while explicit directions and chord input take precedence',()=>{
  for(const [foot,inside,outside] of [['LK','r','l'],['RK','l','r']]){
   const g=new Game();
-  for(const edge of ['아웃','인','아웃']){
+  for(const edge of ['Outside','Inside','Outside']){
    tap(g,foot);g.advance(20);assert.equal(g.edge,edge);
   }
   for(const d of [inside,inside,outside,outside]){
-   chord(g,d,foot);g.advance(20);assert.equal(g.edge,d===inside?'인':'아웃');
+   chord(g,d,foot);g.advance(20);assert.equal(g.edge,d===inside?'Inside':'Outside');
   }
-  chord(g,'LK','RK');g.advance(20);assert.equal(g.foot,null);assert.equal(g.edge,'플랫');
+  chord(g,'LK','RK');g.advance(20);assert.equal(g.foot,null);assert.equal(g.edge,'Flat');
  }
 });

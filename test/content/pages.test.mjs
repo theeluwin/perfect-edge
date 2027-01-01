@@ -8,7 +8,7 @@ import {installGlobal,StubElement} from '../support/browser.mjs';
 import {Game} from '../../client/game.mjs';
 
 const root='https://example.org/perfect-edge/';
-test('language pages, deep links and default detection share the current locale list',async()=>{
+test('language pages, deep links and English defaults share the current locale list',async()=>{
  const site=await pages();
  assert.deepEqual(site.routes,['',...Object.keys(locales)]);
  const source=await readFile(new URL('../../client/index.html',import.meta.url),'utf8');
@@ -21,9 +21,11 @@ test('language pages, deep links and default detection share the current locale 
   assert.ok(page.includes('src="'+(id?'../':'./')+'main.mjs"'));
   assert.ok(page.includes('<html lang="'+(id||'en')+'"'));
   assert.ok(page.includes(locales[id||'en'].search.description));
+  assert.doesNotMatch(page,/\{\{.*?\}\}/);
   for(const suffix of ['','index.html?from=test#demo']){
-   const language=routeLanguage(url+suffix,locales,root)||initialLanguage('ja','KR','Asia/Seoul','ko');
-   assert.equal(language,id||'ja');
+   const route=routeLanguage(url+suffix,locales,root);
+   assert.equal(route||initialLanguage('ja'),id||'ja');
+   assert.equal(route||initialLanguage(),id||'en');
   }
   assert.ok(site.sitemap().includes('<loc>'+site.url(id)+'</loc>'));
  }

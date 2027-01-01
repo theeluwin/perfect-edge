@@ -1,5 +1,5 @@
 # Can-Can
-# 발끝을 구르며 시작해 양쪽 하이 킥을 교차한다. 마지막 총주에서는 백플립을 두 번 뛴다.
+# Start by tapping the toes and alternate high kicks on each side. Perform two backflips in the final tutti.
 - {k: gap, n: 1.7, phrase: salute, lead: L, gesture: reach, gaze: lead, accent: early, join: snap}
 - {k: connect, n: 2.6, path: quick}
 - k: steps

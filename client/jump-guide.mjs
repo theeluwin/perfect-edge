@@ -15,11 +15,11 @@ export function createJumpOptions($){
  let previous,full,short;
  function fit(){
   if(box.hidden||!full)return;
-  caption.textContent=t('가능한 점프');
+  caption.textContent=t('Available Jumps');
   names.textContent=full;
-  if(caption.scrollWidth>caption.clientWidth)caption.textContent=t('점프');
+  if(caption.scrollWidth>caption.clientWidth)caption.textContent=t('Jumps');
   if(names.scrollWidth>names.clientWidth)names.textContent=short;
-  box.setAttribute('aria-label',t('가능한 점프')+' · '+full);
+  box.setAttribute('aria-label',t('Available Jumps')+' · '+full);
  }
  if(globalThis.ResizeObserver)new ResizeObserver(fit).observe(box);
  return (g,show)=>{

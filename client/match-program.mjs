@@ -45,8 +45,8 @@ export function matchPrograms({$,records,available,change}){
    groups.get(group).append(new Option(name,id));
    options.set(id,data);
   }
-  for(const data of archive)add('saved:'+data.id,'프로그램',data);
-  for(const {id} of tracksFor(format))add(id,'예제',{music:id,items:showcases[id],format});
+  for(const data of archive)add('saved:'+data.id,'Program',data);
+  for(const {id} of tracksFor(format))add(id,'Examples',{music:id,items:showcases[id],format});
   select.replaceChildren(...groups.values());
   const preferred=choices.get(scope(format,chapter));
   if(options.has(preferred))select.value=preferred;

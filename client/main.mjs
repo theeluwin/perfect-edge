@@ -52,10 +52,9 @@ const updatePage=bindPage(document,languageChange,initialRoute);
 const updateText=bindStatic(document.documentElement,languageChange);
 function renderLocale(manual=false){
  updateText();
- updatePage(language,t('퍼펙트 엣지'),locales[language].search,manual);
+ updatePage(language,t('Perfect Edge'),locales[language].search,manual);
 }
-setLocale(initialRoute||initialLanguage(saved('language',null),document.documentElement.dataset.region,
- Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language));renderLocale();
+setLocale(initialRoute||initialLanguage(saved('language',null)));renderLocale();
 const skaters=new SkaterPresets(saved('appearance',null));
 const rink=$('rink'),stage=new Stage(rink.querySelector('canvas'),{look:skaters.look});
 stage.mount(rink);
@@ -85,12 +84,12 @@ function refreshMusic(){
 const musicCue=createMusicCue({
  load:id=>sound.get(id),
  resetClock(){clock60.budget=0;last=performance.now();dirty=true},
- failed:()=>g.notify('음악 파일을 읽을 수 없습니다.'),
+ failed:()=>g.notify('Unable to load this audio file.'),
  display(value,error=false){
   const label=$('loadingSong');
   label.classList.toggle('notice',error);
   label.hidden=!value&&!error;
-  label.textContent=error?t('음악 파일을 읽을 수 없습니다.'):value;
+  label.textContent=error?t('Unable to load this audio file.'):value;
   if(+value&&!reduceMotion.matches)label.animate([
    {opacity:.3,transform:'translate(-50%,-45%) scale(.91)'},
    {opacity:1,transform:'translate(-50%,-50%)'}
@@ -136,14 +135,14 @@ function trainingProgress(){
 let legend=controlLegend(saved('keyboard',null)),bind=[],phoneControls=false;
 const shortcut=role=>phoneControls?'':legend.shortcut(role);
 function updatePauseTitle(){
- $('freeze').title=$('timelinePlay').title=t(paused?'계속하기':'일시 정지')+shortcut('Pause');
+ $('freeze').title=$('timelinePlay').title=t(paused?'Resume':'Pause Playback')+shortcut('Pause');
 }
 function updateShortcuts(){
  $('shortcuts').innerHTML=legend.shortcuts(!!plan);
  updatePauseTitle();
  for(const [id,role] of Object.entries({manual:'Help',prevTick:'Previous',nextTick:'Next'}))
   $(id).title=t(shortcuts[role])+shortcut(role);
- document.querySelector('.guideOpen').title=t('기술표')+shortcut('Elements');
+ document.querySelector('.guideOpen').title=t('Element Guide')+shortcut('Elements');
 }
 function updateKeys(){
  $('keys').innerHTML=legend.actions()+icon('keyboard');
@@ -158,7 +157,7 @@ const keyEditor=createKeyEditor({dialog:$('keyView'),read:()=>legend.bindings,
   if(badges.active)badges.release();else if(!previous)g.clearKeys();
   legend=controlLegend(map);const ok=save('keyboard',legend.bindings);
   updateKeys();if(badges.active)badges.render();scene();pause(paused);
-  if(!ok)g.notify('현재 세션에서만 볼 수 있습니다.');
+  if(!ok)g.notify('This replay is only available during this session.');
   return ok;
  }});
 const badges=badgeDesk({saved,save,home:goHome,chime:badgeChime,
@@ -269,9 +268,9 @@ function pause(next){
  if(!next)order.reset();
  paused=next;last=performance.now();dirty=true;
  syncPad();
- $('resume').setAttribute('aria-label',t('계속하기'));
+ $('resume').setAttribute('aria-label',t('Resume'));
  $('paused').hidden=!paused||!!plan||mode()==='match';$('freeze').innerHTML=icon(paused?'play':'pause');
- $('freeze').setAttribute('aria-label',t(paused?'계속하기':'일시 정지'));
+ $('freeze').setAttribute('aria-label',t(paused?'Resume':'Pause Playback'));
  updatePauseTitle();
 }
 function editor(on){
@@ -312,7 +311,7 @@ function dialogNavigation(dialog,nested){
  if(first&&!first.hidden){
   first.autofocus=true;
   first.innerHTML=icon(nested?'back':'x');
-  first.title=t(nested?'이전 화면으로':'닫기');
+  first.title=t(nested?'Back':'Close');
   first.setAttribute('aria-label',first.title);
  }
 }
@@ -368,13 +367,13 @@ const replayLabel=(row,compact)=>(rowLabel(row,compact)+(row.arm?' · '+t(row.ar
 function replayList(){
  return plan.rows.map((r,i)=>{
   const duration=(r.end??r.at)-r.start;
-  const time=duration>0?Math.max(.1,duration/TICKS).toFixed(1)+suffix('초'):'';
+  const time=duration>0?Math.max(.1,duration/TICKS).toFixed(1)+suffix('s'):'';
   const prev=plan.rows[i-1],next=plan.rows[i+1];
   const mark=r.kind?judgedIcon(r,prev,next):elementIcon(r.item,prev?.item,next?.item);
   const points=r.score==null||(!r.kind&&!r.score)?'':(r.score>0?'+':'')+r.score.toFixed(2);
   return '<button data-seek="'+i+'"><small>'+stamp(r.start).slice(0,-3)+'</small><span class="elementName">'+mark+'<span>'+replayLabel(r,true)+
    (time?' <small>'+time+'</small>':'')+'</span></span><strong class="'+(r.issue?'warn':'')+'">'+points+'</strong></button>';
- }).join('')||'<p>'+t('아직 판정된 기술이 없습니다.')+'</p>';
+ }).join('')||'<p>'+t('No elements judged yet.')+'</p>';
 }
 function refreshMode(){
  analysisPanel.reset();
@@ -382,7 +381,7 @@ function refreshMode(){
  const current=mode();
  const title=current==='home';
  const coach=!!plan&&origin==='coach',practice=current==='practice';
- $('pageName').textContent=practice?t('연습'):current==='badge'?t('테스트'):'';
+ $('pageName').textContent=practice?t('Practice'):current==='badge'?t('Tests'):'';
  const challenge=current==='badge'&&!badges.onShelf;
  const gala=plan?.format==='EX';
  const layout=challenge?'practice':current;
@@ -405,7 +404,7 @@ function refreshMode(){
  $('backView').hidden=!backToList;
  $('goHome').hidden=backToList;
  if(backToList){
-  const text=t(challenge?'과제 목록':coach?'구성 편집':'리플레이');
+  const text=t(challenge?'Task List':coach?'Edit Program':'Replay');
   $('backView').querySelector('span').textContent=text;
   $('backView').setAttribute('aria-label',text);
   $('backView').title=text;
@@ -417,11 +416,11 @@ function refreshMode(){
  if(practice){
   const demo=$('demo'),playing=!!previous;
   demo.setAttribute('aria-pressed',String(playing));
-  demo.title=t(playing?'시범 종료':'시범');
+  demo.title=t(playing?'End Demo':'Demo');
   demo.setAttribute('aria-label',demo.title);
   demo.querySelector('use').setAttribute('href',playing?'#stop':'#play');
  }
- $('listName').textContent=plan?t('기술 순서'):challenge?t('테스트'):trainer.title();
+ $('listName').textContent=plan?t('Element Order'):challenge?t('Tests'):trainer.title();
  $('keys').hidden=!!plan;
  order.reset();
  $('moves').innerHTML=plan?replayList():'';
@@ -518,7 +517,7 @@ function saveProgram(){
  library.drafts.saved(rec,data,ok);
  if(rec.format!=='EX'){format=rec.format;programs.prefer(rec)}
  $('saveProgram').disabled=true;
- build.show(ok?'저장 완료':'현재 세션에서만 볼 수 있습니다.');
+ build.show(ok?'Saved':'This replay is only available during this session.');
 }
 function programList(){
  close();reset('home');library.open();
@@ -568,7 +567,7 @@ $('demo').onclick=()=>{
  if(previous)return leave();
  if(g.air)return;
  const d=trainer.example(g);
- if(!d){g.notify('속도와 체력을 확인하거나 목표 회전 수를 낮추세요.');return}
+ if(!d){g.notify('Check your speed and stamina or aim for fewer rotations.');return}
  preview(d)
 };
 for(const b of $('goals').children)b.onclick=()=>{if(previous)leave();g.goal=+b.dataset.goal;trainer.goals(g.goal);dirty=true};
@@ -594,7 +593,7 @@ function selectFormat(id,update=true){
  for(const b of all('[data-format]')){
   const f=b.dataset.format,selected=f===format;
   markChoice(b,selected);
-  b.querySelector('small').textContent=t('최고 점수')+'  '+Number(saved(bestKey(f),0)).toFixed(2);
+  b.querySelector('small').textContent=t('Personal Best')+'  '+Number(saved(bestKey(f),0)).toFixed(2);
  }
 }
 for(const b of all('[data-format]'))b.onclick=()=>selectFormat(b.dataset.format);
@@ -971,7 +970,7 @@ async function start(){
  const fonts=document.fonts;
  const regionFont={ja:'EdgeJP','zh-Hans':'EdgeSC','zh-Hant':'EdgeTC'}[language];
  const assets=[
-  fonts?.load('700 16px Pretendard','Perfect Edge 퍼펙트 엣지'),
+  fonts?.load('700 16px Pretendard',t('Perfect Edge')),
   fonts?.load('700 16px RateMark','1×'),
   regionFont&&fonts?.load('400 16px '+regionFont,'冰'),
   // Only music is deferred. A broken audio device or a blocked local store

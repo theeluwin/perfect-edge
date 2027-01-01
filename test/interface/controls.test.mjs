@@ -95,22 +95,22 @@ test('bare Jump and wrong-entry attempts stay quiet without hiding recorded inpu
 test('one localized hold and release pattern covers every button, direction roll and alternative',()=>{
  for(const locale of Object.keys(locales)){
   setLocale(locale);
-  const hold=key=>t('{key} 홀드',{key}),release=key=>t('{key} 해제',{key});
+  const hold=key=>t('Hold {key}',{key}),release=key=>t('Release {key}',{key});
   for(const key of ['Arm','Turn','Pose']){
-   const html=commandLine(t(key+' 홀드 › '+key+' 해제'));
+   const html=commandLine(t(key+' Hold › '+key+' Release'));
    assert.equal(html.replace(/<[^>]+>/g,''),hold(key)+' » '+release(key),locale);
    assert.equal(html.match(/ released/g)?.length,1);
    assert.ok(html.includes(' released">'+key+'</span>'));
   }
-  assert.equal(t('↖+Arm 홀드 / ↗+Arm 홀드'),hold('↖+Arm')+' / '+hold('↗+Arm'));
-  assert.equal(t('↓↘→+Turn 홀드'),hold('↓↘→+Turn'));
+  assert.equal(t('↖+Arm Hold / ↗+Arm Hold'),hold('↖+Arm')+' / '+hold('↗+Arm'));
+  assert.equal(t('↓↘→+Turn Hold'),hold('↓↘→+Turn'));
  }
 });
 
 test('history and verdict retain release timing, flip notation and useful corrective advice',ctx=>{
  setLocale('ko');
  const {get,view}=readoutsFixture(ctx);
- const events=[{key:'↓↘→+Jump',at:0},{key:'Arm',at:2},{key:'Arm 해제',at:32}];
+ const events=[{key:'↓↘→+Jump',at:0},{key:'Arm',at:2},{key:'Arm Release',at:32}];
  view.history(events,7);
  const html=get('records').innerHTML;
  assert.doesNotMatch(html,/<kbd/);
@@ -118,12 +118,12 @@ test('history and verdict retain release timing, flip notation and useful correc
  assert.match(html,/moveToken action"[^>]*>Jump/);
  assert.match(html,/moveToken upper released"[^>]*>Arm/);
  assert.match(html,/30f/);
- const clean={label:'3F',kind:'jump',quality:'perfect',verdict:'클린',rotations:3,close:2,open:32,score:6.89,tip:'축을 안정적으로 풀고 착지했습니다.'};
+ const clean={label:'3F',kind:'jump',quality:'perfect',verdict:'Clean',rotations:3,close:2,open:32,score:6.89,tip:'Controlled release and landing.'};
  view.result(clean);
  const result=get('result').innerHTML;
  for(const text of ['3F','클린','2f','32f','6.89'])assert.ok(result.includes(text));
  assert.ok(!result.includes(clean.tip));
- view.result({...clean,quality:'bad',verdict:'넘어짐',tip:'팔을 2f 더 늦게 풀어 보세요.'});
+ view.result({...clean,quality:'bad',verdict:'Fall',tip:'Open 2f later.'});
  assert.match(get('result').innerHTML,/넘어짐.*팔을 2f/);
 });
 
@@ -151,7 +151,7 @@ test('input strip keeps one recent window with intervals on resize, seek and rep
 
 test('touch history keeps the full trace in order and restores frame counts even without another input',ctx=>{
  const {get,view,writes}=readoutsFixture(ctx),box=get('records');
- const events=[{key:'Turn+LK',at:9},{key:'AK',at:12},{key:'Arm 해제',at:15}];
+ const events=[{key:'Turn+LK',at:9},{key:'AK',at:12},{key:'Arm Release',at:15}];
  view.history(events,5,true);
  assert.match(box.innerHTML,/padInputs.*>Turn<.*>LK<.*>AK<.*upper released.*>Arm</);
  assert.doesNotMatch(box.innerHTML,/small|blank/);
@@ -165,9 +165,9 @@ test('touch history keeps the full trace in order and restores frame counts even
 test('changing language relabels an existing backflip and tired landing in the result box',ctx=>{
  const {get,view}=readoutsFixture(ctx);
  const actions=[
-  {kind:'acro',label:'백플립',quality:'good',verdict:'성공',score:2,tip:'후진 오른발 아웃'},
-  {kind:'jump',label:'3A',quality:'warn',verdict:'착지 체력 부족',score:5.2,
-   tip:'도약 전에 속도를 낮춰 안무로 체력을 회복하세요.',rotations:3.5,close:2,open:25}
+  {kind:'acro',label:'Backflip',quality:'good',verdict:'Valid',score:2,tip:'Backward Right Foot Outside'},
+  {kind:'jump',label:'3A',quality:'warn',verdict:'Low Landing Stamina',score:5.2,
+   tip:'Slow down and recover stamina with choreo before takeoff.',rotations:3.5,close:2,open:25}
  ];
  for(const action of actions)for(const lang of ['ko','en','ja']){
   setLocale(lang);view.result(action);

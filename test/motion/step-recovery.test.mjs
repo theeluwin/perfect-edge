@@ -7,7 +7,7 @@ import {motionRig,samePose} from '../support/rig.mjs';
 test('a new glide replaces the previous step exit even after the transfer clears',()=>{
  const joints=['Foot.L','Foot.R','Shin.L','Shin.R','Head','Hand.L','Hand.R'];
  const {bones,draw,at,rotation,snapshot}=motionRig({joints});
- for(const key of Object.keys(sections['스텝'])){
+ for(const key of Object.keys(sections['Steps'])){
   const program=simulate([entry(key),entry('glide'),entry('glide',1)],{speed:100});
   const g=program.play();
   g.advance(program.rows[1].start);

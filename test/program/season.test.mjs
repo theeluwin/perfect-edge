@@ -178,7 +178,7 @@ test('each single-program table has a portrait and localized name for every oppo
   assert.ok(rows.length>=5);
   assert.ok(rows.every(r=>Number.isInteger(r.total)&&!('sp' in r)&&!('fs' in r)));
   for(const [lang,pack] of Object.entries(locales)){
-   if(lang!=='ko')assert.ok(pack.messages[title]&&pack.messages[story],lang+' '+no);
+   assert.ok(pack.messages[title]&&pack.messages[story],lang+' '+no);
    const field=seasonField(no,lang);
    assert.deepEqual(field.map(x=>x.id).sort(),rows.map(x=>x.id).filter(id=>id!=='you').sort());
    if(focus)assert.ok(field.some(p=>p.id===focus&&p.name&&p.look));

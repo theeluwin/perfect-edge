@@ -6,7 +6,7 @@ const folded = new Set(['low','pancake','sitbehind','broken','aframe','illusion'
 export function groundPose({
   pose = 'neutral',
   foot = 'L',
-  edge = '아웃',
+  edge = 'Outside',
   arms = {},
   spin = null,
   twizzle = null,
@@ -30,8 +30,8 @@ export function groundPose({
   switch (pose) {
     case 'neutral':
       if (spin) return onLeg('spin')
-      if (edge === '아웃') return left ? 'edge~' : 'edge'
-      return onLeg(edge === '인' ? 'inside' : 'glide')
+      if (edge === 'Outside') return left ? 'edge~' : 'edge'
+      return onLeg(edge === 'Inside' ? 'inside' : 'glide')
     case 'up':
       return onLeg(spin || twizzle?.single ? 'spin' : 'uprightGlide')
     case 'low':

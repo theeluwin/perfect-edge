@@ -4,10 +4,10 @@ import {paintPortrait,plushSprites} from './plush-sprites.mjs';
 import {catalogue} from './plush-catalogue.mjs';
 import {plushCollection} from './plush-collection.mjs';
 
-const tabs=[['all','전체'],['jump','점프'],['spin','스핀'],['step','스텝'],['other','기타'],['owned','수집 완료']];
+const tabs=[['all','All'],['jump','Jumps'],['spin','Spins'],['step','Steps'],['other','Other'],['owned','Collected']];
 function mark(button,on){
  button.classList.toggle('plushDot',on);
- button.title=t('인형 도감')+(on?' · '+t('새 인형'):'');
+ button.title=t('Plush Collection')+(on?' · '+t('New Plushie'):'');
  button.setAttribute('aria-label',button.title);
 }
 
@@ -59,8 +59,8 @@ export function plushAlbum({$,saved,save,open}){
   const state=$('plushState');
   state.classList.toggle('owned',!!at);
   state.innerHTML=icon(at?'checkMark':'plushLock');
-  state.append(at?t(fresh.has(item)?'새 인형':'수집 완료')+' · '+
-   new Date(at).toLocaleDateString(language):t('미수집'));
+  state.append(at?t(fresh.has(item)?'New Plushie':'Collected')+' · '+
+   new Date(at).toLocaleDateString(language):t('Not Collected'));
   $('plushGoal').textContent=item.title();
   $('plushGoalDetail').textContent=item.detail();
  }
@@ -76,7 +76,7 @@ export function plushAlbum({$,saved,save,open}){
    badge.innerHTML=icon(owned?'checkMark':'plushLock');
   }
   button.className='plushTile'+(owned?' owned':'')+(unread?' plushDot':'');
-  const status=t(unread?'새 인형':owned?'수집 완료':'미수집');
+  const status=t(unread?'New Plushie':owned?'Collected':'Not Collected');
   button.setAttribute('aria-label',[item.number,item.name(),item.edition(),status,item.label()].join(' · '));
  }
  function filter(key){
@@ -103,7 +103,7 @@ export function plushAlbum({$,saved,save,open}){
   for(const item of ordered)updateCard(item);
   $('plushCount').textContent=collection.count+' / '+catalogue.length;
   $('plushNotice').hidden=collection.persistent;
-  const groups=bench?[tabs[0],['match','이번 경기'],...tabs.slice(1)]:tabs;
+  const groups=bench?[tabs[0],['match','This Competition'],...tabs.slice(1)]:tabs;
   nav.replaceChildren(...groups.map(([key,label])=>{
    const button=document.createElement('button');
    button.textContent=t(label);button.dataset.key=key;

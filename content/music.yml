@@ -1,11 +1,11 @@
-# 배포용 음원과 출처. cues 단위는 초입니다.
+# Audio files included in the build and their sources. Cue times are in seconds.
 - id: SP01
   program: SP
-  title: 전주곡 24번
-  subtitle: 라단조 · Op. 28 No. 24
-  composer: 쇼팽
-  titleEn: Prelude No. 24 in D minor, Op. 28
-  composerEn: Frédéric Chopin
+  titleKo: 전주곡 24번
+  subtitleKo: 라단조 · Op. 28 No. 24
+  composerKo: 쇼팽
+  title: Prelude No. 24 in D minor, Op. 28
+  composer: Frédéric Chopin
   credit: Musopen · The Complete Chopin Collection
   file: audio/SP01.m4a
   durationSec: 160
@@ -38,11 +38,11 @@
   peakDBTP: -4.4
 - id: SP02
   program: SP
-  title: 마주르카 37번
-  subtitle: 내림가장조 · Op. 59 No. 2
-  composer: 쇼팽
-  titleEn: Mazurka in A-flat major, Op. 59 No. 2
-  composerEn: Frédéric Chopin
+  titleKo: 마주르카 37번
+  subtitleKo: 내림가장조 · Op. 59 No. 2
+  composerKo: 쇼팽
+  title: Mazurka in A-flat major, Op. 59 No. 2
+  composer: Frédéric Chopin
   credit: Xuan He
   file: audio/SP02.m4a
   durationSec: 160
@@ -75,11 +75,11 @@
   peakDBTP: -2
 - id: SP03
   program: SP
-  title: 산왕의 궁전에서
-  subtitle: 페르 귄트 모음곡 1번 중 4곡 · Op. 46
-  composer: 그리그
-  titleEn: Peer Gynt Suite No. 1, Op. 46 — IV. In the Hall of the Mountain King
-  composerEn: Edvard Grieg
+  titleKo: 산왕의 궁전에서
+  subtitleKo: 페르 귄트 모음곡 1번 중 4곡 · Op. 46
+  composerKo: 그리그
+  title: Peer Gynt Suite No. 1, Op. 46 — IV. In the Hall of the Mountain King
+  composer: Edvard Grieg
   credit: Czech National Symphony Orchestra
   file: audio/SP03.m4a
   durationSec: 160
@@ -112,11 +112,11 @@
   peakDBTP: -1.9
 - id: SP04
   program: SP
-  title: 왈츠 7번
-  subtitle: 올림다단조 · Op. 64 No. 2
-  composer: 쇼팽
-  titleEn: Waltz in C-sharp minor, Op. 64 No. 2
-  composerEn: Frédéric Chopin
+  titleKo: 왈츠 7번
+  subtitleKo: 올림다단조 · Op. 64 No. 2
+  composerKo: 쇼팽
+  title: Waltz in C-sharp minor, Op. 64 No. 2
+  composer: Frédéric Chopin
   credit: Olga Gurevich
   file: audio/SP04.m4a
   durationSec: 160
@@ -148,11 +148,11 @@
   peakDBTP: -2.6
 - id: SP05
   program: SP
-  title: 교향곡 40번
-  subtitle: 1악장 몰토 알레그로 · K. 550
-  composer: 모차르트
-  titleEn: Symphony No. 40 in G minor, K. 550 — I. Molto allegro
-  composerEn: Wolfgang Amadeus Mozart
+  titleKo: 교향곡 40번
+  subtitleKo: 1악장 몰토 알레그로 · K. 550
+  composerKo: 모차르트
+  title: Symphony No. 40 in G minor, K. 550 — I. Molto allegro
+  composer: Wolfgang Amadeus Mozart
   credit: Czech National Symphony Orchestra
   file: audio/SP05.m4a
   durationSec: 160
@@ -185,11 +185,11 @@
   peakDBTP: -2.4
 - id: SP06
   program: SP
-  title: 골드베르크 변주곡
-  subtitle: 제1변주와 제5변주 · BWV 988
-  composer: 바흐
-  titleEn: Goldberg Variations, BWV 988 — Variations 1 & 5
-  composerEn: Johann Sebastian Bach
+  titleKo: 골드베르크 변주곡
+  subtitleKo: 제1변주와 제5변주 · BWV 988
+  composerKo: 바흐
+  title: Goldberg Variations, BWV 988 — Variations 1 & 5
+  composer: Johann Sebastian Bach
   credit: Shelley Katz
   file: audio/SP06.m4a
   durationSec: 160
@@ -222,11 +222,11 @@
   peakDBTP: -2.6
 - id: SP07
   program: SP
-  title: 영웅
-  subtitle: 교향곡 3번 3악장 스케르초 · Op. 55
-  composer: 베토벤
-  titleEn: Symphony No. 3 in E-flat major, Op. 55 “Eroica” — III. Scherzo
-  composerEn: Ludwig van Beethoven
+  titleKo: 영웅
+  subtitleKo: 교향곡 3번 3악장 스케르초 · Op. 55
+  composerKo: 베토벤
+  title: Symphony No. 3 in E-flat major, Op. 55 “Eroica” — III. Scherzo
+  composer: Ludwig van Beethoven
   credit: Czech National Symphony Orchestra
   file: audio/SP07.m4a
   durationSec: 160
@@ -258,11 +258,11 @@
   peakDBTP: -2
 - id: SP08
   program: SP
-  title: 이탈리아
-  subtitle: 교향곡 4번 4악장 살타렐로 · Op. 90
-  composer: 멘델스존
-  titleEn: Symphony No. 4 in A major, Op. 90 “Italian” — IV. Saltarello
-  composerEn: Felix Mendelssohn
+  titleKo: 이탈리아
+  subtitleKo: 교향곡 4번 4악장 살타렐로 · Op. 90
+  composerKo: 멘델스존
+  title: Symphony No. 4 in A major, Op. 90 “Italian” — IV. Saltarello
+  composer: Felix Mendelssohn
   credit: Czech National Symphony Orchestra
   file: audio/SP08.m4a
   durationSec: 160
@@ -295,11 +295,11 @@
   peakDBTP: -2.7
 - id: SP09
   program: SP
-  title: 타란텔라
-  subtitle: 내림가장조 · Op. 43
-  composer: 쇼팽
-  titleEn: Tarantella in A-flat major, Op. 43
-  composerEn: Frédéric Chopin
+  titleKo: 타란텔라
+  subtitleKo: 내림가장조 · Op. 43
+  composerKo: 쇼팽
+  title: Tarantella in A-flat major, Op. 43
+  composer: Frédéric Chopin
   credit: Olga Gurevich
   file: audio/SP09.m4a
   durationSec: 160
@@ -333,11 +333,11 @@
   peakDBTP: -3.6
 - id: SP10
   program: SP
-  title: 에그몬트 서곡
-  subtitle: 바단조 · Op. 84
-  composer: 베토벤
-  titleEn: Egmont Overture in F minor, Op. 84
-  composerEn: Ludwig van Beethoven
+  titleKo: 에그몬트 서곡
+  subtitleKo: 바단조 · Op. 84
+  composerKo: 베토벤
+  title: Egmont Overture in F minor, Op. 84
+  composer: Ludwig van Beethoven
   credit: Czech National Symphony Orchestra
   file: audio/SP10.m4a
   durationSec: 160
@@ -370,11 +370,11 @@
   peakDBTP: -3.6
 - id: SP11
   program: SP
-  title: 마주르카 16번
-  subtitle: 내림가장조 · Op. 24 No. 3
-  composer: 쇼팽
-  titleEn: Mazurka in A-flat major, Op. 24 No. 3
-  composerEn: Frédéric Chopin
+  titleKo: 마주르카 16번
+  subtitleKo: 내림가장조 · Op. 24 No. 3
+  composerKo: 쇼팽
+  title: Mazurka in A-flat major, Op. 24 No. 3
+  composer: Frédéric Chopin
   credit: Musopen · The Complete Chopin Collection
   file: audio/SP11.m4a
   durationSec: 160
@@ -408,11 +408,11 @@
   peakDBTP: -2.8
 - id: SP12
   program: SP
-  title: 죽음의 무도
-  subtitle: 교향시 · Op. 40
-  composer: 생상스
-  titleEn: Danse macabre, Op. 40
-  composerEn: Camille Saint-Saëns
+  titleKo: 죽음의 무도
+  subtitleKo: 교향시 · Op. 40
+  composerKo: 생상스
+  title: Danse macabre, Op. 40
+  composer: Camille Saint-Saëns
   credit: Philadelphia Orchestra · Leopold Stokowski · Victor 6505 (1925)
   file: audio/SP12.m4a
   durationSec: 160
@@ -457,11 +457,11 @@
   peakDBTP: -2.04
 - id: FS01
   program: FS
-  title: 현악 4중주 6번
-  subtitle: 3악장 스케르초 · 내림나장조 · Op. 18 No. 6
-  composer: 베토벤
-  titleEn: 'String Quartet No. 6 in B-flat major, Op. 18 No. 6 — III. Scherzo: Allegro'
-  composerEn: Ludwig van Beethoven
+  titleKo: 현악 4중주 6번
+  subtitleKo: 3악장 스케르초 · 내림나장조 · Op. 18 No. 6
+  composerKo: 베토벤
+  title: 'String Quartet No. 6 in B-flat major, Op. 18 No. 6 — III. Scherzo: Allegro'
+  composer: Ludwig van Beethoven
   credit: Musopen String Quartet
   file: audio/FS01.m4a
   durationSec: 240
@@ -498,11 +498,11 @@
   peakDBTP: -1.8
 - id: FS02
   program: FS
-  title: 몰다우
-  subtitle: 나의 조국 중 2곡 〈블타바〉 · JB 1:112
-  composer: 스메타나
-  titleEn: Má vlast — II. Vltava (The Moldau)
-  composerEn: Bedřich Smetana
+  titleKo: 몰다우
+  subtitleKo: 나의 조국 중 2곡 〈블타바〉 · JB 1:112
+  composerKo: 스메타나
+  title: Má vlast — II. Vltava (The Moldau)
+  composer: Bedřich Smetana
   credit: Czech National Symphony Orchestra
   file: audio/FS02.m4a
   durationSec: 240
@@ -536,11 +536,11 @@
   peakDBTP: -2.2
 - id: FS03
   program: FS
-  title: 아니트라의 춤
-  subtitle: 페르 귄트 모음곡 1번 중 3곡 · Op. 46
-  composer: 그리그
-  titleEn: Peer Gynt Suite No. 1, Op. 46 — III. Anitra’s Dance
-  composerEn: Edvard Grieg
+  titleKo: 아니트라의 춤
+  subtitleKo: 페르 귄트 모음곡 1번 중 3곡 · Op. 46
+  composerKo: 그리그
+  title: Peer Gynt Suite No. 1, Op. 46 — III. Anitra’s Dance
+  composer: Edvard Grieg
   credit: Czech National Symphony Orchestra
   file: audio/FS03.m4a
   durationSec: 240
@@ -578,11 +578,11 @@
   peakDBTP: -1.2
 - id: FS04
   program: FS
-  title: 교향곡 3번
-  subtitle: 3악장 포코 알레그레토 · Op. 90
-  composer: 브람스
-  titleEn: Symphony No. 3 in F major, Op. 90 — III. Poco allegretto
-  composerEn: Johannes Brahms
+  titleKo: 교향곡 3번
+  subtitleKo: 3악장 포코 알레그레토 · Op. 90
+  composerKo: 브람스
+  title: Symphony No. 3 in F major, Op. 90 — III. Poco allegretto
+  composer: Johannes Brahms
   credit: Czech National Symphony Orchestra
   file: audio/FS04.m4a
   durationSec: 240
@@ -616,11 +616,11 @@
   peakDBTP: -2.1
 - id: FS05
   program: FS
-  title: 피가로의 결혼 서곡
-  subtitle: 프레스토 · K. 492
-  composer: 모차르트
-  titleEn: Le nozze di Figaro, K. 492 — Overture
-  composerEn: Wolfgang Amadeus Mozart
+  titleKo: 피가로의 결혼 서곡
+  subtitleKo: 프레스토 · K. 492
+  composerKo: 모차르트
+  title: Le nozze di Figaro, K. 492 — Overture
+  composer: Wolfgang Amadeus Mozart
   credit: Czech National Symphony Orchestra
   file: audio/FS05.m4a
   durationSec: 240
@@ -658,11 +658,11 @@
   peakDBTP: -2.5
 - id: FS06
   program: FS
-  title: 아침의 기분
-  subtitle: 페르 귄트 모음곡 1번 중 1곡 · Op. 46
-  composer: 그리그
-  titleEn: Peer Gynt Suite No. 1, Op. 46 — I. Morning Mood
-  composerEn: Edvard Grieg
+  titleKo: 아침의 기분
+  subtitleKo: 페르 귄트 모음곡 1번 중 1곡 · Op. 46
+  composerKo: 그리그
+  title: Peer Gynt Suite No. 1, Op. 46 — I. Morning Mood
+  composer: Edvard Grieg
   credit: Czech National Symphony Orchestra
   file: audio/FS06.m4a
   durationSec: 240
@@ -696,11 +696,11 @@
   peakDBTP: -2
 - id: FS07
   program: FS
-  title: 아메리카
-  subtitle: 현악 4중주 12번 3악장 · Op. 96
-  composer: 드보르자크
-  titleEn: String Quartet No. 12 in F major, Op. 96 “American” — III. Molto vivace
-  composerEn: Antonín Dvořák
+  titleKo: 아메리카
+  subtitleKo: 현악 4중주 12번 3악장 · Op. 96
+  composerKo: 드보르자크
+  title: String Quartet No. 12 in F major, Op. 96 “American” — III. Molto vivace
+  composer: Antonín Dvořák
   credit: Musopen String Quartet
   file: audio/FS07.m4a
   durationSec: 240
@@ -735,11 +735,11 @@
   peakDBTP: -2.5
 - id: FS08
   program: FS
-  title: 녹턴 2번
-  subtitle: 내림마장조 · Op. 9 No. 2
-  composer: 쇼팽
-  titleEn: Nocturne in E-flat major, Op. 9 No. 2
-  composerEn: Frédéric Chopin
+  titleKo: 녹턴 2번
+  subtitleKo: 내림마장조 · Op. 9 No. 2
+  composerKo: 쇼팽
+  title: Nocturne in E-flat major, Op. 9 No. 2
+  composer: Frédéric Chopin
   credit: Aya Higuchi
   file: audio/FS08.m4a
   durationSec: 240
@@ -773,11 +773,11 @@
   peakDBTP: -2.2
 - id: FS09
   program: FS
-  title: 야상곡
-  subtitle: 현악 4중주 2번 3악장 · 라장조
-  composer: 보로딘
-  titleEn: String Quartet No. 2 in D major — III. Notturno
-  composerEn: Alexander Borodin
+  titleKo: 야상곡
+  subtitleKo: 현악 4중주 2번 3악장 · 라장조
+  composerKo: 보로딘
+  title: String Quartet No. 2 in D major — III. Notturno
+  composer: Alexander Borodin
   credit: Czech National Symphony Orchestra
   file: audio/FS09.m4a
   durationSec: 240
@@ -811,11 +811,11 @@
   peakDBTP: -2.4
 - id: FS10
   program: FS
-  title: 비창
-  subtitle: 교향곡 6번 3악장 · Op. 74
-  composer: 차이콥스키
-  titleEn: Symphony No. 6 in B minor, Op. 74 “Pathétique” — III. Allegro molto vivace
-  composerEn: Pyotr Ilyich Tchaikovsky
+  titleKo: 비창
+  subtitleKo: 교향곡 6번 3악장 · Op. 74
+  composerKo: 차이콥스키
+  title: Symphony No. 6 in B minor, Op. 74 “Pathétique” — III. Allegro molto vivace
+  composer: Pyotr Ilyich Tchaikovsky
   credit: Czech National Symphony Orchestra
   file: audio/FS10.m4a
   durationSec: 240
@@ -852,11 +852,11 @@
   peakDBTP: -2
 - id: FS12
   program: FS
-  title: 녹턴 20번
-  subtitle: 올림다단조 · 유작 · B. 49
-  composer: 쇼팽
-  titleEn: Nocturne in C-sharp minor, B. 49 (Op. posth.)
-  composerEn: Frédéric Chopin
+  titleKo: 녹턴 20번
+  subtitleKo: 올림다단조 · 유작 · B. 49
+  composerKo: 쇼팽
+  title: Nocturne in C-sharp minor, B. 49 (Op. posth.)
+  composer: Frédéric Chopin
   credit: Diana Hughes
   file: audio/FS12.m4a
   durationSec: 240
@@ -896,13 +896,13 @@
 - id: EX01
   program: EX
   useTrackLength: true
-  title: 전주곡 1번
-  subtitle: 다장조 · Op. 28 No. 1
-  composer: 쇼팽
-  titleEn: Prelude No. 1
+  titleKo: 전주곡 1번
+  subtitleKo: 다장조 · Op. 28 No. 1
+  composerKo: 쇼팽
+  title: Prelude No. 1
   shortEn: Prelude No. 1
-  subtitleEn: C major, Op. 28 No. 1
-  composerEn: Frédéric Chopin
+  subtitle: C major, Op. 28 No. 1
+  composer: Frédéric Chopin
   surname: Chopin
   titleJa: 前奏曲第1番
   subtitleJa: ハ長調 作品28の1
@@ -927,13 +927,13 @@
 - id: EX02
   program: EX
   useTrackLength: true
-  title: 전주곡 23번
-  subtitle: 바장조 · Op. 28 No. 23
-  composer: 쇼팽
-  titleEn: Prelude No. 23
+  titleKo: 전주곡 23번
+  subtitleKo: 바장조 · Op. 28 No. 23
+  composerKo: 쇼팽
+  title: Prelude No. 23
   shortEn: Prelude No. 23
-  subtitleEn: F major, Op. 28 No. 23
-  composerEn: Frédéric Chopin
+  subtitle: F major, Op. 28 No. 23
+  composer: Frédéric Chopin
   surname: Chopin
   titleJa: 前奏曲第23番
   subtitleJa: ヘ長調 作品28の23
@@ -961,13 +961,13 @@
 - id: EX03
   program: EX
   useTrackLength: true
-  title: 바디네리
-  subtitle: 관현악 모음곡 2번 · BWV 1067
-  composer: 바흐
-  titleEn: Badinerie
+  titleKo: 바디네리
+  subtitleKo: 관현악 모음곡 2번 · BWV 1067
+  composerKo: 바흐
+  title: Badinerie
   shortEn: Badinerie
-  subtitleEn: Orchestral Suite No. 2 in B minor, BWV 1067
-  composerEn: Johann Sebastian Bach
+  subtitle: Orchestral Suite No. 2 in B minor, BWV 1067
+  composer: Johann Sebastian Bach
   surname: Bach
   titleJa: バディネリ
   subtitleJa: 管弦楽組曲第2番 ロ短調 BWV 1067
@@ -998,13 +998,13 @@
 - id: EX04
   program: EX
   useTrackLength: true
-  title: 캉캉
-  subtitle: 지옥의 오르페우스 · 서곡 중 피날레
-  composer: 오펜바흐
-  titleEn: Can-Can
+  titleKo: 캉캉
+  subtitleKo: 지옥의 오르페우스 · 서곡 중 피날레
+  composerKo: 오펜바흐
+  title: Can-Can
   shortEn: Can-Can
-  subtitleEn: Orpheus in the Underworld, Overture · Finale
-  composerEn: Jacques Offenbach
+  subtitle: Orpheus in the Underworld, Overture · Finale
+  composer: Jacques Offenbach
   surname: Offenbach
   titleJa: カンカン
   subtitleJa: 喜歌劇「天国と地獄」序曲より 終曲
@@ -1038,13 +1038,13 @@
 - id: EX05
   program: EX
   useTrackLength: true
-  title: 강아지 왈츠
-  subtitle: 왈츠 6번 · 내림라장조 · Op. 64 No. 1
-  composer: 쇼팽
-  titleEn: Minute Waltz
+  titleKo: 강아지 왈츠
+  subtitleKo: 왈츠 6번 · 내림라장조 · Op. 64 No. 1
+  composerKo: 쇼팽
+  title: Minute Waltz
   shortEn: Minute Waltz
-  subtitleEn: Waltz in D-flat major, Op. 64 No. 1
-  composerEn: Frédéric Chopin
+  subtitle: Waltz in D-flat major, Op. 64 No. 1
+  composer: Frédéric Chopin
   surname: Chopin
   titleJa: 子犬のワルツ
   subtitleJa: ワルツ第6番 変ニ長調 作品64の1
@@ -1081,13 +1081,13 @@
 - id: EX06
   program: EX
   useTrackLength: true
-  title: 카르멘 전주곡
-  subtitle: 오페라 카르멘 · 제1막 전주곡
-  composer: 비제
-  titleEn: Carmen Prelude
+  titleKo: 카르멘 전주곡
+  subtitleKo: 오페라 카르멘 · 제1막 전주곡
+  composerKo: 비제
+  title: Carmen Prelude
   shortEn: Carmen Prelude
-  subtitleEn: Carmen, Prelude to Act I
-  composerEn: Georges Bizet
+  subtitle: Carmen, Prelude to Act I
+  composer: Georges Bizet
   surname: Bizet
   titleJa: カルメン前奏曲
   subtitleJa: 歌劇「カルメン」第1幕への前奏曲
@@ -1122,13 +1122,13 @@
 - id: EX07
   program: EX
   useTrackLength: true
-  title: 무반주 첼로 모음곡 1번
-  subtitle: 사장조 · BWV 1007 · 전주곡
-  composer: 바흐
-  titleEn: Cello Suite No. 1
+  titleKo: 무반주 첼로 모음곡 1번
+  subtitleKo: 사장조 · BWV 1007 · 전주곡
+  composerKo: 바흐
+  title: Cello Suite No. 1
   shortEn: Cello Suite No. 1
-  subtitleEn: G major, BWV 1007 · I. Prélude
-  composerEn: Johann Sebastian Bach
+  subtitle: G major, BWV 1007 · I. Prélude
+  composer: Johann Sebastian Bach
   surname: Bach
   titleJa: 無伴奏チェロ組曲第1番
   subtitleJa: ト長調 BWV 1007 第1曲 プレリュード
@@ -1167,13 +1167,13 @@
 - id: EX08
   program: EX
   useTrackLength: true
-  title: 아름답고 푸른 도나우
-  subtitle: 왈츠 · Op. 314
-  composer: 요한 슈트라우스 2세
-  titleEn: The Blue Danube
+  titleKo: 아름답고 푸른 도나우
+  subtitleKo: 왈츠 · Op. 314
+  composerKo: 요한 슈트라우스 2세
+  title: The Blue Danube
   shortEn: The Blue Danube
-  subtitleEn: An der schönen blauen Donau, Op. 314
-  composerEn: Johann Strauss II
+  subtitle: An der schönen blauen Donau, Op. 314
+  composer: Johann Strauss II
   surname: Strauss II
   titleJa: 美しく青きドナウ
   subtitleJa: ワルツ 作品314
@@ -1215,13 +1215,13 @@
 - id: EX09
   program: EX
   useTrackLength: true
-  title: 짐노페디 1번
-  subtitle: 느리고 고통스럽게
-  composer: 사티
-  titleEn: Gymnopédie No. 1
+  titleKo: 짐노페디 1번
+  subtitleKo: 느리고 고통스럽게
+  composerKo: 사티
+  title: Gymnopédie No. 1
   shortEn: Gymnopédie No. 1
-  subtitleEn: Lent et douloureux
-  composerEn: Erik Satie
+  subtitle: Lent et douloureux
+  composer: Erik Satie
   surname: Satie
   titleJa: ジムノペディ第1番
   subtitleJa: ゆっくりと苦しみをもって
@@ -1263,13 +1263,13 @@
 - id: EX10
   program: EX
   useTrackLength: true
-  title: 엔터테이너
-  subtitle: 래그타임 투스텝 · 1902
-  composer: 조플린
-  titleEn: The Entertainer
+  titleKo: 엔터테이너
+  subtitleKo: 래그타임 투스텝 · 1902
+  composerKo: 조플린
+  title: The Entertainer
   shortEn: The Entertainer
-  subtitleEn: A Rag Time Two Step · 1902
-  composerEn: Scott Joplin
+  subtitle: A Rag Time Two Step · 1902
+  composer: Scott Joplin
   surname: Joplin
   titleJa: ジ・エンターテイナー
   subtitleJa: ラグタイム・ツーステップ 1902年
@@ -1324,13 +1324,13 @@
 - id: EX11
   program: EX
   useTrackLength: true
-  title: 오제의 죽음
-  subtitle: 페르 귄트 모음곡 1번 · Op. 46 · 2악장
-  composer: 그리그
-  titleEn: The Death of Åse
+  titleKo: 오제의 죽음
+  subtitleKo: 페르 귄트 모음곡 1번 · Op. 46 · 2악장
+  composerKo: 그리그
+  title: The Death of Åse
   shortEn: The Death of Åse
-  subtitleEn: Peer Gynt Suite No. 1, Op. 46 · II
-  composerEn: Edvard Grieg
+  subtitle: Peer Gynt Suite No. 1, Op. 46 · II
+  composer: Edvard Grieg
   surname: Grieg
   titleJa: オーゼの死
   subtitleJa: ペール・ギュント第1組曲 作品46 第2曲
@@ -1364,13 +1364,13 @@
 - id: EX12
   program: EX
   useTrackLength: true
-  title: 교향곡 4번 3악장
-  subtitle: 마단조 · Op. 98 · 알레그로 조코소
-  composer: 브람스
-  titleEn: Symphony No. 4 · III
+  titleKo: 교향곡 4번 3악장
+  subtitleKo: 마단조 · Op. 98 · 알레그로 조코소
+  composerKo: 브람스
+  title: Symphony No. 4 · III
   shortEn: Symphony No. 4 · III
-  subtitleEn: E minor, Op. 98 · Allegro giocoso
-  composerEn: Johannes Brahms
+  subtitle: E minor, Op. 98 · Allegro giocoso
+  composer: Johannes Brahms
   surname: Brahms
   titleJa: 交響曲第4番 第3楽章
   subtitleJa: ホ短調 作品98 アレグロ・ジョコーソ
@@ -1427,11 +1427,11 @@
   program: FS
   file: audio/FS11.m4a
   durationSec: 90.9
+  titleKo: Me
+  subtitleKo: 스페셜 프리 스케이팅
+  composerKo: theeluwin
   title: Me
-  subtitle: 스페셜 프리 스케이팅
   composer: theeluwin
-  titleEn: Me
-  composerEn: theeluwin
   credit: theeluwin
   shortEn: Me
   titleJa: Me

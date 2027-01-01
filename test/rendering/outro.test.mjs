@@ -92,7 +92,7 @@ test('music cuts during a locked Axel release only at an attainable check and di
   assert.ok(g.finishing.start>g.last.at);
   if(window){
    assert.ok(g.last.open>=window.minOpen&&g.last.open<=window.maxOpen);
-   assert.equal(g.last.verdict,'클린');
+   assert.equal(g.last.verdict,'Clean');
   }else{
    assert.equal(g.last.open+lift,cut);
    assert.ok(g.last.fall);
@@ -145,7 +145,7 @@ test('held twizzles stop on the first full turn at or after the music cut',()=>{
   g.advance(limit-g.now);
   finish(take);
   assert.equal(g.log.length,1);
-  assert.equal(g.log[0].label,'트위즐');
+  assert.equal(g.log[0].label,'Twizzle');
   assert.equal(g.log[0].at,start+27*turns);
   assert.equal(g.log[0].score,steps.twizzle.scorePerTurn*turns);
  }

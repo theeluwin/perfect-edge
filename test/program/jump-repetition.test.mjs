@@ -16,7 +16,7 @@ function skate(link){
   g.advance(lift+close-g.now);down(g,'KeyS');
   g.advance(open-close);up(g,'KeyS');
   g.advance(Math.ceil(lift+jump.frames)-g.now);
-  assert.equal(g.last.verdict,'클린');
+  assert.equal(g.last.verdict,'Clean');
  }
  function lutz(strokes){
   for(let i=0;i<strokes;i++){

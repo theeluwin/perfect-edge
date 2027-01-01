@@ -32,12 +32,12 @@ const $=id=>document.getElementById(id);
 const copy=x=>structuredClone(x);
 // Both actions occupy a timed gap, but a glide never becomes free choreography.
 const glideKey='gap:glide';
-const paletteGroups={...groups,활주:[...groups.활주,glideKey],안무:['gap',...groups.안무]};
+const paletteGroups={...groups,Skating:[...groups.Skating,glideKey],Choreo:['gap',...groups.Choreo]};
 const tips={
- drag:'기술을 원하는 위치에 끌어다 놓으세요. 순서를 바꾸려면 손잡이를 끌어 옮기세요.',
- phrase:'기술 사이에 자유 안무를 넣으면 기본 활주보다 체력이 빨리 회복됩니다. 연속 안무는 연결 방식을, 마지막 안무는 마무리 자세를 정할 수 있습니다.'
+ drag:'Drag an element into place. To reorder it, drag its handle.',
+ phrase:'Free choreo between elements restores stamina faster than a simple glide. Choose how to link consecutive moves and set a finishing pose for the last one.'
 };
-const help=tip=>'<button class="planHelp" aria-expanded="false" data-tip="'+tip+'" aria-label="'+t('도움말')+'">?</button>';
+const help=tip=>'<button class="planHelp" aria-expanded="false" data-tip="'+tip+'" aria-label="'+t('Help')+'">?</button>';
 function bindTips(){
  const pop=$('planTip'),page=$('planner');
  let anchor;
@@ -55,7 +55,7 @@ function bindTips(){
   hide();anchor=b;
   b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','planTip');
   pop.textContent=t(b.dataset.tip==='drag'&&compactEditor()?
-   '기술을 누르면 선택한 기술 앞뒤에 추가할 수 있습니다. 손잡이를 끌어 순서를 바꾸세요.':tips[b.dataset.tip]);pop.hidden=false;
+   'Tap an element to insert it before or after the selected row. Drag a handle to reorder.':tips[b.dataset.tip]);pop.hidden=false;
   const box=b.getBoundingClientRect();
   pop.style.left=Math.max(10,Math.min(innerWidth-10-pop.offsetWidth,box.x+box.width/2-pop.offsetWidth/2))+'px';
   pop.style.top=(box.y>pop.offsetHeight+12?box.top-pop.offsetHeight-6:box.bottom+6)+'px';
@@ -89,13 +89,13 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   if(id===music)return;
   const limit=musicLimit(music,format);
   back();music=id;
-  if(trackOf(defaultName)||defaultName==='내 구성')defaultName=trackOf(id)?id:'내 구성';
+  if(trackOf(defaultName)||defaultName==='My Program')defaultName=trackOf(id)?id:'My Program';
   // Only tracks with a different clock can change the simulation.
   if(!analysis||limit!==musicLimit(music,format))recalculate();
   else {resetForm();graph();edit();persist()}
  },guard);
  function title(){
-  if(defaultName!=='내 구성'&&!trackOf(defaultName))return t(defaultName);
+  if(defaultName!=='My Program'&&!trackOf(defaultName))return t(defaultName);
   const track=resolveMusic(music)||trackOf(defaultName)?.id;
   return track?musicName(track):t(defaultName);
  }
@@ -106,7 +106,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  // The draft is a single editable workspace. Previewing it never writes a replay.
  function persist(){
   const ok=workspaceDraft?workspaceDraft.checkpoint(state()):save('program',state());
-  if(!ok)show('이 브라우저에서는 저장할 수 없습니다.');
+  if(!ok)show('This browser cannot save your data.');
   if(workspaceDraft)$('saveProgram').disabled=!workspaceDraft.dirty||$('playPlan').disabled;
  }
  const resetForm=()=>{
@@ -117,14 +117,14 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   $('planner').classList.toggle('exhibition',format==='EX');
   const duration=format==='FS'&&musicLimit(music,format);
   $('freeTime').textContent=duration?clockTenths(duration):'4:00';
-  $('planName').placeholder=t('예: {name}',{name:title()});
+  $('planName').placeholder=t('e.g. {name}',{name:title()});
  };
  let notice='',noticeCount;
  function show(key='',n=maxElements(format)){
   notice=key;
   noticeCount=n;
-  $('saved').classList.toggle('good',key==='프로그램을 불러왔습니다.');
-  $('saved').classList.toggle('quiet',key==='저장 완료');
+  $('saved').classList.toggle('good',key==='Program imported.');
+  $('saved').classList.toggle('quiet',key==='Saved');
   $('saved').textContent=key?t(key,{n}):'';
  }
  samplePicker({format:()=>format,replaceable:()=>!items.length,
@@ -136,7 +136,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  let category=0;
  function palette(){
   const library=$('library');
-  const tabs=narrow?.matches?'<div class="picker choiceTabs" role="tablist" aria-label="'+t('동작 종류')+'">'+
+  const tabs=narrow?.matches?'<div class="picker choiceTabs" role="tablist" aria-label="'+t('Move Type')+'">'+
    Object.keys(paletteGroups).map((name,i)=>
     '<button type="button" role="tab" id="family-tab-'+i+'" aria-controls="palette-'+i+'" style="--accent:'+byLabel[name].color+
     '" aria-selected="'+(i===category)+'" tabindex="'+(i===category?0:-1)+'">'+familyIcon(name,true)+t(name)+'</button>'
@@ -145,11 +145,11 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
    const panel=tabs?' role="tabpanel" aria-labelledby="family-tab-'+i+'"':'';
    const keys=bases([...byLabel[group].first,...list]);
    const buttons=keys.map(k=>{
-    const full=k==='gap'?t('자유 안무'):k===glideKey?t('기본 활주'):elementName(k);
+    const full=k==='gap'?t('Free Choreo'):k===glideKey?t('Simple Glide'):elementName(k);
     const pattern=patternOf(k);
     const label=pattern?t(pattern.label):locales[language].palette[k]||full;
     const detail=pattern?pattern.keys.map(elementName).join(' · '):full;
-    const hint=(detail!==label?detail+' · ':'')+t('눌러서 추가 위치를 선택하세요.');
+    const hint=(detail!==label?detail+' · ':'')+t('Tap to choose where to insert.');
     const editable=isSpin(k)||k==='steps'||k==='choreo';
     const sequence=editable?' data-sequence="'+byLabel[group].id+'"':'';
     return '<button type="button" draggable="true" data-add="'+k+'" aria-keyshortcuts="Enter" title="'+hint+'"'+sequence+'>'+
@@ -182,7 +182,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  }
  function closingFit(){
   const n=fitClosingGap(analysis);
-  return n==null?'':'<button type="button" data-op="fit">'+t('종료 시간에 맞추기')+'</button>';
+  return n==null?'':'<button type="button" data-op="fit">'+t('Fit to End Time')+'</button>';
  }
  function edit(){
   const r=analysis.rows[index],e=items[index],panel=$('editor');
@@ -192,12 +192,12 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   panel.dataset.kind=e?.k||'';
   panel.dataset.selection=String(index);
   if(!e){
-   panel.innerHTML='<div class="editBar">'+icon('edit')+'<b id="editTitle">'+t('세부 조정')+'</b></div>';
+   panel.innerHTML='<div class="editBar">'+icon('edit')+'<b id="editTitle">'+t('Details')+'</b></div>';
    return;
   }
   const phrase=e.k==='gap',last=phrase&&index===items.length-1;
   const unavailable=r.start>=analysis.end||analysis.invalidSpin;
-  const tools='<button type="button" data-op="cue"'+(unavailable?' disabled':'')+'>'+icon('play')+'<span>'+t('여기서 재생')+'</span></button>';
+  const tools='<button type="button" data-op="cue"'+(unavailable?' disabled':'')+'>'+icon('play')+'<span>'+t('Play from Here')+'</span></button>';
   const params=sequenceEditButton(e.k)+(phrase?durationControls(e):'')+
    elementControls(e,r,items[index+1],canEditLink(analysis.rows,index))+
    (last?'<div class="endFit">'+closingFit()+'</div>':'');
@@ -224,13 +224,13 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   const selected='<rect y="1" height="68" rx="3" fill="#bddeee"/>';
   const marker=format!=='EX'&&analysis.end>half?'<path d="M'+x(half)+' 4V66" stroke="#c28334" stroke-dasharray="3 3"/>':'';
   const accents=cues().filter(sec=>sec*TICKS<=analysis.end);
-  const ticks=accents.length?'<path class="musicTicks" d="'+accents.map(sec=>'M'+x(sec*TICKS)+' 56v13').join('')+'"><title>'+t('음악 강세')+'</title></path>':'';
+  const ticks=accents.length?'<path class="musicTicks" d="'+accents.map(sec=>'M'+x(sec*TICKS)+' 56v13').join('')+'"><title>'+t('Music Accents')+'</title></path>':'';
   const path=(key,start)=>'M0 '+(h-start*.58)+' '+analysis.rows.map(r=>{
    const spin=key==='speed'&&r.spinStart!=null?'L'+x(r.spinStart)+' '+(h-r.before*.58)+'V'+h+'H'+x(r.spinEnd)+'V'+(h-r.speed*.58):'';
    return spin+'L'+x(r.end)+' '+(h-r[key]*.58);
   }).join(' ');
   const curves=format==='EX'?['speed']:['speed','stamina'];
-  $('graph').innerHTML='<svg viewBox="0 0 620 70" preserveAspectRatio="none" aria-label="'+t(format==='EX'?'속도':'프로그램의 속도와 체력 변화')+'"><path d="M0 6H620M0 35H620M0 64H620" stroke="#adc8d8"/>'+selected+marker+ticks+curves.map((k,i)=>'<path d="'+path(k,i?initial.stamina:initial.matchSpeed)+'" stroke="'+(i?'#ca6808':'#007cb1')+'"/>').join('')+'</svg>';
+  $('graph').innerHTML='<svg viewBox="0 0 620 70" preserveAspectRatio="none" aria-label="'+t(format==='EX'?'Speed':'Speed and Stamina over Time')+'"><path d="M0 6H620M0 35H620M0 64H620" stroke="#adc8d8"/>'+selected+marker+ticks+curves.map((k,i)=>'<path d="'+path(k,i?initial.stamina:initial.matchSpeed)+'" stroke="'+(i?'#ca6808':'#007cb1')+'"/>').join('')+'</svg>';
   markGraph();
  }
  const list=$('lineItems');
@@ -260,23 +260,23 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  function renderAnalysis(focus,keepEditor=false){
   const {rows,end,speed,stamina,issues}=analysis;
   const remaining=analysis.limit-end;
-  const status=issues?'<button class="warn" title="'+t('다음 경고')+'">'+t('확인 {n}건',{n:issues})+' ↓</button>':
-   remaining>=TICKS/10?'<span class="remaining">'+t('남은 시간 {time}',{time:clockTenths(remaining)})+'</span>':
-   '<span class="good">'+t('완료 가능')+'</span>';
-  const bonus='<small class="bonus" aria-hidden="'+!analysis.bonus+'"><span>'+t('후반 가산점')+'</span>'+
-   '<span>'+t('후반 가산점 (짧게)')+'</span> +'+analysis.bonus.toFixed(2)+'</small>';
+  const status=issues?'<button class="warn" title="'+t('Next Warning')+'">'+t('{n} to Review',{n:issues})+' ↓</button>':
+   remaining>=TICKS/10?'<span class="remaining">'+t('{time} Left',{time:clockTenths(remaining)})+'</span>':
+   '<span class="good">'+t('Feasible')+'</span>';
+  const bonus='<small class="bonus" aria-hidden="'+!analysis.bonus+'"><span>'+t('Second-Half Bonus')+'</span>'+
+   '<span>'+t('2nd-Half Bonus')+'</span> +'+analysis.bonus.toFixed(2)+'</small>';
   const gala=format==='EX';
-  const summary=gala?'<b>'+t('갈라쇼')+'</b><span class="showInfo">'+t('자유 구성')+'</span>':
+  const summary=gala?'<b>'+t('Gala')+'</b><span class="showInfo">'+t('Free Layout')+'</span>':
    '<b>'+points(evaluatePCS(analysis).total)+'</b>'+bonus;
-  const resources='<span class="resources"><strong>'+t('속도')+' '+resourceUnits(speed)+'</strong>'+
-   (gala?'':'<em>'+t('체력')+' '+resourceUnits(stamina)+'</em>')+'</span>';
+  const resources='<span class="resources"><strong>'+t('Speed')+' '+resourceUnits(speed)+'</strong>'+
+   (gala?'':'<em>'+t('Stamina')+' '+resourceUnits(stamina)+'</em>')+'</span>';
   const clock='<span class="clock">'+clockTenths(end)+' / '+clockTenths(analysis.limit)+'</span>';
   $('totals').innerHTML='<div>'+summary+resources+'</div><div>'+clock+status+'</div>';
   graph();
   $('empty').disabled=!rows.length;
   $('exportPlan').disabled=$('playPlan').disabled=!rows.length||!!analysis.invalidSpin;
   resetForm();
-  view.update(rows.map((row,i)=>renderRow(row,i,items,index)),index,'<p>'+t(compactEditor()?'기술을 선택해 추가하세요.':'여기에 기술을 끌어다 놓으세요.')+'</p>');
+  view.update(rows.map((row,i)=>renderRow(row,i,items,index)),index,'<p>'+t(compactEditor()?'Choose an element to add it.':'Drop an element here.')+'</p>');
   if(!keepEditor)edit();
   else{
    const r=rows[index];
@@ -308,7 +308,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   if(openEditor)soundPanel.silence();
   ({items,format}=copy(data));music=programMusic(format,data.music);
   index=data.index??0;
-  defaultName=data.defaultName||'내 구성';
+  defaultName=data.defaultName||'My Program';
   $('planName').value=data.name||'';
   analysis=null;
   if(openEditor)display();else recalculate({focus:true});
@@ -324,7 +324,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  }
  function fits(count,target=format){
   if(count<=maxElements(target))return true;
-  show('최대 {n}개까지 배치할 수 있습니다.',maxElements(target));
+  show('Limit of {n} elements.',maxElements(target));
   chime?.('reject');
   return false;
  }
@@ -355,13 +355,13 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   if(!fits(items.length,next)){resetForm();return}
   // A brand new program starts with SP's placeholder track. Offer the
   // first gala song here, but preserve an actual song choice or draft.
-  const untouched=!items.length&&!nameField.value&&defaultName==='내 구성'&&music===defaultTracks[format];
+  const untouched=!items.length&&!nameField.value&&defaultName==='My Program'&&music===defaultTracks[format];
   back();soundPanel.silence();format=next;
   const sample=switchSample(analysis,music,next);
   if(sample)items=copy(sample);
   const track=trackOf(music);
   if(untouched||track&&format!=='EX'&&track.program!==format){
-   music=defaultTracks[format];defaultName=untouched?'내 구성':music;
+   music=defaultTracks[format];defaultName=untouched?'My Program':music;
   }
   recalculate();
  };
@@ -421,7 +421,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
    if(gap==null)show(notice,noticeCount);
    else{
     $('saved').classList.remove('quiet');
-    $('saved').textContent=t('{n}번째 위치 · Enter로 놓기 · Esc로 취소',{n:gap+1});
+    $('saved').textContent=t('Position {n} · Enter to Drop · Esc to Cancel',{n:gap+1});
    }
   }
  });
@@ -557,12 +557,12 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   format:()=>format,notice:show,importMatch,guard,
   accept(data,warning){
    back();restore(data);
-   if(!notice)show(warning||'프로그램을 불러왔습니다.');
+   if(!notice)show(warning||'Program imported.');
   }
  });
  $('exportPlan').onclick=()=>{
   try{downloadYml(state(),getName());show()}
-  catch{show('파일을 내보낼 수 없습니다.')}
+  catch{show('Unable to export this file.')}
  };
  $('empty').onclick=()=>{back();restore({items:[],format,music})};
  $('playPlan').onclick=()=>preview();

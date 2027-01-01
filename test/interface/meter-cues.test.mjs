@@ -100,7 +100,7 @@ test('a landed jump with insufficient stamina only pulses the energy gauge',ctx=
  const g=Object.assign(new Game('match'),{speed:35,stamina:0});
  g.act('Jump',5,'236');
  g.advance(g.air.lift+g.air.jump.frames+10);
- assert.equal(g.last.verdict,'착지 체력 부족');
+ assert.equal(g.last.verdict,'Low Landing Stamina');
  const [speed,energy]=paint(g);
  assert.equal(speed,0);assert.ok(energy>.1);
 });

@@ -53,7 +53,7 @@ export function advanceTrack(g,before,dt=1){
   }else if(m?.stepKey&&m.fromFoot){
    const u=clamp((t-m.start)/m.duration);
    let from=curveSign(m.fromFoot,m.fromEdge,m.fromBack);
-   if(m.stepKey==='crossRoll'&&m.fromEdge==='인')
+   if(m.stepKey==='crossRoll'&&m.fromEdge==='Inside')
     from*=1-2*smooth(clamp((u-.08)/.10));
    const arc=from+(to-from)*smooth(clamp((u-.37)/.26));
    const depth=m.stepKey==='crossRoll'?.52:m.stepKey==='toeStep'?.14:from===to?.24:.43;

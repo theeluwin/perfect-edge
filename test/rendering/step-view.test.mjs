@@ -35,7 +35,7 @@ test('on a sustained edge the hip follows the loaded blade and the free skate le
     assert.ok(Math.abs(lean-roll)<3*Math.PI/180);
    }
   }
-  draw(Object.assign(new Game(),{foot,back,edge:'플랫',speed:100}));
+  draw(Object.assign(new Game(),{foot,back,edge:'Flat',speed:100}));
   assert.ok(Math.abs(contact()[foot][2])<1e-6);
  }
 });
