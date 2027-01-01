@@ -12,7 +12,9 @@ export function cancelFilm(){
 }
 // Drive the movie by the replay tick, not by wall time or the user's
 // current onscreen orbit. Fixed angles remain useful for motion study.
-export function filmView(rink,plan,angle,stage){
+export function filmView(rink,plan,angle,stage,galaLights=stage?.galaLights!==false){
+ rink.plan=plan;
+ rink.galaLights=plan.format==='EX'&&galaLights;
  if(angle==='auto'){
   const sample=replayShot(plan);
   rink.updateView=g=>{
@@ -46,6 +48,9 @@ export function film(plan,record,stage,sound){
  const title=record.name||song||t('퍼펙트 엣지');
  const format=hasFormatPrefix(record)?'':record.format;
  $('filmInfo').textContent=[format,title,song!==title?song:'',clockTenths(plan.end)].filter(Boolean).join(' · ');
+ // Each export starts with the monitor setting and can override it locally.
+ $('filmLightsOption').hidden=plan.format!=='EX';
+ $('filmLights').checked=stage?.galaLights!==false;
  $('filmMusic').parentElement.hidden=!music;
  $('filmMusic').checked=!!music&&sound?.level!==0;
  $('filmIce').checked=sound?.foley!==0;
@@ -64,6 +69,7 @@ export function film(plan,record,stage,sound){
   let rink,preparing=false;
   try{
    const withSong=music&&$('filmMusic').checked,withIce=$('filmIce').checked;
+   const lights=$('filmLights').checked;
    sound.stop();
    phase('rendering');
    progress.value=0;status.textContent=t('영상 만드는 중')+'  0%';
@@ -73,7 +79,7 @@ export function film(plan,record,stage,sound){
    if(signal.aborted)return;
    const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
    rink=new Stage(canvas,{film:true,look:stage?.look});
-   filmView(rink,plan,$('filmCamera').value,stage);
+   filmView(rink,plan,$('filmCamera').value,stage,lights);
    let game=plan.play();
    const render=seconds=>{
     const ticks=Math.round(seconds*60);

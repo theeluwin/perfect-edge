@@ -1,0 +1,192 @@
+# The Entertainer
+# 모자를 들며 인사하는 익살스러운 독무. 토 스텝과 시선으로 엇박을 짚고 되풀이될 때마다 점프와 스핀으로 장난을 키운다.
+- {k: gap, n: 2.2, phrase: salute, lead: R, gesture: frame, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 1.9, phrase: ankle, lead: R, gesture: offering, gaze: low, accent: pulse}
+- {k: connect, n: 2.4, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: chasse, glide: 10}
+    - {k: crossRoll, glide: 18}
+    - {k: crossRoll, glide: 18}
+    - {k: three, glide: 20}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: chasse, glide: 10}
+    - {k: mohawk, glide: 17}
+    - {k: twizzle, glide: 12, revs: 2, reverse: true}
+- {k: gap, n: 1.9, phrase: cross, lead: L, gesture: hush, gaze: low, accent: early}
+- {k: connect, n: 2.6, path: quick}
+- {k: A, n: 1}
+- {k: Lo, n: 1, link: true}
+- {k: Lo, n: 1, link: true}
+- {k: gap, n: 2.5, phrase: turnHead, lead: R, gesture: frame, gaze: away, accent: pulse}
+- {k: connect, n: 2.6, path: turns}
+- k: sit
+  n: 5
+  spin:
+    stages:
+      - {pose: low, turns: 4}
+      - {pose: broken, turns: 4, hop: true}
+      - {pose: sitbehind, turns: 4, change: true}
+      - {pose: lowback, turns: 3}
+- {k: gap, n: 2.4, phrase: extend, lead: L, gesture: offering, gaze: lead, accent: late}
+- {k: connect, n: 2.5, path: quick}
+- k: choreo
+  n: 9.6
+  moves:
+    - {k: lunge, hold: 127, side: L}
+    - {k: fan, hold: 123, join: toeStep, side: R}
+    - {k: lunge, hold: 127, join: toeStep, side: R}
+    - {k: fan, hold: 123, join: chasse, side: L}
+- {k: gap, n: 2.2, phrase: salute, lead: L, gesture: frame, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 2.0, phrase: ankle, lead: L, gesture: offering, gaze: low, accent: pulse}
+- {k: connect, n: 2.6, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: choctaw, glide: 10}
+    - {k: crossRoll, glide: 18}
+    - {k: crossRoll, glide: 18}
+    - {k: counter, glide: 18}
+    - {k: bracket, glide: 14}
+    - {k: rocker, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: chasse, glide: 14}
+    - {k: three, glide: 18}
+    - {k: twizzle, glide: 16, revs: 2}
+- {k: gap, n: 1.7, phrase: cross, lead: R, gesture: hush, gaze: low, accent: early}
+- {k: connect, n: 2.6, path: quick}
+- {k: A, n: 2}
+- {k: Lo, n: 2, link: true}
+- {k: Lo, n: 2, link: true}
+- {k: gap, n: 2.5, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: pulse}
+- {k: connect, n: 2.8, path: turns}
+- k: upright
+  n: 6.3
+  spin:
+    reverse: true
+    stages:
+      - {pose: up, turns: 3}
+      - {pose: attitude, turns: 4, hop: true}
+      - {pose: aframe, turns: 4, change: true}
+      - {pose: up, turns: 3}
+      - {pose: scratch, turns: 5}
+- {k: gap, n: 2.6, phrase: attitude, lead: R, gesture: wings, gaze: lead, accent: gentle}
+- {k: connect, n: 3.1, path: arc}
+- k: choreo
+  n: 9
+  moves:
+    - {k: eagle, hold: 157, side: R}
+    - {k: bauer, hold: 176, join: counter, side: R}
+    - {k: hydro, hold: 148, join: three, side: L}
+- {k: gap, n: 2.9, phrase: side, lead: R, gesture: sweep, gaze: low, accent: early}
+- {k: gap, n: 2.7, phrase: rise, lead: L, gesture: unfurl, gaze: high, accent: late}
+- {k: connect, n: 2.6, path: quick}
+- {k: F, n: 3}
+- {k: Eu, n: 1, link: true}
+- {k: S, n: 3, link: true}
+- {k: gap, n: 1.8, phrase: passe, lead: R, gesture: crown, gaze: level, accent: pulse}
+- {k: connect, n: 2.4, path: quick}
+- k: camel
+  n: 5
+  spin:
+    stages:
+      - {pose: camel, turns: 4}
+      - {pose: illusion, turns: 4}
+      - {pose: camel, turns: 3, change: true}
+      - {pose: donut, turns: 4}
+- {k: gap, n: 2.1, phrase: salute, lead: R, gesture: frame, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 2.1, phrase: ankle, lead: R, gesture: offering, gaze: low, accent: pulse}
+- {k: connect, n: 2.6, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: twizzle, glide: 12, revs: 2}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: chasse, glide: 10}
+    - {k: crossRoll, glide: 18}
+    - {k: crossRoll, glide: 18}
+    - {k: three, glide: 14}
+    - {k: mohawk, glide: 14}
+    - {k: bracket, glide: 20}
+    - {k: counter, glide: 20}
+    - {k: rocker, glide: 20}
+    - {k: chasse, glide: 10}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: toeStep, glide: 7}
+    - {k: twizzle, glide: 22, revs: 3, reverse: true}
+- {k: gap, n: 2.1, phrase: pull, lead: L, gesture: arrow, gaze: lead, accent: late}
+- {k: connect, n: 2.8, path: quick}
+- {k: A, n: 3}
+- {k: Lo, n: 2, link: true}
+- {k: T, n: 2, link: true, variant: tanoR}
+- {k: gap, n: 2.3, phrase: turnHead, lead: R, gesture: frame, gaze: away, accent: pulse}
+- {k: connect, n: 3.1, path: turns}
+- k: flySit
+  n: 5.3
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 4, tight: true}
+      - {pose: broken, turns: 3, hop: true}
+      - {pose: pancake, turns: 5, change: true}
+      - {pose: sitbehind, turns: 4}
+- {k: gap, n: 2.5, phrase: extend, lead: R, gesture: fan, gaze: lead, accent: held}
+- {k: connect, n: 2.6, path: arc}
+- k: choreo
+  n: 10.4
+  moves:
+    - {k: fan, hold: 127, side: R}
+    - {k: spiral, hold: 148, join: twizzle, side: R}
+    - {k: lunge, hold: 115, join: toeStep, side: R}
+    - {k: Y, hold: 157, join: reverse, side: L}
+- {k: gap, n: 2.4, phrase: turnHead, lead: L, gesture: trail, gaze: away, accent: late}
+- {k: connect, n: 2.7, path: quick}
+- {k: backflip, n: 0}
+- {k: gap, n: 2.4, phrase: butterfly, lead: R, gesture: flutter, gaze: high, accent: late}
+- {k: gap, n: 2.2, phrase: present, lead: L, gesture: offering, gaze: level, accent: pulse}
+- {k: connect, n: 2.6, path: quick}
+- {k: Lz, n: 3, variant: tanoR}
+- {k: T, n: 3, link: true}
+- {k: gap, n: 2.1, phrase: rise, lead: L, gesture: star, gaze: high, accent: early}
+- {k: connect, n: 2.6, path: quick}
+- k: comb
+  n: 5.7
+  spin:
+    stages:
+      - {pose: camel, turns: 4}
+      - {pose: sitbehind, turns: 3, change: true}
+      - {pose: up, turns: 4, hop: true}
+      - {pose: scratch, turns: 6}
+- {k: gap, n: 1.7, phrase: turnHead, lead: R, gesture: frame, gaze: away, accent: late}
+- {k: connect, n: 2.6, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 16}
+    - {k: toeStep, glide: 8}
+    - {k: chasse, glide: 13}
+    - {k: crossRoll, glide: 18}
+    - {k: crossRoll, glide: 18}
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 16}
+    - {k: toeStep, glide: 8}
+    - {k: twizzle, glide: 12, revs: 2}
+    - {k: twizzle, glide: 19, revs: 2, reverse: true}
+- {k: connect, n: 2.6, path: quick}
+- {k: A, n: 1}
+- {k: gap, n: 4.9, phrase: salute, lead: R, gesture: frame, gaze: lead, accent: early, ending: beat, freeze: 1.4}

@@ -28,8 +28,8 @@ export function bindYmlImport(button,input,{format,accept,notice,importMatch,gua
   try{
    const text=await file.text();
    // A bare element list has no segment. Prefer the editor's selection,
-   // otherwise respect the name of a shared FS sample. File metadata wins.
-   const segment=/(?:^|[\W_])FS(?:\d{2})?(?:[\W_]|$)/i.test(file.name||'')?'FS':'SP';
+   // otherwise respect the name of a shared sample. File metadata wins.
+   const segment=file.name?.match(/(?:^|[\W_])(FS|EX)(?:\d{2})?(?:[\W_]|$)/i)?.[1].toUpperCase()??'SP';
    const data=format?readProgram(text,format(),{routeMatch:!!importMatch}):readReplay(text,segment);
    const id=data.music;
    const unavailable=id&&!trackOf(id)&&(!id.startsWith('local:')||

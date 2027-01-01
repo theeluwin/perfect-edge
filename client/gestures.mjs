@@ -7,8 +7,8 @@ export const {gestures}=choreography;
 // flexion, upper-arm rotation, wrist drape, and forearm roll in degrees.
 // Angles are in the moving chest frame, including on a bent skating knee.
 const low=[36,8,15,-6,8,-18],
-      oval=[137,26,56,48,14,-16],fold=[44,32,116,22,-6,-14],
-      side=[68,-28,11,4,6,-12],front=[92,76,9,17,4,-12];
+      oval=[141,19,53,61,11,-18],fold=[44,32,116,22,-6,-14],
+      side=[71,-24,8,9,5,-13],front=[96,62,6,15,2,-14];
 const rad=Math.PI/180;
 const unit=t=>Math.max(0,Math.min(1,t));
 function ease(t){t=unit(t);return t*t*(3-2*t)}
@@ -18,37 +18,60 @@ const arc=(a,b,c,t)=>{
  return a.map((v,i)=>u*u*v+2*t*u*b[i]+t*t*c[i]);
 };
 
-// Phase is supplied by the simulation. The leading arm sets the accent,
-// with a slight delay in its partner and another delay at the wrist.
-// Start the low arm above the free thigh. In a held Pose, the thigh
-// swings up before the other arm takes over the lead.
-function path(id,t,first){
+// In an opening gesture the upper arm leads. Ease through the elbow
+// before finishing at the wrist, without changing the duration of a beat.
+function openingArm(a,b,shoulder,elbow,wrist){
+ return a.map((v,i)=>v+(b[i]-v)*(i===2?elbow:i===4?wrist:shoulder));
+}
+
+function path(id,t,first,line){
+ // The second arm follows slightly later. Finish each extension
+ // before even a late accent starts to fade.
+ const offset=first ? 0 : .055;
+ const shoulder=ease((t-offset)/(line ? .44 : .69));
+ const reach=ease((t-offset-.045)/(line ? .46 : .71));
+ const wrist=ease((t-offset-.10)/(line ? .44 : .68));
  const f=ease((t-(first ? .015 : .12))/.78);
  const rise=Math.sin(Math.PI*f);
  const late=Math.sin(Math.PI*unit(t-.1));
  switch(id){
-  case 'wings':return [71+20*rise,21-44*f,12+9*(1-rise),12,14-15*late,-16];
+  case 'wings':return [76+16*shoulder+4*rise,20-37*shoulder,21-15*reach,14,12-10*wrist,-16];
   case 'crown':return arc([93,37,33,42,14,-20],[156,16,35,40,12,-11],oval,f);
-  case 'offering':return between([55,48,61,11,9,-27],[91,79,6,11,-7,-33],f);
-  case 'diagonal':return first?[115+31*f,22-13*f,8,12,9-14*late,-9]:[53-21*f,-9-16*f,12,-12,11,12];
+  case 'offering':return openingArm([55,48,61,11,9,-27],[95,72,6,12,-5,-31],shoulder,reach,wrist);
+  case 'diagonal':return first?
+   [111+33*shoulder,21-11*shoulder,17-11*reach,15,9-8*wrist,-11]:
+   [62-17*shoulder,-8-13*shoulder,14-6*reach,5,9-5*wrist,-9];
   case 'embrace':return between([66,23,23,18,11,-12],first?fold:[56,34,115,9,8,-21],ease(f*1.65));
-  case 'unfurl':return arc(fold,[69,42,48,35,20,-19],[104,-13,12,8,-6,-21],f);
-  case 'crescent':return first?between([115,23,16,20,3,-18],oval,f):[68-18*f,42-21*f,25,11,11,-17];
+  case 'unfurl':{
+   const arm=arc(fold,[74,46,39,29,16,-18],[105,-12,7,12,2,-19],shoulder);
+   arm[2]=7+109*(1-reach)**1.6;
+   arm[4]=2-8*(1-wrist)+16*wrist*(1-wrist);
+   return arm;
+  }
+  case 'crescent':return first?between([109,26,20,25,7,-18],[143,15,40,60,10,-19],reach):
+   [75-10*reach,23-15*reach,16-9*reach,12,11-7*wrist,-15];
   case 'ripple':{
    const a=(t-(first ? .15 : .43))*Math.PI*1.7;
-   return [84+18*Math.sin(a),10-15*f,19+10*Math.cos(a-.35),39,14*Math.sin(a-1.5),-21];
+   // A side bend has a quiet lower hand. Pass the wave through
+   // the other elbow and wrist without lifting both shoulders.
+   if(line==='sideGlide')return first?
+    [67+6*Math.sin(a),11-12*f,12-5*reach,11,6-4*late,-14]:
+    [113+13*Math.sin(a),14-9*f,21+10*Math.cos(a-.35),38,9*Math.sin(a-1.5),-17];
+   return [85+16*Math.sin(a),10-15*f,19+11*Math.cos(a-.35),39,11*Math.sin(a-1.5),-21];
   }
   case 'arrow':return first?between([69,55,18,15,0,12],[98,28,5,12,-2,-10],f):
    between([66,69,78,22,1,-13],[83,-15,118,5,3,-27],f);
-  case 'sweep':return first?arc([50,-11,15,-6,8,-18],[48,56,39,7,8,-9],[134,40,14,21,-8,-17],f):side;
+  case 'sweep':return first?arc([50,-11,15,-6,8,-18],[53,55,37,9,12,-12],[135,32,8,19,2,-17],reach):side;
   case 'flutter':return arc([71,39,52,41,13,-23],[136,16,32,35,19,-16],
-   first?[108,-9,12,16,-6,-11]:[82,-17,16,13,10,-13],f);
-  case 'reach':return first?between([65,46,60,7,16,11],front,f):between(low,[26,-25,12,-7,7,7],f);
-  case 'trail':return [28+31*rise,-29-42*f,14-7*f,6,18*f,-16];
+   first?[108,-9,7,16,2,-11]:[82,-17,9,13,5,-13],reach);
+  case 'reach':return first?openingArm([65,46,48,10,13,-3],front,shoulder,reach,wrist):
+   openingArm(low,[49,-21,8,5,5,-10],shoulder,reach,wrist);
+  case 'trail':return [49+16*rise,-28-29*reach,15-8*reach,8,10-5*wrist,-16];
   case 'frame':return first?[56+22*rise,33,95+18*f,55,11,-18]:[76,19-37*f,27,2,7,-16];
-  case 'fan':return between([104,60,21,21,6,-18],first?[126,-13,16,11,4,-8]:[57,-31,9,0,9,-3],f);
-  case 'star':return between([93,19,14,2,14,-8],[137,5,8,2,-6,-10],ease(1.55*f));
-  case 'circle':return arc([68,44,42,21,10,-15],[194,29,38,44,10,-12],[88,-14,18,8,6,-10],f);
+  case 'fan':return openingArm([104,60,21,21,6,-18],first?[125,-13,7,12,4,-12]:[61,-26,8,4,6,-10],
+   shoulder,reach,wrist);
+  case 'star':return between([93,19,14,2,14,-8],[137,6,6,9,1,-11],ease(1.32*reach));
+  case 'circle':return arc([68,44,42,21,10,-15],[195,29,39,49,10,-12],[90,-14,8,9,5,-12],f);
   case 'hush':return between([61,14,39,15,7,-13],[51,15,45,0,13,-24],ease(1.45*f));
  }
 }
@@ -103,15 +126,15 @@ export function glideArms(b,g,drive){
   // hand trails the hip, with both hands low as they pass through second.
   const lift=(g.foot?65:52)+drive*5+lead*11-open*3+tilt*4;
   const sweep=-9+lead*(g.back?-23:28)+tilt*13;
-  const bend=19+5*open+5*trail+drive*4;
-  articulate(b,side,[lift,sweep,bend,18+9*lead,9-5*trail,-22+7*trail],1,frame);
+  const bend=10+9*(1-lead*lead)+2*trail+drive*1.5;
+  articulate(b,side,[lift,sweep,bend,18+9*lead,5+4*(1-trail*trail),-19+6*trail],1,frame);
  }
 }
 
 // Denials have no motion lock. Check the push on a slow blade, or let
 // the shoulders and head sink under fatigue. Release on the next action
 // through its normal input mark, leaving the skating edge unchanged.
-export function checkAttempt(b,g,duration){
+export function checkAttempt(b,g,duration,state){
  const {at,reason}=g.shortage;
  const t=(g.now-at)/duration;
  // A push on the refusal tick already shows the recovery. Do not fold
@@ -119,10 +142,25 @@ export function checkAttempt(b,g,duration){
  if(g.motion?.kind==='stroke'&&g.motion.start===at)return;
  if(t<=0||t>=1||g.air||g.twizzle||g.choreo?.manual||g.motion?.start>at||
     g.spin?.start>at||g.poseAt>at||g.strokeEnd>at||g.spinExit?.at>at)return;
- const slow=reason==='speed',peak=slow?.31:.47;
+ const slow=reason==='speed',peak=reason==='stamina' ? .47 : .31;
  const dip=ease(t/peak)*ease((1-t)/(1-peak));
  const trailing=ease((t-.09)/peak)*ease((1-t)/(.9-peak));
  const free=!g.spin&&g.pose==='neutral';
+ if(reason==='support'){
+  if(!state||g.foot||g.spin||g.motion)return;
+  // Wind up over two blades and stop short of rotation. A held eagle,
+  // Bauer or lunge keeps its stance while the shoulders check the turn.
+  if(free){
+   state.spinDip=dip;
+   b.Spine.rotateX(.15*dip);
+   for(const side of ['L','R'])if(g.arms[side]==='free')
+    articulate(b,side,[50,48,43,12,9,-9],trailing*.87);
+  }
+  b.Chest.rotateY(g.shortage.sign*.26*trailing);
+  b.UpperChest.rotateX(.09*dip);
+  b.Neck.rotateX(.1*trailing);
+  return;
+ }
  if(free){
   // Flex hip, knee and ankle together so the skate doesn't pitch.
   const flex=dip*(slow?.27:.18);
@@ -149,19 +187,42 @@ const twists={arrow:-.39,reach:-.31,unfurl:-.25,fan:.22,ripple:.17,sweep:-.22};
 const bends={crescent:.24,diagonal:.13,frame:-.09,ripple:.11};
 const pitches={embrace:.14,hush:.16,trail:.1,star:-.12,crown:-.1,unfurl:-.15};
 
-export function applyGesture({b,bank,arms,gesture,weight,phase,lead,overKnee=false}){
+// A diagonal or a long wing can counterbalance the chest. Keep yaw
+// with the torso so the skater can still turn into the reach.
+const balance={wings:.68,diagonal:.35,reach:.64,offering:.52,fan:.37,crescent:.68,trail:.28,star:.35};
+const vertical=new Vector3();
+function armFrame(b,gesture,line,overSupport){
+ let share=balance[gesture];
+ if(line==='sideGlide'){
+  if(gesture==='ripple')share=.57;
+  // A selected arc on the low shoulder must clear the tilted head.
+  if(gesture==='crescent'&&overSupport)share=.32;
+ }
+ if(!line||!share)return;
+ vertical.copy(y).applyQuaternion(b.UpperChest.getWorldQuaternion(chest).invert());
+ return chest.setFromUnitVectors(y,vertical).slerp(identity,1-share);
+}
+
+export function applyGesture({b,bank,arms,gesture,weight,phase,lead,line,support,manual}){
  if(!(weight>0)||!Object.hasOwn(gestures,gesture))return;
- const t=unit(phase),w=unit(weight),s=lead==='L'?1:-1;
+ // In an automatic crescent the free side curves over the head.
+ // The editor's explicit choice of leading hand always takes precedence.
+ const arcSide=manual&&line==='sideGlide'&&gesture==='crescent'&&support?
+  (support==='L'?'R':'L'):lead;
+ const t=unit(phase),w=unit(weight),s=arcSide==='L'?1:-1;
  const f=ease((t-.1)/.78),crest=Math.sin(f*Math.PI);
  const twist=twists[gesture]??-.11;
- const bend=bends[gesture]??.038;
+ // The side-glide pose already supplies the bend. A second full
+ // roll here sends the low hand back underneath the skater.
+ const bend=(bends[gesture]??.038)*(line==='sideGlide' ? .25 : 1);
  // Extend the chest when the skating knee is folded up to the hands.
- const pitch=overKnee&&gesture==='embrace'?-.21:pitches[gesture]??-.045;
+ const pitch=line==='shootduck'&&gesture==='embrace'?-.21:pitches[gesture]??-.045;
  b.Chest.rotateY(s*w*twist*(f*1.42-.42));
  b.Chest.rotateZ(s*w*bend*crest);
  b.UpperChest.rotateX(w*pitch*(.45+.55*crest));
- articulate(b,'L',path(gesture,t,lead==='L'),w);
- articulate(b,'R',path(gesture,t,lead==='R'),w);
+ const frame=armFrame(b,gesture,line,arcSide===support);
+ articulate(b,'L',path(gesture,t,arcSide==='L',line),w,frame);
+ articulate(b,'R',path(gesture,t,arcSide==='R',line),w,frame);
  // Relax the fingers as the arm opens. Only finger joints are sampled
  // from the pose bank, leaving the shoulder and wrist trajectories intact.
  const hands=gesture==='embrace'||gesture==='arrow'?bank.port:bank.lift;

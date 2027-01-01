@@ -6,6 +6,7 @@ import {Stage} from '../../client/stage.mjs';
 import {defaultLook} from '../../client/appearance.mjs';
 import {t as translate} from '../../client/i18n.mjs';
 import {film,cancelFilm} from '../../client/film.mjs';
+import {simulate,entry} from '../../client/plan.mjs';
 import {exportVideo,videoSupported,ExportAudioError} from '../../client/export-video.mjs';
 
 const canvas={width:1280,height:720};
@@ -218,6 +219,34 @@ test('film checkboxes reflect zero-level sources and ignore the live monitor mut
  assert.equal(get('filmMusic').parentElement.hidden,true);
  assert.equal(get('filmMusic').checked,false);
  cancelFilm();assert.equal(get('filmGo').onclick,null);
+});
+
+for(const angle of ['auto','current'])test('EX export can override preview lighting · '+angle,async t=>{
+ codecs(t,true);
+ const get=documentFixture(t,class extends StubElement{getContext(){return null}});
+ const timeout=setTimeout;
+ installGlobal(t,'setTimeout',(fn,ms,...args)=>ms===30000?fn(...args):timeout(fn,ms,...args));
+ const frames=[],monitor=angle==='auto',stage={yaw:17,pitch:22,galaLights:monitor};
+ t.mock.method(Stage.prototype,'draw',function(){frames.push(this.galaLights)});
+ get('filmMusic').parentElement={};
+ get('filmCamera').value=angle;
+ const plan=simulate([entry('gap',.1)],{format:'EX'});
+ plan.end=2;
+ const show=()=>film(plan,{format:'EX'},stage,{stop(){},prepareExport:async()=>null});
+ t.after(cancelFilm);
+ show();
+ assert.equal(get('filmLightsOption').hidden,false);
+ assert.equal(get('filmLights').checked,monitor);
+ get('filmLights').checked=!monitor;
+ await get('filmGo').onclick();
+ assert.deepEqual(frames,[!monitor]);
+ assert.equal(stage.galaLights,monitor);
+ show();
+ assert.equal(get('filmLights').checked,monitor);
+ for(const format of ['SP','FS']){
+  film({format,end:2},{format},stage,{});
+  assert.equal(get('filmLightsOption').hidden,true);
+ }
 });
 
 function exportDialog(t,prepareExport=async()=>null){

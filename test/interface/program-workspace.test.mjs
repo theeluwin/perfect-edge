@@ -46,6 +46,18 @@ test('editing a saved program preserves its ID and keeps the working copy separa
  assert.equal(programWorkspace(storage).pending([]).length,0);
 });
 
+test('a long EX working copy recovers its selected row and music without modifying the competition source',()=>{
+ const storage=memoryStorage(),r=plan(),work=programWorkspace(storage);
+ const draft=work.begin(r);
+ Object.assign(draft,{format:'EX',music:'FS01',index:99,items:Array.from({length:100},()=>entry('push',1))});
+ work.checkpoint(draft);
+ const restored=programWorkspace(storage);
+ const [pending]=restored.pending([r]);
+ assert.deepEqual(restored.begin(r,pending),draft);
+ assert.equal(r.format,'SP');
+ assert.equal(r.items.length,1);
+});
+
 test('blocked storage and failed saves do not silently erase an interrupted draft',()=>{
  const work=programWorkspace(null),state=work.begin();
  state.items.push(entry('push',4));

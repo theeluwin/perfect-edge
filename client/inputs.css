@@ -7,7 +7,6 @@
  color:#104f80;background:#d2e9ff
 }
 .moveToken.skate{color:#095e5b;background:#c5ede8}
-.moveToken.skate .footPlus{padding-inline:.22em;font-weight:620}
 .moveToken.upper{color:#56418c;background:#e8e1ff}
 .moveToken.direction,#directions .direction{
  color:#254c6b;background:#deebf4;font-size:1.03em;font-weight:800;
@@ -31,17 +30,29 @@
 #records .slot>.direction{width:28px;min-width:28px;height:28px;font-size:1.04rem}
 #records .slot small{font-variant-numeric:tabular-nums;white-space:nowrap}
 #records .blank>span{color:var(--sub)}
-.inputChord{display:inline-block;white-space:nowrap;vertical-align:middle;max-width:100%}
-.inputPlus,.inputSeparator{color:var(--sub);font-weight:600;vertical-align:middle}
-.inputPlus{display:inline-block;padding-inline:.23em;line-height:1.15}
-#entries section strong{line-height:2.05}
+.inputChord{display:inline-block;white-space:nowrap;vertical-align:middle;max-width:100%;font-weight:500}
+.inputPlus,.inputThen,.inputSeparator{color:var(--sub);font-weight:600;vertical-align:middle}
+.inputPlus,.inputThen{display:inline-block;padding-inline:.23em;line-height:1.15}
+.inputThen{font-size:1.15em}
+.inputSeparator,.drillThen{font-size:1.12em;line-height:1.1;font-weight:680;color:var(--a)}
+.guideInputs{display:flex;flex-wrap:wrap;gap:.28em .42em;align-items:center;line-height:1.45;min-width:0}
+/* Keep a route break with the next action when a long combination wraps. */
+.inputStep{display:inline-flex;gap:.42em;align-items:center;max-width:100%}
+.inputLegend{
+ display:flex;align-items:center;gap:4px 1.15em;flex-wrap:wrap;line-height:1.4;
+ color:var(--sub);font-size:.88rem;font-weight:500;letter-spacing:0
+}
+.inputLegend>span{display:inline-flex;gap:.32em;align-items:center;white-space:nowrap}
+.inputLegend b{font-size:1.2em;line-height:1;padding:0}
+#helpView .inputLegend{margin-block:9px 14px}
 #drill .drillRoute,#drill .drillKey{align-items:center;row-gap:7px}
 /* A translated instruction may wrap inside the highlighted step. Each
    individual key or simultaneous foot input stays in a single token. */
 #drill .drillKey{min-width:0}
 #drill .inputChord{white-space:normal}
 #drill .drillKey.isCurrent .moveToken{background:#fff}
-#drill .drillKey.isCurrent .inputPlus{color:inherit}
+#drill .drillKey.isCurrent :is(.inputPlus,.inputThen){color:inherit}
+#drill .drillKey.isCurrent .inputSeparator{color:#b3e9ed}
 #drill .drillKey.isCurrent{border-radius:12px}
 :is(#entries section p,#drill p,#hint,#info,#result p) .moveToken{
  margin-inline:.075em;vertical-align:baseline
@@ -49,7 +60,7 @@
 :is(#entries section p,#drill p,#hint,#info,#result p) .moveToken:not(.direction){
  padding:.18em .61em .24em;min-height:1.55em
 }
-:is(#entries section p,#drill p,#hint,#info,#result p) .inputPlus{vertical-align:baseline;padding-inline:.1em}
+:is(#entries section p,#drill p,#hint,#info,#result p) :is(.inputPlus,.inputThen){vertical-align:baseline;padding-inline:.1em}
 #result em{
  font-size:clamp(.95rem,1.16vw,1.42rem);font-weight:700;line-height:1.32;
  letter-spacing:-.015em;overflow-wrap:anywhere;word-break:keep-all
@@ -60,8 +71,15 @@
 /* Keep the controls in a fixed area even when filtering down to one result.
    Selection changes colour only, never the dimensions of a category. */
 #book>section{
- display:grid;grid-template-rows:auto auto auto minmax(0,1fr);
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);
  height:min(84dvh,870px)
+}
+#book h2,#book .inputLegend{grid-area:1/1}
+#book .inputLegend{justify-self:end;margin:0 54px 18px 0;pointer-events:none}
+@media(max-width:710px){
+ #book>section{grid-template-rows:auto auto auto auto minmax(0,1fr)}
+ #book h2{margin-bottom:5px}
+ #book .inputLegend{grid-area:auto;justify-self:start;font-size:.8rem;gap:3px 1em;margin:0 0 8px}
 }
 #book #entries{max-height:none;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
 #book #entries article{padding-inline:7px 10px}
@@ -77,7 +95,7 @@
 }
 @media(max-width:1050px){
  #keys{gap:4px 7px}
- #drill .inputPlus{padding-inline:.15em}
+ #drill :is(.inputPlus,.inputThen){padding-inline:.15em}
 }
 @media(max-width:760px),(max-height:590px){
  #result em{font-size:.89rem}
@@ -90,6 +108,7 @@
 @media(max-height:590px){
  #book>section{padding-block:12px}
  #book h2{margin-bottom:8px}
+ #book .inputLegend{margin-bottom:8px}
 }
 
 /* Shared by the technique guide, lesson cards and live checks. */

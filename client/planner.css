@@ -362,6 +362,16 @@ html.tabNav #planner .segments label:has(:focus-visible){outline:2px solid var(-
  min-height:42px;gap:16px;padding:9px 12px;word-break:keep-all
 }
 #planner #preset small{text-align:right;font-size:.875rem;color:var(--sub);font-weight:500}
+#planner #preset [data-example^=EX]{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 4ch;align-items:center
+}
+#planner #preset [data-example^=EX] small{white-space:normal;overflow-wrap:anywhere}
+#planner #preset time{text-align:right;font-size:.9rem;color:var(--a);font-variant-numeric:tabular-nums}
+@media(max-width:540px){
+ #planner #preset [data-example^=EX]{grid-template-columns:1fr auto;gap:2px 12px}
+ #planner #preset [data-example^=EX] small{grid-area:2/1;text-align:left}
+ #planner #preset time{grid-area:1/2/3}
+}
 @media(max-width:1090px),(max-height:750px){
  #planner>section{gap:13px;padding:14px 16px}
  #planner .planMeta{column-gap:14px}

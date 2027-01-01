@@ -27,7 +27,7 @@ test('one timer follows each element, ignoring all intervening inputs and keepin
  guide.paint(0);
  assert.equal(panel.hidden,false);
  assert.match(now.innerHTML,/Pose/);
- assert.doesNotMatch(now.innerHTML,/유지|놓기|초/);
+ assert.doesNotMatch(now.innerHTML,/홀드|해제|초/);
  assert.match(ahead.innerHTML,/교대 스트로크.*RK.*2T · 더블 토루프.*↓↘→.*Jump.*RBO/);
  assert.equal(time.textContent,'0:00');
  guide.paint(55);
@@ -37,7 +37,7 @@ test('one timer follows each element, ignoring all intervening inputs and keepin
  assert.equal(progress,now.style['--remaining']);
  guide.paint(60);
  assert.equal(time.textContent,'0:01');
- assert.match(now.innerHTML,/RK.*LK/);
+ assert.match(now.innerHTML,/RK.*inputSeparator.*».*LK/);
  assert.doesNotMatch(now.innerHTML,/Pose/);
  setLocale('en');guide.paint(60);
  assert.ok(now.innerHTML.includes(rowLabel(rows[1],true)));
@@ -87,9 +87,10 @@ test('jumps show their canonical takeoff and command, even in a linked passage o
   guide.paint(r.start);
   const [code,motion]=jumps[r.item.k];
   assert.equal(r.hint,motion+'+Jump');
+  assert.ok(now.innerHTML.replace(/<[^>]+>/g,'').includes(motion+'›Jump'));
   assert.ok(now.innerHTML.includes('data-edge="'+(code.endsWith('O')?'out':'in')+'">'+code+'</span>'));
   assert.ok(now.innerHTML.includes(rowLabel(r,true)));
-  assert.doesNotMatch(now.innerHTML,/Arm|Turn|LK|RK|놓기|유지/);
+  assert.doesNotMatch(now.innerHTML,/Arm|Turn|LK|RK|홀드|해제/);
  }
 });
 
@@ -104,7 +105,8 @@ test('a single defining action survives setup, variation, reverse spin entry and
  assert.match(rows[6].hint,/Turn/);
  for(const r of rows){
   guide.paint(r.start);
-  assert.doesNotMatch(now.innerHTML,/bladeTag|홀드|해제|유지|놓기|Arm/);
+  if(r.item.k==='flying')assert.match(now.innerHTML.replace(/<[^>]+>/g,''),/↓↘→›AK\+Jump/);
+  assert.doesNotMatch(now.innerHTML,/bladeTag|홀드|해제|Arm/);
  }
 });
 
@@ -146,7 +148,7 @@ test('the next three slots are distinct elements, independent of the number of a
   assert.ok(now.innerHTML.includes(rowLabel(r,true)));
   assert.equal(now.innerHTML.match(/class="scoreKeys"/g).length,1);
   assert.equal((upcoming.match(/class="scoreStep"/g)??[]).length,Math.min(3,score.rows.length-i-1));
-  assert.doesNotMatch(now.innerHTML+upcoming,/유지|놓기|초<|Arm/);
+  assert.doesNotMatch(now.innerHTML+upcoming,/홀드|해제|초<|Arm/);
   guide.paint((r.start+r.end)/2);
   assert.equal(ahead.innerHTML,upcoming);
   assert.ok(Math.abs(+now.style['--remaining']-.5)<1e-6);
@@ -181,7 +183,7 @@ test('each linked passage shows Pose only, and free gliding has no prescribed in
  for(const r of rows.slice(1,3)){
   guide.paint(r.start);
   assert.equal(r.hint,'Pose');
-  assert.doesNotMatch(now.innerHTML,/Arm|유지|놓기|초/);
+  assert.doesNotMatch(now.innerHTML,/Arm|홀드|해제|초/);
   assert.equal(+now.style['--remaining'],1);
  }
  guide.paint(rows[3].start);

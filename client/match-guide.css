@@ -1,10 +1,35 @@
+/* One HUD row shares the available width with the pause target. Reserve
+   its slot on touch devices even while pausing hides the controls. */
+body[data-mode=match]{
+ --match-top:max(16px,env(safe-area-inset-top));
+ --match-right:max(16px,env(safe-area-inset-right));
+ --match-height:70px;
+ --pause-space:0px
+}
+body.touchDevice[data-mode=match]{--pause-space:calc(var(--match-height) + 8px)}
+body[data-mode=match] #rinkHud{
+ --meter-width:clamp(166px,18vw,232px);
+ position:absolute;inset:0 var(--match-right) auto max(12px,env(safe-area-inset-left));
+ display:grid;grid-template-columns:var(--meter-width) minmax(0,1fr);
+ align-items:start;gap:8px;padding:var(--match-top) var(--pause-space) 0 0;pointer-events:none
+}
+body[data-mode=match] #meters{
+ position:static;display:grid;grid-template-columns:minmax(0,auto) minmax(32%,1fr);
+ align-content:center;align-items:center;gap:2px 8px;
+ width:100%;height:var(--match-height);padding:5px 10px;border-radius:16px
+}
+body[data-mode=match] #meters>div:not(.meter){min-width:0;gap:4px;font-size:.86rem;font-weight:620}
+body[data-mode=match] #meters b{min-width:3ch;text-align:right;font-size:1.04rem}
+body[data-mode=match] #meters .meter{margin:0;height:7px}
+@media(min-width:1230px){
+ body[data-mode=match] #rinkHud{padding-right:calc(var(--meter-width) + 8px)}
+}
 /* One fixed slot and a single countdown per program element. */
 #matchScore{
- --top:max(16px,env(safe-area-inset-top));--card:56px;
- position:absolute;top:var(--top);left:50%;transform:translateX(-50%);width:min(848px,94%);
+ position:relative;justify-self:center;width:min(848px,100%);min-width:0;height:var(--match-height);
  border:1px solid #fff;border-radius:17px;padding:6px;overflow:hidden;
  background:#f8fcffed;box-shadow:var(--glass);pointer-events:none;color:var(--ink);
- display:grid;grid-template-columns:1.14fr repeat(3,1fr);grid-template-rows:var(--card);gap:4px;
+ display:grid;grid-template-columns:1.14fr repeat(3,1fr);grid-template-rows:minmax(0,1fr);gap:4px;
  font-size:15px;font-variant-numeric:tabular-nums
 }
 body.ceremony #matchScore,body:not([data-mode=match]) #matchScore{display:none}
@@ -38,7 +63,9 @@ body.ceremony #matchScore,body:not([data-mode=match]) #matchScore{display:none}
  font-size:1em;padding:.04em .36em .11em;line-height:1;border-radius:6px
 }
 .scoreKeys .direction{font-size:1.04em;padding-inline:.15em}
-.scoreKeys .inputPlus{display:inline;vertical-align:baseline;padding-inline:.09em;color:inherit}
+.scoreKeys :is(.inputChord,.inputStep,.inputSeparator){display:inline;vertical-align:baseline}
+.scoreNow .inputSeparator{color:#b3e9ed}
+.scoreKeys :is(.inputPlus,.inputThen){display:inline;vertical-align:baseline;padding-inline:.09em;color:inherit}
 /* In narrower slots use the timestamp's space for the takeoff, so even
    a five-direction Lutz still gets the full command line. */
 @container (max-width:166px){
@@ -48,7 +75,8 @@ body.ceremony #matchScore,body:not([data-mode=match]) #matchScore{display:none}
  .scoreKeys+.bladeTag{grid-row:1}
 }
 @media(max-width:840px),(max-height:520px){
- #matchScore{--card:48px;font-size:14px;padding:4px;border-radius:14px;gap:2px}
+ body[data-mode=match]{--match-height:58px}
+ #matchScore{font-size:14px;padding:4px;border-radius:14px;gap:2px}
  .scoreNow,.scoreStep{padding:3px 6px 5px;grid-template-rows:1.25em 1fr}
  .scoreHead{gap:4px}
  .scoreStep time{display:none}
@@ -56,37 +84,52 @@ body.ceremony #matchScore,body:not([data-mode=match]) #matchScore{display:none}
  .scoreNow{border-radius:10px}
 }
 @media(max-width:650px),(max-height:420px){
- #matchScore{--card:44px;font-size:13px}
+ body[data-mode=match]{--match-height:54px}
+ #matchScore{font-size:13px}
  .scoreKeys{font-size:.88em;line-height:1.49}
  .scoreKeys .moveToken{padding-inline:.22em}
  .scoreKeys .direction{padding-inline:.05em;letter-spacing:-.04em}
 }
-/* Keep the two touch slots aligned with Pause, even during a pause or
-   rotation when touchPlay is removed. The full order stays available. */
+@media(max-width:820px){
+ #matchScore{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .scoreStep:nth-child(n+3){display:none}
+}
+/* On touch screens the full order is still available from Pause. */
 :where(.touchDevice) #matchScore{
- top:var(--match-top);left:max(12px,env(safe-area-inset-left));right:calc(var(--match-right) + var(--match-height) + 8px);
- transform:none;width:auto;max-width:848px;margin-inline:auto;height:var(--match-height);
- grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+ grid-template-columns:repeat(2,minmax(0,1fr));
  gap:4px;padding:3px;border-radius:16px;font-size:14px
 }
 body.touchDevice .scoreStep:nth-child(n+2){display:none}
 :where(.touchDevice) :is(.scoreNow,.scoreStep){padding:4px 9px 6px;grid-template-rows:1.25em 1fr}
 body.touchDevice .scoreNow{border-radius:12px}
 body.touchDevice .scoreNow::after{height:3px}
-@media(max-width:540px){
+@media(max-width:680px){
  #matchScore{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}
  .scoreStep:nth-child(n+2){display:none}
 }
+@media(max-width:554px){
+ /* Turn the two gauges side by side, keeping the full second row free
+    for the current and next commands, including five-direction jumps. */
+ body[data-mode=match] #rinkHud{grid-template-columns:minmax(0,1fr);padding-right:0;gap:6px}
+ body[data-mode=match] #meters{
+  width:calc(100% - var(--pause-space));height:46px;grid-auto-flow:column;
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;column-gap:16px;
+  align-self:center;padding:5px 12px
+ }
+ body[data-mode=match] #meters .meter{height:6px}
+ body.touchDevice[data-mode=match]{--match-height:46px}
+ #matchScore{height:52px}
+}
 @media(max-width:365px){
- #matchScore{--card:41px;font-size:12px}
+ #matchScore{font-size:12px}
  .scoreNow,.scoreStep{padding-inline:6px}
  .scoreKeys+.bladeTag{font-size:11px;gap:3px;margin-inline-start:3px}
 }
 /* A flying spin needs room for the final Jump in a three-part chord. */
 @container (max-width:130px){
- .scoreKeys:has(.inputPlus ~ .inputPlus){font-size:clamp(10px,10cqi,11.5px)}
- .scoreKeys:has(.inputPlus ~ .inputPlus) .moveToken{padding-inline:.09em;letter-spacing:-.025em}
- .scoreKeys:has(.inputPlus ~ .inputPlus) .inputPlus{padding-inline:0}
+ .scoreKeys:has(:is(.inputPlus,.inputThen) ~ .inputPlus){font-size:clamp(10px,10cqi,11.5px)}
+ .scoreKeys:has(:is(.inputPlus,.inputThen) ~ .inputPlus) .moveToken{padding-inline:.09em;letter-spacing:-.025em}
+ .scoreKeys:has(:is(.inputPlus,.inputThen) ~ .inputPlus) :is(.inputPlus,.inputThen){padding-inline:0}
 }
 
 #gameMenu #liveOrder{grid-column:1/-1}

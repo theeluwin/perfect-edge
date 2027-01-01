@@ -1,5 +1,7 @@
 import {prepareAssets} from './assets.mjs';
 import {compileContent} from './content.mjs';
+import {pages,releaseDate} from './pages.mjs';
+import {verifyPages} from './verify-pages.mjs';
 import {build} from 'esbuild';
 import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -28,30 +30,33 @@ const [js,css]=await Promise.all([
   resolveDir:root+'client',sourcefile:'styles.css',loader:'css'},external:['*.woff2']}),
  cp('client/audio','dist/audio',{recursive:true}),
  cp('client/fonts','dist/fonts',{recursive:true}),
+ cp('client/share.png','dist/share.png'),
+ cp('client/favicon.svg','dist/favicon.svg'),
 ]);
 
 const outputs={...js.metafile.outputs,...css.metafile.outputs};
 const entry=Object.keys(outputs).find(k=>outputs[k].entryPoint==='client/main.mjs');
 const sheet=Object.keys(css.metafile.outputs).find(k=>k.endsWith('.css'));
 assert.ok(entry&&sheet);
-const page=assets.page(html.replace(/<link rel="modulepreload"[^>]+>\s*/g,'')
+const template=html.replace(/<link rel="modulepreload"[^>]+>\s*/g,'')
  .replace(links,'').replace(/(\r?\n){3,}/g,'\n')
  .replace('<!-- dependencies -->','<!-- dependencies -->\n<link rel="stylesheet" href="'+basename(sheet)+'">\n<link rel="modulepreload" href="'+basename(entry)+'">')
- .replace('src="main.mjs"','src="'+basename(entry)+'"'));
-await writeFile('dist/index.html',page);
-const musicCredits=creditTracks.map(song=>
- [song.id+' · '+song.titleEn+' · '+song.composerEn,song.credit,song.licenseNote,song.sourceUrl].join('\n'));
-await writeFile('dist/licenses/audio.txt',musicCredits.join('\n\n')+'\n');
-// A Pages project normally lives under /<repo>/. No root-relative assets.
-for(const [,link] of page.matchAll(/\b(?:src|href)="([^"]+)"/g)){
- if(/^(data:|https:|#)/.test(link))continue;
- assert.ok(!link.startsWith('/')&&!link.includes('..'),link);
- await readFile('dist/'+link);
+ .replace('src="main.mjs"','src="'+basename(entry)+'"');
+const site=await pages();
+for(const route of site.routes){
+ const dir=route?'dist/'+route:'dist';
+ if(route)await mkdir(dir);
+ await writeFile(dir+'/index.html',site.render(template,assets,route));
 }
+await writeFile('dist/sitemap.xml',site.sitemap(releaseDate()));
+const musicCredits=creditTracks.map(song=>
+ [song.id+' · '+song.titleEn+' · '+song.composerEn,song.credit,song.licenseNote,song.sourceUrl].filter(Boolean).join('\n'));
+await writeFile('dist/licenses/audio.txt',musicCredits.join('\n\n')+'\n');
+await verifyPages(site,outputs);
 for(const {file,sha256} of creditTracks){
  const bytes=await readFile('dist/'+file);
  assert.equal(createHash('sha256').update(bytes).digest('hex'),sha256,file);
 }
 let size=0;
 for(const path of Object.keys(outputs))size+=gzipSync(await readFile(path)).length;
-console.log('dist/index.html · '+creditTracks.length+' tracks verified · JS and CSS gzip '+Math.round(size/1024)+' KiB');
+console.log(site.routes.length+' pages and sitemap verified · '+creditTracks.length+' tracks verified · JS and CSS gzip '+Math.round(size/1024)+' KiB');

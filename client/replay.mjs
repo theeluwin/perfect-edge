@@ -4,16 +4,15 @@ import {recordInputs,applyEvent,matchPlayer,replayGame} from './match-input.mjs'
 import {Game,LIMITS,PRE,keys,dirs} from './game.mjs';
 import {tricks} from './physics.mjs';
 import {simulate} from './plan.mjs';
+import {matchFormat,programFormat} from './draft.mjs';
 import {TICKS} from './time.mjs';
 import {replayVersion} from './rules.mjs';
 export {replayVersion};
-// v21–23 keep their recorded input timings and Loop rules in command.mjs.
+// v21–24 keep their recorded timings, Loop rules and spin entry windows.
 export const lastRetiredVersion=20;
 export const supported=v=>Number.isInteger(v)&&v>lastRetiredVersion&&v<=replayVersion;
+export const supportedRecord=r=>supported(r?.v)&&(r.kind==='plan'?programFormat(r.format):r.kind==='match'&&matchFormat(r.format));
 export const hasFormatPrefix=({kind,name,format})=>kind==='match'&&typeof name==='string'&&name.startsWith(format+' · ');
-function validateHeader(record){
- if(!supported(record?.v)||!Object.hasOwn(LIMITS,record.format))throw Error('Unknown replay format');
-}
 
 export const stamp=t=>{
  const n=Math.max(0,Math.floor(t+1e-7)),two=v=>String(v).padStart(2,'0');
@@ -72,6 +71,7 @@ function observeScores(game){
 // input tape, including localized-name keys and individual combination jumps.
 const pin=({start,at,label,issue,score})=>({start:Math.floor(start),at,label,issue,score});
 export function recordGame(format){
+ if(!matchFormat(format))throw Error('Unknown match format');
  const game=new Game('match',format),rows=observeScores(game),events=recordInputs(game);
  return {game,rows,
   stopEarly(){
@@ -127,9 +127,8 @@ export function rejudge(record,{components=false}={}){
  return judged;
 }
 export function stream(record){
- validateHeader(record);
+ if(!supportedRecord(record))throw Error('Unknown replay format');
  if(record.kind==='plan')return simulate(record.items,{format:record.format,limit:record.limit});
- if(record.kind!=='match')throw Error('Unknown replay kind');
  const {format,limit}=record;
  const {rows,end,score,stoppedAt}=matchTimeline(record);
  const play=matchPlayer({...record,end},{
@@ -173,7 +172,7 @@ export function archive(storage){
     try{
      const raw=storage.getItem(key),cached=rejudged.get(key);
      const r=cached?.raw===raw?cached.record:JSON.parse(raw);
-     if(!supported(r?.v)||key!==prefix+r.id||kind&&r.kind!==kind)continue;
+     if(!supportedRecord(r)||key!==prefix+r.id||kind&&r.kind!==kind)continue;
      // The competition picker only needs editable items and metadata.
      // Never simulate the entire archive just to select a program.
      if(programsOnly){
@@ -182,10 +181,8 @@ export function archive(storage){
      }
      // Cache by the original bytes so opening the archive or renaming one
      // entry never has to simulate the rest of the list a second time.
-     if(r.kind==='match'||r.kind==='plan'){
-      if(cached?.raw!==raw)rejudged.set(key,{raw,record:rejudge(r,{components:true})});
-      map.set(r.id,rejudged.get(key).record);
-     }
+     if(cached?.raw!==raw)rejudged.set(key,{raw,record:rejudge(r,{components:r.format!=='EX'})});
+     map.set(r.id,rejudged.get(key).record);
     }catch{}
    }
   }catch{}
@@ -193,7 +190,7 @@ export function archive(storage){
   return [...map.values()].sort((a,b)=>b.date-a.date);
  }
  function save(record){
-  if(!supported(record?.v))return false;
+  if(!supportedRecord(record))return false;
   try{storage.setItem(prefix+record.id,JSON.stringify(record));memory.delete(record.id);return true}
   catch{memory.set(record.id,record);return false}
  }

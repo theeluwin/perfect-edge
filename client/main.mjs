@@ -1,3 +1,4 @@
+import {flightDisplay} from './badge-arm.mjs';
 import {backdropClicks,icon} from './ui.mjs';
 import {SkaterPresets} from './appearance.mjs';
 import {wardrobe} from './wardrobe.mjs';
@@ -23,7 +24,7 @@ import {matchPrograms} from './match-program.mjs';
 import {matchGuide} from './match-guide.mjs';
 import {seasonDesk} from './season-view.mjs';
 import {mountVictory} from './season-victory.mjs';
-import {musicLimit} from './catalog.mjs';
+import {musicLimit,trackOf} from './catalog.mjs';
 import {createAnalysisPanel,keyActive} from './analysis-panel.mjs';
 import {Game,keys,dirs} from './game.mjs';
 import {Stage,defaultAngle} from './stage.mjs';
@@ -31,9 +32,10 @@ import {Soundtrack} from './sound.mjs';
 import {musicUI,credits} from './music-ui.mjs';
 import {film,cancelFilm} from './film.mjs';
 import {createGuidePanel} from './guide-panel.mjs';
-import {inputText,moveToken} from './inputs.mjs';
+import {moveToken} from './inputs.mjs';
 import {FrameClock,STEP,TICKS} from './time.mjs';
-import {initialLanguage,language,t,setLocale,bindStatic,suffix} from './i18n.mjs';
+import {initialLanguage,language,t,setLocale,bindStatic,suffix,locales} from './i18n.mjs';
+import {bindPage,routeLanguage} from './site.mjs';
 import {planner,rowLabel,elementIcon} from './builder.mjs';
 
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
@@ -45,8 +47,14 @@ const bestKey=format=>'best.pcs.'+format;
 const clock60=new FrameClock();
 window.addEventListener('pointerdown',()=>document.documentElement.classList.remove('tabNav'),true);
 window.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('tabNav')},true);
-const renderLocale=bindStatic(document.documentElement,languageChange);
-setLocale(initialLanguage(saved('language',null),document.documentElement.dataset.region,
+const initialRoute=routeLanguage(location.href,locales);
+const updatePage=bindPage(document,languageChange,initialRoute);
+const updateText=bindStatic(document.documentElement,languageChange);
+function renderLocale(manual=false){
+ updateText();
+ updatePage(language,t('퍼펙트 엣지'),locales[language].search,manual);
+}
+setLocale(initialRoute||initialLanguage(saved('language',null),document.documentElement.dataset.region,
  Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language));renderLocale();
 const skaters=new SkaterPresets(saved('appearance',null));
 const rink=$('rink'),stage=new Stage(rink.querySelector('canvas'),{look:skaters.look});
@@ -57,7 +65,7 @@ const selections={...defaultTracks};
 const {menuMusic,badgeChime,editorChime}=lobby(sound);
 const setSong=soundPanel.attach('matchAudio',id=>{selections[format]=id;matchLength()});
 function matchLength(track=selections.FS){
- const special=musicLimit(track);
+ const special=musicLimit(track,'FS');
  const card=document.querySelector('[data-format="FS"] em');
  card.hidden=!!special;
 }
@@ -71,7 +79,7 @@ function refreshMusic(){
  refreshQueued=true;
  queueMicrotask(()=>{
   refreshQueued=false;
-  menuMusic(!booting&&mode()==='home'&&!editing&&!soundPanel.previewing);
+  menuMusic(booting?'':mode(),soundPanel.previewing);
  });
 }
 const musicCue=createMusicCue({
@@ -97,7 +105,8 @@ function prepareSound(id,fromHere=false){
 }
 let g=new Game(),rate=1,paused=false,modal=null,last=performance.now(),dirty=true,previous=null,plan=null,prevRate=1;
 let wasPaused=false,session=null,record=null,origin='',format='SP',latest=null,persisted=false;
-const camera=orbit(stage,()=>dirty=true,defaultAngle,showPauseMenu);
+stage.galaLights=saved('galaLights',true)!==false;
+const camera=orbit(stage,scene,defaultAngle,showPauseMenu,on=>save('galaLights',on));
 let scrubbing=false;
 const deck=transport({scrub:on=>{scrubbing=on;last=performance.now();return !!plan&&!paused},seek,toggle:()=>togglePause(),jump:step});
 let home=true;
@@ -162,6 +171,7 @@ const badges=badgeDesk({saved,save,home:goHome,chime:badgeChime,
   changeRate(run.rate);refreshMode();pause(false);prepareSound(music);
  }
 });
+const showFlight=flightDisplay($('flight'));
 $('padPause').onclick=showPauseMenu;
 // A laptop with a touch screen can still have a mouse as its primary
 // pointer. Choose at the menu, never in the middle of a performance.
@@ -219,8 +229,10 @@ shortRink.addEventListener('change',placeGuide);
 function syncPad(){
  if(g!==inputGame){inputGame=g;resetInputs()}
  if(!usePad)return;
- const show=!home&&!previous&&!plan&&!badges.onShelf&&!paused&&!editing&&
+ const show=!home&&!previous&&!plan&&!badges.onShelf&&(!paused||badges.active)&&!editing&&
   (badges.closing||!g.outro&&!g.ended);
+ // Preserve the guided rink and pad geometry while paused.
+ $('touchPad').inert=paused;
  if(show===padVisible)return;
  padVisible=show;
  if(!show)pad.release();
@@ -228,11 +240,11 @@ function syncPad(){
  document.body.classList.toggle('touchPlay',show);
  placeGuide();
 }
-$('footAlias').innerHTML=moveToken('AK')+'<span>=</span>'+inputText('LK+RK');
+$('footAlias').innerHTML=moveToken('AK')+'<span>=</span>'+moveToken('LK')+'<span>+</span>'+moveToken('RK');
 $('keys').onclick=$('keySettings').onclick=()=>keyEditor.show();
 updateKeys();
 function scene(){dirty=true}
-// The lesson, shelf and full rink reuse the same canvas. ResizeObserver
+// The test card, shelf and full rink reuse the same canvas. ResizeObserver
 // runs after animation callbacks, before paint. Fit the new projection
 // and draw it here so the previous bitmap never spans the new viewport.
 new ResizeObserver(()=>{
@@ -240,6 +252,16 @@ new ResizeObserver(()=>{
  if(editing||benchAge!=null)dirty=true;
  else stage.draw(g);
 }).observe(stage.canvas);
+// Keep the same headroom when a short score ends before the run, or the
+// HUD fades for the closing pose. Only a new layout needs a measurement.
+const rinkHud=$('rinkHud');
+function fitMatchHud(){
+ if(mode()!=='match'||g.outro||g.ended||guide.active&&$('matchScore').hidden)return;
+ const across=guide.active||$('meters').offsetWidth>rinkHud.offsetWidth/2;
+ const inset=across?rinkHud.offsetHeight:0;
+ if(inset!==stage.hudInset){stage.hudInset=inset;dirty=true}
+}
+new ResizeObserver(fitMatchHud).observe(rinkHud);
 function changeRate(n){rate=n;$('rates').value=String(n)}
 $('rates').onchange=e=>{tick(performance.now());changeRate(+e.target.value);e.target.blur()};
 function pause(next){
@@ -247,6 +269,7 @@ function pause(next){
  if(!next)order.reset();
  paused=next;last=performance.now();dirty=true;
  syncPad();
+ $('resume').setAttribute('aria-label',t('계속하기'));
  $('paused').hidden=!paused||!!plan||mode()==='match';$('freeze').innerHTML=icon(paused?'play':'pause');
  $('freeze').setAttribute('aria-label',t(paused?'계속하기':'일시 정지'));
  updatePauseTitle();
@@ -266,7 +289,10 @@ function open(id){
   close();sound.stop();soundPanel.silence();editor(true);refreshMusic();return;
  }
  if(modal===$(id))return;
- sound.stop();soundPanel.silence();
+ sound.stop();
+ // Confirming an editor exit may be cancelled. Keep the current excerpt
+ // (including an explicit pause) until the editor actually closes.
+ if(!editing)soundPanel.silence();
  // Keep a parent dialog in the native top layer, including focus and scroll.
  // Only the topmost dialog can receive input.
  if(modal){
@@ -356,8 +382,9 @@ function refreshMode(){
  const current=mode();
  const title=current==='home';
  const coach=!!plan&&origin==='coach',practice=current==='practice';
- $('pageName').textContent=practice?t('연습'):current==='badge'?t('뱃지 테스트'):'';
+ $('pageName').textContent=practice?t('연습'):current==='badge'?t('테스트'):'';
  const challenge=current==='badge'&&!badges.onShelf;
+ const gala=plan?.format==='EX';
  const layout=challenge?'practice':current;
  if(stage.layout!==layout||stage.plan!==plan){
   stage.layout=layout;camera.start(current,plan);
@@ -365,6 +392,7 @@ function refreshMode(){
  }
 
  document.body.classList.toggle('directing',coach);
+ document.body.classList.toggle('exhibition',gala);
  document.body.classList.toggle('details',!!plan);
 
  updateShortcuts();
@@ -384,8 +412,8 @@ function refreshMode(){
  }
  document.body.dataset.mode=layout;
  document.body.classList.toggle('playback',!!plan);
- $('meters').hidden=!(plan||practice||challenge);
- $('board').hidden=!plan;
+ $('meters').hidden=!(plan||practice||challenge||current==='match');
+ $('board').hidden=!plan||gala;
  if(practice){
   const demo=$('demo'),playing=!!previous;
   demo.setAttribute('aria-pressed',String(playing));
@@ -393,7 +421,7 @@ function refreshMode(){
   demo.setAttribute('aria-label',demo.title);
   demo.querySelector('use').setAttribute('href',playing?'#stop':'#play');
  }
- $('listName').textContent=plan?t('기술 순서'):challenge?t('뱃지 테스트'):trainer.title();
+ $('listName').textContent=plan?t('기술 순서'):challenge?t('테스트'):trainer.title();
  $('keys').hidden=!!plan;
  order.reset();
  $('moves').innerHTML=plan?replayList():'';
@@ -402,12 +430,12 @@ function refreshMode(){
  $('mobileList').hidden=!plan;
  $('replayTitle').hidden=!plan;
  if(plan){
-  const total=scoreText(plan.format,evaluatePCS(plan).total);
-  set('board',total);
+  if(!gala)set('board',scoreText(plan.format,evaluatePCS(plan).total));
   $('replayTitle').title=$('replayTitle').textContent=playbackTitle(record);
  }
  deck.configure(!!plan);
  syncPad();
+ if(current==='match')fitMatchHud();
  dirty=true;
 }
 function reset(which='practice',attempt=null){
@@ -420,7 +448,7 @@ function reset(which='practice',attempt=null){
  const source=session?programs.selection(attempt,format):null;
  if(session){
   session.music=attempt?.music??source?.music??selections[format];
-  session.game.setMusicLimit(musicLimit(session.music));
+  session.game.setMusicLimit(musicLimit(session.music,session.game.format));
  }
  guide.start(source);
  g=session?.game??new Game();
@@ -464,6 +492,7 @@ function runRecord(rec,from='archive',prepared=null,at){
  // Only a new draft picks a replacement song. Playback and video must
  // honour a silent import, including a personal file missing on this device.
  rec={...rec,music:soundPanel.resolve(rec.format,rec.music,'')};
+ if(source.format==='EX')source.accents=trackOf(rec.music)?.cues;
  stopCeremony();
  close();restore();
  if(session&&from!=='result')reset('home');
@@ -487,7 +516,7 @@ function saveProgram(){
  const {analysis,name,music,data}=build.document();
  const {rec,ok}=library.savePlan(analysis,name,music,library.drafts.id);
  library.drafts.saved(rec,data,ok);
- format=rec.format;programs.prefer(rec);
+ if(rec.format!=='EX'){format=rec.format;programs.prefer(rec)}
  $('saveProgram').disabled=true;
  build.show(ok?'저장 완료':'현재 세션에서만 볼 수 있습니다.');
 }
@@ -513,7 +542,7 @@ $('exportFilm').onclick=()=>{
  if(!plan||$('exportFilm').hidden||$('exportFilm').disabled)return;
  open('videoView');film(plan,record,stage,sound);
 };
-// One shared list on all screens. Only narrow layouts need a disclosure.
+// A shared collapsible list for narrow screens.
 const order=orderPanel($('mobileList'),$('moves'),{
  playing:()=>!paused,pause,seek:index=>seek(plan.rows[index].start)
 });
@@ -715,9 +744,10 @@ const renderGuide=createGuidePanel({
 document.querySelector('.guideOpen').onclick=openGuide;
 
 function languageChange(id){
- setLocale(id);save('language',language);renderLocale();soundPanel.refresh();
+ setLocale(id);save('language',language);renderLocale(true);soundPanel.refresh();
  plushes.refresh();
  updateKeys();scene();refreshMode();pause(paused);
+ if(modal)dialogNavigation(modal,returnDialogs.length>0);
  if(modal?.id==='book')renderGuide();
  if(modal?.id==='creditsView')credits();
  if(modal?.id==='scoreView')showScoreSheet();
@@ -732,7 +762,11 @@ function languageChange(id){
 }
 const analysisPanel=createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate:scene});
 function hud(){
- if(mode()==='match'){guide.paint(g.now,g.outro||g.ended);return}
+ if(mode()==='match'){
+  analysisPanel.match(g);
+  guide.paint(g.now,g.outro||g.ended);
+  return;
+ }
  if(badges.active){
   const freeze=$('freeze');
   if(freeze.disabled!==!badges.canPause)freeze.disabled=!badges.canPause;
@@ -794,9 +828,9 @@ function tick(t){
   return;
  }
  // The instruction card borrows the looping demonstration, never a live trial.
- const showingLesson=modal?.id==='badgeLesson'&&badges.onShelf;
- if(!musicCue.pending&&!scrubbing&&(!modal||showingLesson)&&!paused&&!g.ended){
-  if(badges.active&&(!badges.running||document.hidden))return;
+ const showingCard=modal?.id==='badgeLesson'&&badges.onShelf;
+ if(!musicCue.pending&&!scrubbing&&(!modal||showingCard)&&!paused&&!g.ended){
+  if(badges.active&&(document.hidden||!badges.running))return;
   const ticks=clock60.add(dt,rate);if(!ticks)return;
   dirty=true;
   if(badges.active){
@@ -819,9 +853,15 @@ function frame(now){
  // clock can hide a freshly advanced tick on 90/120/144 Hz displays.
  tick(now);
  if(padVisible&&g.outro&&!badges.closing)syncPad();
- const playing=mode()!=='home'&&(!badges.active||badges.running&&!badges.onShelf)&&!musicCue.pending&&!scrubbing&&!modal&&!paused&&!g.ended&&!document.hidden;
+ const playing=!g.ended&&mode()!=='home'&&
+  (!badges.active||badges.running&&!badges.onShelf)&&!musicCue.pending&&!scrubbing&&!modal&&!paused&&!document.hidden;
  sound.sync(g,g.stoppedAt==null?musicCue.buffer:null,rate,playing);
- if(!editing&&dirty&&benchAge==null){stage.draw(g);if(mode()!=='home')hud();dirty=false}
+ if(!editing&&dirty&&benchAge==null){
+  stage.draw(g);
+  if(mode()!=='home')hud();
+  showFlight(g,badges.active&&badges.timing);
+  dirty=false;
+ }
  requestAnimationFrame(frame);
 }
 function handle(e,down){
@@ -914,7 +954,8 @@ window.addEventListener('keydown',e=>handle(e,true));window.addEventListener('ke
 function blur(){
  if(modal?.id==='keyView')keyEditor.clearProbe();
  resetInputs();
- sound.stop();soundPanel.silence();
+ sound.stop();
+ if(editing)soundPanel.pause();else soundPanel.silence();
  if(plan){deck.release();if(!modal&&!musicCue.pending)pause(true);return}
  if(mode()==='home'||badges.onShelf||g.ended||g.outro)return;
  if(badges.active)badges.release();

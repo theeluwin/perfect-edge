@@ -25,6 +25,8 @@ const diagonals={26:3,62:3,24:1,42:1};
 const motions=new Set(['236','214',...Object.values(jumps).map(t=>t.seq),
  ...Object.values(sections).flatMap(group=>Object.values(group).flatMap(t=>t.change?[t.change.seq]:[]))]);
 const paths=[...motions,backflip.seq].map(seq=>[seq,seq]);
+const spinPaths=paths.filter(([seq])=>seq==='236'||seq==='214');
+export const spinGrace=version=>version==null||version>=25;
 // Replays store raw transitions. v21 preferred the old Loop over 236 and
 // did not accept 632. v22 used the published paths alone. Through v23
 // the shorter windows also determined which actions actually fired.
@@ -34,8 +36,11 @@ const recorded21=paths.filter(([seq])=>seq!=='632').concat(oldLoop.map(seq=>[seq
 const compatible=paths.concat(oldLoop.map(seq=>[seq,'632',0]));
 export function recognize(moves,time,action='',version,spinning=false){
   const timing=version!=null&&version<24?legacyTiming:input;
+  // Only a completed spin entry can use the longer button window.
+  const spinEntry=action==='AK'&&!spinning&&spinGrace(version);
+  const buttonTicks=spinEntry?input.spinButtonTicks:timing.buttonTicks;
   const acceptable=(a,b)=>b.at-a.at<=timing.directionTicks+1e-6;
-  const standard=version===21?recorded21:paths;
+  const standard=spinEntry?spinPaths:version===21?recorded21:paths;
   const allowOld=(version==null||version>=23)&&(action==='Jump'||spinning&&action==='Pose');
   const recent=moves.filter(m=>time-m.at<=timing.historyTicks+1e-6);
   if(!recent.length)return null;
@@ -52,7 +57,7 @@ export function recognize(moves,time,action='',version,spinning=false){
   let best=null;
   for(let end=all.length;end>0;end--){
     const last=all[end-1],age=time-last.at;
-    if(age>timing.buttonTicks+1e-5)break;
+    if(age>buttonTicks+1e-5)break;
     if(end<all.length&&age>timing.trailingTicks+1e-5&&!last.synthetic)continue;
     if(last.synthetic&&end!==all.length-1)continue;
     // An alias must end on an actual ↘. Never truncate 63236 to 6323,

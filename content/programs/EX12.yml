@@ -1,0 +1,264 @@
+# Symphony No. 4, Op. 98 · III. Allegro giocoso
+# 첫 경례를 반대 손으로 되풀이한다. 첫 4회전 악셀을 독주로, 마지막은 오일러와 플립까지 연결한다. 마지막 세 화음은 양팔을 열어 받는다.
+- {k: gap, n: 1.9, phrase: salute, lead: R, gesture: reach, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 1.8, phrase: cross, lead: L, gesture: arrow, gaze: level, accent: pulse}
+- {k: connect, n: 2.4, path: quick}
+- {k: Lz, n: 4}
+- {k: T, n: 3, link: true}
+- {k: gap, n: 2, phrase: burst, lead: L, gesture: star, gaze: high, accent: early}
+- {k: connect, n: 3.2, path: quick}
+- {k: A, n: 3, variant: rippon}
+- {k: gap, n: 2.2, phrase: turnHead, lead: R, gesture: frame, gaze: away, accent: held}
+- {k: connect, n: 3.1, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 7}
+    - {k: chasse, glide: 13}
+    - {k: crossRoll, glide: 17}
+    - {k: crossRoll, glide: 17}
+    - {k: rocker, glide: 15}
+    - {k: bracket, glide: 15}
+    - {k: counter, glide: 15}
+    - {k: twizzle, glide: 16, revs: 3}
+- {k: gap, n: 2.2, phrase: pull, lead: R, gesture: arrow, gaze: lead, accent: late}
+- {k: connect, n: 2.7, path: quick}
+- {k: S, n: 4}
+- {k: Eu, n: 1, link: true}
+- {k: F, n: 3, link: true}
+- {k: connect, n: 2.1, path: quick}
+- k: flySit
+  n: 5.3
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 4, tight: true}
+      - {pose: broken, turns: 4, hop: true}
+      - {pose: pancake, turns: 4, change: true}
+      - {pose: low, turns: 4, tight: true}
+- {k: gap, n: 2.8, phrase: ankle, lead: R, gesture: hush, gaze: low, accent: gentle, join: soft}
+- {k: connect, n: 3, path: arc}
+- {k: gap, n: 2.6, phrase: tendu, lead: R, gesture: offering, gaze: lead, accent: late}
+- k: choreo
+  n: 11.8
+  moves:
+    - {k: spiral, hold: 167, side: R}
+    - {k: catch, hold: 143, side: R}
+    - {k: spiral, hold: 166, join: crossRoll, side: L}
+    - {k: charlotte, hold: 153, side: L}
+- {k: gap, n: 2.3, phrase: side, lead: L, gesture: crescent, gaze: away, accent: held}
+- {k: connect, n: 3.4, path: arc}
+- k: donut
+  n: 5.3
+  spin:
+    reverse: true
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: catch, turns: 5}
+      - {pose: donut, turns: 6}
+- {k: gap, n: 3.1, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 2.4, phrase: rise, lead: R, gesture: unfurl, gaze: high, accent: late}
+- {k: gap, n: 2.2, phrase: pull, lead: L, gesture: arrow, gaze: level, accent: early}
+- {k: connect, n: 3.6, path: quick}
+- {k: A, n: 4}
+- {k: gap, n: 2.3, phrase: burst, lead: R, gesture: diagonal, gaze: high, accent: early}
+- {k: connect, n: 2.7, path: turns}
+- k: choreo
+  n: 6
+  moves:
+    - {k: eagle, hold: 166, side: L}
+    - {k: fan, hold: 154, join: toeStep, side: L}
+- {k: gap, n: 1.8, phrase: salute, lead: L, gesture: reach, gaze: lead, accent: early, join: snap}
+- {k: connect, n: 3.2, path: quick}
+- {k: F, n: 3}
+- {k: Lo, n: 3, link: true}
+- {k: T, n: 3, link: true}
+- {k: connect, n: 2.5, path: quick}
+- {k: backflip, n: 0}
+- {k: gap, n: 2.1, phrase: dive, lead: L, gesture: trail, gaze: low, accent: held}
+- {k: connect, n: 2.6, path: arc}
+- k: yspin
+  n: 4.3
+  spin:
+    reverse: true
+    stages:
+      - {pose: side, turns: 4}
+      - {pose: Y, turns: 4}
+      - {pose: I, turns: 5}
+- {k: gap, n: 1.8, phrase: turnHead, lead: R, gesture: frame, gaze: away, accent: late}
+- {k: gap, n: 2, phrase: cross, lead: R, gesture: arrow, gaze: level, accent: early}
+- {k: connect, n: 2.4, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 14}
+    - {k: twizzle, glide: 16, revs: 3}
+    - {k: crossRoll, glide: 25}
+    - {k: crossRoll, glide: 25}
+    - {k: twizzle, glide: 14, revs: 3, reverse: true}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 12}
+- {k: connect, n: 2.6, path: quick}
+- {k: T, n: 4}
+- {k: T, n: 2, link: true, variant: tanoR}
+- {k: T, n: 2, link: true, variant: tanoL}
+- {k: connect, n: 2.4, path: turns}
+- k: flyingAttitudeCombo
+  n: 7
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 5, tight: true}
+      - {pose: camel, turns: 4}
+      - {pose: sidecamel, turns: 4, change: true}
+      - {pose: attitude, turns: 5}
+      - {pose: up, turns: 3, hop: true}
+- {k: gap, n: 2.9, phrase: ankle, lead: L, gesture: hush, gaze: low, accent: gentle, join: soft}
+- {k: connect, n: 3.3, path: arc}
+- {k: bauer, n: 4.6}
+- {k: gap, n: 4, phrase: reflect, lead: R, gesture: embrace, gaze: low, accent: held, join: soft}
+- {k: gap, n: 3.3, phrase: bloom, lead: R, gesture: unfurl, gaze: high, accent: gentle, join: soft}
+- {k: connect, n: 3.7, path: arc}
+- {k: gap, n: 3.1, phrase: arabesque, lead: R, gesture: sweep, gaze: lead, accent: held}
+- k: choreo
+  n: 12.9
+  moves:
+    - {k: bauer, hold: 198, side: L}
+    - {k: spiral, hold: 177, join: three, side: R}
+    - {k: catch, hold: 158, side: R}
+    - {k: Y, hold: 166, join: stroke, side: L}
+- {k: gap, n: 2.6, phrase: moon, lead: L, gesture: crescent, gaze: away, accent: held}
+- {k: connect, n: 3.1, path: arc}
+- k: biell
+  n: 7.7
+  spin:
+    reverse: true
+    stages:
+      - {pose: lean, turns: 5}
+      - {pose: layback, turns: 5}
+      - {pose: hair, turns: 6}
+      - {pose: biellmann, turns: 7}
+- {k: gap, n: 2.4, phrase: bow, lead: R, gesture: crown, gaze: high, accent: late}
+- {k: gap, n: 1.9, phrase: salute, lead: L, gesture: reach, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 1.8, phrase: cross, lead: R, gesture: arrow, gaze: level, accent: pulse}
+- {k: connect, n: 2.1, path: quick}
+- {k: Lo, n: 3, variant: rippon}
+- {k: gap, n: 2.2, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: held}
+- {k: connect, n: 2.4, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 7}
+    - {k: toeStep, glide: 7}
+    - {k: chasse, glide: 13}
+    - {k: crossRoll, glide: 17}
+    - {k: crossRoll, glide: 17}
+    - {k: counter, glide: 15}
+    - {k: bracket, glide: 15}
+    - {k: rocker, glide: 15}
+    - {k: twizzle, glide: 16, revs: 3, reverse: true}
+- {k: connect, n: 3.4, path: quick}
+- {k: F, n: 4}
+- {k: T, n: 3, link: true}
+- {k: connect, n: 2.1, path: quick}
+- {k: backflip, n: 0}
+- {k: connect, n: 2.2, path: quick}
+- k: flying
+  n: 6
+  spin:
+    flying: true
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: yuna, turns: 4}
+      - {pose: catch, turns: 4}
+      - {pose: donut, turns: 5}
+- {k: gap, n: 2.7, phrase: ankle, lead: L, gesture: hush, gaze: low, accent: gentle, join: soft}
+- {k: connect, n: 4.4, path: arc}
+- {k: gap, n: 2.9, phrase: tendu, lead: L, gesture: offering, gaze: lead, accent: late}
+- k: choreo
+  n: 11.9
+  moves:
+    - {k: spiral, hold: 165, side: L}
+    - {k: charlotte, hold: 158, side: L}
+    - {k: fan, hold: 136, join: crossRoll, side: R}
+    - {k: hydro, hold: 179, join: push, side: R}
+- {k: gap, n: 1.9, phrase: pull, lead: L, gesture: arrow, gaze: level, accent: early}
+- {k: connect, n: 2.4, path: quick}
+- {k: Lo, n: 4}
+- {k: Eu, n: 1, link: true}
+- {k: S, n: 3, link: true}
+- {k: gap, n: 1.8, phrase: fan, lead: L, gesture: fan, gaze: away, accent: pulse}
+- {k: connect, n: 2.2, path: turns}
+- k: changeCamel
+  n: 5.3
+  spin:
+    reverse: true
+    stages:
+      - {pose: camel, turns: 4}
+      - {pose: illusion, turns: 4}
+      - {pose: sidecamel, turns: 4, change: true}
+      - {pose: catch, turns: 4}
+- {k: connect, n: 2.2, path: quick}
+- {k: Lz, n: 3, variant: rippon}
+- {k: T, n: 3, link: true, variant: tanoR}
+- {k: gap, n: 3.1, phrase: port, lead: L, gesture: sweep, gaze: low, accent: gentle, join: soft}
+- {k: connect, n: 3.2, path: arc}
+- k: choreo
+  n: 9.2
+  moves:
+    - {k: eagle, hold: 163, side: R}
+    - {k: spiral, hold: 162, join: stroke, side: L}
+    - {k: bauer, hold: 171, join: three, side: L}
+- {k: gap, n: 2.2, phrase: pull, lead: R, gesture: arrow, gaze: lead, accent: late}
+- {k: connect, n: 3.1, path: quick}
+- {k: A, n: 4}
+- {k: Eu, n: 1, link: true}
+- {k: F, n: 3, link: true}
+- {k: connect, n: 2.5, path: turns}
+- k: layoverCombo
+  n: 6
+  spin:
+    stages:
+      - {pose: layover, turns: 4}
+      - {pose: low, turns: 3}
+      - {pose: broken, turns: 4, change: true}
+      - {pose: attitude, turns: 3}
+      - {pose: scratch, turns: 3}
+- {k: gap, n: 1.7, phrase: salute, lead: R, gesture: reach, gaze: lead, accent: early, join: snap}
+- {k: connect, n: 2.1, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 12}
+    - {k: twizzle, glide: 10, revs: 3, reverse: true}
+    - {k: crossRoll, glide: 15}
+    - {k: crossRoll, glide: 16}
+    - {k: twizzle, glide: 10, revs: 3}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 7}
+- {k: connect, n: 2.2, path: quick}
+- {k: Lz, n: 4}
+- {k: T, n: 3, link: true}
+- {k: T, n: 2, link: true, variant: rippon}
+- {k: gap, n: 2.8, phrase: wing, lead: L, gesture: wings, gaze: level, accent: held}
+- {k: connect, n: 3.2, path: turns}
+- k: flyComb
+  n: 10.3
+  spin:
+    flying: true
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: sidecamel, turns: 4}
+      - {pose: low, turns: 5, change: true}
+      - {pose: pancake, turns: 4}
+      - {pose: up, turns: 4, hop: true}
+      - {pose: scratch, turns: 9}
+- {k: connect, n: 3.1, path: quick}
+- {k: backflip, n: 0}
+- {k: gap, n: 5.3, phrase: burst, lead: R, gesture: star, gaze: high, accent: early, ending: beat, freeze: 2.3}

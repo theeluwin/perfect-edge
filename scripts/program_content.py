@@ -1,4 +1,4 @@
-"""Compile sample programs, presets and music metadata."""
+"""Compile sample programs and music metadata."""
 import re
 
 from content_io import SOURCE, check, read
@@ -8,9 +8,15 @@ from element_content import valid_length
 def music_and_programs():
     tracks = read("music")
     for track in tracks:
-        check(track["id"].startswith(track["program"]) and track["program"] in ("SP","FS"), track["id"])
+        check(track["id"].startswith(track["program"]) and track["program"] in ("SP", "FS", "EX"), track["id"])
         check(re.fullmatch(r"audio/[\w.-]+", track["file"]), track["file"])
         check(re.fullmatch(r"[a-f0-9]{64}", track["sha256"]), track["id"])
+        if track["program"] == "EX":
+            length = track["durationSec"]
+            cues = track["cues"]
+            check(track.get("useTrackLength") and 0 < length <= 600, f"{track['id']}: duration")
+            check(0 <= track["previewSec"] < length and cues and cues == sorted(set(cues)) and
+                  all(0 < t < length for t in cues), f"{track['id']}: cues")
     programs = {p.stem: read("programs/" + p.stem) for p in sorted((SOURCE / "programs").glob("*.yml"))}
     check(len(tracks) == len(programs) and {t["id"] for t in tracks} == programs.keys(),
           "Every track must have exactly one program")
@@ -21,15 +27,9 @@ def check_programs(programs, ids, jumps, groups, interface, phrases, choreograph
                    spin_poses, spin_basic, flight_poses, workspace):
     spin = choreography["spinEditor"]
     specs = {key: spec for group in groups.values() for key, spec in group.items()}
-    presets = read("presets")
-    routines = {name + ".yml": items for name, items in programs.items()}
-    for preset in presets:
-        key = f"presets.yml / {preset['name']}"
-        check(preset["name"].strip() and key not in routines, f"{key}: duplicate or blank name")
-        check(preset.get("format") in ("SP", "FS"), f"{key}: format")
-        routines[key] = preset["items"]
-    for name, items in routines.items():
-        check(0 < len(items) <= workspace["maxElements"], f"{name}: program length")
+    for key, items in programs.items():
+        name = key + ".yml"
+        check(items and (key.startswith("EX") or len(items) <= workspace["maxElements"]), f"{name}: program length")
         for i, item in enumerate(items):
             label = f"{name} / {i+1}"
             check(item["k"] in ids, f"{label}: {item['k']}")
@@ -91,7 +91,6 @@ def check_programs(programs, ids, jumps, groups, interface, phrases, choreograph
             for channel in ("gaze", "lead", "join", "accent", "path", "gesture", "ending"):
                 if channel in item:
                     check(item[channel] in choreography[channel+"s"], f"{label}: {item[channel]}")
-    return presets
 
 
 def wizard_track(programs):

@@ -18,10 +18,10 @@ export function keyActive(held,code){
 function touchSkill(g){
  if(g.air)return t(g.air.trick.name);
  if(g.spin||g.twizzle||g.choreo?.manual||g.pose!=='neutral')return msg(g.stateName);
- const hit=g.log[0];
+ const hit=g.log[0],since=g.practiceCueSince??-Infinity;
  // A meter-only warning must not erase the latest executed technique.
- if(g.note&&g.now<g.noteEnd&&g.noteAt>(hit?.at??-1))return msg(g.note);
- if(!hit)return positionText(position(g),true);
+ if(g.note&&g.now<g.noteEnd&&g.noteAt>=since&&g.noteAt>(hit?.at??-1))return msg(g.note);
+ if(!hit||hit.at<since)return positionText(position(g),true);
  if(hit.kind==='jump'&&hit.trick)return hit.label+' · '+t(hit.trick.name);
  return msg(hit.label);
 }
@@ -45,12 +45,19 @@ export function createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate})
   previousCue=undefined;
   timing.reset();
  }
+ function match(g){
+  const meters=$('meters'),over=!!(g.outro||g.ended);
+  if(meters.hidden!==over)meters.hidden=over;
+  options(g,false);
+  if(!over)readouts.meters(g);
+ }
  function paint(g,plan,showingDemo,challenge=null){
   const row=plan?.rows[g.current]??null;
-  const compact=!plan&&!showingDemo&&globalThis.document?.body?.classList?.contains('touchPlay');
-  let measure=null;
   readouts.meters(g);
   options(g,g.mode==='practice'&&!plan&&!showingDemo&&!challenge);
+  if(plan?.format==='EX'){readouts.select(g.current);return}
+  const compact=!plan&&!showingDemo&&globalThis.document?.body?.classList?.contains('touchPlay');
+  let measure=null;
   if(plan){
    readouts.select(g.current);
    if(previousCue!==row){
@@ -77,5 +84,5 @@ export function createAnalysisPanel({$,set,seek,trainer,replayLabel,invalidate})
   timing.paint(g,row,practice,practice&&trainer.canSetGoal(),measure);
   readouts.result(g.lastAction,!!challenge);
  }
- return {reset,paint};
+ return {reset,paint,match};
 }

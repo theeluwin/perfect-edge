@@ -15,20 +15,56 @@ const sign=id=>id==='L'?1:-1;
 const roll=(s,edge)=>s*(edge==='인'?1:-1);
 const flat=x=>min(1,max(0,x));
 const ease=x=>{x=flat(x);return x*x*(3-2*x)};
+const skate=(s,yaw,pitch,edge)=>Y(yaw).multiply(Z(edge)).multiply(X(pitch)).multiply(Y(-s*.177/degree));
+const rocker=(s,shoe,unit)=>xyz(s*2.28,-72,12.8).applyQuaternion(shoe).multiplyScalar(unit);
+
+// Prescribe the airborne ankle in the skater’s travel frame. A small
+// knee angle gives the line its length. If the toe would drag, reach
+// farther sideways instead of forcing the foot back through the ice.
+export function freeRunner(b,unit,hips,height,shift,id,x,z,yaw,pitch,flex,minGap){
+ const s=sign(id),mm=unit/(1000*METRES);
+ const shoe=skate(s,yaw,pitch,0),centre=rocker(s,shoe,unit);
+ const sole=bladeHeight(new Matrix4().makeRotationFromQuaternion(shoe),id,unit);
+ const hip=b['Thigh.'+id].position.clone().applyQuaternion(hips).divideScalar(mm);
+ const a=b['Shin.'+id].position.length()/mm,c=b['Foot.'+id].position.length()/mm;
+ const r2=a*a+c*c+2*a*c*cos(flex*degree)-(z-hip.z)**2;
+ const h=height+hip.y+sole/mm;
+ // Round the transition from a clearance-limited reach to a free
+ // swing. A hard switch here gives the ankle a sideways kick.
+ const aim=max(0,s*(x-hip.x-shift)),required=sqrt(max(0,r2-(h-minGap)**2));
+ const blend=72,dx=max(aim,required)+max(0,blend-Math.abs(aim-required))**2/(4*blend);
+ const gap=h-sqrt(max(0,r2-dx*dx));
+ return [hip.x+shift+s*dx+centre.x/mm,z+centre.z/mm,gap,yaw,pitch,0];
+}
+
 // Solve each pivot and check once at this rig scale. The knee plane follows
 // the open hip. Include the pick and rocker profile in the height so
 // both blades plant at an exchange.
-function legs(b,unit,pelvis,left,right){
+export function legs(b,unit,pelvis,left,right,hips=null){
  const q={Hips:new Quaternion()},mm=unit/(1000*METRES);
  for(const s of [1,-1]){
   const id='.'+side(s),thigh='Thigh'+id,shin='Shin'+id,boot='Foot'+id;
-  const [x,z,gap,yaw,pitch,edge=0]=s===1?left:right;
-  const shoe=Y(yaw).multiply(Z(edge)).multiply(X(pitch)).multiply(Y(-s*.177/degree));
+  const [x,z,gap,yaw,pitch,edge=0,flex]=s===1?left:right;
+  const shoe=skate(s,yaw,pitch,edge);
   const sole=bladeHeight(new Matrix4().makeRotationFromQuaternion(shoe),side(s),unit);
-  const foot=xyz(x*mm,(gap-pelvis)*mm-sole,z*mm).sub(b[thigh].position);
+  const foot=xyz(x*mm,(gap-pelvis)*mm-sole,z*mm);
+  if(hips){
+   // A moving push specifies the centre of the runner in the travel
+   // frame. Account for the boot's roll about that point and an open hip.
+   const centre=rocker(s,shoe,unit);
+   foot.sub(centre.setY(0)).sub(b[thigh].position.clone().applyQuaternion(hips));
+  }else foot.sub(b[thigh].position);
   const a=b[shin].position.length(),c=b[boot].position.length();
+  // Once the skate is unloaded, let it rise along the arc of the leg.
+  // Clamping an overlong reach to a straight chain snaps the knee shut.
+  if(flex!=null){
+   const length2=a*a+c*c+2*a*c*cos(flex*degree);
+   foot.y=max(foot.y,-sqrt(max(0,length2-foot.x**2-foot.z**2)));
+  }
   const distance=min(a+c,foot.length()),axis=foot.normalize();
-  const outside=xyz(sin(yaw*degree),0,cos(yaw*degree)).cross(axis).normalize();
+  // A backward push points the toe inward but keeps the bent knees apart.
+  const heading=hips&&s*yaw<0?max(s*yaw,-4)*s:yaw;
+  const outside=xyz(sin(heading*degree),0,cos(heading*degree)).cross(axis).normalize();
   const pole=axis.clone().cross(outside);
   const projected=(distance*distance+a*a-c*c)/(2*distance);
   const knee=axis.clone().multiplyScalar(projected).addScaledVector(pole,sqrt(max(0,a*a-projected*projected)));
@@ -41,6 +77,7 @@ function legs(b,unit,pelvis,left,right){
   q[thigh]=segment(knee,shin);
   q[shin]=q[thigh].clone().invert().multiply(lower);
   q[boot]=lower.invert().multiply(shoe);
+  if(hips)q[thigh].premultiply(hips.clone().invert());
  }
  return q;
 }
@@ -56,44 +93,51 @@ function makeKeys(b,unit,m){
  const pose=(support,height,load,free)=>support>0?legs(b,unit,height,load,free):legs(b,unit,height,free,load);
  const one=(height,free,edge=0)=>pose(s,height,[s*12,0,0,0,f*3,edge],free);
  const exchange=(height,old,next)=>pose(s,height,old,next);
- const check=(height,free,depth=14)=>pose(e,height,[e*4+z*89,22,0,0,0,z*depth],free);
+ const check=(height,free,depth=14)=>({
+  q:pose(e,height,[e*4+z*89,22,0,0,0,z*depth],free),
+  forward:free[1]>0
+ });
+ // Give the solver a minimum clearance, a toe point and a soft knee.
+ // With each change of edge depth the unloaded skate adjusts its height
+ // to keep that line instead of pulling the heel up under the hip.
+ const reach=(width,forward,turn,pitch,bend)=>[-e*width,forward,30,-e*turn,pitch,0,bend];
  switch(k){
   case 'three':
    return {pivot:one(895,[-s*90,-92,59,-s*17,35]),
-    exit:check(817,[-e*225,-485,156,-e*14,62])};
+    exit:check(817,reach(226,-562,14,80,11))};
   case 'bracket':
    return {pivot:one(865,[-s*106,105,118,-s*27,37]),
-    exit:check(762,[-e*408,-189,119,-e*34,62])};
+    exit:check(762,reach(533,-297,29,32,13))};
   case 'rocker':
    // A swing passes close to the ankle. The free leg then reaches out
    // low on the exit curve, in front on the forward-to-backward turn.
    return {pivot:one(889,[-s*128,115*f,168,-s*15,41],10*a),
-    exit:check(844,[-e*245,555*f,f>0?220:238,-e*17,f>0?6:68],17)};
+    exit:check(844,reach(256,574*f,17,f>0?-15:81,11),17)};
   case 'counter':
    return {pivot:one(873,[-s*131,-110*f,70,-s*24,32],11*a),
-    exit:check(790,[-e*335,-331*f,172,-e*17,f>0?69:21],18)};
+    exit:check(790,reach(381,-468*f,17,f>0?68:-9,12),18)};
   case 'mohawk':
    // Heels meet, toes apart. Both soles carry the same edge type.
    return {pivot:exchange(830,[s*108,18*f,0,s*84,0,a*10],[-s*108,-18*f,0,-s*84,0,z*10]),
-    exit:check(835,[-e*195,-364,137,-e*27,57])};
+    exit:check(835,reach(205,-529,22,73,12))};
   case 'choctaw':
    // Offset the heels across the tracing, sink at the exchange and
    // rise from the opposite edge with a wider checking leg.
    return {pivot:exchange(743,[s*82,-98*f,0,s*78,0,a*12],[-s*82,98*f,0,-s*78,0,z*12]),
-    exit:check(808,[-e*482,-172,167,-e*28,51],18)};
+    exit:check(808,reach(518,-304,26,37,13),18)};
   case 'chasse':
    return {pivot:exchange(806,[s*57,0,0,0,0,a*8],[-s*57,0,0,0,0,z*8]),
-    exit:check(885,[-e*143,-37,191,-e*6,35],9)};
+    exit:check(885,[-e*143,-37,191,-e*6,35],9),extend:check(885,reach(202,-445,15,67,12),9)};
   case 'crossRoll':
    // Forward rolls cross over the skate. Backward rolls place the
    // incoming blade behind it. Stagger the runners by over one length.
    return {pivot:exchange(793,[-s*67,-169*f,0,-s*5,0,-s*9],[s*67,169*f,0,s*5,0,z*9]),
-    exit:check(817,[-e*334,-408*f,193,-e*18,f>0?68:10],18)};
+    exit:check(817,reach(348,-500*f,18,f>0?71:-10,11),18)};
   case 'toeStep':
    return {pivot:exchange(916,[s*92,-66*f,0,0,43],[-s*92,54*f,0,-s*10,43]),
-    exit:check(887,[-e*163,78,331,-e*28,67],10)};
+    exit:check(887,[-e*163,78,331,-e*28,67],10),extend:check(887,reach(269,486*f,18,f>0?-5:69,12),10)};
   case 'curve':case 'reverseCurve':
-   return {exit:check(771,[-e*294,-351,163,-e*18,64],20)};
+   return {exit:check(771,reach(351,-509,18,72,12),20)};
   default:return null;
  }
 }
@@ -124,7 +168,7 @@ export function createFootwork({b,unit,bank,arms,stance,blendTo}){
   b['Shin.'+foot].rotateX(flex);
   b['Foot.'+foot].rotateX(-.46*flex);
  }
- function line(g,previous){
+ function line(g,previous,state){
   const r=g.stepRun;
   // Scoring retains the step after another transfer takes over. Keep the
   // old exit suppressed when that transfer clears on its final tick.
@@ -142,12 +186,32 @@ export function createFootwork({b,unit,bank,arms,stance,blendTo}){
   const weight=1-ease((g.now-release)/stepRecovery);
   const pose=twirl?null:resolved(r);
   if(pose){
-   const strength=1-ease((g.now-release-3)/32);
-   blendTo(pose.exit,strength,stance);
-   const carry=4*strength*(1-strength);
+   // A chassé or a toe step shows the lifted knee for one beat. Open
+   // it on the following edge instead of holding it under the body.
+   const since=g.now-release,hold=16;
+   const target=pose.extend??pose.exit;
+   const strength=1-ease((since-hold)/(stepRecovery-hold));
+   if(state&&k==='rocker'&&target.forward)state.rockerReach=strength;
+   blendTo(target.q,strength,stance);
+   if(pose.extend)blendTo(pose.exit.q,1-ease(since/hold),stance);
+   // An immediate curve can carry a front extension straight past
+   // the skating ankle. Route the toe around it before the two stances
+   // blend. The incoming stance contributes the other half of the arc.
+   const slow=1-ease(g.speed/30);
+   if(r.kind==='curve'&&since<0&&r.fromFoot===r.toFoot){
+    const prior=previous?.stepRun,last=prior&&resolved(prior);
+    const front=(last?.extend??last?.exit)?.forward;
+    const opening=front?1-ease((previous.now-prior.start-prior.duration-hold)/24):0;
+    const swing=max(.62*slow,opening)*(1-ease(age/r.duration));
+    if(swing)gather(side(-sign(g.foot)),.72*swing,.88*swing);
+   }
+   const carry=ease((since-hold)/11)*ease((stepRecovery-since)/6);
    if(carry){
-    const lift=k==='rocker'||k==='counter'||k==='crossRoll';
-    gather(side(-sign(g.foot)),carry*(lift?.85:.41),.095*carry);
+    // Fan the swing past the skating ankle. Most exits already trail
+    // the hip and only need a small softening on the return.
+    const bend=(target.forward?.17:.07)+.28*slow;
+    const open=(target.forward?.42:.06)+.115*slow;
+    gather(side(-sign(g.foot)),carry*bend,carry*open);
    }
   }else if(twirl&&g.twizzle&&!g.twizzle.single){
    // Gather a knee on the first revolution and open into a different
@@ -187,7 +251,8 @@ export function createFootwork({b,unit,bank,arms,stance,blendTo}){
    const free=prev?m.toFoot:m.fromFoot,crest=4*w*(1-w);
    if(swap){
     const cross=m.stepKey==='crossRoll';
-    gather(free,crest*(cross?.74:.43),crest*(cross?.30:.094));
+    const lift=prev?(cross?.65:.47):(pose.extend?.13:.36);
+    gather(free,crest*lift,crest*(cross?.30:.094));
     if(cross){
      const ahead=crest*(prev!==m.fromBack?.235:-.235);
      b['Thigh.'+free].rotateX(-ahead);
@@ -198,7 +263,7 @@ export function createFootwork({b,unit,bank,arms,stance,blendTo}){
      b['Foot.'+m.fromFoot].rotateZ(-sign(m.fromFoot)*.158*ease(t/.16)*ease((.5-t)/.32));
     }
    }else{
-    gather(side(-sign(m.fromFoot)),crest*(prev?.42:.26),.096*crest);
+    gather(side(-sign(m.fromFoot)),crest*(prev?.28:.07),.096*crest);
     // Delay the blade a little behind the shoulders. Release it quickly
     // through the cusp without disturbing its edge or heel pressure.
     const leg='.'+m.fromFoot;
@@ -218,5 +283,5 @@ export function createFootwork({b,unit,bank,arms,stance,blendTo}){
   b.Head.rotateY(direction*.025*accent-.68*swivel);
   return true;
  }
- return {line,pivot};
+ return {line,pivot,gather};
 }

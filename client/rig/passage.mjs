@@ -8,16 +8,31 @@ import {TAU,mix,shortest,vec,sideKey,sideSign} from './motion.mjs';
 const {PI,cos,min,max}=Math;
 
 export function createPassage({b,bank,arms,current,blendTo,pair}){
- const rotationStep=new Quaternion();
  // A short passage keeps the knees soft. A longer one has time for a
  // sustained free-leg position before the next entry. On two feet only the
  // upper body moves, so a quiet edge never invents an additional stroke.
- const upperJoints=['Chest','UpperChest','Neck','Head',...arms];
+ const torso=['Chest','UpperChest','Neck','Head'];
+ const upperJoints=[...torso,...arms];
+ const baseTorso=torso.map(()=>new Quaternion());
  const expressive=upperJoints.map(()=>new Quaternion());
- function express(a){
+ function express(a,g,idle,key){
+  // Resolve the arms of each phrase from the same travelling pose.
+  // Never interpolate a moving bank-to-bank target back through idle:
+  // the shortest rotation can reverse near half a turn.
+  const directed=a.gesture&&a.gesture!=='natural';
+  for(const joint of arms){
+   const q=b[joint].quaternion.copy(idle[joint]);
+   if(!directed)q.slerp(bank[key][joint],a.weight);
+  }
+  if(!directed&&g.foot&&lines[a.i]==='port'){
+   const free=g.foot==='L'?'R':'L';
+   b['UpperArm.'+free].rotateZ(-sideSign(free)*a.weight*(.08*a.drift+.22*a.arc));
+   b['UpperArm.'+g.foot].rotateY(.15*a.weight*a.arc);
+  }
   const {phase,upper,gesture,gaze,lead}=a;
   if(upper<=0)return;
-  applyGesture({b,bank,arms,gesture,weight:upper,phase,lead,overKnee:lines[a.i]==='shootduck'});
+  applyGesture({b,bank,arms,gesture,weight:upper,phase,lead,line:lines[a.i],
+   support:g.foot,manual:g.choreo.manual});
   if(!gaze)return;
   // Work in the local skating frame, independent of the spectator camera.
   const dir=b.Head.getWorldDirection(vec());
@@ -54,11 +69,6 @@ export function createPassage({b,bank,arms,current,blendTo,pair}){
   const drift=mix(a.drift*a.weight,c.drift*c.weight,cross);
   const idle=current();
   if(!g.foot){
-   // Blend from the same arm pair on each side of a phrase boundary.
-   for(const joint of arms){
-    const q=rotationStep.slerpQuaternions(bank[k][joint],bank[k2][joint],cross);
-    b[joint].quaternion.slerp(q,gesture);
-   }
    b.Spine.rotateX(.1*gesture);b.Chest.rotateY(.19*drift);
    b.Head.rotateY(.13*drift);
    if(g.choreo.manual){
@@ -81,7 +91,9 @@ export function createPassage({b,bank,arms,current,blendTo,pair}){
    // straight-leg interpolation struck the ice on both entry and exit,
    // forcing the contact solver to hinge the knee in a single tick.
    const fold=4*duck*(1-duck),side=4*fan*(1-fan);
-   const high=share('attitudeGlide')*duck**3*9;
+   // Both high trailing lines must bring the knee forward before
+   // the hips settle into a shoot-the-duck, in either direction.
+   const high=(share('attitudeGlide')+share('arabesque'))*duck**3*9;
    b['Thigh.'+free].rotateX(-(.69+.33*duck)*fold-.26*high);
    b['Shin.'+free].rotateX(1.43*fold+.22*side);
    b['Foot.'+free].rotateX(-.64*fold);
@@ -89,27 +101,17 @@ export function createPassage({b,bank,arms,current,blendTo,pair}){
    applyGlideSwing(b,free,share);
    const arc=share('port')*mix(a.arc,c.arc,cross);
    b.Chest.rotateY(.06*drift+.15*arc);
-   b['UpperArm.'+free].rotateZ(-sideSign(free)*(.11*drift+.27*arc));
-   b['UpperArm.'+g.foot].rotateY(.16*arc);
   }
-  // The full-body bank supplies its own arms for a natural line. With
-  // directed arms, start the reach on the travelling edge itself. Passing
-  // through both the bank pose and a gesture creates two competing arcs.
-  const directed=p=>p.gesture&&p.gesture!=='natural'?1:0;
-  blendTo(idle,mix(directed(a),directed(c),cross),arms);
-  if(!cross)express(a);
-  else if(cross===1)express(c);
-  else if(a.gesture||a.gaze||c.gesture||c.gaze){
-   // Both expressive layers start from the same body pose. Sequential
-   // overlays would dip back to neutral at the centre of the transition.
-   const neutral=current();
-   express(a);
-   for(let i=0;i<upperJoints.length;i++){
-    const k=upperJoints[i];
-    expressive[i].copy(b[k].quaternion);
-    b[k].quaternion.copy(neutral[k]);
-   }
-   express(c);
+  if(!cross)express(a,g,idle,k);
+  else if(cross===1)express(c,g,idle,k2);
+  else{
+   // The two arm paths share the travelling torso. Evaluate both from
+   // that torso, then join the completed poses exactly once.
+   torso.forEach((key,i)=>baseTorso[i].copy(b[key].quaternion));
+   express(a,g,idle,k);
+   upperJoints.forEach((key,i)=>expressive[i].copy(b[key].quaternion));
+   torso.forEach((key,i)=>b[key].quaternion.copy(baseTorso[i]));
+   express(c,g,idle,k2);
    upperJoints.forEach((key,i)=>b[key].quaternion.slerp(expressive[i],1-cross));
   }
  }

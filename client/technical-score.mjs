@@ -15,6 +15,7 @@ export function creditStep(g,r){
  const key=g.twizzle?.complete&&!g.twizzle.single?'twizzle':g.motion?.stepKey;
  if(key&&key!=='turn'){
   r.stepKey=key;
+  if(g.format==='EX')return;
   if(g.stepRun.count===1||!g.stepCredit)g.stepCredit={types:new Set(),paid:false};
   const run=g.stepCredit;
   run.types.add(key==='reverseCurve'?'curve':key);
@@ -79,6 +80,12 @@ export function postScore(g,r){
  // A checked takeoff is feedback for the skater and replay timeline.
  // It never enters the score sheet, PCS, repetition or bonus ledgers.
  if(r.aborted){r.at=g.now;g.lastAction=r;return}
+ // Exhibitions keep the motion, its timing and landing verdict for the
+ // director. No judge, repetition history or bonus slots participate.
+ if(g.format==='EX'){
+  r.score=r.raw=r.total=0;r.repeat=1;
+  return logCall(g,r);
+ }
  const id=r.id||r.label;
  const three=r.stepKey==='three';
  const n=Object.hasOwn(g.counts,id)?g.counts[id]:0;
@@ -97,6 +104,10 @@ export function postScore(g,r){
  const removed=g.mode!=='practice'&&r.kind==='jump'?g.secondHalf.include(r):0;
  if(!three)g.counts[id]=n+1;
  g.score=round(g.score+r.score-removed);r.total=g.score;
+ logCall(g,r);
+}
+
+function logCall(g,r){
  r.at=g.now;r.speed=g.speed;r.stamina=g.stamina;
  g.log.unshift(r);
  // Only open-ended practice needs a rolling history.

@@ -1,0 +1,101 @@
+# Cello Suite No. 1 in G major
+# 첼로의 반복 음형에 맞춰 양쪽 엣지를 길게 교대한다. 저음의 싯에서 시작해 마지막 화음은 몸을 펴서 받는다.
+- {k: gap, n: 3.1, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, join: soft}
+- {k: connect, n: 3.3, path: arc}
+- {k: bauer, n: 4.5}
+- {k: gap, n: 2.7, phrase: side, lead: R, gesture: trail, gaze: away, accent: held}
+- {k: connect, n: 3, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 41}
+    - {k: crossRoll, glide: 35}
+    - {k: reverseCurve, glide: 38}
+    - {k: rocker, glide: 26}
+    - {k: counter, glide: 26}
+    - {k: bracket, glide: 32}
+    - {k: curve, glide: 36}
+    - {k: mohawk, glide: 25}
+    - {k: crossRoll, glide: 36}
+    - {k: crossRoll, glide: 28}
+    - {k: three, glide: 36}
+    - {k: twizzle, glide: 30, revs: 2, reverse: true}
+- {k: gap, n: 2.9, phrase: wing, lead: L, gesture: wings, gaze: sweep, accent: held}
+- {k: connect, n: 3, path: arc}
+- {k: A, n: 2}
+- {k: gap, n: 2.4, phrase: attitude, lead: L, gesture: trail, gaze: away, accent: late}
+- {k: connect, n: 3.3, path: arc}
+- k: sit
+  n: 6.7
+  spin:
+    stages:
+      - {pose: low, turns: 5}
+      - {pose: sitbehind, turns: 5}
+      - {pose: pancake, turns: 5, change: true}
+      - {pose: low, turns: 5, tight: true}
+- {k: gap, n: 3.0, phrase: lift, lead: R, gesture: unfurl, gaze: high, accent: late}
+- {k: connect, n: 3.2, path: arc}
+- k: choreo
+  n: 14.3
+  moves:
+    - {k: eagle, hold: 196, side: L}
+    - {k: spiral, hold: 222, join: stroke, side: R}
+    - {k: charlotte, hold: 160, side: R}
+    - {k: spiral, hold: 205, join: stroke, side: L}
+- {k: gap, n: 2.4, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: held}
+- {k: connect, n: 3, path: turns}
+- {k: S, n: 3, variant: tanoL}
+- {k: T, n: 2, link: true, variant: tanoR}
+- {k: gap, n: 2.8, phrase: port, lead: L, gesture: sweep, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 2.8, phrase: arabesque, lead: R, gesture: wings, gaze: level, accent: held}
+- {k: connect, n: 3.4, path: arc}
+- k: changeCamel
+  n: 6.7
+  spin:
+    reverse: true
+    stages:
+      - {pose: camel, turns: 6}
+      - {pose: sidecamel, turns: 5, change: true}
+      - {pose: layover, turns: 5}
+      - {pose: donut, turns: 4}
+- {k: connect, n: 2.6, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: choctaw, glide: 26}
+    - {k: chasse, glide: 21}
+    - {k: crossRoll, glide: 35}
+    - {k: crossRoll, glide: 35}
+    - {k: three, glide: 28}
+    - {k: rocker, glide: 24}
+    - {k: bracket, glide: 24}
+    - {k: counter, glide: 24}
+    - {k: chasse, glide: 18}
+    - {k: twizzle, glide: 24, revs: 3}
+    - {k: curve, glide: 36}
+    - {k: crossRoll, glide: 24}
+    - {k: reverseCurve, glide: 32}
+    - {k: twizzle, glide: 21, revs: 2, reverse: true}
+- {k: gap, n: 2.4, phrase: current, lead: R, gesture: ripple, gaze: sweep, accent: held}
+- {k: connect, n: 3.2, path: quick}
+- {k: Lo, n: 3, variant: tanoL}
+- {k: gap, n: 2.6, phrase: halo, lead: R, gesture: circle, gaze: sweep, accent: held}
+- {k: connect, n: 3.2, path: arc}
+- k: choreo
+  n: 9.7
+  moves:
+    - {k: bauer, hold: 185, side: L}
+    - {k: spiral, hold: 177, join: three, side: L}
+    - {k: catch, hold: 159, side: L}
+- {k: gap, n: 1.8, phrase: lift, lead: L, gesture: unfurl, gaze: high, accent: late}
+- {k: connect, n: 3, path: turns}
+- k: comb
+  n: 8.7
+  spin:
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: low, turns: 5, change: true}
+      - {pose: attitude, turns: 5}
+      - {pose: up, turns: 4}
+      - {pose: scratch, turns: 7}
+- {k: gap, n: 5.5, phrase: sky, lead: R, gesture: star, gaze: high, accent: held, ending: beat, freeze: 3.2}

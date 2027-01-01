@@ -66,10 +66,10 @@ test('multi-direction motions in techniques, practice and badge demos require ca
  rejects('badge-rules',[[data=>data.tasks.spin1.demo[0][1]='→↓↘+LK+RK',error]]);
 });
 
-test('practice exercises receive the same authoring checks as music programs',t=>{
- contentFixture(t).rejects('presets',[
-  [p=>p[0].items=[{k:'T',n:3,link:true}],/presets\.yml .*: link/],
-  [p=>p[0].items=[{k:'gap',n:2,phrase:'missing'}],/presets\.yml .*: missing/]
+test('exhibitions validate links and phrase names like competition programs',t=>{
+ contentFixture(t).rejects('programs/EX01',[
+  [p=>p[0]={k:'T',n:3,link:true},/EX01\.yml .*: link/],
+  [p=>p[0]={k:'gap',n:2,phrase:'missing'},/EX01\.yml .*: missing/]
  ]);
 });
 

@@ -21,7 +21,7 @@
 :root:lang(zh-Hant){--type:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",EdgeTC,Pretendard,system-ui,sans-serif}
 :root:lang(th){--type:EdgeTH,Pretendard,EdgeJP,system-ui,sans-serif}
 :root:lang(th) body{letter-spacing:normal}
-#languages option[value=th]{font-family:EdgeTH,system-ui,sans-serif}
+#languages option[value=th],#languageLinks a:lang(th){font-family:EdgeTH,system-ui,sans-serif}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#82abc49e transparent}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;
  display:flex;flex-direction:column;background:linear-gradient(128deg,#effaff,#c7e4f2 85%);letter-spacing:-.016em}
@@ -100,7 +100,7 @@ header{display:flex;align-items:center;gap:9px;padding:0 var(--pad);height:var(-
  padding:clamp(18px,3.75dvh,44px) var(--pad)}
 body:not([data-mode=home]) :is(#customize,#homePlush),
 [data-mode=home] header>:not(#homePlush,#customize,#languages,#manual,#soundControls),
-body[data-mode=match]>header,body[data-mode=match] #meters,
+body[data-mode=match]>header,
 :is([data-mode=home],[data-mode=match]) :is(aside,footer,#keys,#paused),
 [data-mode=home] main>:not(#rink){display:none}
 [data-mode=home] canvas{pointer-events:none}

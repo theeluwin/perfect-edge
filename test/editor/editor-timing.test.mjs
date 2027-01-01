@@ -22,6 +22,15 @@ test('the editor shows the combined score and preserves technical row points',t=
  assert.ok(node('totals').innerHTML.includes(result.total.toFixed(2)+'\u00a0점'));
 });
 
+test('the EX score slot names the gala alongside free composition in every locale',t=>{
+ const {studio,node}=fixture(t,{items:[entry('gap',3)],format:'EX',music:'SP12'});
+ for(const locale of Object.keys(locales)){
+  setLocale(locale);studio.refresh();
+  const html=node('totals').innerHTML;
+  assert.ok(html.startsWith('<div><b>'+translate('갈라쇼')+'</b><span class="showInfo">'+translate('자유 구성')+'</span>'),locale);
+ }
+});
+
 test('the compact summary can hide both resources while keeping the time, bonus slot and status in every locale',t=>{
  const {studio,node,previews}=fixture(t,{items:showcases.SP12,format:'SP',music:'SP12'});
  node('playPlan').onclick();

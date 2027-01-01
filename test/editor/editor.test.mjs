@@ -3,13 +3,133 @@ import test from 'node:test';
 import {isolateLocale} from '../support/locale.mjs';
 import assert from 'node:assert/strict';
 import {rowLabel} from '../../client/builder.mjs';
-import {entry,phrases,presets} from '../../client/plan.mjs';
+import {entry,phrases} from '../../client/plan.mjs';
 import {setLocale} from '../../client/i18n.mjs';
-import {trackName,trackOf,tracks,musicLimit} from '../../client/catalog.mjs';
+import {trackName,trackOf,trackTime,tracks,musicLimit} from '../../client/catalog.mjs';
+import {showcases} from '../../client/showcase.mjs';
 import {writeProgram} from '../../client/exchange.mjs';
 import {editorFixture as fixture} from '../support/editor.mjs';
 
 test.beforeEach(isolateLocale);
+
+test('gala keeps the program, clocks the actual song and drops judging UI until undone',t=>{
+ setLocale('ko');
+ const {node,snap,studio,previews,chooseMusic}=fixture(t,{format:'FS',music:'FS03',name:'Encore',index:1,
+  items:[entry('push',3),entry('A',2),entry('gap',1)]});
+ const original=snap();
+ const change=value=>node('planFormat').onchange({target:{value}});
+ change('EX');
+ assert.deepEqual(snap(),{...original,format:'EX'});
+ assert.equal(node('planEX').checked,true);
+ assert.match(node('totals').innerHTML,/자유 구성/);
+ assert.doesNotMatch(node('totals').innerHTML,/자동 조명|체력|가산점|점</);
+ assert.doesNotMatch(node('graph').innerHTML,/#ca6808|#c28334/);
+ assert.doesNotMatch(node('editor').innerHTML,/체력|반복 감점/);
+ assert.equal(studio.document().analysis.limit,240*60);
+ chooseMusic('FS11');
+ assert.equal(studio.document().analysis.limit,5454);
+ chooseMusic('SP02');
+ node('playPlan').onclick();
+ const [run,name,music]=previews[0];
+ assert.equal(name,'Encore');assert.equal(music,'SP02');
+ assert.equal(run.limit,160*60);
+ assert.equal(run.play().format,'EX');
+ node('playPlan').focus=()=>{};
+ studio.resume();
+ change('SP');
+ assert.equal(snap().music,'SP02');
+ assert.match(node('totals').innerHTML,/체력/);
+ for(let i=0;i<4;i++)node('undo').onclick();
+ assert.deepEqual(snap(),original);
+});
+
+test('gala opens on its own samples but can also adapt competition programs',t=>{
+ const {node,snap,studio}=fixture(t,{format:'EX',music:'SP01',items:[]});
+ node('presetDialog').showModal=()=>{};
+ node('loadPreset').onclick();
+ const list=node('preset').innerHTML;
+ assert.match(list,/data-example="EX01"/);
+ assert.doesNotMatch(list,/data-example="(SP|FS)/);
+ assert.ok(list.includes('<time>'+trackTime(trackOf('EX01').durationSec)+'</time>'));
+ node('presetTabs').onclick({target:{dataset:{presetGroup:'SP'}}});
+ assert.match(node('preset').innerHTML,/data-example="SP01"/);
+ node('presetTabs').onclick({target:{dataset:{presetGroup:'FS'}}});
+ node('preset').onclick({target:{closest:()=>({dataset:{example:'FS11'}})}});
+ assert.equal(snap().format,'EX');
+ assert.equal(snap().music,'FS11');
+ assert.equal(studio.document().analysis.limit,5454);
+});
+
+test('the longest EX sample opens in an empty editor and previews past the competition limit',t=>{
+ const {node,snap,previews}=fixture(t,{format:'EX',music:'EX01',items:[]});
+ const gala=tracks.filter(x=>x.program==='EX');
+ const {id}=gala.at(-1);
+ assert.deepEqual(gala.map(x=>x.durationSec),gala.map(x=>x.durationSec).sort((a,b)=>a-b));
+ assert.ok(showcases[id].length>80);
+ node('presetDialog').showModal=()=>{};
+ node('loadPreset').onclick();
+ node('preset').onclick({target:{closest:()=>({dataset:{example:id}})}});
+ assert.deepEqual(snap().items,showcases[id]);
+ node('playPlan').onclick();
+ const [run,,music]=previews[0];
+ assert.equal(music,id);
+ assert.equal(run.end,musicLimit(id,'EX'));
+ assert.equal(run.rows.length,showcases[id].length);
+ assert.equal(run.issues,0);
+ const finish=run.play(run.end);
+ assert.equal(finish.now,run.end);
+ assert.equal(finish.falls,0);
+});
+
+test('a blank gala starts with EX music unless a song was explicitly selected',t=>{
+ const {node,snap,chooseMusic}=fixture(t,{format:'SP',music:'SP01',items:[]});
+ const change=value=>node('planFormat').onchange({target:{value}});
+ change('EX');
+ assert.equal(snap().music,'EX01');
+ change('FS');
+ assert.equal(snap().music,'FS01');
+ chooseMusic('FS04');change('EX');
+ assert.equal(snap().music,'FS04');
+});
+
+test('a gala sample opens from SP with its own music and can be undone in one edit',t=>{
+ const {node,snap,studio}=fixture(t,{format:'SP',music:'SP02',name:'My show',items:[]});
+ const original=snap();
+ node('presetDialog').showModal=()=>{};
+ node('loadPreset').onclick();
+ node('presetTabs').onclick({target:{dataset:{presetGroup:'EX'}}});
+ node('preset').onclick({target:{closest:()=>({dataset:{example:'EX01'}})}});
+ assert.equal(snap().format,'EX');
+ assert.equal(snap().music,'EX01');
+ assert.equal(snap().name,original.name);
+ assert.deepEqual(snap().items,showcases.EX01);
+ assert.equal(studio.document().analysis.limit,musicLimit('EX01','EX'));
+ node('undo').onclick();
+ assert.deepEqual(snap(),original);
+});
+
+test('leaving an original gala for a match changes only the track and scoring rules',t=>{
+ const {node,snap}=fixture(t,{format:'EX',music:'EX01',items:[entry('push',3),entry('gap',2)]});
+ const original=snap();
+ for(const format of ['SP','FS']){
+  node('planFormat').onchange({target:{value:format}});
+  assert.equal(snap().format,format);
+  assert.equal(snap().music,format+'01');
+  assert.deepEqual(snap().items,original.items);
+  node('undo').onclick();
+  assert.deepEqual(snap(),original);
+ }
+});
+
+test('returning to a competition cannot silently cut an extended gala draft',t=>{
+ const items=Array.from({length:81},()=>entry('gap',1));
+ const {node,snap}=fixture(t,{format:'EX',music:'SP02',items});
+ node('planFormat').onchange({target:{value:'SP'}});
+ assert.equal(node('planEX').checked,true);
+ assert.equal(snap().format,'EX');
+ assert.equal(snap().items.length,81);
+ assert.match(node('saved').textContent,/80/);
+});
 
 test('a YML import replaces the whole draft in one undoable change, and a rejected file leaves no history',async t=>{
  const {node,snap,previews}=fixture(t,{name:'Original',format:'SP',music:'SP12',index:1,
@@ -305,7 +425,7 @@ test('separating jumps clears hidden links and undo restores them',t=>{
  assert.equal(snap().items[2].link,false);
 });
 
-test('sample picker replaces the prior clock, song and selection for every program and exercise',t=>{
+test('sample picker replaces the prior clock, song and selection for every program',t=>{
  setLocale('ko');
  const {node,snap,previews,studio}=fixture(t,{format:'FS',music:'FS11',index:1,items:[entry('push'),entry('T',2)]});
  node('cancelSample').focus=()=>{};
@@ -321,14 +441,14 @@ test('sample picker replaces the prior clock, song and selection for every progr
   const [run,name,music]=previews.pop();
   const draft=snap(),track=trackOf(id);
   assert.equal(draft.index,0);
-  assert.equal(draft.format,track?.program??presets[+id][2]);
-  assert.equal(music,track?.id??draft.format+'01');
+  assert.equal(draft.format,track.program);
+  assert.equal(music,track.id);
   assert.equal(node('planAudio').value,music);
-  assert.equal(run.limit,musicLimit(music)??(draft.format==='FS'?14400:9600));
+  assert.equal(run.limit,musicLimit(music,draft.format)??(draft.format==='FS'?14400:9600));
   assert.equal(run.issues,0,name);
   assert.equal(run.rows.length,draft.items.length);
   assert.equal(run.falls,0,name);
-  if(track)assert.equal(run.end,run.limit,name);
+  assert.equal(run.end,run.limit,name);
   assert.ok(studio.load(draft.items,draft.format,name,music));
   node('playPlan').onclick();
   const [restored]=previews.pop();
@@ -336,11 +456,8 @@ test('sample picker replaces the prior clock, song and selection for every progr
   assert.equal(restored.end,run.end,name);
   assert.equal(restored.issues,0,name);
  };
- for(const track of tracks)select(track.program,track.id);
- for(const i of presets.keys()){
-  select('FS','FS11');
-  select('practice',String(i));
- }
+ for(const group of ['SP','FS','EX'])
+  for(const track of tracks.filter(x=>x.program===group))select(group,track.id);
 });
 
 test('a sample only replaces a working draft on confirmation and can be undone',t=>{
@@ -374,8 +491,17 @@ test('a sample only replaces a working draft on confirmation and can be undone',
  node('undo').onclick();assert.deepEqual(snap(),original);
 });
 
-test('returning from a preview restores the editor viewport and the invoking action',t=>{
- const {node,studio,previews,snap}=fixture(t,{items:[entry('push',2),entry('gap',3)],index:1});
+test('editing and undoing a lineup leaves its current music excerpt alone',t=>{
+ const {node,soundPanel}=fixture(t,{items:[entry('push',2),entry('gap',3)],music:'SP01'});
+ soundPanel.silence=()=>assert.fail('interrupted excerpt');
+ node('empty').onclick();node('undo').onclick();node('redo').onclick();
+ assert.equal(node('planAudio').value,'SP01');
+});
+
+test('returning from a preview restores the editor viewport, music and invoking action',t=>{
+ const {node,studio,previews,snap,soundPanel}=fixture(t,{items:[entry('push',2),entry('gap',3)],index:1});
+ let listening=true;
+ soundPanel.suspend=()=>{listening=false;return ()=>{listening=true}};
  const page=node('planner'),panel=node('editor'),play=node('playPlan'),cue=node('cue');
  const draft=snap();
  let focused;
@@ -387,8 +513,10 @@ test('returning from a preview restores the editor viewport and the invoking act
   else play.onclick();
   const [analysis,,,at]=previews.at(-1);
   assert.equal(at,button===cue?analysis.rows[1].start:undefined);
+  assert.equal(listening,false);
   page.scrollTop=0;
   studio.resume();
+  assert.equal(listening,true);
   assert.equal(page.scrollTop,411);
   assert.equal(focused,button);
   assert.equal(snap(),draft);

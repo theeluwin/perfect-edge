@@ -8,9 +8,12 @@ export {features};
 const u=x=>Math.max(0,Math.min(1,x));
 const round=x=>Math.round(x*100+1e-8)/100;
 const {CO:composition,PR:presentation,SS:skills,penalties}=pcs;
+const noComponents=Object.freeze({CO:0,PR:0,SS:0,mean:0,factor:0,pcs:0});
+const exhibition=Object.freeze({...noComponents,tes:0,total:0,features:Object.freeze({})});
 // Each saturating term is bounded by one. Parameters are global for all formats.
 // Partial performance, prolonged inactivity and looping are independent of TES.
 export function scoreFeatures(f,format){
+ if(format==='EX')return noComponents;
  const {T,completion,active,largeGap,first,tail,link,bridges,families,
   shapes,changes,shapeSeconds,attack,quiet,edges,turns,feet,directions,sides,
   flow,falls,breaks,novelty,phrases}=f;
@@ -46,6 +49,7 @@ export function scoreFeatures(f,format){
 // calls and UI language changes must not trigger another full evaluation.
 const cache=new WeakMap();
 export function evaluatePCS(run,{stride=3}={}){
+ if(run.format==='EX')return exhibition;
  if(stride===3&&cache.has(run))return cache.get(run);
  const f=features(run,stride),s=scoreFeatures(f,run.format);
  const result=Object.freeze({...s,tes:run.score,total:round(s.pcs+run.score),features:Object.freeze(f)});

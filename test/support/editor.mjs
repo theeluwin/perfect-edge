@@ -24,7 +24,7 @@ export function editorFixture(t,draft){
   chime:kind=>chimes.push(kind),
   soundPanel:{
    attach(target,change){chooseMusic=change;return (_,id)=>node(target).value=id},
-   silence(){}
+   silence(){},suspend(){}
   },
   saved:key=>key==='program'?draft:null,
   save(key,state){assert.equal(key,'program');snapshots.push(structuredClone(state));return true},
@@ -33,5 +33,5 @@ export function editorFixture(t,draft){
  const studio=planner(hooks);
  studio.open();
  const event=(target,y)=>({target,clientY:y,dataTransfer:{setData(){}},preventDefault(){}});
- return {studio,node,previews,chimes,chooseMusic,snap:()=>snapshots.at(-1),Fake,event};
+ return {studio,node,previews,chimes,chooseMusic,soundPanel:hooks.soundPanel,snap:()=>snapshots.at(-1),Fake,event};
 }

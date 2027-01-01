@@ -1,6 +1,6 @@
 # 시간은 이름에 명시된 단위를 따릅니다. 1초는 시뮬레이션 60틱입니다.
 # 기본 곡은 music.yml과 programs/에 모두 있어야 하며 경기와 편집기가 공유합니다.
-defaultTracks: {SP: SP01, FS: FS01}
+defaultTracks: {SP: SP01, FS: FS01, EX: EX01}
 timing:
   readyMs: 950
   countFrom: 3
@@ -15,7 +15,7 @@ workspace:
   titleLength: 80
   undoDepth: 40
   # 호환되지 않는 입력 기록의 형식을 바꾸면 이 번호를 올립니다.
-  replayVersion: 24
+  replayVersion: 25
 # 일반 연습의 기본 점프, 교대 입력 제한, 시범 동작 사이의 간격입니다.
 # 개별 기술의 demoSpin과 demoHold는 commands.yml에서 지정합니다.
 practice:

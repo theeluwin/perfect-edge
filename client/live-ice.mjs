@@ -2,7 +2,7 @@ import {trackSample} from './rig/ice-contact.mjs';
 import {emitSpray,sprayPlan} from './rig/spray.mjs';
 import {pressure} from './contact.mjs';
 import {edgeCue,edgeSignal,travelFraction} from './stroking.mjs';
-import {Color,DynamicDrawUsage} from 'three';
+import {Color,DynamicDrawUsage,MathUtils} from 'three';
 
 export class LiveIce{
  constructor(){this.reset()}
@@ -11,7 +11,6 @@ export class LiveIce{
  }
  update(g,bones,finish=0){
   const now=Math.floor(g.now+1e-6),delta=now-this.prev;
-  if(this.game===g&&delta===0)return this.current;
   if(this.game!==g||delta<0||delta>12){this.reset();this.game=g;this.prev=now-1}
   const {x,z,tangent:heading=g.track?.heading??0}=g.track??{x:0,z:g.distance*.1};
   const speed=g.speed*.06*(1-finish)*travelFraction(g.motion,g.now);
@@ -19,6 +18,9 @@ export class LiveIce{
   const point=trackSample(bones,path);
   const p=pressure(g,this.prev);
   if(p.air){delete point.L;delete point.R}
+  // The match clock freezes during the bow. The skates still move, so
+  // resample their contact without emitting tracks or spray a second time.
+  if(delta===0&&this.current)return this.current={...this.current,path,point};
   const side=point[g.foot]?g.foot:point.L?'L':point.R?'R':'';
   const frame={side,speed:path.speed,spin:p.spin,glide:p.loops.glide*(1-finish),air:p.air?1:0,
     carve:(1-finish)*Math.max(p.loops.carve,p.loops.spin*.63,p.loops.twizzle*.65)};
@@ -80,11 +82,42 @@ export function steelReflections(model){
   }
   palettes[state]=a;
  }
- let last;
+ // Sample the colour from the motion clock, never the previous draw.
+ // A rolling blade still carries weight as it passes through flat. Mix
+ // the two linear-light tints directly, reserving silver for a real flat.
+ let lastSide,lastMix;
  return (g,sample,enabled=true)=>{
-  const cue=edgeCue(g),signal=edgeSignal(cue);
-  const key=enabled&&signal&&!g.spin&&!g.twizzle&&sample.point[cue.foot]?cue.foot+signal:'';
-  if(last===key)return;
-  last=key;color.array.set(palettes[key]);color.needsUpdate=true;
+  let side='',inside=0;
+  if(enabled&&!g.spin&&!g.twizzle){
+   const m=g.motion,contact=sample.point;
+   const from=m&&edgeSignal({foot:m.fromFoot,edge:m.fromEdge});
+   const to=m&&edgeSignal({foot:m.toFoot,edge:m.toEdge});
+   if(from&&to&&from!==to&&m.stepKey!=='toeStep'){
+    const phase=(g.now-m.start)/m.duration;
+    // Cross rolls set the outside edge on the departing runner early.
+    const u=MathUtils.smoothstep(phase,0,m.stepKey==='crossRoll' ? .3 : 1);
+    const first=phase<.5?m.fromFoot:m.toFoot;
+    const other=phase<.5?m.toFoot:m.fromFoot;
+    side=contact[first]?first:contact[other]?other:'';
+    inside=to==='IN'?u:1-u;
+   }else{
+    const cue=edgeCue(g),signal=edgeSignal(cue);
+    if(signal&&contact[cue.foot]){
+     side=cue.foot;
+     inside=signal==='IN'?1:0;
+    }
+   }
+  }
+  if(!side)inside=0;
+  if(side===lastSide&&inside===lastMix)return;
+  lastSide=side;lastMix=inside;
+  const dst=color.array;
+  if(!side)dst.set(palettes['']);
+  else if(inside===0||inside===1)dst.set(palettes[side+(inside?'IN':'OUT')]);
+  else{
+   const out=palettes[side+'OUT'],into=palettes[side+'IN'];
+   for(let i=0;i<dst.length;i++)dst[i]=out[i]+inside*(into[i]-out[i]);
+  }
+  color.needsUpdate=true;
  };
 }

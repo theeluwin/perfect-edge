@@ -3,6 +3,7 @@
 // not dependencies of the rule engine.
 import assert from 'node:assert/strict';
 import {compileContent} from '../../scripts/content.mjs';
+import {execFileSync} from 'node:child_process';
 import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -14,7 +15,7 @@ export function contentFixture(t){
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  for(const dir of ['content','scripts','client']){
   cpSync(dir,join(root,dir),{recursive:true,filter:path=>
-   !/(?:^|[\\/])(?:generated|audio|vendor|__pycache__)$|\.(?:woff2|css)$/.test(path)});
+   !/(?:^|[\\/])(?:generated|audio|fonts|vendor|__pycache__)$|\.(?:png|svg|css)$/.test(path)});
  }
  const file=stem=>join(root,'content',stem+'.yml');
  const read=stem=>readYaml(readFileSync(file(stem),'utf8'));
@@ -32,14 +33,22 @@ export function contentFixture(t){
    for(const [path,raw] of restore)writeFileSync(path,raw);
   }
  }
- // Each invalid case starts from the same valid authored file.
+ // Check malformed variants together. Valid builds and isolated file
+ // edits above still run the normal command, including output generation.
  function rejects(stem,cases){
   const base=read(stem);
-  for(const [edit,error] of cases){
+  const variants=cases.map(([edit])=>{
    const invalid=structuredClone(base);
    edit(invalid);
-   compile({[stem]:invalid},error);
-  }
+   return dump(invalid,{noRefs:true});
+  });
+  const errors=JSON.parse(execFileSync('uv',['run','--locked','python','-X','utf8',
+   'test/support/invalid_content.py',root,stem],{encoding:'utf8',input:JSON.stringify(variants)}));
+  assert.equal(errors.length,cases.length);
+  cases.forEach(([,expected],i)=>{
+   assert.notEqual(errors[i],null,stem+' accepted invalid variant '+(i+1));
+   assert.match(errors[i],expected);
+  });
  }
  return {read,compile,load,rejects};
 }

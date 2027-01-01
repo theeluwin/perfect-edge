@@ -29,3 +29,30 @@ test('a new edge during lunge recovery transfers weight without snapping the tra
   onIce(side);
  }
 });
+
+test('a forward rocker gathers the free leg before it reaches back into a lunge',()=>{
+ const {draw,bones,onIce,contact}=motionRig({snapshotHair:false});
+ for(const [foot,dir] of [['L',1],['R',3]])for(const edge of ['인','아웃']){
+  const g=Object.assign(new Game('plan'),{speed:100,foot,edge});
+  const free=foot==='L'?'R':'L',knee=bones['Shin.'+free];
+  g.act('Turn',2);
+  assert.equal(g.motion.stepKey,'rocker');
+  g.advance(g.motion.duration+4);
+  g.act('AK',dir);
+  assert.equal(g.motion.duration,12);
+  const quarter=g.motion.duration*4;
+  draw(g);
+  let last=knee.quaternion.clone();
+  for(let i=1;i<=quarter;i++){
+   g.advance(.25);draw(g);
+   const label=[foot,edge,i/4].join(' ');
+   if(i<quarter)onIce(foot,1e-6,label);
+   if(i<=quarter-4)assert.ok(!contact()[free],label+' | premature touch');
+   if(i%4===0){
+    assert.ok(last.angleTo(knee.quaternion)<26*Math.PI/180,label+' | abrupt knee bend');
+    last.copy(knee.quaternion);
+   }
+  }
+  assert.ok(contact().L&&contact().R);
+ }
+});

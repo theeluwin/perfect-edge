@@ -61,12 +61,12 @@ test('draft, editable YAML and replay retain the same durations and exact recipe
  }
 });
 
-test('authored presets and the initial step length follow the same precision as imports',ctx=>{
+test('authored programs and the initial step length follow the same precision as imports',ctx=>{
  const {read,compile}=contentFixture(ctx);
- const ui=read('interface'),presets=read('presets');
+ const ui=read('interface');
  ui.editor.stepSeconds=18.3;
- presets[0].items=[{k:'sit',n:2.3},{k:'steps',n:0},{k:'steps',n:4.1}];
- compile({interface:ui,presets});
- presets[0].items[0].n=2.31;
- compile({presets},/invalid length for sit/);
+ const items=[{k:'sit',n:2.3},{k:'steps',n:0},{k:'steps',n:4.1}];
+ compile({interface:ui,'programs/SP01':items});
+ items[0].n=2.31;
+ compile({'programs/SP01':items},/invalid length for sit/);
 });

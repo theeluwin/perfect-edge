@@ -17,7 +17,7 @@ test('the same guide entry is searchable by both names for a simultaneous foot c
   const row=guideRows(true)[i];
   assert.match(row.search,/ak/);
   assert.match(row.search,/lk\+rk/);
-  assert.match(row.markup,/footPlus/);
+  assert.match(row.markup,/>AK</);
   assert.ok(row.markup.includes(t(guide[i].name)));
   assert.ok(row.markup.includes('data-drill="'+i+'"'));
   assert.doesNotMatch(guideRows(false)[i].markup,/data-drill/);
@@ -38,6 +38,10 @@ test('search and categories retain the original drill indices and DOM nodes unti
  const i=guide.findIndex(row=>row.cmd.includes('AK'));
  const item=entries.children[i];
  search.value='LK + RK';search.oninput();assert.equal(item.hidden,false);
+ const spin=entries.children[guide.findIndex(row=>row.cmd==='↓↘→+AK')];
+ for(const query of ['↓↘→ › AK','↓↘→+AK','↓↘→ › LK + RK']){
+  search.value=query;search.oninput();assert.equal(spin.hidden,false,query);
+ }
  search.value='nonexistent000';search.oninput();assert.equal(item.hidden,true);
  assert.equal(entries.lastElementChild.hidden,false);
  search.value='';search.oninput();
@@ -124,11 +128,11 @@ test('the command list refreshes physical key hints after saving a layout withou
  const render=createGuidePanel({tabs,entries,search,practice:()=>true,controls:()=>layout});
  render();
  search.value='1Lo';search.oninput();
- assert.ok(markup.includes('title="→ › ↓ + → › ↓ + Space"'));
+ assert.ok(markup.includes('title="→ › ↓ + → › ↓ › Space"'));
  layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
  render();
  assert.equal(search.value,'1Lo');
- assert.ok(markup.includes('title="D › S + D › S + J"'));
- assert.ok(!markup.includes('title="→ › ↓ + → › ↓ + Space"'));
+ assert.ok(markup.includes('title="D › S + D › S › J"'));
+ assert.ok(!markup.includes('title="→ › ↓ + → › ↓ › Space"'));
  assert.equal(entries.children[guide.findIndex(row=>row.code==='Lo')].hidden,false);
 });

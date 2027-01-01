@@ -1,0 +1,111 @@
+# Gymnopédie No. 1
+# 두 차례의 선율을 서로 다른 발로 받는다. 두 번째에는 왼손을 오른손으로, 낮은 나선을 높은 나선으로 바꾸고 두 손을 다시 가슴에 모은다.
+- {k: gap, n: 4.1, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 3.8, phrase: tendu, lead: L, gesture: reach, gaze: lead, accent: late, join: soft}
+- {k: connect, n: 3.8, path: arc}
+- {k: gap, n: 3.8, phrase: arabesque, lead: L, gesture: trail, gaze: away, accent: held}
+- k: choreo
+  n: 12.4
+  moves:
+    - {k: spiral, hold: 228, side: L}
+    - {k: catch, hold: 206, side: L}
+    - {k: bauer, hold: 255, join: stroke, side: R}
+- {k: gap, n: 3.1, phrase: turnHead, lead: R, gesture: trail, gaze: away, accent: late, join: soft}
+- {k: connect, n: 3.3, path: arc}
+- {k: gap, n: 3.3, phrase: current, lead: L, gesture: ripple, gaze: low, accent: gentle}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 31}
+    - {k: crossRoll, glide: 31}
+    - {k: chasse, glide: 14}
+    - {k: three, glide: 48}
+    - {k: mohawk, glide: 18}
+    - {k: rocker, glide: 21}
+    - {k: bracket, glide: 20}
+    - {k: counter, glide: 23}
+    - {k: choctaw, glide: 19}
+    - {k: crossRoll, glide: 42}
+    - {k: crossRoll, glide: 42}
+    - {k: twizzle, glide: 20, revs: 2}
+    - {k: chasse, glide: 17}
+    - {k: three, glide: 30}
+- {k: gap, n: 2.7, phrase: passe, lead: L, gesture: crown, gaze: high, accent: late}
+- {k: connect, n: 3.3, path: arc}
+- {k: A, n: 2, variant: tanoL}
+- {k: gap, n: 3.2, phrase: wing, lead: L, gesture: wings, gaze: level, accent: held}
+- {k: gap, n: 3.2, phrase: moon, lead: L, gesture: crescent, gaze: away, accent: gentle, join: soft}
+- {k: connect, n: 3.4, path: arc}
+- k: lay
+  n: 5.7
+  spin:
+    stages:
+      - {pose: lean, turns: 5}
+      - {pose: layback, turns: 7}
+      - {pose: hair, turns: 5}
+- {k: gap, n: 2.5, phrase: rise, lead: R, gesture: unfurl, gaze: high, accent: late}
+- {k: connect, n: 2.4, path: arc}
+- k: choreo
+  n: 13.9
+  moves:
+    - {k: eagle, hold: 199, side: R}
+    - {k: lunge, hold: 131, join: three, side: L}
+    - {k: hydro, hold: 213, join: push, side: L}
+    - {k: spiral, hold: 215, join: stroke, side: R}
+- {k: gap, n: 2.5, phrase: fall, lead: L, gesture: trail, gaze: low, accent: held, join: soft}
+- {k: gap, n: 2.1, phrase: ankle, lead: L, gesture: hush, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 4.1, phrase: reflect, lead: R, gesture: embrace, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 3.8, phrase: tendu, lead: R, gesture: reach, gaze: lead, accent: late, join: soft}
+- {k: connect, n: 3.7, path: arc}
+- {k: gap, n: 3.9, phrase: attitude, lead: R, gesture: crescent, gaze: away, accent: held}
+- k: choreo
+  n: 12.4
+  moves:
+    - {k: spiral, hold: 228, side: R}
+    - {k: charlotte, hold: 206, side: R}
+    - {k: bauer, hold: 255, join: stroke, side: L}
+- {k: gap, n: 3.2, phrase: turnHead, lead: L, gesture: trail, gaze: away, accent: late, join: soft}
+- {k: connect, n: 3.3, path: arc}
+- {k: gap, n: 3.5, phrase: current, lead: R, gesture: ripple, gaze: low, accent: gentle}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 40}
+    - {k: crossRoll, glide: 40}
+    - {k: choctaw, glide: 28}
+    - {k: counter, glide: 40}
+    - {k: bracket, glide: 40}
+    - {k: rocker, glide: 38}
+    - {k: mohawk, glide: 30}
+    - {k: three, glide: 46}
+    - {k: chasse, glide: 21}
+    - {k: crossRoll, glide: 46}
+    - {k: crossRoll, glide: 46}
+    - {k: twizzle, glide: 28, revs: 2, reverse: true}
+    - {k: chasse, glide: 28}
+    - {k: three, glide: 50}
+- {k: gap, n: 2.4, phrase: developpe, lead: R, gesture: crown, gaze: high, accent: late}
+- {k: connect, n: 3.3, path: arc}
+- {k: A, n: 2, variant: tanoR}
+- {k: gap, n: 3.1, phrase: butterfly, lead: R, gesture: flutter, gaze: lead, accent: gentle}
+- {k: gap, n: 2.0, phrase: moon, lead: R, gesture: crescent, gaze: away, accent: gentle, join: soft}
+- {k: connect, n: 3.4, path: arc}
+- k: camel
+  n: 5.3
+  spin:
+    reverse: true
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: sidecamel, turns: 4, change: true}
+      - {pose: yuna, turns: 7}
+- {k: gap, n: 3.9, phrase: bloom, lead: L, gesture: unfurl, gaze: high, accent: late}
+- {k: connect, n: 3.2, path: arc}
+- k: choreo
+  n: 9.6
+  moves:
+    - {k: fan, hold: 159, side: L}
+    - {k: Y, hold: 188, join: crossRoll, side: R}
+    - {k: spiral, hold: 169, join: push, side: L}
+- {k: gap, n: 3.3, phrase: fall, lead: R, gesture: trail, gaze: low, accent: held, join: soft}
+- {k: gap, n: 3.1, phrase: port, lead: R, gesture: offering, gaze: lead, accent: gentle, join: soft}
+- {k: gap, n: 5.7, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, ending: beat, freeze: 3.6}

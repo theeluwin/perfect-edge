@@ -15,6 +15,6 @@ test('a failed or stalled CDN request uses the local module and preserves its id
  const failed=js('throw Error("offline")');
  const stalled=js('await new Promise(()=>{})');
  for(const remote of [failed,stalled]){
-  assert.equal(await loadModule(remote,'../../client/time.mjs',10),fallback);
+  assert.equal(await loadModule(remote,'./time.mjs',10),fallback);
  }
 });

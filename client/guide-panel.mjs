@@ -1,7 +1,7 @@
 import {drills,guide,drillHint} from './guide.mjs';
 import {patternOf} from './patterns.mjs';
 import {markChoice} from './choices.mjs';
-import {commandLine,expandFeet,inputText} from './inputs.mjs';
+import {commandLine,displayInput,expandFeet,inputText} from './inputs.mjs';
 import {bladeTag} from './ui.mjs';
 import {position} from './game.mjs';
 import {language,locales,t,positionText} from './i18n.mjs';
@@ -23,8 +23,8 @@ const aliases=guide.map(({name,code,element})=>{
  return words.join(' ');
 });
 
-// Keep source indices stable when filtering. The command shown as LK+RK must
-// also be searchable by the convenient AK binding and by its original code.
+// Search both the new notation and the original authored commands. Players
+// can also type the simultaneous LK+RK chord in place of its AK shortcut.
 export function guideRows(practice,legend){
  return guide.map(({name,cmd,hint,group,code,element},index)=>{
   const drill=drills[index],jump=jumps[code];
@@ -37,10 +37,11 @@ export function guideRows(practice,legend){
   const stance=jump?positionText(position(jump)):'';
   const entry=jump?'<small title="'+stance+'">'+bladeTag(jump.edge,edgeCode(jump))+'</small>':'';
   const heading='<div class="guideName"><b>'+label+(code?' · '+code:'')+'</b>'+entry+'</div>';
-  const markup='<article>'+heading+'<section><strong>'+
-   commandLine(command,legend?.hint)+'</strong><p>'+inputText(detail,hint)+'</p></section>'+
+  const markup='<article>'+heading+'<section><div class="guideInputs">'+
+   commandLine(command,legend?.hint)+'</div><p>'+inputText(detail,hint)+'</p></section>'+
    (practice?'<button data-drill="'+index+'">'+t('연습')+'</button>':'')+'</article>';
-  return {markup,group,search:normalize([title,command,detail,stance,expandFeet(cmd),code,base&&t(base.label),aliases[index]].join(' '))};
+  const shown=displayInput(command);
+  return {markup,group,search:normalize([title,command,shown,detail,stance,expandFeet(cmd),expandFeet(shown),code,base&&t(base.label),aliases[index]].join(' '))};
  });
 }
 

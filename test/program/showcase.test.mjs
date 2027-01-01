@@ -2,7 +2,7 @@ import test from 'node:test';
 import {checkSample} from '../support/routine.mjs';
 import assert from 'node:assert/strict';
 import {near} from '../support/assertions.mjs';
-import {showcases} from '../../client/showcase.mjs';
+import {showcases,galaSample,switchSample} from '../../client/showcase.mjs';
 import {entry,simulate} from '../../client/plan.mjs';
 import {musicLimit,trackOf,tracks} from '../../client/catalog.mjs';
 import {TICKS} from '../../client/time.mjs';
@@ -12,6 +12,26 @@ import {backflip} from '../../client/backflip.mjs';
 
 // Musical accents constrain the authored examples, never the player's timing.
 const cues=Object.fromEntries(tracks.map(x=>[x.id,x.cues]));
+
+test('gala adaptations finish on the recording and changing back restores the sample',()=>{
+ for(const {id,program} of tracks){
+  if(program==='EX')continue;
+  const limit=musicLimit(id,'EX');
+  const original=simulate(showcases[id],{format:program,limit});
+  const items=galaSample(id);
+  assert.deepEqual(switchSample(original,id,'EX'),items);
+  const gala=simulate(items,{format:'EX',limit});
+  assert.equal(gala.issues,0,id);
+  assert.equal(gala.end,limit,id);
+  const marks=gala.rows.filter(r=>!['gap','connect'].includes(r.item.k))
+   .flatMap(r=>[r.lift??r.spinStart??r.start,r.spinEnd??r.end]);
+  for(const cue of cues[id])assert.ok(marks.some(m=>Math.abs(m-cue*TICKS)<=TICKS/10),id+' at '+cue);
+  assert.deepEqual(switchSample(gala,id,program),original.items,id);
+  const edited=structuredClone(gala.items);
+  edited[edited.length-1].n=1.2;
+  assert.equal(switchSample({...gala,items:edited},id,program),undefined);
+ }
+});
 
 function checkFootwork(parts,id){
  const kinds=new Set(parts.map(p=>p.k));
@@ -76,7 +96,7 @@ test('short and free skates offer the same number of tracks, including Danse mac
 
 test('each soundtrack has its own program and step sequence',()=>{
  assert.deepEqual(Object.keys(showcases).sort(),Object.keys(cues).sort());
- const steps=Object.values(showcases).map(items=>items.find(x=>x.k==='steps').steps.map(p=>p.k).join(' '));
+ const steps=Object.values(showcases).map(items=>items.filter(x=>x.k==='steps').map(x=>x.steps.map(p=>p.k).join(' ')).join('/'));
  assert.equal(new Set(steps).size,tracks.length);
 });
 
@@ -115,6 +135,22 @@ test('Danse macabre has an editable spiral passage on both feet',()=>{
 });
 
 for(const [id,items] of Object.entries(showcases)){
+ if(trackOf(id).program==='EX'){
+  test('exhibition timing, technique accents and replay · '+id,()=>{
+   const limit=musicLimit(id,'EX');
+   const run=simulate(items,{format:'EX',limit});
+   assert.deepEqual(galaSample(id),items);
+   assert.equal(run.end,limit);
+   assert.equal(run.score,0);
+   assert.equal(run.stamina,100);
+   assert.ok(run.rows.every(r=>r.energy===r.stamina));
+   checkSample(run,id,{music:id});
+   const marks=run.rows.flatMap(r=>[r.lift,r.landing,r.spinStart,r.spinEnd,r.start,r.end,
+    ...(r.parts??[]).flatMap(p=>[p.start,p.poseStart])]).filter(Number.isFinite);
+   for(const cue of cues[id])assert.ok(marks.some(m=>Math.abs(m-cue*TICKS)<=6.01),id+' accent at '+cue);
+  });
+  continue;
+ }
  test('music, competition timing and replay · '+id,()=>{
   const {program:format,useTrackLength:special,durationSec:duration}=trackOf(id),short=format==='SP';
   assert.ok(items.length<=80,id+' fits in the editor');

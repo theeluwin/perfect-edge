@@ -52,8 +52,8 @@ function strokeCues(g){
     compression:Math.sin(phase*Math.PI)**2};
 }
 
-// Sample the loaded blade for both HUD and ice. A brief uncoloured interval
-// belongs to the animation only. Buffered input resolves on the exit edge.
+// Preserve the flat interval in the sampled edge used by PCS. The runner
+// material blends through it separately. Buffered input uses the exit edge.
 export function edgeCue(g){
   const m=g.motion;
   if(!m)return g;

@@ -133,7 +133,7 @@ body.playback #helpView .playbackHelp p{margin-top:.7em;text-wrap:pretty}
 #entries{overflow:auto;min-width:0}
 #entries article:not([hidden])~article{border-top:1px solid var(--line)}
 #entries article{display:grid;grid-template-columns:minmax(135px,23%) minmax(0,1fr) auto;gap:6px 15px;align-items:start;padding:14px 6px}
-#entries section strong{font-weight:760;color:#005d91;font-size:1.03rem;letter-spacing:0}
+#entries .guideInputs{font-size:1.03rem;letter-spacing:0}
 #entries section p{margin-top:4px;font-size:.94rem}
 #entries button{font-size:.89rem;color:var(--a)}
 
@@ -158,7 +158,8 @@ body.playback #helpView .playbackHelp p{margin-top:.7em;text-wrap:pretty}
  display:grid;place-items:center;background:#dceffb;color:var(--a);border-radius:12px;
  height:var(--badge);font-size:1rem;letter-spacing:.01em;font-weight:770
 }
-.recordList .segment.FS{background:#e9e7fb;color:#514c9b}
+.recordList .segment.FS{background:#daf1ed;color:#12665f}
+.recordList .segment.EX{background:#ede7fa;color:#654594}
 .recordList :is(.recordInfo,.recordStats){
  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;align-items:center;line-height:23px
 }

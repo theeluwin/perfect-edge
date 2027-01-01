@@ -46,6 +46,12 @@ export function setLocale(id){
 export function t(key,params={}){
  const dict=locales[language].messages,base=locales[fallback].messages;
  const template=String((Object.hasOwn(dict,key)&&dict[key])||(language!=='ko'&&Object.hasOwn(base,key)&&base[key])||key||'');
+ // Commands share two grammar templates. Leave the action, arrows and
+ // separators as authored, including when a language surrounds the key.
+ if(template===key&&!template.includes('{')&&(template.endsWith(' 홀드')||template.endsWith(' 해제'))){
+  return key.replace(/((?:[↖↑↗←→↙↓↘]+\+)?(?:Arm|Pose|Turn)) (홀드|해제)/g,
+   (_,action,phase)=>t('{key} '+phase,{key:action}));
+ }
  if(!template.includes('{'))return template;
  return template.replace(/\{(\w+)\}/g,(match,k)=>params[k]??guideValues[k]??match);
 }
@@ -97,7 +103,7 @@ export function msg(value){
  if(phase)return t('{jump} · {phase}',{jump:t(phase[1]),phase:t(phase[2])});
  if(value.startsWith('플라잉 '))return t('플라잉 {spin}',{spin:msg(value.slice(4))});
  if(value.endsWith(' 스핀'))return t('{pose} 스핀',{pose:t(value.slice(0,-3))});
- if(value.endsWith(' 해제'))return t('{key} 해제',{key:value.slice(0,-3)});
+ if(value.endsWith(' 해제')||value.endsWith(' 홀드'))return t(value);
  return value.split(' ').map(k=>t(k)).join(' ');
 }
 // Snapshot only original static copy at startup. No translated string ever
@@ -109,11 +115,16 @@ export function bindStatic(root,change){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  while(walker.nextNode()){
   const node=walker.currentNode;
-  if(/[가-힣]/.test(node.data)&&!node.parentElement.closest('[translate="no"]'))nodes.push([node,node.data,node.data.trim()]);
+  // The build records the original key beside pre-translated copy.
+  // Two different keys may share the same translation in one language.
+  const prev=node.previousSibling;
+  const mark=prev?.nodeType===8&&/^t(\d+)$/.exec(prev.data);
+  if(mark)nodes.push([node,node.data,node.data.trim(),messageKeys[mark[1]]]);
  }
  for(const el of root.querySelectorAll('[aria-label],[title],[placeholder],[alt]')){
   for(const key of ['title','aria-label','placeholder','alt']){
-   const value=el.getAttribute(key);if(value&&/[가-힣]/.test(value))attrs.push([el,key,value]);
+   const index=el.getAttribute('data-t-'+key);
+   if(index!==null)attrs.push([el,key,messageKeys[index]]);
   }
  }
  for(const ref of root.querySelectorAll('#languages')){
@@ -125,7 +136,7 @@ export function bindStatic(root,change){
  }
  return ()=>{
   root.lang=language;
-  for(const [node,raw,key] of nodes)if(node.isConnected)node.data=raw.replace(key,()=>t(key));
+  for(const [node,raw,initial,key] of nodes)if(node.isConnected)node.data=raw.replace(initial,()=>t(key));
   for(const [el,key,value] of attrs)el.setAttribute(key,t(value));
   if(localTitle)localTitle.hidden=localTitle.textContent===wordmark;
   for(const select of selectors){select.value=language;select.setAttribute('aria-label',t('언어'))}

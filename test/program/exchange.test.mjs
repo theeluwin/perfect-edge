@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {readProgram,readReplay,writeProgram,writeReplay,MAX_BYTES} from '../../client/exchange.mjs';
 import {showcases} from '../../client/showcase.mjs';
-import {presets,entry,simulate} from '../../client/plan.mjs';
-import {recordGame,coachRecord,stream,replayVersion} from '../../client/replay.mjs';
-import {musicLimit} from '../../client/catalog.mjs';
+import {entry,simulate} from '../../client/plan.mjs';
+import {recordGame,coachRecord,stream,replayVersion,archive} from '../../client/replay.mjs';
+import {musicLimit,registerTrackDuration,trackOf} from '../../client/catalog.mjs';
+import {readSnapshot,maxElements} from '../../client/draft.mjs';
+import {TICKS} from '../../client/time.mjs';
 import {roll,tap,chord} from '../support/input.mjs';
 import {bindYmlImport,downloadYml} from '../../client/yaml-files.mjs';
 import {installGlobal} from '../support/browser.mjs';
@@ -23,8 +25,15 @@ test('all authored YML lists and exported drafts preserve the full editable conf
   assert.match(text,/^kind: program/m);
   assert.deepEqual(readProgram(text),draft,id);
  }
- for(const [defaultName,items,format='SP'] of presets){
+});
+
+test('programs made with retired practice samples can still be edited and exported',()=>{
+ // Existing drafts persist the old label, independent of the sample catalog.
+ const items=[entry('push',4),entry('F',3),entry('Eu',1,true),entry('S',3,true)];
+ const format='SP';
+ for(const defaultName of ['쿼드 연결','더블 연습','오일러 연결','쇼트 구성','변형 스핀']){
   const draft={items,defaultName,format,music:'local:user-track',name:'',index:0};
+  assert.deepEqual(readSnapshot(draft),draft);
   assert.deepEqual(readProgram(writeProgram(draft)),draft,defaultName);
  }
 });
@@ -44,6 +53,56 @@ test('a program opens as a replay and a program replay remains editable',()=>{
   assert.deepEqual(imported,{...record,id:imported.id});
   assert.deepEqual(readProgram(text).items,record.items);
   assert.equal(stream(imported).play(run.end).score,run.score);
+ }
+});
+
+test('EX drafts and shared programs preserve long sequences, local clocks and noncompetitive spins',()=>{
+ const format='EX',items=Array.from({length:803},()=>entry('gap',.5));
+ assert.equal(maxElements(format),Infinity);
+ const local='local:gala',name='Curtain call';
+ registerTrackDuration(local,401.25);
+ for(const [music,seconds] of [['SP01',160],['FS12',240],['FS11',90.9],['EX01',trackOf('EX01').durationSec],[local,401.25]]){
+  const source=readSnapshot({format,music,name,items,index:items.length-1});
+  assert.equal(source.items.length,items.length);
+  assert.equal(source.index,items.length-1);
+  const file=writeProgram(source);
+  assert.deepEqual(readProgram(file),source);
+  const record=readReplay(file);
+  assert.equal(record.limit,Math.round(seconds*TICKS));
+  assert.equal(record.end,record.limit);
+  assert.equal(record.score,0);
+  const copy=readReplay(writeReplay(record));
+  assert.deepEqual(copy,{...record,id:copy.id});
+  const g=stream(copy).play(copy.end);
+  assert.equal(g.format,format);
+  assert.equal(g.now,record.limit);
+ }
+ assert.deepEqual(readProgram(writeProgram({format,items:[...items,entry('gap',1)]})).items.at(-1),entry('gap',1));
+ registerTrackDuration(local,601);
+ const extended={v:replayVersion,format,music:local,items:[entry('push')]};
+ assert.equal(readReplay(JSON.stringify(extended)).limit,600*TICKS);
+ assert.throws(()=>readReplay(JSON.stringify({...extended,limit:601*TICKS})));
+ assert.throws(()=>writeProgram({format:'SP',items}));
+ assert.throws(()=>writeProgram({format:'SP',music:'FS12',items:[entry('push')]}));
+ for(const format of ['SP','FS'])assert.throws(()=>writeProgram({format,music:'EX01',items:[entry('push')]}));
+ const spin={k:'comb',spin:{stages:[{pose:'up',turns:2},{pose:'layback',turns:2}]}};
+ const rec=readReplay(writeProgram({format,items:[spin]}));
+ assert.deepEqual(readProgram(writeReplay(rec)).items,rec.items);
+ assert.throws(()=>writeProgram({format:'FS',items:[spin]}));
+});
+
+test('EX cannot be used for match input recordings even if a file mislabels the playable source',()=>{
+ const invalid={...recordGame('SP').snapshot(),format:'EX'};
+ assert.throws(()=>recordGame('EX'));
+ assert.throws(()=>stream(invalid));
+ assert.throws(()=>writeReplay(invalid));
+ const db=archive(null);
+ assert.equal(db.save(invalid),false);
+ assert.deepEqual(db.list(),[]);
+ for(const kind of ['match','plan',undefined]){
+  const text=JSON.stringify({...invalid,id:undefined,kind});
+  assert.throws(()=>readReplay(text));
+  assert.throws(()=>readProgram(text,'SP',{routeMatch:true}));
  }
 });
 
@@ -161,6 +220,7 @@ test('the playable source selects the tab and missing cached judgments are rebui
 test('a bare list imported from Replays uses the segment in the filename only if metadata is absent',async()=>{
  for(const [name,text,format] of [
   ['FS12.yml','- {k: push, n: 3}','FS'],
+  ['Finale - EX.yml','- {k: push, n: 3}','EX'],
   ['study.yml','- {k: push, n: 3}','SP'],
   ['FS.yml',writeProgram({format:'SP',items:[entry('push',3)]}),'SP']
  ]){

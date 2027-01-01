@@ -98,7 +98,7 @@ function stance(value){
  const edge=value.endsWith(' 인')?'인':value.endsWith(' 아웃')?'아웃':'플랫';
  return '<span title="'+full+'">'+bladeTag(edge,positionText(value,true))+'</span>';
 }
-export function telemetry(r){
+export function telemetry(r,format){
  if(r.end<=r.start)return '';
  const change=(key,label,a,b)=>{
   const from=resource(a),to=resource(b);
@@ -106,7 +106,8 @@ export function telemetry(r){
    (from===to?'':'<span>'+from+'</span><i>→</i>')+'<span>'+to+'</span></b></div>';
  };
  const lines=['<div class="stances">'+stance(r.at)+(r.at===r.exit?'':'<i>→</i>'+stance(r.exit))+'</div>',
-  change('speed','속도',r.before,r.speed),change('stamina','체력',r.energy,r.stamina)];
+  change('speed','속도',r.before,r.speed)];
+ if(format!=='EX')lines.push(change('stamina','체력',r.energy,r.stamina));
  if(r.spinStart!=null&&r.rotations!=null)lines.push('<div>'+t('회전수')+' '+r.rotations.toFixed(2)+' · '+
   t('유지 시간')+' '+fmt((r.spinEnd-r.spinStart)/TICKS)+suffix('초')+'</div>');
  else if(r.item.k==='twizzle'&&r.rotations!=null)lines.push('<div>'+t('{n}회전',{n:r.rotations})+'</div>');

@@ -1,12 +1,11 @@
 import {initial,steps as footwork} from './generated/balance.mjs';
 import {playback} from './playback.mjs';
 import {sections,choreography} from './generated/elements.mjs';
-import {presets as exercises} from './generated/catalog.mjs';
 import {automaticMovements,customMovements,maxHold,twoFeet} from './choreography.mjs';
 import {directions,passage,phrases,freezeSeconds} from './phrases.mjs';
 import {TICKS,durationTicks} from './time.mjs';
 import {backflip,backflipIssue} from './backflip.mjs';
-import {Game,position,MAX_JUMP_CHAIN} from './game.mjs';
+import {Game,position} from './game.mjs';
 import {jumpsByCode as byCode,targets,windowFor} from './physics.mjs';
 import {arrows} from './command.mjs';
 import {customSpin,isSpin} from './spins.mjs';
@@ -73,7 +72,6 @@ export function authored(raw){
  if(item.spin)item.spin=customSpin(item.k,item.spin);
  return item;
 }
-export const presets=exercises.map(({name,items,format})=>[name,items.map(authored),format]);
 export const prepDir=t=>t.foot==='L'?(t.edge==='인'?6:4):(t.edge==='인'?4:6);
 // Inspect the actual landing before any standalone footwork changes it.
 // A sequence can shorten the glide into an Axel, never the transfer itself.
@@ -118,6 +116,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
  const g=new Game('plan',format,{analysisOnly:true}),events=[],rows=[];
  g.setMusicLimit(musicTicks);
  const limit=g.limit;
+ if(g.unlimitedStamina)stamina=g.stamina;
  Object.assign(g,{speed,stamina});
  const doAt=fn=>{if(!g.ended){events.push([g.now,fn]);fn(g)}};
  // Capture actual command times once. Seeking the playback must never
@@ -283,7 +282,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   }
  }
  for(const [index,e] of items.entries()){
-  const k=e.k,t=byCode[k],start=g.now,before=g.score;
+  const k=e.k,t=byCode[k],start=g.now;
   const firstCall=g.log.length;
   const r={index,start,item:{...e},label:title(e),cmd:[],issue:'',before:g.speed,energy:g.stamina,at:position(g)};
   rows.push(r);
@@ -302,7 +301,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    connect(durationTicks(e.n),e.path,{g,act,body,turn,wait});
   }else if(k==='choreo'){
    choreographicSequence(e,r);
-   if(g.score===before)r.issue='속도 또는 유지 시간 부족';
+   if(g.log.length===firstCall)r.issue='속도 또는 유지 시간 부족';
   }else if(k==='steps'&&Array.isArray(e.steps)&&e.steps.length){
    customSequence(e.steps);
   }else if(k==='steps'&&e.n){
@@ -354,7 +353,7 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
   }else if(t){
    const approach=jumpLink(g,t);
    if(approach&&g.remaining>approach.transfer+approach.prep){
-    r.linkSlots=MAX_JUMP_CHAIN-g.chain.length;
+    r.linkSlots=g.jumpSlots;
    }
    const linked=e.link&&approach;
    if(linked?.transfer){act('Turn',2,'','L');wait(linked.transfer);r.cmd.push('↓+Turn+LK')}
@@ -423,9 +422,9 @@ export function simulate(source,{speed=initial.matchSpeed,stamina=initial.stamin
    if(spec.hold)hold(true,spec.hold);
    recordEntry(r);
    wait(durationTicks(e.n));
-   // A valid first second can score even if the rest of the authored
-   // hold runs out of speed. Report that shortened line to the editor.
-   if(g.score===before||g.pose==='neutral')r.issue='속도 또는 유지 시간 부족';
+   // A held pose still has a call in unscored exhibitions. Check that
+   // it was reached and did not run out of speed early.
+   if(g.log.length===firstCall||g.pose==='neutral')r.issue='속도 또는 유지 시간 부족';
    if(spec.hold)hold(false);
    if(!g.foot){act('AK');wait(13)}else body(5);
   }

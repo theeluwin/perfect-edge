@@ -10,7 +10,7 @@ import {condition,bladeChecks} from './entry-checks.mjs';
 import {guide,drills,drillHint} from './guide.mjs';
 import {position,arrows} from './game.mjs';
 import {tricks,jumpsByCode as jumpByCode} from './physics.mjs';
-import {commandLine,inputText} from './inputs.mjs';
+import {commandLine,inputText,nextMove} from './inputs.mjs';
 import {locales,language,t,msg,positionText,suffix} from './i18n.mjs';
 
 export {drills,demonstration,monitor};
@@ -31,13 +31,15 @@ function route(d,cues,legend){
  if(!cues&&d.variant)steps.unshift(text('lift'));
  else if(!cues&&!d.code)steps.unshift(...d.pre.map(key=>t(key)));
  for(const [i,s] of steps.entries()){
-  if(i)line.append(node('span','drillThen','›'));
   const token=node('span','drillKey');
-  for(const [j,alternative] of s.split(' / ').entries()){
-   if(j)token.append(node('span','drillOr','/'));
-   const chord=node('b');chord.innerHTML=commandLine(alternative,legend?.hint);token.append(chord);
+  const chord=node('span','guideInputs');chord.innerHTML=commandLine(s,legend?.hint);token.append(chord);
+  if(i){
+   const step=node('span','inputStep');
+   step.append(node('span','drillThen',nextMove),token);
+   line.append(step);
+  }else{
+   line.append(token);
   }
-  line.append(token);
  }
  return line;
 }
@@ -61,7 +63,7 @@ function metric(d,g,track){
  return live;
 }
 function stateHint(d,g,track){
- if(g.now-track.win<practice.confirmationTicks)return '✓ '+text('done')+' · '+t(d.name);
+ if(track.win>=(g.practiceCueSince??-Infinity)&&g.now-track.win<practice.confirmationTicks)return '✓ '+text('done')+' · '+t(d.name);
  if(g.now<g.noteEnd&&g.note)return msg(g.note);
  if(g.spin)return msg(g.stateName)+' · '+text('out');
  if(g.twizzle)return t('트위즐')+' · '+Math.abs(g.twizzle.turns).toFixed(1)+suffix('바퀴');
@@ -189,7 +191,7 @@ export function createTrainer({saved,save,game,refresh,controls,resetInputs}){
    const row=command.children[0];
    if(row.activeCue!==i){
     row.activeCue=i;
-    for(let j=0;j<g.practiceCues.length;j++)row.children[2*j].classList.toggle('isCurrent',j===i);
+    row.querySelectorAll('.drillKey').forEach((key,j)=>key.classList.toggle('isCurrent',j===i));
    }
   }
   const queued=g.queue.find(evt=>evt.args[0]==='Jump');

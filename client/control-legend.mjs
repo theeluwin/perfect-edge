@@ -1,6 +1,6 @@
 // Resolve a physical keyboard layout once per edit. HTML, command feedback
 // and event routing then share the same canonical role.
-import {moveToken} from './inputs.mjs';
+import {compactFeet,moveToken} from './inputs.mjs';
 import {t} from './i18n.mjs';
 import {canonicalKeys,cleanKeys,directionRoles,directionOrder,diagonalOrder,keyLabel,shortcutNames,shortcutsFor} from './keymap.mjs';
 
@@ -18,17 +18,22 @@ export function controlLegend(saved){
   const name=title?t(title):moveToken((directionOrder.includes(role)||diagonalOrder.includes(role))?keyLabel(canonicalKeys[role]):role);
   return '<span>'+name+' <kbd data-code="'+canonicalKeys[role]+'">'+label(role)+'</kbd></span>';
  }
- // Each step is the complete set of keys to hold. Only the final step
- // includes the action, whether the last direction is diagonal or straight.
+ // A diagonal may still require two physical keys. Keep these together,
+ // but give the button its own step after a completed direction roll.
  function keySteps(chord){
   const path=chord.match(/[↖↑↗←→↙↓↘]+/)?.[0];
   if(!path||chord.includes(' › ')||chord.includes(' / '))return [];
-  const buttons=chord.match(/\b(?:LK|RK|AK|Arm|Pose|Turn|Jump)\b/g)??[];
-  return [...path].map((arrow,i)=>{
+  const buttons=compactFeet(chord).match(/\b(?:LK|RK|AK|Arm|Pose|Turn|Jump)\b/g)??[];
+  const steps=[...path].map(arrow=>{
    const direct=shortcutsByArrow.get(arrow);
    const roles=direct?[direct]:directionRoles[arrow];
-   return (i===path.length-1?roles.concat(buttons):roles).map(label);
+   return roles.map(label);
   });
+  if(buttons.length){
+   if(path.length===1)steps[0].push(...buttons.map(label));
+   else steps.push(buttons.map(label));
+  }
+  return steps;
  }
  const hint=part=>keySteps(part).map(keys=>keys.join(' + ')).join(' › ');
  function roleOf(code,playback){

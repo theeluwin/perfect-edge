@@ -2,7 +2,7 @@ import {byCode,simulate,clock,clockTenths} from './plan.mjs';
 import {musicLimit} from './catalog.mjs';
 import {rowLabel,elementIcon} from './program-labels.mjs';
 import {scoreCues} from './score-cues.mjs';
-import {inputText} from './inputs.mjs';
+import {commandLine} from './inputs.mjs';
 import {edgeCode} from './steps.mjs';
 import {bladeTag} from './ui.mjs';
 import {isSpin} from './spins.mjs';
@@ -29,7 +29,7 @@ function hint(row,cues){
 }
 
 export function schedule({items,format,music}){
- const plan=simulate(items,{format,limit:musicLimit(music),collectCues:true});
+ const plan=simulate(items,{format,limit:musicLimit(music,format),collectCues:true});
  const inputs=plan.rows.map(()=>[]);
  for(const {at,cmd,row} of scoreCues(plan)){
   if(!cmd.includes('Arm')&&!cmd.endsWith(' 해제'))inputs[row].push({at,cmd:cmd.replace(/ 홀드$/,'')});
@@ -42,7 +42,7 @@ export function schedule({items,format,music}){
 function card(row,time){
  const jump=byCode[row.item.k];
  const edge=jump?bladeTag(jump.edge,edgeCode(jump)):'';
- const command=row.hint?inputText(row.hint,row.hint,false,true):'—';
+ const command=row.hint?commandLine(row.hint):'—';
  return '<div class="scoreHead"><strong>'+escape(rowLabel(row,true))+'</strong>'+
   '<time>'+time+'</time></div><div class="scoreKeys">'+command+'</div>'+edge;
 }

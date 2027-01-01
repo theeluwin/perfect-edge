@@ -1,7 +1,7 @@
 // The input queue is part of Game's cloneable state. These handlers convert
 // physical key edges to logical actions; neither predicts the landing edge
 // nor awards a technique. Program playback can call Game.act directly.
-import {keys,dirs,arrows,recognize} from './command.mjs';
+import {keys,dirs,arrows,recognize,spinGrace} from './command.mjs';
 import {input} from './generated/balance.mjs';
 import {sections} from './generated/elements.mjs';
 
@@ -133,6 +133,14 @@ export function flush(g){
  const foot=a.has('LK')?'L':a.has('RK')?'R':null;
  const k=ak?(a.has('Jump')?'Fly':'AK'):a.has('Turn')?'Turn':a.has('Jump')?'Jump':a.has('Pose')?'Pose':foot+'K';
  g.record(k==='Turn'&&foot?k+'+'+foot+'K':k==='Fly'?'AK+Jump':k);
+ // A roll may finish just after AK, including by releasing ↓ from ↘.
+ // Read both spellings at the first button or the last arrow, whichever
+ // came later. Never spend the chord delay out of the player's window.
+ if(ak&&!g.spin&&spinGrace(g.replayVersion)&&p.seq!=='236'&&p.seq!=='214'){
+  const at=Math.max(p.at,g.moves.at(-1)?.at??p.at);
+  const roll=recognize(g.moves,at,'AK',g.replayVersion);
+  if(roll){p.seq=roll.seq;p.assisted=roll.assisted}
+ }
  if(k==='Turn'){
   // An explicit destination skate selects a transfer even if the
   // previous arrows also happen to form a complete twizzle roll.

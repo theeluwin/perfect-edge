@@ -98,7 +98,7 @@ export function runSpin(row,{g,one,wait,recordEntry,act,hold,editing}){
  row.rotations=Math.abs(g.spinExit.turns);
  row.spinLabel=g.lastAction.label;
  if(spin||row.spinFallback)row.label=row.spinLabel;
- if(!row.issue&&!g.lastAction.score)row.issue=g.lastAction.tip;
+ if(!row.issue&&g.lastAction.quality==='warn')row.issue=g.lastAction.tip;
  wait(14);
 
  // Stop a preparation exactly at an involuntary exit. The next move must

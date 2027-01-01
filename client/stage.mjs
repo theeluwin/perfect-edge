@@ -6,7 +6,8 @@ import {SoftwareRenderer} from './rig/software.mjs';
 import {graphicRink} from './rig/field.mjs';
 import {createPerformance} from './performance.mjs';
 import {LiveIce,steelReflections} from './live-ice.mjs';
-import {surface} from './ice.mjs';
+import {surface,iceDetail} from './ice.mjs';
+import {makeGalaLights,galaLighting} from './gala-lighting.mjs';
 import {framing} from './rink.mjs';
 import {defaultAngle,orbit} from './orbit.mjs';
 
@@ -18,14 +19,18 @@ export class Stage{
   this.film=film;this.ice=new LiveIce();
   [this.yaw,this.pitch]=defaultAngle;this.magnification=1;
   this.layout=film?'match':'practice';
+  this.hudInset=0;
   this.camera=new T.OrthographicCamera(-1,1,1,-1,1,15000);
   this.hip=new T.Vector3();this.scene=new T.Scene();this.center={value:0};
+  this.galaLights=true;
+  this.lights=makeGalaLights();
   this.setLook(look);
   const layer=this.layer=document.createElement('canvas');
   // On systems with only emulated WebGL, use the same rig with the CPU rasterizer.
   const gl=layer.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance',
    failIfMajorPerformanceCaveat:!film});
   this.renderer=gl?new T.WebGLRenderer({canvas:layer,context:gl,alpha:true,antialias:true}):new SoftwareRenderer(layer);
+  this.renderer.lights=this.lights;
   this.renderer.setClearColor(0,0);
   this.resize();
  }
@@ -44,7 +49,7 @@ export class Stage{
    this.renderer?.resetModel?.();
    return;
   }
-  for(const m of model.parts)flatSurface(m,this.center);
+  for(const m of model.parts)flatSurface(m,this.center,this.lights);
   this.sample=createPerformance(model);
   this.reflect=steelReflections(model);
   if(this.model)this.removeModel();
@@ -97,8 +102,12 @@ export class Stage{
   }
   if(!preview)this.updateView?.(g);
   const C=preview?orbit(preview.yaw,1,preview.pitch):orbit(this.yaw,this.magnification,this.pitch);
-  const frame=preview?preview.framing(w,h):framing(g,w,h,false,C,this.layout,this.lift,this.touchControls);
+  // Extend the ice behind the score, but compose the live performance
+  // inside the unobstructed rectangle. Film and replays own their view.
+  const inset=this.layout==='match'&&!this.film?Math.min(this.hudInset,h*.4):0;
+  const frame=preview?preview.framing(w,h):framing(g,w,h-inset,false,C,this.layout,this.lift,this.touchControls);
   let {scale,x,y}=frame;
+  y+=inset;
   if(home&&!preview){scale*=w<=760&&w<=h?.96:1.06}
   else if(this.film&&!this.updateView){
    // Manual exports use a fixed lens. Auto exports inherit the tracked
@@ -119,9 +128,14 @@ export class Stage{
   if(canvas.width!==Math.round(w*d))canvas.width=Math.round(w*d);
   if(canvas.height!==Math.round(h*d))canvas.height=Math.round(h*d);
   c.setTransform(d,0,0,d,0,0);
-  surface(c,w,h,x,y,scale,g.distance,C,ice.path);
+  const show=g.format==='EX'&&this.galaLights;
+  this.lights.enabled.value=show?1:0;
+  if(show){
+   galaLighting(c,w,h,this.frame,g,state,this.plan?.accents,this.lights);
+   iceDetail(c,w,h,x,y,scale,g.distance,C,ice.path,true);
+  }else surface(c,w,h,x,y,scale,g.distance,C,ice.path);
   c.setTransform(1,0,0,1,0,0);
-  graphicRink(canvas,camera,model.bones,ice);
+  graphicRink(canvas,camera,model.bones,ice,show?this.lights.key.value:null);
   const decorate=layer=>{
    if(!this.decoration||this.film)return;
    c.save();

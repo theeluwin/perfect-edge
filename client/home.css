@@ -1,3 +1,19 @@
+/* The full tile is interactive, including the native language selector.
+   Sound and help retain their icon-only layout away from the title screen. */
+.homeLabel{display:none}
+body[data-mode=home]{--toolW:70px;--toolText:13px}
+body[data-mode=home] header{gap:6px}
+body[data-mode=home] header :is(.sq,#languages){
+ flex-direction:column;justify-content:flex-start;gap:3px;padding:5px 0;
+ width:var(--toolW);min-width:0;height:auto;min-height:48px;text-align:center
+}
+body[data-mode=home] header :is(.sq,#languages) svg{position:static;width:22px;height:22px}
+body[data-mode=home] header .homeLabel{
+ display:block;max-width:100%;font-size:var(--toolText);font-weight:580;line-height:1.25;
+ overflow-wrap:anywhere;text-wrap:balance;pointer-events:none
+}
+body[data-mode=home] #homePlush.plushDot::after{top:2px;right:calc(50% - 16px)}
+
 /* Title and menu share the same centre on desktop. The wordmark always uses
    the Latin face. The second line inherits the selected language's font. */
 [data-mode=home] #home{
@@ -33,11 +49,11 @@
  .titleMenu{width:clamp(254px,29vw,310px);margin-left:10vw}
 }
 @media(max-width:760px) and (orientation:portrait){
- [data-mode=home] header{left:0;justify-content:center;padding:12px 15px;gap:8px}
- [data-mode=home] #manual{padding:0 9px}
+ body[data-mode=home]{--toolW:min(20vw - 6px,70px);--toolText:clamp(11px,3.3vw,13px)}
+ body[data-mode=home] header{left:0;justify-content:center;padding:7px 8px;gap:3px}
  [data-mode=home] #home{display:block;background:linear-gradient(#e7f8ffc9,transparent 48%,#eaf8ff7d 68%,#e4f6fcdc)}
  .titleMenu{display:block;width:100%;margin:0}
- #home h1{position:absolute;inset:max(52px,9dvh) 0 auto}
+ #home h1{position:absolute;inset:max(65px,9dvh) 0 auto}
  #home h1 strong{font-size:min(11.7vw,6.4dvh)}
  #localTitle{font-size:clamp(14px,min(4.2vw,2.1dvh),20px)}
  #mode{
@@ -50,8 +66,9 @@
 @media(min-width:761px) and (min-height:591px) and (pointer:coarse),
  (min-width:761px) and (max-width:1024px) and (orientation:portrait),
  (max-width:760px) and (min-height:591px) and (orientation:landscape){
+ body[data-mode=home] header{left:0;justify-content:center;padding-block:12px}
  .titleMenu{gap:0;margin-top:8dvh}
- #home h1{position:absolute;inset:max(70px,9dvh) 0 auto}
+ #home h1{position:absolute;inset:max(84px,10dvh) 0 auto}
  #home h1 strong{font-size:min(7vw,8.2dvh)}
 }
 @media(max-height:610px) and (orientation:landscape){
@@ -62,13 +79,12 @@
  #localTitle{font-size:14px}
 }
 @media(max-width:980px) and (max-height:590px) and (orientation:landscape){
- body[data-mode=home] header{padding:8px;gap:4px}
- body[data-mode=home] header :is(.sq,#languages){min-width:36px;width:36px;min-height:36px;height:36px}
+ body[data-mode=home]{--toolW:clamp(40px,11.2vw,60px);--toolText:11px}
+ body[data-mode=home] header{padding:6px 8px;gap:2px;align-items:flex-start}
  .titleMenu{gap:0;margin-top:6dvh}
- #home h1{position:absolute;inset:9px 0 auto}
+ #home h1{position:absolute;inset:9px calc(5 * var(--toolW) + 24px) auto 0}
  #home h1 strong{font-size:min(5.6vw,9dvh)}
 }
 @media(max-width:590px) and (max-height:590px) and (orientation:landscape){
  .titleMenu{margin-left:4vw}
- #home h1{right:max(0px,340px - 68vw)}
 }

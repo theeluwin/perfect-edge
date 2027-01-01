@@ -23,6 +23,9 @@ def load_languages(backflip):
         check(lang.get("jumpStyle", "spaced") in {"spaced", "joined", "compound", "hyphen", "suffix", "lower"},
               f"{code}: jumpStyle")
         validate_text(code, lang["name"], "language name")
+        check(re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,4})?", code), f"Invalid language path: {code}")
+        for key in ("genre", "description"):
+            validate_text(code, lang["search"][key], f"search.{key}")
         for section in ("practice", "keymap", "palette"):
             labels = lang[section]
             check(labels.keys() == langs["en"][section].keys(), f"{code}: {section} keys")

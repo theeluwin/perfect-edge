@@ -10,10 +10,10 @@ import {bindYmlImport,downloadYml} from './yaml-files.mjs';
 import {editorHistory} from './editor-history.mjs';
 import {arrange} from './arrange.mjs';
 import {balanceEdit,fitClosingGap} from './retime.mjs';
-import {trackOf,musicLimit,resolveMusic} from './catalog.mjs';
+import {trackOf,musicLimit,resolveMusic,defaultTrackFor} from './catalog.mjs';
 import {musicName} from './music-ui.mjs';
-import {showcases} from './showcase.mjs';
-import {entry,presets,clockTenths,durationValue,minDuration,maxDuration,gapItem,phrases,simulate,groups,byCode} from './plan.mjs';
+import {showcases,switchSample} from './showcase.mjs';
+import {entry,clockTenths,durationValue,minDuration,maxDuration,gapItem,phrases,simulate,groups,byCode} from './plan.mjs';
 import {maxFreeze,freezeSeconds} from './phrases.mjs';
 import {language,t,msg,points,locales} from './i18n.mjs';
 import {TICKS} from './time.mjs';
@@ -21,7 +21,7 @@ import {isSpin,spinIssue} from './spins.mjs';
 import {editSpin} from './spin-editor.mjs';
 import {editSequence,sequenceEditButton,stepSummary} from './step-editor.mjs';
 import {resourceUnits} from './rules.mjs';
-import {readSnapshot,adjacentJumps,canEditLink} from './draft.mjs';
+import {readSnapshot,adjacentJumps,canEditLink,maxElements} from './draft.mjs';
 import {elementIcon,rowLabel,elementName,renderRow} from './program-labels.mjs';
 import {phraseControls,durationControls,elementControls,telemetry,increment,displayLength} from './element-fields.mjs';
 import {samplePicker} from './sample-picker.mjs';
@@ -71,7 +71,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  let items=copy(showcases[defaultTracks.SP]),index=0,analysis;
  let format='SP',defaultName=defaultTracks.SP,music=defaultName;
  $('planName').maxLength=workspace.titleLength;
- const programMusic=(format,id)=>soundPanel.resolve?.(format,id)||resolveMusic(id)||defaultTracks[format];
+ const programMusic=(format,id)=>soundPanel.resolve?.(format,id)||resolveMusic(id)||defaultTrackFor(format);
  const previous=workspaceDraft?null:readSnapshot(saved('program',null));
  if(previous){
   ({items,index,format,defaultName,music}=previous);
@@ -87,20 +87,20 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  };
  const setMusic=soundPanel.attach('planAudio',id=>{
   if(id===music)return;
-  const limit=musicLimit(music);
+  const limit=musicLimit(music,format);
   back();music=id;
   if(trackOf(defaultName)||defaultName==='내 구성')defaultName=trackOf(id)?id:'내 구성';
   // Only tracks with a different clock can change the simulation.
-  if(!analysis||limit!==musicLimit(music))recalculate();
+  if(!analysis||limit!==musicLimit(music,format))recalculate();
   else {resetForm();graph();edit();persist()}
  },guard);
  function title(){
-  if(presets.some(p=>p[0]===defaultName))return t(defaultName);
+  if(defaultName!=='내 구성'&&!trackOf(defaultName))return t(defaultName);
   const track=resolveMusic(music)||trackOf(defaultName)?.id;
   return track?musicName(track):t(defaultName);
  }
  const getName=()=>$('planName').value.trim()||title();
- const settings=()=>({format,limit:musicLimit(music)});
+ const settings=()=>({format,limit:musicLimit(music,format)});
  const cues=()=>trackOf(music)?.cues??[];
  const state=()=>({items,index,music,format,defaultName,name:$('planName').value});
  // The draft is a single editable workspace. Previewing it never writes a replay.
@@ -113,16 +113,19 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   setMusic(format,resolveMusic(music));
   $('planSP').checked=format==='SP';
   $('planFS').checked=format==='FS';
-  const duration=musicLimit(music);
+  $('planEX').checked=format==='EX';
+  $('planner').classList.toggle('exhibition',format==='EX');
+  const duration=format==='FS'&&musicLimit(music,format);
   $('freeTime').textContent=duration?clockTenths(duration):'4:00';
   $('planName').placeholder=t('예: {name}',{name:title()});
  };
- let notice='';
- function show(key=''){
+ let notice='',noticeCount;
+ function show(key='',n=maxElements(format)){
   notice=key;
+  noticeCount=n;
   $('saved').classList.toggle('good',key==='프로그램을 불러왔습니다.');
   $('saved').classList.toggle('quiet',key==='저장 완료');
-  $('saved').textContent=key?t(key,{n:workspace.maxElements}):'';
+  $('saved').textContent=key?t(key,{n}):'';
  }
  samplePicker({format:()=>format,replaceable:()=>!items.length,
   apply(data){back();restore({...data,name:$('planName').value})}
@@ -199,9 +202,9 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
    elementControls(e,r,items[index+1],canEditLink(analysis.rows,index))+
    (last?'<div class="endFit">'+closingFit()+'</div>':'');
   const title=byCode[e.k]&&e.k!=='Eu'?e.n+e.k+' · '+elementName(e.k):rowLabel(r,phrase);
-  const bar='<div class="editBar">'+elementIcon(e)+'<b id="editTitle">'+title+'</b>'+(phrase&&e.smooth?help('phrase'):'')+'</div>';
+  const bar='<div class="editBar">'+elementIcon(e)+'<b id="editTitle">'+title+'</b>'+(phrase&&e.smooth&&format!=='EX'?help('phrase'):'')+'</div>';
   panel.innerHTML=bar+'<div class="editBody"><div class="fields">'+params+'</div>'+
-   '<div class="warn" role="status">'+msg(r.issue)+'</div><div class="telemetry">'+telemetry(r)+'</div></div>'+
+   '<div class="warn" role="status">'+msg(r.issue)+'</div><div class="telemetry">'+telemetry(r,format)+'</div></div>'+
    '<div class="editTools">'+tools+'</div>';
   if(scroll)panel.querySelector('.editBody').scrollTop=scroll;
  }
@@ -219,14 +222,15 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  function graph(){
   const x=scaleTime,h=64,half=analysis.limit/2;
   const selected='<rect y="1" height="68" rx="3" fill="#bddeee"/>';
-  const marker=analysis.end>half?'<path d="M'+x(half)+' 4V66" stroke="#c28334" stroke-dasharray="3 3"/>':'';
+  const marker=format!=='EX'&&analysis.end>half?'<path d="M'+x(half)+' 4V66" stroke="#c28334" stroke-dasharray="3 3"/>':'';
   const accents=cues().filter(sec=>sec*TICKS<=analysis.end);
   const ticks=accents.length?'<path class="musicTicks" d="'+accents.map(sec=>'M'+x(sec*TICKS)+' 56v13').join('')+'"><title>'+t('음악 강세')+'</title></path>':'';
   const path=(key,start)=>'M0 '+(h-start*.58)+' '+analysis.rows.map(r=>{
    const spin=key==='speed'&&r.spinStart!=null?'L'+x(r.spinStart)+' '+(h-r.before*.58)+'V'+h+'H'+x(r.spinEnd)+'V'+(h-r.speed*.58):'';
    return spin+'L'+x(r.end)+' '+(h-r[key]*.58);
   }).join(' ');
-  $('graph').innerHTML='<svg viewBox="0 0 620 70" preserveAspectRatio="none" aria-label="'+t('프로그램의 속도와 체력 변화')+'"><path d="M0 6H620M0 35H620M0 64H620" stroke="#adc8d8"/>'+selected+marker+ticks+['speed','stamina'].map((k,i)=>'<path d="'+path(k,i?initial.stamina:initial.matchSpeed)+'" stroke="'+(i?'#ca6808':'#007cb1')+'"/>').join('')+'</svg>';
+  const curves=format==='EX'?['speed']:['speed','stamina'];
+  $('graph').innerHTML='<svg viewBox="0 0 620 70" preserveAspectRatio="none" aria-label="'+t(format==='EX'?'속도':'프로그램의 속도와 체력 변화')+'"><path d="M0 6H620M0 35H620M0 64H620" stroke="#adc8d8"/>'+selected+marker+ticks+curves.map((k,i)=>'<path d="'+path(k,i?initial.stamina:initial.matchSpeed)+'" stroke="'+(i?'#ca6808':'#007cb1')+'"/>').join('')+'</svg>';
   markGraph();
  }
  const list=$('lineItems');
@@ -244,7 +248,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   // Preserve a locally saved, unfinished combination for repair. Imported
   // files and the Apply button enforce this constraint before committing.
   for(const row of analysis.rows){
-   const issue=spinIssue(row.item.k,row.item.spin);
+   const issue=spinIssue(row.item.k,row.item.spin,format);
    if(!issue)continue;
    analysis.invalidSpin=true;
    if(!row.issue)analysis.issues++;
@@ -255,16 +259,19 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  }
  function renderAnalysis(focus,keepEditor=false){
   const {rows,end,speed,stamina,issues}=analysis;
-  const {total}=evaluatePCS(analysis);
   const remaining=analysis.limit-end;
   const status=issues?'<button class="warn" title="'+t('다음 경고')+'">'+t('확인 {n}건',{n:issues})+' ↓</button>':
    remaining>=TICKS/10?'<span class="remaining">'+t('남은 시간 {time}',{time:clockTenths(remaining)})+'</span>':
    '<span class="good">'+t('완료 가능')+'</span>';
   const bonus='<small class="bonus" aria-hidden="'+!analysis.bonus+'"><span>'+t('후반 가산점')+'</span>'+
    '<span>'+t('후반 가산점 (짧게)')+'</span> +'+analysis.bonus.toFixed(2)+'</small>';
-  const resources='<span class="resources"><strong>'+t('속도')+' '+resourceUnits(speed)+'</strong><em>'+t('체력')+' '+resourceUnits(stamina)+'</em></span>';
+  const gala=format==='EX';
+  const summary=gala?'<b>'+t('갈라쇼')+'</b><span class="showInfo">'+t('자유 구성')+'</span>':
+   '<b>'+points(evaluatePCS(analysis).total)+'</b>'+bonus;
+  const resources='<span class="resources"><strong>'+t('속도')+' '+resourceUnits(speed)+'</strong>'+
+   (gala?'':'<em>'+t('체력')+' '+resourceUnits(stamina)+'</em>')+'</span>';
   const clock='<span class="clock">'+clockTenths(end)+' / '+clockTenths(analysis.limit)+'</span>';
-  $('totals').innerHTML='<div><b>'+points(total)+'</b>'+bonus+resources+'</div><div>'+clock+status+'</div>';
+  $('totals').innerHTML='<div>'+summary+resources+'</div><div>'+clock+status+'</div>';
   graph();
   $('empty').disabled=!rows.length;
   $('exportPlan').disabled=$('playPlan').disabled=!rows.length||!!analysis.invalidSpin;
@@ -277,7 +284,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
    panel.querySelector('.editBar b').textContent=rowLabel(r,r.item.k==='gap');
    panel.querySelector('.warn').textContent=msg(r.issue);
    const output=panel.querySelector('.telemetry');
-   if(output)output.innerHTML=telemetry(r);
+   if(output)output.innerHTML=telemetry(r,format);
    const summary=panel.querySelector('.stepCount');
    if(summary)summary.outerHTML=stepSummary(r);
    const fit=panel.querySelector('.endFit');
@@ -296,7 +303,10 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  });
  const back=()=>{checkpoint();show()};
  function restore(data,openEditor=false){
-  soundPanel.silence();({items,format}=copy(data));music=programMusic(format,data.music);
+  // Ordinary undo/redo leaves the excerpt alone. resetForm checks whether
+  // the restored program actually changes the track or segment.
+  if(openEditor)soundPanel.silence();
+  ({items,format}=copy(data));music=programMusic(format,data.music);
   index=data.index??0;
   defaultName=data.defaultName||'내 구성';
   $('planName').value=data.name||'';
@@ -312,14 +322,14 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
    panel.scrollIntoView({block:box.height+header>innerHeight?'start':'nearest'});
   }
  }
- function canInsert(){
-  if(items.length<workspace.maxElements)return true;
-  show('최대 {n}개까지 배치할 수 있습니다.');
+ function fits(count,target=format){
+  if(count<=maxElements(target))return true;
+  show('최대 {n}개까지 배치할 수 있습니다.',maxElements(target));
   chime?.('reject');
   return false;
  }
  function insert(k,at){
-  if(!canInsert())return;
+  if(!fits(items.length+1))return;
   const e=k===glideKey?{...entry('gap'),smooth:false}:
    entry(k,byCode[k]?defaults.defaultJump:k==='steps'?defaults.stepSeconds:undefined);
   chime?.('confirm');
@@ -339,9 +349,20 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  nameField.onblur=()=>{delete nameField.dataset.editing};
  nameField.oninput=()=>{show();persist()};
  $('planFormat').onchange=e=>{
-  if(e.target.value===format)return;
-  back();soundPanel.silence();format=e.target.value;
-  if(trackOf(music)){music=defaultTracks[format];defaultName=music}
+  const next=e.target.value;
+  if(next===format)return;
+  // Returning from an extended exhibition must never truncate its draft.
+  if(!fits(items.length,next)){resetForm();return}
+  // A brand new program starts with SP's placeholder track. Offer the
+  // first gala song here, but preserve an actual song choice or draft.
+  const untouched=!items.length&&!nameField.value&&defaultName==='내 구성'&&music===defaultTracks[format];
+  back();soundPanel.silence();format=next;
+  const sample=switchSample(analysis,music,next);
+  if(sample)items=copy(sample);
+  const track=trackOf(music);
+  if(untouched||track&&format!=='EX'&&track.program!==format){
+   music=defaultTracks[format];defaultName=untouched?'내 구성':music;
+  }
   recalculate();
  };
  function openSteps(){
@@ -389,7 +410,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  };
  insertionDialog({palette:$('library'),dialog:$('insertDialog'),insert,
   selection(){
-   if(!canInsert())return;
+   if(!fits(items.length+1))return;
    chime?.('tap');
    return {index,anchor:items.length?
     clockTenths(analysis.rows[index].start)+' · '+rowLabel(analysis.rows[index],true):''};
@@ -397,7 +418,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  });
  arrange({list,palette:$('library'),insert,move,
   scrollArea:$('planner'),announce:gap=>{
-   if(gap==null)show(notice);
+   if(gap==null)show(notice,noticeCount);
    else{
     $('saved').classList.remove('quiet');
     $('saved').textContent=t('{n}번째 위치 · Enter로 놓기 · Esc로 취소',{n:gap+1});
@@ -496,8 +517,8 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  // A regular visit from Home still opens at the program title.
  let previewOrigin;
  function preview(at){
-  previewOrigin={top:$('planner').scrollTop,cue:at!=null};
-  hideTip();soundPanel.silence();start(analysis,getName(),resolveMusic(music),at);
+  previewOrigin={top:$('planner').scrollTop,cue:at!=null,restoreAudio:soundPanel.suspend()};
+  hideTip();start(analysis,getName(),resolveMusic(music),at);
  }
  function resume(pausedRow){
   // Playing or at the end: go back to the invoking action. A paused
@@ -506,7 +527,8 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
   if(review&&index!==pausedRow){index=pausedRow;persist()}
   display();
   if(!previewOrigin)return;
-  const {top,cue}=previewOrigin;previewOrigin=null;
+  const {top,cue,restoreAudio}=previewOrigin;previewOrigin=null;
+  restoreAudio?.();
   $('planner').scrollTop=top;
   if(review)revealEditor();
   const source=cue||review?$('editor').querySelector('[data-op="cue"]'):$('playPlan');
@@ -547,7 +569,7 @@ export function planner({open,save,saved,start,soundPanel,importMatch,chime,work
  // Restoring the editor after preview or changing the UI language only
  // redraws the presentation. Content edits always go through recalculate().
  function refresh(){
-  hideTip();palette();show(notice);
+  hideTip();palette();show(notice,noticeCount);
   if(analysis)renderAnalysis(true);else recalculate({focus:true});
  }
  function display(){music=programMusic(format,music);open('planner');refresh()}

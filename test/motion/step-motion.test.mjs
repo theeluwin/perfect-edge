@@ -13,6 +13,11 @@ const {draw,at,gap,onIce,contact,rotation,snapshot}=motionRig({joints});
 const up=new Vector3(0,1,0),other=id=>id==='L'?'R':'L';
 const local=(state,id)=>at('Foot.'+id).applyAxisAngle(up,-state.angle);
 const load=code=>Object.assign(new Game(),edgeView(code));
+const kneeFlex=id=>{
+ const knee=at('Shin.'+id),shin=at('Foot.'+id).sub(knee),thigh=knee.sub(at('Thigh.'+id));
+ return shin.angleTo(thigh)*180/Math.PI;
+};
+
 function enter(g,key){
  const spec=sections['스텝'][key];
  g.act('Turn',spec.entry,'',spec.switchFoot?other(g.foot):null);
@@ -91,6 +96,50 @@ test('curve directions bank opposite ways and a travelling twizzle rolls on one 
    g.advance(1);
   }
   assert.ok(Math.min(...rolls)<-.10&&Math.max(...rolls)>.10);
+ }
+});
+
+test('step exits open into a pointed, softly extended free leg without dragging the pick',()=>{
+ const steps=['three','bracket','rocker','counter','mohawk','choctaw','crossRoll','chasse','toeStep','curve','reverseCurve'];
+ for(const speed of [15,80])for(const code of edgeCodes)for(const key of steps){
+  const g=load(code),label=key+' '+code+' at '+speed;
+  g.speed=speed;
+  if(key==='curve')g.act(g.foot+'K',6,'236');
+  else if(key==='reverseCurve')g.act(g.foot+'K',4,'214');
+  else enter(g,key);
+  const {toFoot,duration}=g.motion,free=other(toFoot);
+  const lift=key==='chasse'||key==='toeStep';
+  g.advance(duration);
+  for(let i=0;i<=47;i++,g.advance(1)){
+   const {support}=draw(g);
+   assert.equal(support,toFoot,label);
+   onIce(toFoot,1e-6,label);
+   assert.ok(gap(free)>.005,label+' | toe drag at '+i);
+   const flex=kneeFlex(free);
+   if(lift&&i===0)assert.ok(flex>75,label+' | missing lifted knee');
+   if(i===(lift?16:0)){
+    assert.ok(flex>3&&flex<16,label+' | bent or locked knee '+flex);
+    const shin=at('Foot.'+free).sub(at('Shin.'+free));
+    const toe=new Vector3(0,0,1).applyQuaternion(rotation('Foot.'+free));
+    assert.ok(shin.angleTo(toe)<Math.PI*.47,label+' | flexed ankle');
+   }
+   if(!lift||i>=16)assert.ok(flex<39,label+' | knee folded on the exit at '+i);
+  }
+ }
+});
+
+test('an immediate curve carries the free leg around the support after a forward swing',()=>{
+ for(const code of edgeCodes)for(const dir of [4,6]){
+  const g=load(code),free=other(g.foot);
+  const m=enter(g,g.back?'counter':'rocker');
+  g.advance(m.duration);
+  g.act(g.foot+'K',dir,dir===6?'236':'214');
+  const duration=g.motion.duration;
+  for(let i=0;i<=duration;i++,g.advance(1)){
+   draw(g);onIce(g.foot);
+   assert.ok(gap(free)>.01,code+' | pick dragging at '+i);
+   assert.ok(kneeFlex(free)<24,code+' | knee collapse at '+i);
+  }
  }
 });
 

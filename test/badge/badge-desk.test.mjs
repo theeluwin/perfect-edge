@@ -9,7 +9,7 @@ import {backflip} from '../../client/backflip.mjs';
 import {spin} from '../../client/generated/balance.mjs';
 import {demoTape} from '../../client/badge-demo.mjs';
 import {canonicalKeys} from '../../client/keymap.mjs';
-import {armMeter} from '../../client/badge-arm.mjs';
+import {armMeter,flightDisplay} from '../../client/badge-arm.mjs';
 import {launch,targets as jumpTargets,windowFor} from '../../client/physics.mjs';
 import {STEP} from '../../client/time.mjs';
 import {badgeVersion,tasks} from '../../client/badge-session.mjs';
@@ -18,7 +18,8 @@ import {createAnalysisPanel} from '../../client/analysis-panel.mjs';
 import {documentFixture,StubElement} from '../support/browser.mjs';
 import {wizard} from '../../client/catalog.mjs';
 import {lessonPage,taskDetails} from '../../client/badge-lessons.mjs';
-import {setLocale,locales} from '../../client/i18n.mjs';
+import {setLocale,locales,t} from '../../client/i18n.mjs';
+import {commandLine} from '../../client/inputs.mjs';
 
 test.beforeEach(isolateLocale);
 
@@ -249,43 +250,67 @@ test('only multi-turn jump cues combine hold and release, including the double a
   ui.update();
   assert.equal(view.run.game.goal,2);
   assert.equal(strip.innerHTML.match(/>Arm</g)?.length,1,id);
-  assert.match(strip.innerHTML,/armCue isCurrent.*유지.*놓기/,id);
+  assert.match(strip.innerHTML,/armStep isCurrent/,id);
+  assert.ok(ui.timing);
   ui.back();
  }
  view.select('spin4');view.start();
  assert.doesNotMatch(strip.innerHTML,/armCue/);
- assert.match(strip.innerHTML,/유지.*놓기/);
+ assert.match(strip.innerHTML,/홀드.*해제/);
+});
+
+test('the preview, briefing and trial share command order and release styling with the guide',ctx=>{
+ const view=screen(ctx);
+ for(const lang of Object.keys(locales)){
+  setLocale(lang);
+  view.select('spin4');view.ui.render();
+  const preview=view.get('badgeCues').innerHTML;
+  view.intro();
+  const briefing=view.get('lessonCues').innerHTML;
+  view.get('lessonNext').onclick();view.get('lessonNext').onclick();
+  const trial=view.get('trialCues').innerHTML;
+  for(const step of ['Arm 홀드','Arm 해제']){
+   const expected=commandLine(t(step));
+   for(const bar of [preview,briefing,trial])assert.ok(bar.includes(expected),lang+' '+step);
+  }
+  view.ui.back();
+ }
 });
 
 test('a buffered hold, live window and release use one stationary cue until landing',ctx=>{
  const view=screen(ctx,{v:badgeVersion,last:'jump1',passed:[]});
  const {ui,get}=view,strip=get('trialCues'),meter=get('arm');
- strip.querySelector=selector=>selector==='.armCue.isCurrent'&&strip.innerHTML.includes('armCue isCurrent')?meter:null;
+ const root={firstElementChild:meter,hidden:true};
+ const paint=flightDisplay(root);
+ const update=()=>{ui.update();paint(view.run.game,ui.timing)};
  view.start();
  const tape=demoTape('jump1'),g=view.run.game;
  drive(ui,g,{...tape,end:tape.cues.find(c=>c.cmd==='Arm 홀드').at-6});
- ui.update();
+ update();
+ assert.equal(root.hidden,false);
  assert.equal(meter.dataset.phase,'hold');
+ assert.ok(root.innerHTML.includes(commandLine('Arm 홀드')));
+ assert.ok(root.innerHTML.includes(commandLine('Arm 해제')));
  assert.equal(parseFloat(meter.style['--fill']),0);
- // A repaint of the route would discard the meter and reset its scroll.
+ // Painting the flight meter must not reset the command strip's scroll.
  Object.defineProperty(strip,'innerHTML',{writable:false});
- ui.input(canonicalKeys.Arm,true);ui.update();
+ ui.input(canonicalKeys.Arm,true);update();
  assert.equal(g.armBuffer,g.air);
  const before=parseFloat(meter.style['--fill']);
  assert.ok(before>0);
- ui.advance(g.air.lift-g.now);ui.update();
+ ui.advance(g.air.lift-g.now);update();
  assert.equal(g.air.close,0);
  assert.ok(parseFloat(meter.style['--fill'])>before);
  const band=windowFor(g.air.jump,2,0);
- ui.advance(band.minOpen-STEP);ui.update();
+ ui.advance(band.minOpen-STEP);update();
  assert.equal(meter.dataset.phase,'hold');
  assert.ok(parseFloat(meter.style['--fill'])<parseFloat(meter.style['--from']));
- ui.advance(STEP);ui.update();
+ ui.advance(STEP);update();
  assert.equal(meter.dataset.phase,'release');
  assert.ok(parseFloat(meter.style['--fill'])>parseFloat(meter.style['--from']));
- ui.input(canonicalKeys.Arm,false);ui.update();
+ ui.input(canonicalKeys.Arm,false);update();
  assert.equal(meter.dataset.phase,'hit');
- ui.advance(band.maxOpen-band.minOpen+STEP);ui.update();
+ ui.advance(band.maxOpen-band.minOpen+STEP);update();
  assert.equal(meter.dataset.phase,'hit');
  assert.equal(view.run.successes,1,'the input check cannot award the landing');
 });
@@ -309,6 +334,8 @@ test('the Arm cue includes both release boundaries and never rewards a missed wi
   const el=new StubElement(),late=target.maxClose+STEP;
   armMeter(el)({air:{jump,trick:{code},target,goal,lift:0,close:late,open:null},rule:{jump:code},now:late});
   assert.equal(el.dataset.phase,'miss');
+  assert.equal(el.style['--from'],'100%');
+  assert.equal(el.style['--to'],'100%');
  }
 });
 
@@ -323,7 +350,8 @@ test('the triple keeps the target and speed visible but lets the player recall t
  assert.equal(view.run.successes,2);
  assert.equal(get('showHint').hidden,false);
  assert.match(get('liveRoute').innerHTML,/3T.*속도/);
- assert.match(get('trialCues').innerHTML,/armCue/);
+ assert.match(get('trialCues').innerHTML,/armStep/);
+ assert.equal(ui.timing,false);
  assert.equal(get('trialCues')['aria-hidden'],'true');
  get('badgeTrial').onclick({target:{closest:()=>({dataset:{badge:'hint'},blur(){}})}});
  assert.equal(get('trialCues')['aria-hidden'],'false');

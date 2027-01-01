@@ -14,6 +14,8 @@ input:
   directionTicks: 29
   historyTicks: 72
   buttonTicks: 21
+  # 정방향·역방향 스핀 진입에만 양발 버튼을 조금 더 기다립니다.
+  spinButtonTicks: 30
   trailingTicks: 8
   # Jump 입력 후 도약 준비 중 눌러 둔 Arm은 이륙 시점에 적용합니다.
   armBufferTicks: 14

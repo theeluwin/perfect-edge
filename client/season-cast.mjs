@@ -87,11 +87,17 @@ export function portrait(source){
  };
  const fringe=hair==='bob'?'M13 29C10 1 54 1 51 29L47 25L46 28H33L31 24L30 28H17L16 25Z':
   'M14 30C10 1 54 1 50 30L46 23Q39 28 32 22L34 27Q26 27 22 22L17 26Z';
- const badge=top==='skating'&&emblem!=='none'?
-  '<path fill="'+accentColor+'" transform="translate(42 56) scale(.2)" d="'+emblemPath(emblem)+'"/>':'';
+ const halter=top==='sleeveless';
+ const trim=halter?
+  '<path fill="'+skinColor+'" d="M8 61Q10 49 25 46Q14 56 14 62ZM56 61Q54 49 39 46Q50 56 50 62Z"/>'+
+  '<path fill="none" stroke="'+accentColor+'" stroke-width="1.5" d="M25 46Q14 56 14 62M39 46Q50 56 50 62M17 56Q29 61 43 63M17 59Q23 62 28 63"/>':
+  top==='royal'?'<path fill="#17254e" opacity=".44" d="M23 47H41L45 50 42 63H22L19 50Z"/>'+
+  '<path fill="none" stroke="'+accentColor+'" stroke-width="1.6" d="M22 63 19 50 23 47H41L45 50 42 63M24 59Q32 64 40 59"/>':'';
+ const badge=top!=='shirt'&&emblem!=='none'?
+  '<path fill="'+accentColor+'" transform="translate('+(top==='skating'?42:32)+' 56) scale(.18)" d="'+emblemPath(emblem)+'"/>':'';
  return '<svg class="seasonPortrait" viewBox="0 0 64 64" aria-hidden="true"><g stroke="none">'+
   '<g fill="'+hairColor+'">'+back[hair]+'<circle cx="32" cy="27" r="18"/></g>'+
-  '<path fill="'+topColor+'" d="M8 61Q10 47 27 46H37Q54 47 56 61Q32 66 8 61Z"/>'+badge+
+  '<path fill="'+topColor+'" d="M8 61Q10 47 27 46H37Q54 47 56 61Q32 66 8 61Z"/>'+trim+badge+
   '<g fill="'+skinColor+'"><rect x="27" y="40" width="10" height="11" rx="4"/>'+
   '<ellipse cx="16" cy="32" rx="3" ry="3.5"/><ellipse cx="48" cy="32" rx="3" ry="3.5"/>'+
   '<ellipse cx="32" cy="29" rx="16.5" ry="17"/></g><path d="'+fringe+'" fill="'+hairColor+'"/>'+

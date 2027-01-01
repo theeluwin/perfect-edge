@@ -1,6 +1,6 @@
 // A continuous swept hairline, with optional tied locks.
 // Coordinates are in the common rig's bind space, +Z toward the face.
-import { Vector3 } from 'three'
+import { BufferAttribute, Vector3 } from 'three'
 import { eyeColor, gold, skin } from './simple-palette.mjs'
 
 const { sin, cos, PI, acos, sqrt, abs, min, max, floor } = Math
@@ -57,7 +57,27 @@ function strip(mesh, name, n, m, at, color, weight = 'Head', flip = false, shape
     tri(0, i + 1, i)
     tri(last, last + i, last + i + 1)
   }
-  mesh(name, pos, faces, weights.length ? weights : weight, color, null, morphs)
+  const piece = mesh(name, pos, faces, weights.length ? weights : weight, color, null, morphs)
+  if (name.startsWith('Hair.')) comb(piece.geometry, pos, n, m)
+}
+
+// Each strip column runs along a lock. Keep its direction in bind space
+// so the highlight follows a tilt of the head or a swinging ponytail.
+function comb(geometry, points, n, m) {
+  const strand = new Float32Array(points.length * 4)
+  const tangent = new Vector3(), start = new Vector3()
+  for (let i = 0; i < n; i++) {
+    const angle = i * tau / n
+    const sheen = .67 + .17 * sin(angle * 7) + .13 * cos(angle * 17) + .03 * sin(angle * 26)
+    for (let j = 0; j <= m; j++) {
+      const k = i + n * j
+      start.fromArray(points[j === 0 ? k : k - n])
+      tangent.fromArray(points[j === m ? k : k + n]).sub(start).normalize()
+      tangent.toArray(strand, k * 4)
+      strand[k * 4 + 3] = sheen * min(1, j / 3, (m - j) / 3)
+    }
+  }
+  geometry.setAttribute('iceStrand', new BufferAttribute(strand, 4))
 }
 function ball(mesh, name, center, radii, color, n = 16, m = 9) {
   strip(

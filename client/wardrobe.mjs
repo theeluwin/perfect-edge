@@ -75,9 +75,29 @@ function emblem(value){
   '<path d="'+emblemPath(value)+'"/>';
  return '<svg aria-hidden="true" viewBox="-26 -26 52 52">'+path+'</svg>';
 }
+function garment(value){
+ const cut={
+  shirt:'M23 8 13 12Q10 14 9 20L5 48 14 50 19 30 17 55Q32 60 47 55L45 30 50 50 59 48 55 20Q54 14 51 12L41 8 32 16Z',
+  skating:'M24 9Q32 16 40 9L51 13 60 52 53 54 45 26Q41 38 45 55H19Q23 38 19 26L11 54 4 52 13 13Z',
+  sleeveless:'M25 7H39Q47 15 47 22Q43 40 45 55H19Q21 40 17 22Q17 15 25 7Z',
+  royal:'M24 5H40V10L52 14 60 51 52 53 45 27Q42 38 47 54L34 57 32 52 30 57 17 54Q22 38 19 27L12 53 4 51 12 14 24 10Z'
+ };
+ const trim={
+  shirt:'<path d="M23 7 32 15 24 21 19 11ZM41 7 32 15 40 21 45 11Z" fill="var(--upper)"/>'+
+   '<path d="M32 16V56M6 43 15 45M58 43 49 45" fill="none"/>',
+  skating:'<path d="'+emblemPath('star')+'" transform="translate(38 23) scale(.27)"/>',
+  sleeveless:'<path d="M25 8H39M20 32Q32 40 44 41" fill="none" stroke="var(--tie)" stroke-width="3.5"/>'+
+   '<path d="M20 37Q32 45 44 46" fill="none" stroke="var(--tie)" stroke-width="1.8"/>'+
+   '<path d="M32 15 35.5 21 32 27 28.5 21ZM24 25l2.5 4-2.5 4-2.5-4ZM40 29l2.5 4-2.5 4-2.5-4Z"/>',
+  royal:'<path fill="#17254e" opacity=".44" d="M24 10H40L45 15 39 48H25L19 15Z"/>'+
+   '<path fill="none" stroke="var(--tie)" stroke-width="2.4" d="M25 48 19 15 24 10H40L45 15 39 48M23 25Q32 31 41 25M25 32Q32 38 39 32M27 39Q32 44 37 39M18 48H46M5 46 13 48M59 46 51 48"/>'+
+   '<path d="M32 12 35 17 32 22 29 17Z"/>'
+ };
+ return '<svg aria-hidden="true" viewBox="0 0 64 64"><path d="'+cut[value]+'" fill="var(--upper)"/>'+trim[value]+'</svg>';
+}
 function options(field,names){
  return Object.entries(names).map(([value,key])=>{
-  const symbol=field==='hair'?portrait(value):field==='emblem'?emblem(value):'';
+  const symbol=field==='hair'?portrait(value):field==='top'?garment(value):field==='emblem'?emblem(value):'';
   return '<button data-field="'+field+'" data-value="'+value+'"'+
    (symbol?' title="'+t(key)+'" aria-label="'+t(key)+'"':'')+'>'+(symbol||t(key))+'</button>';
  }).join('');
@@ -86,10 +106,10 @@ function section(field,content,kind){
  const title=t(label[field]);
  return '<div class="fitGroup" data-group="'+field+'" role="group" aria-labelledby="fit-'+field+'">'+
   '<div class="fitLabel"><span id="fit-'+field+'">'+title+'</span>'+
-  (field==='hair'||field==='emblem'?'<strong></strong>':'')+'</div>'+
+  (field==='hair'||field==='top'||field==='emblem'?'<strong></strong>':'')+'</div>'+
   '<div class="'+kind+'">'+content+'</div></div>';
 }
-const select=field=>section(field,options(field,styles[field]),field==='hair'?'fitHair':'fitBar');
+const select=field=>section(field,options(field,styles[field]),field==='hair'?'fitHair':field==='top'?'fitTops':'fitBar');
 function palette(field){
  const row=swatches[field].map((c,i)=>{
   const name=field==='hairColor'||field==='skinColor'?t(label[field])+' '+(i+1):t(colors[i]);
@@ -133,6 +153,7 @@ export function wardrobe({stage,skaters,screen,trigger,save,redraw,invalidate,re
   screen.style.setProperty('--skin',look.skinColor);
   screen.style.setProperty('--eyes',eyeColor(look.skinColor));
   screen.style.setProperty('--tie',look.accentColor);
+  screen.style.setProperty('--upper',look.topColor);
   for(const page of screen.querySelectorAll('[data-page]'))page.hidden=page.dataset.page!==category;
   for(const b of screen.querySelectorAll('button[data-field]')){
    const {field,value}=b.dataset;
@@ -145,6 +166,7 @@ export function wardrobe({stage,skaters,screen,trigger,save,redraw,invalidate,re
    else b.setAttribute('aria-pressed',String(value===(field==='category'?category:field==='pose'?preview.pose:look[field])));
   }
   find('[data-group="hair"] strong').textContent=t(styles.hair[look.hair]);
+  find('[data-group="top"] strong').textContent=t(styles.top[look.top]);
   find('[data-group="emblem"] strong').textContent=t(styles.emblem[look.emblem]);
   find('[data-group="emblem"]').hidden=look.top==='shirt';
   const skirt=look.bottom==='skirt';

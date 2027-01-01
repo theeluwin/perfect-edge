@@ -53,7 +53,7 @@ body[data-badge] canvas{cursor:default;touch-action:auto}
 .taskMenu .taskNo,.taskCount{font-variant-numeric:tabular-nums;font-size:.91rem;color:var(--sub)}
 .taskMenu [aria-current=true] :is(.taskNo,b){color:var(--badgeInk)}
 .taskCopy{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
-.taskCopy b{font-size:clamp(1rem,1.26vw,1.18rem)}
+.taskCopy b{font-size:clamp(1rem,1.26vw,1.18rem);font-weight:700}
 .taskCopy small{display:block;font-size:.9rem;line-height:1.42;margin-top:4px;color:var(--sub);font-weight:500}
 .taskMenu .taskNo{justify-self:center;font-weight:660}
 .taskCount{width:1.55em;display:flex;align-items:center;justify-content:flex-end}
@@ -70,7 +70,7 @@ body[data-badge] canvas{cursor:default;touch-action:auto}
 .sampleRoute .drillKey{flex:none;align-items:center;flex-wrap:nowrap;max-width:none;gap:6px;
  padding:6px 8px;border-radius:12px;white-space:nowrap}
 .sampleRoute .isCurrent{background:var(--ink);color:white}
-.sampleRoute .isCurrent .inputPlus{color:white}
+.sampleRoute .isCurrent :is(.inputPlus,.inputThen){color:white}
 #badgeDesk .mainAction{
  min-height:46px;padding-inline:22px;background:var(--action);color:white;border-radius:13px
 }
@@ -132,21 +132,43 @@ body[data-badge=trial] #pageName{display:none}
 #trialCues .checked svg{width:14px;height:14px;stroke-width:3}
 #trialCues .checked .moveToken{background:#dcf3e9;color:#166857}
 #trialCues .drillKey.isCurrent{background:#204e71;color:white;box-shadow:none}
-#trialCues .isCurrent .inputPlus{color:white}
-#trialCues .isCurrent .moveToken.released{background:#e2e7eb;color:#495c68;box-shadow:none}
-/* The release band and the moving edge share the existing command row.
-   No transitions: a three-frame window must also stop exactly on pause. */
-#trialCues .drillKey.armCue{
- position:relative;isolation:isolate;overflow:hidden;
- width:min(100%,9.6em);justify-content:center;flex-wrap:wrap;gap:0 3px;text-align:center;
- container:arm / inline-size;font-weight:700
+#trialCues .isCurrent :is(.inputPlus,.inputThen){color:white}
+.sampleRoute .isCurrent .moveToken.released{background:#e2e7eb;color:#495c68;box-shadow:none}
+/* The moving release window lives over the ice. The strip only names
+   the action so that a changing verb never resizes the command. */
+#flight{
+ position:absolute;pointer-events:none;z-index:1;transform:translateX(-50%);width:max-content;
+ left:40%;bottom:4%;font-variant-numeric:tabular-nums
 }
-.armVerb{display:grid;place-items:center;line-height:1.14;flex:1 0 max-content;min-width:0;max-width:100%}
-.armVerb>*{grid-area:1/1;white-space:normal;overflow-wrap:anywhere}
+#flight .armCue{
+ display:flex;align-items:center;justify-content:center;
+ border-radius:15px;height:45px;padding:5px 12px;box-shadow:0 2px 9px #27537819;
+ width:max-content;min-width:clamp(138px,21vw,232px);color:white;background:#174865;
+ position:relative;overflow:hidden;isolation:isolate;font-weight:530
+}
+#flight .moveToken{color:#183e63;background:#eef9ff}
+#flight .moveToken.released{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor;color:white}
+#flight .armCue:is([data-phase=release],[data-phase=hit]){background:#00755a}
+#flight .armCue[data-phase=release]::before{background:#00684e}
+#flight .armCue[data-phase=miss]{background:#785044}
+body[data-badge=trial] #flight:not([hidden])+#keys{visibility:hidden}
+@media(max-width:760px){
+ body[data-badge=trial] #flight{left:30%}
+}
+@media(max-width:760px) and (orientation:landscape) and (min-width:500px){
+ body.touchPlay[data-badge=trial] #flight{left:43%}
+}
+body.touchDevice #flight .armCue{height:36px;font-size:.91rem;min-width:clamp(118px,32vw,194px)}
+@media(orientation:landscape) and (max-height:600px){
+ body.touchPlay #flight .armCue{min-width:120px;height:32px}
+ body.touchPlay #flight{bottom:6px}
+}
+
+.armVerb{display:grid;place-items:center;line-height:1.14;min-width:0;max-width:100%}
+.armVerb>*{grid-area:1/1;visibility:hidden;display:flex;align-items:center;gap:.45em}
 .armVerb svg{width:1.25em;height:1.25em;stroke-width:3}
-.armVerb :is(.letGo,svg),.armCue:is([data-phase=release],[data-phase=hit],[data-phase=miss]) .keep{visibility:hidden}
-.armCue[data-phase=release] .letGo,.armCue[data-phase=hit] svg:first-of-type,
-.armCue[data-phase=miss] svg:last-of-type{visibility:inherit}
+.armCue[data-phase=hold] .hold,.armCue[data-phase=release] .release,
+.armCue[data-phase=hit] .hit,.armCue[data-phase=miss] .miss{visibility:inherit}
 .armCue:is([data-phase=hold],[data-phase=release])::before,
 .armCue:is([data-phase=hold],[data-phase=release])::after{
  content:"";position:absolute;z-index:-1;inset-block:0;pointer-events:none
@@ -156,16 +178,6 @@ body[data-badge=trial] #pageName{display:none}
 .armCue:is([data-phase=hold],[data-phase=release]) .armVerb::after{
  content:"";position:absolute;bottom:0;left:var(--fill,0%);width:3px;height:6px;
  transform:translateX(-50%);border-radius:2px 2px 0 0;background:white
-}
-#trialCues .armCue[data-phase=release],#trialCues .armCue[data-phase=hit]{background:#00755a;color:white}
-.armCue[data-phase=release]::before{background:#00684e}
-#trialCues .armCue[data-phase=miss]{background:#785044;color:white}
-@container arm (max-width:115px){
- #drill #trialCues .armCue .moveToken{padding:0 .28em;min-width:0;min-height:1.35em}
- .armVerb{font-size:.91em}
-}
-@container arm (max-width:100px){
- #drill #trialCues .armCue .moveToken{font-size:.88em;min-height:1.14em}
 }
 #showHint{
  flex:none;display:flex;width:var(--toggle);height:var(--toggle);padding:0;
@@ -489,4 +501,13 @@ body.touchDevice #rates{font-size:max(16px,1rem)}
  }
  body.touchPlay[data-mode=practice] #meters b{font-size:.91rem}
  body.touchPlay[data-mode=practice] #meters .meter{height:6px;margin:0}
+}
+
+body[data-badge=trial] :is(.taskProgress,.entryChecks,.drillKey,.taskSeals span),
+#badgeLesson :is(.lessonGoal,.lessonMetric,.lessonPair,.lessonEntries){font-weight:500}
+@media(min-width:930px) and (min-height:610px){
+ #badgeTrial :is(.taskGoal,.taskProgress){font-size:.99rem}
+ #badgeTrial .entryChecks{font-size:.9rem}
+ #badgeTrial #trialCues{font-size:1rem}
+ #badgeTrial .drillTitle{font-size:1.12rem}
 }

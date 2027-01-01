@@ -5,6 +5,7 @@ import {musicName} from './music-ui.mjs';
 import {resolveMusic} from './catalog.mjs';
 import {points,t} from './i18n.mjs';
 import {programWorkspace} from './program-workspace.mjs';
+import {matchFormat} from './draft.mjs';
 import {clockTenths} from './plan.mjs';
 import {archive,coachRecord,hasFormatPrefix,recordTotal} from './replay.mjs';
 const $=id=>document.getElementById(id);
@@ -29,8 +30,14 @@ export function titleOf(record,song=musicName(resolveMusic(record.music))){
 export function playbackTitle(record){
  const song=musicName(record.music);
  if(!song&&!record.name)return titleOf(record,song);
+ if(record.format==='EX'&&record.name?.split(' · ').includes(song))return 'EX · '+record.name;
  const labels=hasFormatPrefix(record)?[record.name,song]:[record.format,song,record.name];
  return [...new Set(labels.filter(Boolean))].join(' · ');
+}
+function segmentBadge(format){
+ const badge=el('b',format,'segment '+format);
+ badge.title=t(format==='EX'?'갈라쇼':format==='FS'?'프리 스케이팅':'쇼트 프로그램');
+ return badge;
 }
 
 // The adjacent badge already identifies the format. A narrow column can
@@ -97,7 +104,7 @@ export function recordsPanel({open,play,edit}){
   info.append(el('strong',titleOf({...data,kind:'plan'},song)),el('small',song));
   info.title=t('현재 편집 중인 프로그램이 있습니다.');
   const source=rows.find(r=>r.id===draft.sourceId);
-  item.append(el('b',data.format,'segment '+data.format),info,action('편집 이어서 하기',()=>edit(source,draft),'resumeCopy'));
+  item.append(segmentBadge(data.format),info,action('편집 이어서 하기',()=>edit(source,draft),'resumeCopy'));
   return item;
  }
  function row(r){
@@ -106,9 +113,10 @@ export function recordsPanel({open,play,edit}){
   let heading=recordHeading(r,song);
   const subtitle=el('small',song);
   subtitle.title=song;
-  const badge=el('b',r.format,'segment '+r.format);
+  const badge=segmentBadge(r.format);
   const stats=el('div',null,'recordStats');
-  stats.append(el('b',points(recordTotal(r))),el('small',clockTenths(r.end)));
+  if(r.format==='EX')stats.append(el('b',clockTenths(r.end)));
+  else stats.append(el('b',points(recordTotal(r))),el('small',clockTenths(r.end)));
   item.replaceChildren(badge,info,stats,buttons);
   const change=remove=>{
    pending?.restore();
@@ -205,7 +213,7 @@ export function recordsPanel({open,play,edit}){
   render({revealId:reveal[kind]});reveal[kind]=null;
  }
  return {
-  drafts,programs:()=>db.list({programsOnly:true}),
+  drafts,programs:()=>db.list({programsOnly:true}).filter(r=>matchFormat(r.format)),
   open:()=>display('plan'),replays:()=>display('match'),
   cancelChoice(){
    if(!pending)return false;
@@ -215,13 +223,17 @@ export function recordsPanel({open,play,edit}){
   save,importMatch,
   savePlan(analysis,name,music='',id){
    const rec=coachRecord(analysis,name);rec.music=music;
-   if(id){
+   // A gala adaptation gets its own save. Switching back to competitive
+   // skating likewise leaves the exhibition available in the editor.
+   const plans=db.list({programsOnly:true});
+   const original=id&&plans.find(r=>r.id===id);
+   if(id&&(!original||matchFormat(original.format)===matchFormat(rec.format))){
     rec.id=id;reveal.plan=id;
     return {rec,ok:save(rec)};
    }
    // Keep a duplicate of an identical new program out of the list.
    const items=JSON.stringify(rec.items);
-   const prev=db.list({programsOnly:true}).find(r=>r.kind==='plan'&&r.v===rec.v&&(r.music||'')===music&&
+   const prev=plans.find(r=>r.kind==='plan'&&r.v===rec.v&&(r.music||'')===music&&
     r.name===rec.name&&r.format===rec.format&&r.limit===rec.limit&&JSON.stringify(r.items)===items);
    if(prev)rec.id=prev.id;
    reveal.plan=rec.id;

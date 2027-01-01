@@ -24,8 +24,8 @@ const families=new Map(Object.entries(choreography.spinFamilies).flatMap(([famil
 export const spinFamily=pose=>families.get(pose)??'upright';
 export const hasSpinCombo=poses=>new Set(poses.map(spinFamily)).size>1;
 export const isSpinCombo=k=>patternOf(k)?.base==='comb';
-export function spinIssue(k,spin){
- if(spin&&isSpinCombo(k)&&!hasSpinCombo(spin.stages.map(s=>s.pose)))
+export function spinIssue(k,spin,format){
+ if(format!=='EX'&&spin&&isSpinCombo(k)&&!hasSpinCombo(spin.stages.map(s=>s.pose)))
   return '업라이트·싯·카멜 중 두 계열 이상을 섞으세요. 레이백은 업라이트에 포함됩니다.';
  return '';
 }

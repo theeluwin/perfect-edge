@@ -69,7 +69,7 @@ test('an arm change during a transfer does not restart the lower body clock',()=
 
 test('each showcase lands on the final musical accent with a held toe and blade',()=>{
  for(const [id,items] of Object.entries(showcases)){
-  const p=simulate(items,{format:id.slice(0,2),limit:musicLimit(id)}),g=p.play(p.end-72);
+  const p=simulate(items,{format:id.slice(0,2),limit:musicLimit(id,id.slice(0,2))}),g=p.play(p.end-72);
   let amount=0;
   for(let tick=72;tick>=0;tick--){
    const w=finishWeight(g);

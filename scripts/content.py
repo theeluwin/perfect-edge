@@ -31,10 +31,10 @@ def compile_content():
     tracks, programs = music_and_programs()
     session = session_settings(tracks, commands)
     emit("session", **session)
-    presets = check_programs(programs, ids, jumps, groups, interface, phrases, choreography,
-                             steps, spin_poses, spin_basic, flight_poses, session["workspace"])
+    check_programs(programs, ids, jumps, groups, interface, phrases, choreography,
+                   steps, spin_poses, spin_basic, flight_poses, session["workspace"])
     wizard = wizard_track(programs)
-    emit("catalog", wizard=wizard, tracks=tracks, programs=programs, presets=presets)
+    emit("catalog", wizard=wizard, tracks=tracks, programs=programs)
 
     langs, locations = load_languages(flip)
     badges = compile_badges(read("badge-rules"), read("badges"), langs, jumps, steps, choreography, wizard, balance)

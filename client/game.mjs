@@ -21,7 +21,8 @@ import {initial,input,glide,recovery,jump as jumpRules,spin,steps as footwork,sc
 const {twizzle}=footwork;
 const {rotation}=spin;
 export const PRE=14, LINK=input.linkTicks, CHORD=input.chordTicks;
-export const LIMITS=Object.freeze({SP:160*TICKS,FS:240*TICKS});
+// The EX ceiling bounds imported audio. A gala runs on the selected track's clock.
+export const LIMITS=Object.freeze({SP:160*TICKS,FS:240*TICKS,EX:600*TICKS});
 export const LIMIT=LIMITS.SP;
 export const SHORTAGE_TICKS=30;
 const footName=f=>f==='L'?'왼발':f==='R'?'오른발':'양발';
@@ -60,8 +61,9 @@ export class Game{
   // The editor computes a score on every edit. Its playback factory creates
   // a separate, fully animated instance only when the user requests a view.
   this.analysisOnly=analysisOnly;
-  this.format=format==='FS'?'FS':'SP';
-  this.mode=mode;this.now=this.distance=0;this.speed=mode==='practice'?initial.practiceSpeed:initial.matchSpeed;this.stamina=initial.stamina;this.fixed=false;this.unlimitedStamina=false;
+  this.format=mode==='plan'&&format==='EX'?'EX':format==='FS'?'FS':'SP';
+  this.mode=mode;this.now=this.distance=0;this.speed=mode==='practice'?initial.practiceSpeed:initial.matchSpeed;
+  this.stamina=initial.stamina;this.fixed=false;this.unlimitedStamina=this.format==='EX';
   this.back=false;this.foot='L';this.edge='아웃';this.pose=this.poseFrom='neutral';this.poseAt=-100;
   this.arms={L:'free',R:'free'};this.grip=this.armBuffer=null;
   this.motion=this.air=this.last=this.spin=this.twizzle=this.pending=this.lastAction=null;
@@ -84,6 +86,7 @@ export class Game{
  get focus(){return this.air?.trick||this.pinned}
  get preview(){return this.air?.jump||launch(this.focus.code,this.speed,this.stamina,this.link?this.chain.length:0)}
  get link(){return this.chain.length>0&&this.now<=this.linkEnd+eps}
+ get jumpSlots(){return this.format==='EX'?Infinity:MAX_JUMP_CHAIN-this.chain.length}
  get remaining(){return Math.max(0,this.limit-this.now)}
  get stateName(){return this.choreo?.manual?phrases[currentPhrase(this)]:this.air?this.air.trick.name+(this.now<this.air.lift?' 준비':this.air.open!=null?' 개방':this.air.close!=null?' 축 형성':' 체공'):this.spin?poseNames[this.pose==='neutral'?'up':this.pose]+' 스핀':this.twizzle?'트위즐':glides[this.pose]}
  record(key){if(this.analysisOnly)return;this.events.push({key,at:Math.floor(this.now+eps)});if(this.events.length>maxInputSlots+1)this.events.shift()}
@@ -93,12 +96,15 @@ export class Game{
    this.noteAt=this.now;
   this.note=text;this.noteEnd=this.now+duration;this.noteResource=resource;
  }
+ // A refusal is a visual reaction. Do not restart it on repeated taps
+ // or reserve input time that would block a corrected command.
+ beginCheck(check){
+  if(!this.shortage||this.now-this.shortage.at>=SHORTAGE_TICKS)
+   this.shortage={...check,at:this.now};
+ }
  reportShortage({speed,stamina,meterOnly=false}){
   const reason=stamina?'stamina':'speed';
-  // Repeated failed inputs may refresh the meters, but never restart a
-  // reaction midway through its weight transfer or reserve an input.
-  if(!this.shortage||this.now-this.shortage.at>=SHORTAGE_TICKS)
-   this.shortage={reason,at:this.now};
+  this.beginCheck({reason});
   const text=[speed&&'속도 부족',stamina&&'체력 부족'].filter(Boolean).join(' · ');
   this.notify(meterOnly?'':text,TICKS,speed&&stamina?'both':reason);
  }
@@ -114,13 +120,28 @@ export class Game{
   if(!this.air)rememberForm(this);
   this.poseFrom=this.pose;this.pose=p;this.poseAt=this.now;this.choreoAt=this.now;
   this.glideCall=null;
+  if(this.freePractice&&!this.spin)this.poseEffort={};
   if(this.spin)this.spin.poses.add(p);
  }
- // Only free practice locks the gauge. Drills and badges use their own setup.
- startPractice(){this.unlimitedStamina=true;this.stamina=100}
- spend(cost){if(!this.fixed&&!this.unlimitedStamina)this.stamina=clamp(this.stamina-cost)}
+ // Drills and badges use their own setup.
+ startPractice(){this.freePractice=true;this.unlimitedStamina=true;this.stamina=100;this.poseEffort={}}
+ spend(cost,owner){
+  // Practice retains the signed, unclamped change on the current element.
+  // Coasting between elements has no owner and cannot alter a past result.
+  if(this.freePractice){
+   const action=owner??this.spin??this.twizzle??this.air??this.motion;
+   if(action)action.staminaDelta=(action.staminaDelta??0)-cost;
+  }
+  if(!this.fixed&&!this.unlimitedStamina)this.stamina=clamp(this.stamina-cost);
+ }
  lose(n){if(!this.fixed)this.speed=clamp(this.speed-n)}
- add(r){postScore(this,r)}
+ add(r){
+  if(this.freePractice&&!r.aborted){
+   const action=r.kind==='glide'?this.poseEffort:this.spin??this.twizzle??this.motion;
+   if(action)r.staminaDelta=action.staminaDelta;
+  }
+  postScore(this,r);
+ }
  award(name,score,tip,kind='step'){
   const r={label:name,kind,score,quality:'good',verdict:'성공',tip};
   if(kind==='step')creditStep(this,r);
@@ -278,8 +299,14 @@ export class Game{
   }
   if(key==='AK'||key==='Fly'){
    if(seq==='236'||seq==='214'){
-    if(!this.foot){this.notify('한 발로 진입하세요.');return}
-    this.startSpin(seq==='214'?-1:1,key==='Fly');return;
+    const sign=seq==='214'?-1:1;
+    if(!this.foot){
+     if(!this.freePractice)return this.notify('한 발로 진입하세요.');
+     this.beginCheck({reason:'support',sign});
+     this.practiceCueSince=this.now;
+     return this.notify('',0);
+    }
+    this.startSpin(sign,key==='Fly');return;
    }
    const kind=({8:'eagleOut',2:'eagleIn',4:'bauerL',6:'bauerR',1:'lungeL',3:'lungeR'})[d]||'neutral';
    this.grip=null;this.move('set',null,this.back,'플랫',12,0);this.setPose(kind);
@@ -314,6 +341,9 @@ export class Game{
   this.lineAt=null;
   if(!this.choreo?.manual)return;
   if(!this.air)rememberForm(this);
+  // Manual choreography has no score entry. Mark its exit for the live
+  // practice strip even if the renderer skipped the last beat.
+  if(this.mode==='practice')this.practiceCueSince=this.now;
   rememberPassage(this);this.choreo=null;
  }
  markStep(kind,info){
@@ -358,7 +388,7 @@ export class Game{
   this.air=null;this.foot=a.trick.exitFoot;this.edge='아웃';this.back=true;
   this.lose(backflip.speedLoss+(fall?jumpRules.skid.bad:0));
   this.recovery=this.now+(fall?60:backflip.recovery);this.idle=0;
-  if(fall){this.queue=[];this.falls++;this.spend(jumpRules.cost.fall)}
+  if(fall){this.queue=[];this.falls++;this.spend(jumpRules.cost.fall,a)}
   // Keep the common flight/landing record for animation, foley and analysis,
   // but do not consume a scored jump pass or leave a combination window.
   const result=this.last={...a,at:this.now,distance:this.distance,kind:'acro',label:a.trick.name,
@@ -383,7 +413,7 @@ export class Game{
    return;
   }
   rememberForm(this);
-  const combo=this.link&&this.chain.length<MAX_JUMP_CHAIN?this.chain.length:0;
+  const combo=this.link&&this.jumpSlots>0?this.chain.length:0;
   if(!combo){this.chain=[];this.sequence=false}
   this.linkEnd=-1;this.noteEnd=0;this.moves=[];this.grip=null;
   this.setPose('neutral');
@@ -396,18 +426,18 @@ export class Game{
   const s=this.last={...a,...r,at:this.now,distance:this.distance,kind:'jump',arm:armLabels[a.variant]};
   this.air=null;this.back=true;this.foot=a.trick.exitFoot;this.edge=this.foot==='L'?'인':'아웃';
   // Debit the rotation actually completed, including a missed landing.
-  this.spend(r.cost);
+  this.spend(r.cost,s);
   if(!this.fixed)this.speed=r.exitSpeed;
   this.recovery=this.now+(r.fall?60:14);this.idle=0;
   if(r.fall){
    this.chain=[];this.linkEnd=-1;this.queue=[];
-   this.falls++;this.spend(jumpRules.cost.fall);
+   this.falls++;this.spend(jumpRules.cost.fall,s);
   }else{
    // Balance affects the next entry through both the judged exit speed
    // and the deadline. Only this landing's quality determines its bonus.
    const clean=cleanLanding(r),normal=this.mode==='plan'?input.programLinkTicks:LINK;
    this.chain.push(s.label);s.chain=this.chain.join(' + ')+(this.sequence?' + SEQ':'');
-   if(this.chain.length<MAX_JUMP_CHAIN)this.linkEnd=this.now+(clean?normal:input.unsteadyLinkTicks);
+   if(this.jumpSlots>0)this.linkEnd=this.now+(clean?normal:input.unsteadyLinkTicks);
    if(clean)s.score=round(s.score*(1+scoring.combinationBonus*a.combo));
   }
   this.add(s);this.noteEnd=0;
@@ -434,7 +464,7 @@ export class Game{
   this.speed=this.fixed?s.entrySpeed:spinExitSpeed(s,this.stamina);
   this.spinExit={at:this.now,turns:s.turns,back:this.back,segments:s.segments};
   this.back=true;this.edge=(this.foot==='R')===(s.sign>0)?'아웃':'인';
-  const pts=spinPoints(s,n);
+  const pts=spinPoints(s,n),valid=this.format==='EX'||pts>0;
   // The neutral transition into a sit or camel spin isn't a held
   // upright position. Keep the variation count used by the game score.
   const held=s.segments.map(part=>part.pose).filter(p=>p!=='neutral');
@@ -446,7 +476,7 @@ export class Game{
     core+(changed?' · 체인지 풋':''));
   // The last label alone cannot identify which positions were actually held.
   this.add({label:name,kind:'spin',segments:s.segments,flying:s.flying,score:pts,
-   verdict:n+'회전',quality:pts?'good':'warn',tip:pts?v+'개 자세 · 축발 교체 '+s.changes+'회 · '+position(this):'두 바퀴 이상 유지하세요.'});
+   verdict:n+'회전',quality:valid?'good':'warn',tip:valid?v+'개 자세 · 축발 교체 '+s.changes+'회 · '+position(this):'두 바퀴 이상 유지하세요.'});
   this.spin=null;this.grip=null;this.setPose('neutral');this.idle=0;
  }
  startTwizzle(sign,single=false){
@@ -509,7 +539,9 @@ export class Game{
      }
     }
    }else{
-    this.spend(-dt*poseRecovery(this));this.lose(dt*recovery.pose.drag);
+    // The first second precedes the verdict. Longer holds keep updating
+    // that same verdict until a new pose or movement begins.
+    this.spend(-dt*poseRecovery(this),this.glideCall??this.poseEffort);this.lose(dt*recovery.pose.drag);
     const fast=enoughSpeed(this.speed,poseFloor(this.pose));
     if(this.choreoAt!==Infinity&&this.now+dt-this.choreoAt>=TICKS&&fast){
      this.award(glides[this.pose],scoring.pose,position(this)+' · 자세 1초 유지','glide');this.choreoAt=Infinity;
@@ -613,7 +645,7 @@ export class Game{
     this.award(single?'회전 자세 전환':'트위즐',twizzle.scorePerTurn*Math.min(n,twizzle.scoredTurns),n+'회전 · '+position(this));this.twizzle=null;
    }
    // Capture the final rotation at the exit tick, including forced exits.
-   if(this.spin&&(this.stamina<=eps||this.now-this.spin.start>=spin.maximumTicks||
+   if(this.spin&&(this.stamina<=eps||this.format!=='EX'&&this.now-this.spin.start>=spin.maximumTicks||
      this.spin.exitOnLanding&&this.spin.hop==null))this.endSpin();
    if(this.air&&this.now+eps>=this.air.lift+this.air.jump.frames)this.finish();
    if(this.motion&&this.now+eps>=this.motion.start+this.motion.duration){

@@ -16,6 +16,7 @@ import {METRES} from './rig/model.mjs';
 import {groundPose,armMask} from './rig/move-bindings.mjs';
 import {applyClearance,quats,setQuats} from './rig/poses.mjs';
 import {createFootwork,stepRecovery} from './rig/footwork.mjs';
+import {skatingStrides} from './rig/strides.mjs';
 import {updateLegs} from './rig/ice-contact.mjs';
 import {twizzleRocker} from './rig/steps.mjs';
 import {applyIllusion} from './rig/illusion.mjs';
@@ -80,11 +81,16 @@ function transitionTime(prev,g){
  // A completed ten- or twelve-tick transfer must never resume as a
  // generic fifteen-tick pose blend the instant Game clears the motion.
  if(prev.transferTicks)return prev.transferTicks;
- if(g.spin&&g.spin.start!==prev.spin?.start)return g.spin.flying?19:g.pose==='lowback'?28:14;
+ if(g.spin&&g.spin.start!==prev.spin?.start)return g.spin.flying?19:g.pose==='lowback'?28:g.pose==='low'?21:14;
  if(g.twizzle)return 15;
  if(prev.twizzle)return 17;
  if(g.foot!==prev.foot&&sitTransfer(prev,g))return sitChangeTicks;
- if(g.spin&&prev.foot!==g.foot)return ['camel','catch','Y','I','biellmann'].includes(prev.pose)?29:20;
+ if(g.spin&&prev.foot!==g.foot){
+  // A high free leg and a rolled-over chest must unwind before the
+  // two-blade pivot, including a change out of a side or layover spin.
+  const long=['camel','catch','Y','I','biellmann','side','sidecamel','layover','attitude','yuna','donut'];
+  return long.includes(prev.pose)||long.includes(g.pose)?29:20;
+ }
  // Swing a long extension through the free knee, instead of striking
  // the ice halfway through a camel-to-sit transfer.
  if(g.spin&&((prev.pose==='camel'&&g.pose==='low')||(prev.pose==='low'&&g.pose==='camel')))return 25;
@@ -96,6 +102,7 @@ function transitionTime(prev,g){
  if(prev.pose==='charlotte')return g.pose==='camel'?33:42;
  if(variationTicks[g.pose])return variationTicks[g.pose];
  if(g.spin&&variationTicks[prev.pose])return variationTicks[prev.pose];
+ if(g.spin&&prev.pose==='yuna')return 28;
  if(!g.spin&&!prev.spin){
   if(['side','camel'].includes(g.pose))return spiralRise;
   if(['side','Y','camel','catch','hydro'].includes(prev.pose)&&g.pose==='neutral')return 24;
@@ -103,6 +110,7 @@ function transitionTime(prev,g){
  if(!g.spin&&g.pose==='lowback'&&g.foot)return 28;
  if(g.pose==='hydro')return 22;
  if(g.pose==='I'||g.pose==='biellmann')return 22;
+ if(g.pose==='catch'&&prev.pose==='camel')return g.spin?18:20;
  if(g.pose==='catch'||g.pose==='Y'||g.pose==='hair')return 12;
  return 15;
 }
@@ -118,6 +126,12 @@ function movingHandOnly(a,g){
  const sameLine=a.choreo===g.choreo||(!a.choreo?.manual&&!g.choreo?.manual);
  return sameMotion&&sameLine&&a.pose===g.pose&&a.foot===g.foot&&groundPose(a)===groundPose(g)&&a.back===g.back&&
   a.edge===g.edge&&a.spin?.start===g.spin?.start&&a.spin?.hop===g.spin?.hop&&a.twizzle?.start===g.twizzle?.start;
+}
+
+// A released arm may still be overhead when the next input arrives.
+// The same clock must continue across the end of a landing recovery.
+function handTime(mark,g){
+ return [mark.arms,g.arms].some(a=>a.L==='raise'||a.R==='raise')?15:12;
 }
 
 // Bank quaternions are immutable. One read-only bank is enough for all
@@ -188,8 +202,9 @@ export function createPerformance(model,{hair=true}={}){
 
  const {recoverLine,choreograph}=createPassage({b,bank,arms,current,blendTo,pair});
  const footwork=createFootwork({b,unit,bank,arms,stance,blendTo});
+ const stride=skatingStrides(b,unit);
 
- function target(g,key,prev){
+ function target(g,key,prev,state){
   if(g.pose==='illusion'&&g.spin){
    const phase=(g.now-g.poseAt)/96;
    applyIllusion(b,bank,key,phase);
@@ -240,10 +255,10 @@ export function createPerformance(model,{hair=true}={}){
   }
   // At zero phrase weight the moving exit of the previous step must
   // still be visible. Do not reset to ordinary glide at a gap marker.
-  footwork.line(g,prev);
+  footwork.line(g,prev,state);
   if(g.choreo&&!g.spin&&!g.twizzle&&g.pose==='neutral')choreograph(g);
   applyArms(g);
-  if(g.shortage&&!(prev?.transferTicks&&prev.now>g.shortage.at))checkAttempt(b,g,SHORTAGE_TICKS);
+  if(g.shortage&&!(prev?.transferTicks&&prev.now>g.shortage.at))checkAttempt(b,g,SHORTAGE_TICKS,state);
  }
 
  function bridge(path,from,key,t){
@@ -277,10 +292,18 @@ export function createPerformance(model,{hair=true}={}){
   // intentional blade transfer already has its own shorter arm path.
   const release=!g.motion&&g.foot&&!g.spin&&!g.twizzle&&g.pose==='neutral'&&
    g.shortage?.at===g.poseAt&&from.key.startsWith('catch');
-  const dest=(fold||release)&&current();
+  const fan=g.foot&&!g.spin&&g.pose==='side'&&base(from.key)==='hydro';
+  const dest=(fold||release||fan)&&current();
   blendTo(from.q,1-phase);
   if(fold)rollThrough(from.q,bank[sideKey('spin',g.foot)],phase,legBones[g.foot==='L'?'R':'L'],dest);
   if(release)rollThrough(from.q,bank[sideKey('arabesque',g.foot)],phase,arms,dest);
+  if(fan){
+   // Carry the trailing skate up behind the hip. The direct arc cuts
+   // through the ice and snaps the knee straight near the support leg.
+   const free=g.foot==='L'?'R':'L';
+   rollThrough(from.q,bank[sideKey('biellmann',g.foot)],phase,legBones[free],dest);
+   b['Thigh.'+free].rotateZ(sideSign(free)*.32*4*phase*(1-phase));
+  }
  }
 
  function swapSitLegs(g,state,from,prev,t,phase){
@@ -398,6 +421,13 @@ export function createPerformance(model,{hair=true}={}){
    // Anticipate contact on a long extension. Feeding the two-link IK
    // solver only after penetration would hinge the straight knee at once.
    state.cushion=sin(PI*t)**2*(state.key==='doubleglide'||from.key==='doubleglide'?16:48);
+   // A forward rocker can leave the skate ahead of the hips. Fold
+   // the free knee early and clear the ice until the lunge opens.
+   if(from.rockerReach&&g.pose==='lunge'+from.support){
+    const swing=sin(PI*t);
+    footwork.gather(from.support==='L'?'R':'L',from.rockerReach*swing*swing);
+    state.cushion+=150*from.rockerReach*swing;
+   }
   }else if(transfer<.5)state.support=from.support;
   if(swap){
    // Release the anchor rather than changing it discontinuously as
@@ -448,6 +478,7 @@ export function createPerformance(model,{hair=true}={}){
    }
    state.angle+=shortest(source.angle-faced(g))*(1-ease(u));
    state.pin=mix(source.pin,1,ease(u));
+   if(source.weightShift)state.weightShift=source.weightShift*(1-ease(u));
   }else if(t<touchTick){
    const u=(t-liftTick)/(touchTick-liftTick);
    pair(launch.q,touch.q,ease(u));
@@ -526,6 +557,7 @@ export function createPerformance(model,{hair=true}={}){
   }
   const duration=max(landing?riseTicks:0,transitionTime(prev,g)),age=g.now-prev?.now;
   const t=duration?sat(age/duration):1;
+  if(g.pose==='charlotte')state.splitReach=ease(t);
   const check=checking(g,history,bodyIndex);
   // A push, check or edge change has separate clocks for its blade
   // and upper body. Keep the shoulders moving into the next command,
@@ -558,28 +590,43 @@ export function createPerformance(model,{hair=true}={}){
    const offset=prev.spin&&check&&prev.now===g.spinExit.at?from.angle-PI:from.check;
    if(offset)from={...from,angle:from.angle-offset};
   }
-  const h=separate&&(!landing||hand.now>prev.now)&&g.now-hand.now<10?sampleMark(history,index):null;
-  target(g,key,prev);
+  const handAge=separate?(g.now-hand.now)/handTime(hand,g):1;
+  const h=handAge<1&&(!landing||hand.now>prev.now)?sampleMark(history,index):null;
+  target(g,key,prev,state);
   if(from){
    if(g.motion||(prev.transferTicks&&duration>prev.transferTicks))travel(g,state,from,t,prev);
    else{
     if(from.kind==='finish'&&!g.foot)state.support=from.support;
     const spinSwap=from.support&&g.foot&&from.support!==g.foot;
-    const phase=ease(t);
+    // The sit entry can lift off just after the first twelve ticks.
+    // Lower the vertical split early while keeping the full recovery.
+    const splitSit=prev.pose==='charlotte'&&g.pose==='low'&&!g.spin&&g.foot===prev.foot;
+    const phase=ease(splitSit?1-(1-t)**3:t);
     if(spinSwap&&sitTransfer(prev,g)){
      swapSitLegs(g,state,from,prev,t,phase);
     }else if(spinSwap){
      // Drop the free leg, transfer at the knees, then extend the other
      // leg. Blending two opposite camel silhouettes directly floats both.
-     bridge(['doubleglide'],from,key,t);
-     state.support=t<.5?from.support:g.foot;
-     state.pin=mix(from.pin,state.pin,phase)*(1-sin(PI*t)**2);
+     // A Y grip can arrive half a tick before the blades meet. Don't
+     // restart the full closing phase and rush the subsequent extension.
+     const pending=g.spin&&g.spin.start===prev.spin?.start&&prev.foot===g.foot&&from.exchangeAt>prev.now;
+     // A spiral can start while the last push is almost at the pivot.
+     // Do not spend another half-spiral waiting on two feet, then throw
+     // the unloaded leg overhead in the short time left for a catch.
+     const gathering=!g.spin&&prev.foot===g.foot&&(g.pose==='camel'||g.pose==='side');
+     const pivot=pending?min(.5,(from.exchangeAt-prev.now)/duration):gathering?.28:.5;
+     const u=t<pivot ? .5*t/pivot : .5+.5*(t-pivot)/(1-pivot);
+     if(g.spin)state.exchangeAt=prev.now+pivot*duration;
+     bridge(['doubleglide'],from,key,u);
+     state.support=t<pivot?from.support:g.foot;
+     state.pin=mix(from.pin,state.pin,phase)*(1-sin(PI*u)**2);
     }else{
      if(g.pose==='yuna')bridge([sideKey('sidecamel',g.foot),sideKey('layover',g.foot)],from,key,t);
      else if((g.pose==='layover'&&prev.pose==='camel')||(prev.pose==='layover'&&g.pose==='camel')){
       rollThrough(from.q,bank[sideKey('sidecamel',g.foot)],phase);
      }else if(prev.pose==='charlotte'&&g.pose==='neutral'){
       // Recover the free leg and chest together through a long arabesque.
+      state.splitReach=(from.splitReach??0)*(1-phase);
       rollThrough(from.q,bank[sideKey('arabesque',g.foot)],phase);
      }else{
       blendStance(g,from,phase);
@@ -670,7 +717,7 @@ export function createPerformance(model,{hair=true}={}){
    if(u<.5)state.support=from.support;
    if(!g.motion)state.pin=mix(from.pin,state.pin,u);
   }
-  if(h)blendTo(h.q,1-ease((g.now-hand.now)/10),arms);
+  if(h)blendTo(h.q,1-ease(handAge),arms);
   if(g.twizzle&&!g.twizzle.single){
    updateLegs(b);
    // A new catch while travelling already contains the previous rocker's
@@ -679,10 +726,11 @@ export function createPerformance(model,{hair=true}={}){
    twizzleRocker(b,g,state.angle,unit);
    if(old)blendTo(old,1-ease(t));
   }
+  stride(g,state,prev,from,t);
   return state;
  }
 
- const {somersault,jumping}=createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollThrough});
+ const {somersault,jumping}=createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollThrough,gather:footwork.gather});
  const finish=createFinale({b,bank,joints});
 
  function solve(g,history,index){
@@ -713,7 +761,13 @@ export function createPerformance(model,{hair=true}={}){
    const from=sampleMark(history,index);
    state=somersault(g,g.motion,from,checking(g,history,index));
   }
-  else if(landing)state=jumping(g,last,null);
+  else if(landing){
+   const hand=history[index];
+   const age=hand?.now>=last.at?(g.now-hand.now)/handTime(hand,g):1;
+   const source=age<1?sampleMark(history,index):null;
+   state=jumping(g,last,null);
+   if(source)blendTo(source.q,1-ease(age),arms);
+  }
   else state=skating(g,history,index);
   finish(g,state);
   return placeSkater(b,unit,state);

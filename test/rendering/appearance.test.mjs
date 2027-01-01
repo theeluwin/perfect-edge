@@ -52,17 +52,36 @@ test('a legacy look becomes the first skater with dye choices preserved by palet
  assert.equal(skaters.look.legBand,true);
 });
 
-test('old sleeveless outfits keep their embroidery and use long sleeves and the new palette',()=>{
+test('old sleeveless outfits keep their cut and embroidery with the new palette',()=>{
  const legacy={top:'sleeveless',hair:'pony',topColor:'#7aad91',bottomColor:'#f3d870',
   tieColor:'#7784e9',accentColor:'#ff615b',bootColor:'#ffa3c5',emblem:'moon'};
  const skaters=new SkaterPresets({active:1,slots:[legacy,legacy]});
- assert.deepEqual(Object.keys(styles.top),['shirt','skating']);
+ assert.deepEqual(Object.keys(styles.top),['shirt','skating','sleeveless','royal']);
  assert.equal(skaters.active,1);
- assert.deepEqual(skaters.slots[0],{...defaultLook,top:'skating',hair:'pony',topColor:'#23bd9c',
+ assert.deepEqual(skaters.slots[0],{...defaultLook,top:'sleeveless',hair:'pony',topColor:'#23bd9c',
   bottomColor:'#ffcb60',accentColor:'#ff4967',bootColor:'#ffb4d8',emblem:'moon'});
  assert.equal(skaters.look.emblem,'moon');
- assert.equal(skaters.look.top,'skating');
+ assert.equal(skaters.look.top,'sleeveless');
  assert.ok(!('tieColor' in skaters.look));
+});
+
+test('both embellished tops survive preset saves and dye changes reuse the rig',()=>{
+ const slots=['sleeveless','royal'].map(top=>({...defaultLook,top,emblem:'moon'}));
+ const saved=new SkaterPresets(JSON.parse(JSON.stringify({slots})));
+ assert.deepEqual(saved.slots,slots);
+ const stage=Object.assign(Object.create(Stage.prototype),{scene:new Scene(),center:{value:0},ice:new LiveIce()});
+ for(const look of saved.slots){
+  stage.setLook(look);
+  const model=stage.model;
+  const cloth=model.parts.find(p=>p.name==='Shirt').geometry.attributes.color;
+  for(const dye of [{topColor:'#202846'},{accentColor:'#ff4967'}]){
+   const before=cloth.array.slice();
+   stage.setLook({...stage.look,...dye});
+   assert.equal(stage.model,model);
+   assert.ok(cloth.array.some((v,i)=>before[i]!==v));
+  }
+ }
+ stage.removeModel();
 });
 
 test('each skater edits, saves and resets independently, including hair and skin',()=>{

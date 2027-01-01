@@ -1,0 +1,101 @@
+# Carmen, Act I: Prelude
+# 관현악의 총주와 부채를 펼치는 손을 맞춘다. 투우사의 선율을 지나는 동안에는 큰 호를 그리다 첫 리듬으로 되돌아온다.
+- {k: gap, n: 1.9, phrase: fan, lead: R, gesture: fan, gaze: lead, accent: early, join: snap}
+- {k: gap, n: 2.0, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: early}
+- {k: connect, n: 2.6, path: quick}
+- {k: Lz, n: 3, variant: tanoR}
+- {k: T, n: 3, link: true}
+- {k: connect, n: 2.8, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 16}
+    - {k: choctaw, glide: 19}
+    - {k: crossRoll, glide: 16}
+    - {k: crossRoll, glide: 16}
+    - {k: three, glide: 16}
+    - {k: mohawk, glide: 16}
+    - {k: chasse, glide: 12}
+    - {k: counter, glide: 18}
+    - {k: bracket, glide: 19}
+    - {k: rocker, glide: 17}
+    - {k: twizzle, glide: 18, revs: 3}
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 8}
+    - {k: twizzle, glide: 20, revs: 2, reverse: true}
+- {k: gap, n: 2.1, phrase: pull, lead: R, gesture: arrow, gaze: lead, accent: early}
+- {k: connect, n: 3, path: quick}
+- {k: F, n: 3, variant: tanoL}
+- {k: Eu, n: 1, link: true}
+- {k: S, n: 3, link: true}
+- {k: gap, n: 2.1, phrase: fan, lead: L, gesture: fan, gaze: away, accent: early}
+- {k: connect, n: 2.6, path: turns}
+- k: flySit
+  n: 6
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 5, tight: true}
+      - {pose: broken, turns: 4, hop: true}
+      - {pose: pancake, turns: 5, change: true}
+      - {pose: low, turns: 4, tight: true}
+- {k: gap, n: 2.1, phrase: dive, lead: R, gesture: trail, gaze: low, accent: held}
+- {k: connect, n: 3.4, path: arc}
+- k: choreo
+  n: 11.8
+  moves:
+    - {k: lunge, hold: 128, side: R}
+    - {k: fan, hold: 163, join: toeStep, side: L}
+    - {k: eagle, hold: 145, join: reverse, side: L}
+    - {k: bauer, hold: 195, join: push, side: R}
+- {k: gap, n: 2.7, phrase: bow, lead: L, gesture: circle, gaze: high, accent: held}
+- {k: connect, n: 2.9, path: arc}
+- {k: A, n: 3, variant: rippon}
+- {k: gap, n: 2.1, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: late}
+- {k: connect, n: 2.9, path: turns}
+- k: lay
+  n: 4.7
+  spin:
+    reverse: true
+    stages:
+      - {pose: layback, turns: 5}
+      - {pose: lean, turns: 4, change: true}
+      - {pose: hair, turns: 5}
+- {k: gap, n: 2.3, phrase: cross, lead: L, gesture: arrow, gaze: away, accent: pulse}
+- {k: connect, n: 2.7, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 17}
+    - {k: crossRoll, glide: 17}
+    - {k: twizzle, glide: 18, revs: 2}
+    - {k: chasse, glide: 12}
+    - {k: rocker, glide: 18}
+    - {k: bracket, glide: 18}
+    - {k: counter, glide: 18}
+    - {k: choctaw, glide: 18}
+    - {k: twizzle, glide: 12, revs: 3, reverse: true}
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 8}
+    - {k: toeStep, glide: 8}
+- {k: gap, n: 1.9, phrase: developpe, lead: R, gesture: fan, gaze: lead, accent: early}
+- {k: connect, n: 2.5, path: quick}
+- {k: Lo, n: 3, variant: tanoR}
+- {k: T, n: 2, link: true, variant: rippon}
+- {k: gap, n: 2.0, phrase: fan, lead: L, gesture: fan, gaze: away, accent: pulse}
+- {k: connect, n: 2.8, path: quick}
+- k: flyComb
+  n: 6.3
+  spin:
+    flying: true
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: low, turns: 4, change: true}
+      - {pose: up, turns: 4, hop: true}
+      - {pose: scratch, turns: 6}
+- {k: connect, n: 2.7, path: quick}
+- {k: backflip, n: 0}
+- {k: gap, n: 6.0, phrase: burst, lead: L, gesture: star, gaze: high, accent: early, ending: beat, freeze: 2.4}

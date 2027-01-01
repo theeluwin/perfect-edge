@@ -186,8 +186,27 @@ test('boot decodes only rink effects and reuses them after the first input',asyn
  await s.loadBank();
  assert.equal(s.ctx,null);
  assert.ok(s.bank['arena-air']&&s.bank['hit-lift']&&s.bank['loop-carve']);
- assert.ok(files.every(path=>/^audio\/(?:hit-|loop-|arena-air\.)/.test(path)));
+ const bankURL=new URL('../../client/audio/',import.meta.url).href;
+ assert.ok(files.every(path=>path.startsWith(bankURL)&&/^(?:hit-|loop-|arena-air\.)/.test(path.slice(bankURL.length))));
  const count=files.length;
  s.ctx=rig();await s.loadBank();
  assert.equal(files.length,count);
+});
+
+test('a silent program keeps one arena loop across takeoff, landing and the next stroke',t=>{
+ const sound=engine(t);
+ const run=simulate([entry('push',4),entry('T',1),entry('push',3)]);
+ const g=run.play();
+ for(let i=0;i<run.end;i++){
+  g.advance(1);
+  sound.ctx.currentTime=g.now/60;
+  sound.sync(g,null,1,true);
+  assert.equal(sound.live.music,null);
+ }
+ const rooms=sound.ctx.sources.filter(s=>s.buffer.id==='arena-air');
+ assert.equal(rooms.length,1);
+ assert.ok(rooms[0].loop&&!rooms[0].stopAt);
+ for(const id of ['hit-pick','hit-lift','hit-land'])assert.ok(sound.ctx.sources.some(s=>s.buffer.id===id),id);
+ sound.stop();
+ assert.ok(rooms[0].stopAt>sound.ctx.currentTime);
 });

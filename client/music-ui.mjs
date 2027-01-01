@@ -1,14 +1,19 @@
 import {icon} from './ui.mjs';
-import {defaultTracks,timing} from './generated/session.mjs';
+import {timing} from './generated/session.mjs';
 import {audio} from './generated/interface.mjs';
-import {tracksFor,creditTracks,trackOf,trackName,artist,trackGain} from './catalog.mjs';
+import {tracksFor,creditTracks,trackOf,trackName,trackSubtitle,trackTime as clock,
+ artist,trackGain,defaultTrackFor,registerTrackDuration} from './catalog.mjs';
 import {personalTracks} from './sound.mjs';
 import {LIMITS} from './game.mjs';
 import {TICKS} from './time.mjs';
 import {t,language} from './i18n.mjs';
 const $=id=>document.getElementById(id);
 const personal=new Map();
-const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+function remember(record){
+ personal.set(record.id,record);
+ registerTrackDuration(record.id,record.duration);
+}
+const musicGroups={EX:'갈라쇼',local:'내 음악',SP:'쇼트 프로그램',FS:'프리 스케이팅'};
 const node=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
 export function musicName(id){
  if(!id)return '';
@@ -17,12 +22,31 @@ export function musicName(id){
 export function musicUI(sound,{saved,save}){
  const panels=[];
  let audition=null,booted=false;
- function resolve(format,id,fallback=defaultTracks[format]){
-  if(trackOf(id)?.program===format||id?.startsWith('local:')&&(!booted||personal.has(id)))return id;
+ function resolve(format,id,fallback=defaultTrackFor(format)){
+  const song=trackOf(id);
+  if(song&&(format==='EX'||song.program===format)||id?.startsWith('local:')&&(!booted||personal.has(id)))return id;
   return fallback;
  }
- const api={attach,silence,refresh,resolve,ready:()=>booted,previewing:false};
+ const api={attach,silence,pause,suspend,refresh,resolve,ready:()=>booted,previewing:false};
  const previewing=on=>{if(api.previewing===on)return;api.previewing=on;api.onPreview?.()};
+ const position=run=>run.offset+(run.src?sound.ctx.currentTime-run.started:0);
+ function pause(){
+  if(!audition||audition.paused)return;
+  const prior=audition,offset=position(prior);
+  if(offset>=prior.duration)return silence();
+  // Replace the request even during decoding so a late response cannot play.
+  const {play,listen,restore,duration}=prior;
+  audition={play,listen,restore,duration,offset,paused:true};
+  prior.src?.stop();listen();previewing(true);
+ }
+ // A program preview owns the speakers temporarily. Store only the excerpt
+ // position and intent, not a playing source or its decoded audio buffer.
+ function suspend(){
+  if(!audition)return;
+  const {restore,paused,duration}=audition,offset=position(audition);
+  silence();
+  if(offset<duration)return ()=>{if(!audition)return restore(offset,paused)};
+ }
  function silence(){
   if(!audition)return;
   const prior=audition;
@@ -64,11 +88,21 @@ export function musicUI(sound,{saved,save}){
   };
   const refresh=()=>{
    const text=t('음악');title.innerHTML=icon('musicNote')+'<b>'+text+'</b>';title.title=text;select.setAttribute('aria-label',text);
-   const options=[];
-   for(const song of personal.values())if(editable||id===song.id)options.push(new Option(song.name+' · '+clock(song.duration),song.id));
-   // Keep the built-in program in credit order, even after local uploads.
-   if(editable&&id.startsWith('local:')&&!personal.has(id))options.push(new Option(musicName(id),id));
-   for(const x of tracksFor(format))options.push(new Option(trackName(x,language)+' · '+artist(x,language),x.id));
+   const options=[],local=[],gala=format==='EX';
+   for(const song of personal.values())if(editable||id===song.id)local.push(new Option(song.name+' · '+clock(song.duration),song.id));
+   if(editable&&id.startsWith('local:')&&!personal.has(id))local.push(new Option(musicName(id),id));
+   // The native menu keeps EX first and Me last even after local uploads.
+   // Matches retain their original flat list, with no exhibition songs.
+   for(const segment of gala?Object.keys(musicGroups):['local',format]){
+    const songs=segment==='local'?local:tracksFor(segment).map(x=>{
+     const duration=gala?clock(x.durationSec)+' · ':'';
+     return new Option(duration+trackName(x,language)+' · '+artist(x,language),x.id);
+    });
+    if(!songs.length)continue;
+    if(!gala){options.push(...songs);continue}
+    const group=node('optgroup');
+    group.label=t(musicGroups[segment]);group.append(...songs);options.push(group);
+   }
    select.replaceChildren(...options);select.value=id;
    if(pick)pick.innerHTML=icon('importIcon')+t('내 음악');
    play.disabled=!id||pending;listen();
@@ -77,17 +111,22 @@ export function musicUI(sound,{saved,save}){
    if(format===seg&&id===value&&select.length&&select.getAttribute('aria-label')===t('음악'))return;
    // Only a loaded program can bring personal audio into a competition.
    const allowed=editable||personal.has(value)||trackOf(value)?.program===seg;
-   const next=allowed?resolve(seg,value):defaultTracks[seg];
+   const next=allowed?resolve(seg,value):defaultTrackFor(seg);
    if(audition?.play===play&&(id!==next||format!==seg))silence();
    format=seg;id=next;status.hidden=true;refresh();
+   if(format==='EX')durationNote();
   }
   function note(s){status.textContent=s;status.hidden=!s}
+  function durationNote(){
+   const r=personal.get(id);
+   const delta=r?Math.round(r.duration*TICKS)-LIMITS[format]:0;
+   if(format==='EX')return note(delta>0?t('갈라쇼는 음악의 처음 {time}까지 재생됩니다.',{time:clock(LIMITS.EX/TICKS)}):'');
+   note(delta<0?t('곡이 끝나면 남은 구간은 음악 없이 진행됩니다.'):delta>0?t('경기 종료 시 음악도 끝납니다.'):'');
+  }
   function choose(value){
    if(!editable&&trackOf(value)?.program!==format){select.value=id;return}
    silence();id=resolve(format,value);refresh();change(id);
-   const r=personal.get(id);
-   const delta=r?Math.round(r.duration*TICKS)-LIMITS[format]:0;
-   note(delta<0?t('곡이 끝나면 남은 구간은 음악 없이 진행됩니다.'):delta>0?t('경기 종료 시 음악도 끝납니다.'):'');
+   durationNote();
   }
   select.onchange=()=>choose(select.value);
   if(editable){pick.onclick=()=>file.click();file.onchange=importMusic}
@@ -97,30 +136,33 @@ export function musicUI(sound,{saved,save}){
    const wasId=id,wasFormat=format,current=guard?.();busy(true);
    try{
     const record=await sound.import(f);
-    personal.set(record.id,record);
+    remember(record);
     for(const item of panels)if(item.refresh!==refresh)item.refresh();
     if(id!==wasId||format!==wasFormat||(current&&!current())){refresh();return}
     choose(record.id);if(!record.persisted)note(t('현재 세션에서만 사용할 수 있습니다.'));
    }catch{if(!current||current())note(t('음악 파일을 읽을 수 없습니다.'))}
    finally{busy(false)}
   }
-  play.onclick=async()=>{
+  play.onclick=()=>{
    if(!id||pending)return;
    if(audition?.play!==play)silence();
-   const prior=audition;
-   if(prior&&!prior.paused){
-    // Buffer sources play once. Save the clip-relative playhead and keep
-    // the lobby quiet while paused, including a pause during decoding.
-    const elapsed=prior.src?sound.ctx.currentTime-prior.started:0;
-    const offset=prior.offset+elapsed;
-    if(offset>=prior.duration){silence();return}
-    audition={play,listen,paused:true,offset};
-    prior.src?.stop();listen();return;
-   }
+   if(audition&&!audition.paused)return pause();
+   return excerpt(audition?.offset);
+  };
+  function forSelection(track,segment,active=guard?.()){
+   return (offset,paused)=>{
+    if(!pending&&id===track&&format===segment&&(!active||active()))return excerpt(offset,paused,true);
+   };
+  }
+  async function excerpt(offset=0,paused=false,restoring=false){
    // The object itself identifies this request. A stale decode or an old
    // source's ended event cannot reset a resumed or newly selected track.
-   const run=audition={play,listen,offset:prior?.offset??0,duration:timing.previewSeconds};
-   listen();previewing(true);note('');
+   const run=audition={play,listen,offset,paused,restore:forSelection(id,format),duration:timing.previewSeconds};
+   listen();note('');
+   // Leave the menu playing through a cold decode. A return from playback
+   // must instead stay quiet, without a burst of menu music in between.
+   if(restoring)previewing(true);
+   if(paused)return;
    try{
     sound.unlock();
     const b=await sound.get(id);
@@ -129,14 +171,19 @@ export function musicUI(sound,{saved,save}){
     run.duration=Math.min(run.duration,b.duration-start);
     if(run.duration<=run.offset){silence();return}
     const src=sound.ctx.createBufferSource(),gain=sound.ctx.createGain();
-    gain.gain.value=sound.muted?0:sound.level*trackGain(id);
     src.buffer=b;src.connect(gain).connect(sound.ctx.destination);
     src.onended=()=>{if(audition===run){audition=null;listen();previewing(false)}};
-    run.started=sound.ctx.currentTime;
-    src.start(run.started,start+run.offset,run.duration-run.offset);
+    previewing(true);run.started=sound.ctx.currentTime;
+    // Excerpts can begin and end in the middle of a sustained note.
+    const level=sound.muted?0:sound.level*trackGain(id),remaining=run.duration-run.offset;
+    gain.gain.setValueAtTime(0,run.started);
+    gain.gain.linearRampToValueAtTime(level,run.started+Math.min(.04,remaining/4));
+    gain.gain.setValueAtTime(level,run.started+remaining-Math.min(.2,remaining/4));
+    gain.gain.linearRampToValueAtTime(0,run.started+remaining);
+    src.start(run.started,start+run.offset,remaining);
     run.src=src;
    }catch{if(audition===run){silence();note(t('음악 파일을 읽을 수 없습니다.'))}}
-  };
+  }
   panels.push({refresh});refresh();return set;
  }
  // Older preferences are normalized gains. Round once when restoring them,
@@ -159,7 +206,7 @@ export function musicUI(sound,{saved,save}){
  const mute=$('muteAll');
  mute.checked=sound.muted=!!options.muted;
  mute.oninput=()=>apply('muted',mute.checked);
- api.loaded=personalTracks().then(rows=>{for(const r of rows)personal.set(r.id,r);booted=true;refresh()});
+ api.loaded=personalTracks().then(rows=>{for(const r of rows)remember(r);booted=true;refresh()});
  return api;
 }
 export function credits(){
@@ -174,7 +221,7 @@ export function credits(){
  out.dataset.language=language;
  out.replaceChildren();
  for(const x of creditTracks){
-  const block=node('article'),label=node('button'),original=x.sourceType==='artist';
+  const block=node('article'),label=node('button'),artistLink=x.sourceType==='artist';
   label.append(node('b',trackName(x,language)),node('small',artist(x,language)));
   const fold=node('div'),body=node('div');
   fold.className='creditBody';fold.id='credit-'+x.id;fold.inert=true;
@@ -184,11 +231,14 @@ export function credits(){
    label.setAttribute('aria-expanded',String(active));fold.inert=!active;
   };
   fold.append(body);block.append(label,fold);
-  if(!original)body.append(node('p',language==='ko'?x.subtitle:language==='ja'?x.subtitleJa:x.titleEn));
-  const info=node('p'),source=node('a');
+  if(!artistLink)body.append(node('p',trackSubtitle(x,language)||x.titleEn));
+  const info=node('p');
+  info.append(node('strong',x.credit));
+  const source=node('a');
   source.href=x.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';
-  source.textContent=x.sourceLabel??(original?'YouTube · '+x.titleEn:'Musopen · '+(x.sourceType==='cc0'?'The Complete Chopin Collection · CC0':'Lossless DVD · PDM 1.0'));
-  info.append(node('strong',x.credit),node('br'),source);
+  source.textContent=x.sourceLabel??(artistLink?'YouTube · '+x.titleEn:
+   'Musopen · '+(x.sourceType==='cc0'?'The Complete Chopin Collection · CC0':'Lossless DVD · PDM 1.0'));
+  info.append(node('br'),source);
   body.append(info);out.append(block);
  }
 }

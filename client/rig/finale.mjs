@@ -18,6 +18,8 @@ export function createFinale({b,bank,joints}){
   const arm=ease((w-.17)/.83);
   state.finish=w;state.kind='finish';state.key=key;
   state.angle+=shortest(facing-state.angle)*turn;
+  // The closing toe pick replaces the clearance of the travelling free skate.
+  if(state.cushion)state.cushion*=1-rise;
   state.support=foot;
   state.pin=mix(state.pin,.53,turn);
   for(const k of joints){

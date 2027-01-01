@@ -63,7 +63,7 @@ export function scoreSheet(game,best=false,result=null){
  const limited=mode==='practice'&&log.length===practiceLogLimit;
  const score=limited?log.reduce((sum,row)=>sum+row.score,0):result?.total??game.score;
  const title=game.rule?.kind==='free'?badgeTasks[game.exercise][language][0]:
-  game.exercise?t('뱃지 테스트'):mode==='practice'?t(fixed?'시범':'연습'):format;
+  game.exercise?t('테스트'):mode==='practice'?t(fixed?'시범':'연습'):format;
  const note=limited?'<small class="recent">'+t('최근 {n}개',{n:log.length})+'</small>':
   secondHalf.total?'<small class="bonus">'+t('후반 가산점')+' +'+secondHalf.total.toFixed(2)+'</small>':'';
  const total='<div class="scoreTotal"><strong>'+scoreText(title,score)+'</strong>'+note+'</div>';

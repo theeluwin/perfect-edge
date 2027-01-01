@@ -49,6 +49,7 @@ export function placeSkater(b,unit,state){
    state.position.x+=state.pivotStart.x*state.pivotFade;
    state.position.z+=state.pivotStart.z*state.pivotFade;
   }
+  if(state.weightShift)state.position.x+=state.weightShift*(1-(state.finish??0));
   if(!state.airborne&&state.support&&sole>floor+unit*1.6){
    state.support=free;
   }

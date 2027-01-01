@@ -21,6 +21,34 @@ test('sub-degree camera motion leaves unchanged slider values and labels alone',
  assert.equal(stage.pitch,15.75);
 });
 
+test('EX lighting redraws a paused preview and persists independently of the camera',t=>{
+ const get=documentFixture(t),stage={canvas:get('canvas'),galaLights:false};
+ let redraws=0;
+ const changes=[],view=orbit(stage,()=>redraws++,defaultAngle,undefined,value=>changes.push(value));
+ const row=get('galaLightsOption'),lights=get('galaLights');
+ for(const mode of ['home','match','practice','badge']){
+  view.start(mode);
+  assert.equal(row.hidden,true);
+ }
+ view.start('plan',{format:'EX'});
+ assert.equal(row.hidden,false);
+ assert.equal(lights.checked,false);
+ const before=redraws,auto=get('autoView').checked;
+ lights.checked=true;lights.onchange();
+ assert.equal(redraws,before+1);
+ assert.equal(get('autoView').checked,auto);
+ assert.equal(stage.galaLights,true);
+ view.reset();
+ for(const format of ['SP','FS']){
+  view.start('plan',{format});
+  assert.equal(row.hidden,true);
+  lights.checked=false;lights.onchange();
+ }
+ view.start('plan',{format:'EX'});
+ assert.equal(lights.checked,true);
+ assert.deepEqual(changes,[true]);
+});
+
 test('scrubbing ignores secondary releases and cannot leak to a new replay',t=>{
  const get=documentFixture(t),range=get('scrub'),log=[];
  const view=transport({scrub:active=>{log.push(active);return true},seek:(n,playing)=>log.push([n,playing])});
@@ -128,7 +156,7 @@ test('touch scrubbing takes one capture, keeps the playback state and resets new
  assert.equal(get('symbol').getAttribute('href'),'#play');
 });
 
-test('a deliberate touch pauses the HUD-free match, never a drag, pinch, mouse or badge demo',t=>{
+test('a deliberate touch pauses the live match, never a drag, pinch, mouse or badge demo',t=>{
  const get=documentFixture(t),canvas=get('canvas');
  let pauses=0;
  const camera=orbit({canvas},()=>{},defaultAngle,()=>pauses++);

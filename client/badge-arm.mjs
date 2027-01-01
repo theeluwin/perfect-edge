@@ -2,16 +2,17 @@ import {PRE} from './game.mjs';
 import {windowFor} from './physics.mjs';
 import {quantize,STEP} from './time.mjs';
 import {t} from './i18n.mjs';
-import {moveToken} from './inputs.mjs';
+import {commandLine,moveToken} from './inputs.mjs';
 import {icon} from './ui.mjs';
 
 // Both verbs occupy the same grid cell. The command never changes width
 // when the player closes the axis, releases it or gets a check.
-export function armCue(active){
- const attrs=active?'class="drillKey armCue isCurrent" aria-current="step" role="img"':'class="drillKey armCue"';
- return '<span '+attrs+'>'+
-  moveToken('Arm')+'<span class="armVerb"><span class="keep">'+t('유지')+'</span>'+
-  '<span class="letGo">'+t('놓기')+'</span>'+icon('checkMark')+icon('x')+'</span></span>';
+function armCue(){
+ const step=phase=>commandLine(t('Arm '+phase));
+ return '<span class="drillKey armCue" role="img"><span class="armVerb">'+
+  '<span class="hold">'+step('홀드')+'</span><span class="release">'+step('해제')+'</span>'+
+  '<span class="hit">'+moveToken('Arm')+icon('checkMark')+'</span>'+
+  '<span class="miss">'+moveToken('Arm')+icon('x')+'</span></span></span>';
 }
 
 // One flight, one clock. A buffered hold starts during the approach. The
@@ -28,16 +29,17 @@ export function armMeter(el){
    jump=a.jump;close=a.close;
    band=locked?windowFor(jump,a.goal,close):a.target;
    // The judge rounds to the nearest frame and includes both endpoints.
-   if(band){
+   if(!band){
+    el.style.setProperty('--from','100%');
+    el.style.setProperty('--to','100%');
+   }else{
     el.style.setProperty('--from',(PRE+band.minOpen-STEP/2)*scale+'%');
     el.style.setProperty('--to',(PRE+band.maxOpen+STEP/2)*scale+'%');
    }
   }
   const missed=!band||frame>band.maxOpen||(!locked&&frame>band.maxClose);
   const inside=!missed&&locked&&frame>=band.minOpen;
-  let next=inside?'release':'hold';
-  if(missed)next='miss';
-  else if(a.open!=null)next=inside?'hit':'miss';
+  const next=missed?'miss':a.open!=null?(inside?'hit':'miss'):inside?'release':'hold';
   if(phase!==next){
    phase=el.dataset.phase=next;
    el.setAttribute('aria-label',next==='hit'?'Arm ✓':next==='miss'?'Arm ×':
@@ -49,5 +51,25 @@ export function armMeter(el){
    position=percent;
    el.style.setProperty('--fill',percent+'%');
   }
+ };
+}
+
+// The command strip and the ice have different lifetimes. A new jump
+// always resets its band.
+export function flightDisplay(root){
+ let flight,paint;
+ return (g,enabled)=>{
+  const next=enabled&&g.air?.trick.code===g.rule?.jump?g.air:null;
+  if(!next){
+   if(flight){root.hidden=true;flight=paint=null}
+   return;
+  }
+  if(next!==flight){
+   flight=next;
+   root.innerHTML=armCue();
+   root.hidden=false;
+   paint=armMeter(root.firstElementChild);
+  }
+  paint(g);
  };
 }

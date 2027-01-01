@@ -1,0 +1,88 @@
+# Minute Waltz
+# 양방향 트위즐과 세 박자씩 물리는 발놀림이 양 끝을 감싼다. 가운데 선율에서는 두 팔과 다리를 길게 뻗는다.
+- {k: gap, n: 1.7, phrase: ankle, lead: R, gesture: frame, gaze: away, accent: early}
+- {k: connect, n: 2.7, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: twizzle, glide: 17, revs: 3}
+    - {k: chasse, glide: 10}
+    - {k: toeStep, glide: 10}
+    - {k: toeStep, glide: 10}
+    - {k: crossRoll, glide: 20}
+    - {k: three, glide: 15}
+    - {k: mohawk, glide: 15}
+    - {k: chasse, glide: 10}
+    - {k: toeStep, glide: 10}
+    - {k: toeStep, glide: 10}
+    - {k: twizzle, glide: 22, revs: 3, reverse: true}
+- {k: gap, n: 1.5, phrase: salute, lead: R, gesture: reach, gaze: lead, accent: early}
+- {k: connect, n: 2.6, path: quick}
+- {k: A, n: 2}
+- {k: T, n: 2, link: true, variant: tanoR}
+- {k: T, n: 2, link: true, variant: tanoL}
+- {k: gap, n: 1.7, phrase: turnHead, lead: L, gesture: flutter, gaze: away, accent: pulse}
+- {k: connect, n: 2.8, path: turns}
+- k: upright
+  n: 6
+  spin:
+    stages:
+      - {pose: up, turns: 4}
+      - {pose: attitude, turns: 4, change: true}
+      - {pose: aframe, turns: 4, hop: true}
+      - {pose: scratch, turns: 6}
+- {k: gap, n: 2.0, phrase: halo, lead: L, gesture: circle, gaze: sweep, accent: held}
+- {k: connect, n: 2.8, path: arc}
+- {k: spiral, n: 4.2}
+- {k: gap, n: 2.3, phrase: side, lead: L, gesture: crescent, gaze: away, accent: held, join: soft}
+- {k: connect, n: 3.1, path: arc}
+- k: choreo
+  n: 12.5
+  moves:
+    - {k: bauer, hold: 175, side: L}
+    - {k: spiral, hold: 196, join: crossRoll, side: R}
+    - {k: catch, hold: 155, side: R}
+    - {k: Y, hold: 147, join: stroke, side: L}
+- {k: gap, n: 1.6, phrase: tendu, lead: L, gesture: offering, gaze: lead, accent: gentle}
+- {k: connect, n: 2.8, path: turns}
+- k: camel
+  n: 4.3
+  spin:
+    reverse: true
+    stages:
+      - {pose: camel, turns: 5}
+      - {pose: sidecamel, turns: 4, change: true}
+      - {pose: illusion, turns: 4}
+- {k: gap, n: 1.8, phrase: ankle, lead: L, gesture: frame, gaze: away, accent: pulse}
+- {k: connect, n: 2.8, path: quick}
+- {k: Lo, n: 3, variant: tanoL}
+- {k: T, n: 2, link: true, variant: tanoR}
+- {k: connect, n: 2.6, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: twizzle, glide: 15, revs: 3, reverse: true}
+    - {k: chasse, glide: 12}
+    - {k: crossRoll, glide: 21}
+    - {k: crossRoll, glide: 21}
+    - {k: bracket, glide: 16}
+    - {k: counter, glide: 16}
+    - {k: rocker, glide: 16}
+    - {k: chasse, glide: 12}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 12}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 12}
+    - {k: twizzle, glide: 17, revs: 3}
+- {k: gap, n: 1.5, phrase: burst, lead: R, gesture: diagonal, gaze: lead, accent: early}
+- {k: connect, n: 2.7, path: quick}
+- k: comb
+  n: 7
+  spin:
+    stages:
+      - {pose: camel, turns: 4}
+      - {pose: low, turns: 4, change: true}
+      - {pose: attitude, turns: 4}
+      - {pose: up, turns: 3, hop: true}
+      - {pose: scratch, turns: 6}
+- {k: gap, n: 4.9, phrase: passe, lead: L, gesture: offering, gaze: lead, accent: early, ending: beat, freeze: 2.8}

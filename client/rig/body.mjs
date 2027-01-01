@@ -252,8 +252,9 @@ export function body({ bone, mesh }, cut) {
       t = smooth(28, 76, abs(x)) * smooth(794, 860, y)
     return blend(trunk(y), 'Shoulder' + arm, t)
   }
-  shirt.loft(cut.shirtRows, 48, shirtWeight, cut.shirtTint ?? white, cut.shirtShape, 2)
-  cut.dressFront?.({ part, shirtWeight, neckWeight, blend, smooth })
+  if (cut.shirtPanel) cut.shirtPanel(shirt, shirtWeight)
+  else shirt.loft(cut.shirtRows, 48, shirtWeight, white, null, 2)
+  cut.dressFront?.({ part, shirtWeight, neckWeight, blend, smooth, bind })
   for (const s of sides) {
     const side = tag(s),
       shoulder = 'Shoulder' + side,

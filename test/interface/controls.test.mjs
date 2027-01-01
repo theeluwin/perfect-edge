@@ -34,8 +34,11 @@ test('all translated command sequences retain chord, direction and hold notation
   for(const row of guide){
    const text=t(row.cmd),html=commandLine(text);
    assert.deepEqual(directions(text),directions(row.cmd),locale+' '+row.name);
-   assert.equal(html.replace(/<[^>]+>/g,''),text.replaceAll('AK','LK+RK'));
-   assert.doesNotMatch(html+inputText(t(row.hint),row.hint),/\bAK\b/);
+   const visible=html.replace(/<[^>]+>/g,'');
+   const expected=text.replaceAll(' › ',' » ').replace(/([↙↓↘←→↖↑↗]{2,})\+/g,'$1›');
+   assert.equal(visible,expected,locale+' '+row.name);
+   assert.doesNotMatch(visible+inputText(t(row.hint),row.hint).replace(/<[^>]+>/g,''),/[↙↓↘←→↖↑↗]{2,}\s*\+/);
+   assert.equal((html.match(/class="moveToken direction"/g)??[]).length,(text.match(/[↙↓↘←→↖↑↗]+/g)??[]).length);
    assert.doesNotMatch(html,/<kbd/);
    assert.match(html,/class="moveToken /);
    assert.equal(html.match(/class="inputChord"/g)?.length,text.split(/ › | \/ /).length);
@@ -46,35 +49,36 @@ test('all translated command sequences retain chord, direction and hold notation
  assert.equal(inputText('<i>&</i>'),'&lt;i&gt;&amp;&lt;/i&gt;');
 });
 
-test('two-foot commands teach the chord while the key alias remains available',()=>{
+test('two-foot commands use AK for both key spellings without collapsing distinct taps',()=>{
  assert.equal(expandFeet('↓↘→+AK+Jump › AK'),'↓↘→+LK+RK+Jump › LK+RK');
  assert.equal(expandFeet('SKATE'),'SKATE');
  assert.match(moveToken('AK'),/moveToken skate">AK</);
  const html=commandLine('↓↘→+AK+Jump');
- assert.equal(html.match(/class="inputPlus"/g)?.length,2);
+ assert.equal(html.match(/class="inputPlus"/g)?.length,1);
+ assert.equal(html.match(/class="inputThen"/g)?.length,1);
  assert.equal(html.match(/class="moveToken skate"/g)?.length,1);
- assert.match(html,/<span class="moveToken skate">LK<span class="footPlus">\+<\/span>RK<\/span>/);
+ assert.match(html,/<span class="moveToken skate">AK<\/span>/);
  assert.equal(html.match(/class="inputChord"/g)?.length,1);
  assert.equal(commandLine('↓↘→+LK+RK+Jump'),html);
  assert.equal(commandLine('LK + RK'),commandLine('AK'));
- assert.match(inputText('RK+LK'),/>RK<span class="footPlus">\+<\/span>LK</);
+ assert.match(inputText('RK+LK'),/>AK</);
  for(const text of ['LK › RK','LK / RK','LK+LK','LK와 RK']){
   const separated=commandLine(text);
   assert.equal(separated.match(/class="moveToken skate"/g)?.length,2);
-  assert.doesNotMatch(separated,/footPlus/);
+  assert.doesNotMatch(separated,/>AK</);
  }
 });
 
-test('touch cues name the AK pad without collapsing distinct taps or the help legend',ctx=>{
- const get=documentFixture(ctx);
- document.body=get('body');
- document.body.classList.contains=key=>key==='touchDevice';
+test('notation distinguishes held directions, rolls, linked moves and choices',()=>{
  const plain=cmd=>commandLine(cmd).replace(/<[^>]+>/g,'');
- assert.equal(plain('↓↘→+LK+RK+Jump › AK'),'↓↘→+AK+Jump › AK');
- assert.equal(plain('LK › RK / RK › LK'),'LK › RK / RK › LK');
- assert.match(inputText('LK+RK'),/footPlus/);
- document.body.classList.contains=()=>false;
- assert.equal(plain('↓↘→+AK+Jump'),'↓↘→+LK+RK+Jump');
+ assert.equal(plain('↓↘→+LK+RK+Jump › AK'),'↓↘→›AK+Jump » AK');
+ assert.equal(plain('LK › RK / RK › LK'),'LK » RK / RK » LK');
+ assert.equal(plain('↓+Turn+LK › ↓↘→+Jump'),'↓+Turn+LK » ↓↘→›Jump');
+ assert.equal(plain('↘+AK / →+AK'),'↘+AK / →+AK');
+ assert.equal(plain('→↘↓+Jump'),'→↘↓›Jump');
+ assert.equal(plain('↓↘→+AK'),'↓↘→›AK');
+ assert.equal(plain('↓↘→+AK+Jump'),'↓↘→›AK+Jump');
+ assert.equal(inputText('↘→+Jump로 이어도 됩니다.').replace(/<[^>]+>/g,''),'↘→›Jump로 이어도 됩니다.');
 });
 
 test('bare Jump and wrong-entry attempts stay quiet without hiding recorded inputs',()=>{
@@ -88,12 +92,18 @@ test('bare Jump and wrong-entry attempts stay quiet without hiding recorded inpu
  assert.equal(g.air,null);
 });
 
-test('release styling follows the translated command, not the position of Arm',()=>{
- for(const locale of ['ko','en','ja']){
+test('one localized hold and release pattern covers every button, direction roll and alternative',()=>{
+ for(const locale of Object.keys(locales)){
   setLocale(locale);
-  const html=commandLine(t('Arm 홀드 › Arm 해제'));
-  assert.equal(html.match(/upper released/g)?.length,1);
-  assert.match(html,/upper">Arm<.*upper released">Arm</);
+  const hold=key=>t('{key} 홀드',{key}),release=key=>t('{key} 해제',{key});
+  for(const key of ['Arm','Turn','Pose']){
+   const html=commandLine(t(key+' 홀드 › '+key+' 해제'));
+   assert.equal(html.replace(/<[^>]+>/g,''),hold(key)+' » '+release(key),locale);
+   assert.equal(html.match(/ released/g)?.length,1);
+   assert.ok(html.includes(' released">'+key+'</span>'));
+  }
+  assert.equal(t('↖+Arm 홀드 / ↗+Arm 홀드'),hold('↖+Arm')+' / '+hold('↗+Arm'));
+  assert.equal(t('↓↘→+Turn 홀드'),hold('↓↘→+Turn'));
  }
 });
 

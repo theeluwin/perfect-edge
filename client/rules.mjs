@@ -85,7 +85,7 @@ export function spinExitSpeed(s,stamina){
 // oldest bonus. Scores stored on the rows remain inspectable after the skate.
 export class SecondHalf {
  constructor(format,duration){
-  this.start=duration/2;this.slots=scoring.secondHalfSlots[format]??scoring.secondHalfSlots.SP;
+  this.start=duration/2;this.slots=format==='EX'?0:scoring.secondHalfSlots[format]??scoring.secondHalfSlots.SP;
   this.passes=[];this.total=0;
  }
  // A later link can restore the opening jump's full base in the same slot.

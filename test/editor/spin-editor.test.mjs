@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {customSpin,changeSpin,spinFromRun,maxStages,maxTurns,poseOptions,spinIssue,spinGroups,spinFamily} from '../../client/spins.mjs';
-import {entry,presets,groups,simulate,minDuration,maxDuration} from '../../client/plan.mjs';
+import {entry,groups,simulate,minDuration,maxDuration} from '../../client/plan.mjs';
 import {readProgram,writeProgram,writeReplay,readReplay} from '../../client/exchange.mjs';
 import {coachRecord,stream} from '../../client/replay.mjs';
 import {Game,SPIN_HOP_TICKS} from '../../client/game.mjs';
@@ -42,10 +42,11 @@ test('moving through the entry clears transitions, incompatible flight and occup
 });
 
 test('program and replay YML keep explicit spin positions and validated transition options',()=>{
- const items=presets.find(([name])=>name==='변형 스핀')[1];
- const draft={items,index:items.length-2,format:'SP',name:'Test'};
- const exercise=items[draft.index].spin;
- assert.ok(exercise.stages.some(s=>s.change&&s.hop));
+ const spin=customSpin('comb',{stages:[
+  {pose:'camel',turns:3},{pose:'low',turns:4,change:true,hop:true}
+ ]});
+ const items=[entry('push',4),{...entry('comb'),spin}];
+ const draft={items,index:1,format:'SP',name:'Test'};
  const restored=readProgram(writeProgram(draft));
  assert.deepEqual(restored.items,items);
  const run=simulate(items),record=coachRecord(run,draft.name);
@@ -122,9 +123,9 @@ test('program, replay and authored preset validation all reject a one-family com
  const valid=item('comb','layback','low');
  assert.equal(readProgram(JSON.stringify([valid])).items[0].spin.stages.length,2);
  const fixture=contentFixture(t);
- fixture.rejects('presets',[
-  [p=>p[0].items=[invalid],/combination requires two basic positions/],
-  [p=>p[0].items=[item('sit','camel')],/: spin/]
+ fixture.rejects('programs/SP01',[
+  [p=>p[0]=invalid,/combination requires two basic positions/],
+  [p=>p[0]=item('sit','camel'),/: spin/]
  ]);
 });
 

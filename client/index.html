@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e4f5fc">
-<title>퍼펙트 엣지</title>
-<link rel="icon" href="data:,">
+<!-- metadata -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <!-- dependencies -->
 <link rel="modulepreload" href="main.mjs">
 <link rel="stylesheet" href="style.css">
@@ -40,6 +40,7 @@
   gtag('js', new Date());
 </script>
 <body data-mode="home" inert>
+<!-- introduction -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
  <symbol id="plushIcon" viewBox="0 0 24 24">
   <path d="M4 10A3.8 3.8 0 1 1 9 5a13 13 0 0 1 6 0 3.8 3.8 0 1 1 5 5 8 8 0 0 1 1 4c0 4.6-4.2 7.5-9 7.5S3 18.6 3 14a8 8 0 0 1 1-4Z"/>
@@ -87,13 +88,13 @@
  <button id="backView" hidden><svg><use href="#back"/></svg><span></span></button>
  <div id="replayTitle" hidden></div>
  <div class="spacer"></div>
- <button class="sq plushOpen" id="homePlush" title="인형 도감" aria-label="인형 도감" aria-controls="plushView" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plushIcon"/></svg></button>
- <button class="sq" id="customize" aria-label="선수 꾸미기" title="선수 꾸미기"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.1"/><path d="M3.7 21a8.3 7.2 0 0 1 16.6 0Z"/></svg></button>
- <div id="languages"><svg><use href="#globe"/></svg></div>
- <button class="sq" id="soundControls" title="소리" aria-label="소리"><svg><use href="#speaker"/></svg></button>
+ <button class="sq plushOpen" id="homePlush" title="인형 도감" aria-label="인형 도감" aria-controls="plushView" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plushIcon"/></svg><span class="homeLabel" aria-hidden="true">인형</span></button>
+ <button class="sq" id="customize" aria-label="선수 꾸미기" title="선수 꾸미기"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.1"/><path d="M3.7 21a8.3 7.2 0 0 1 16.6 0Z"/></svg><span class="homeLabel" aria-hidden="true">외형</span></button>
+ <div id="languages" title="언어"><svg aria-hidden="true"><use href="#globe"/></svg><span class="homeLabel" aria-hidden="true">언어</span></div>
+ <button class="sq" id="soundControls" title="소리" aria-label="소리"><svg aria-hidden="true"><use href="#speaker"/></svg><span class="homeLabel" aria-hidden="true">소리</span></button>
  <button class="sq" id="camera" aria-label="시점" title="시점" aria-controls="cameraPanel" aria-expanded="false"><svg><use href="#orbit"/></svg></button>
  <select id="rates" aria-label="배속" title="배속"><option value="0.5">0.5×</option><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select>
- <button id="manual" aria-label="조작법" class="sq"><svg aria-hidden="true"><use href="#help"/></svg></button>
+ <button id="manual" aria-label="조작법" class="sq"><svg aria-hidden="true"><use href="#help"/></svg><span class="homeLabel" aria-hidden="true">도움말</span></button>
  <button id="exportFilm" hidden title="영상 만들기" aria-label="영상 만들기"><svg><use href="#filmIcon"/></svg><span>영상 만들기</span></button>
  <button id="freeze" class="sq" title="일시 정지" aria-label="일시 정지"><svg><use href="#pause"/></svg></button>
 
@@ -103,7 +104,7 @@
  <div class="titleMenu">
   <h1><strong lang="en" translate="no">Perfect Edge</strong><span id="localTitle" hidden>퍼펙트 엣지</span></h1>
   <nav id="mode">
-   <button class="picked" data-mode="badge"><svg aria-hidden="true"><use href="#medal"/></svg><span>뱃지 테스트</span></button>
+   <button class="picked" data-mode="badge" title="테스트"><svg aria-hidden="true"><use href="#medal"/></svg><span>테스트</span></button>
    <button data-mode="match"><svg aria-hidden="true"><use href="#cup"/></svg><span>경기</span></button>
    <button data-mode="plan"><svg aria-hidden="true"><use href="#edit"/></svg><span>프로그램</span></button>
    <button data-mode="practice"><svg aria-hidden="true"><use href="#boot"/></svg><span>연습</span></button>
@@ -114,6 +115,7 @@
  <div id="cameraPanel" hidden>
   <h2><svg><use href="#orbit"/></svg>시점<button id="camClose" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
   <label class="followSwitch">자동 시점<input id="autoView" type="checkbox" role="switch"></label>
+  <label id="galaLightsOption" class="followSwitch" hidden>자동 조명<input id="galaLights" type="checkbox" role="switch" checked></label>
   <div class="tags"><button data-angle="0">측면</button><button data-angle="90">정면</button><button data-angle="-90">후면</button></div>
   <label>수평각<input type="range" id="yaw" min="-180" max="180"><output id="yawOut"></output></label>
   <label>고도각<input type="range" id="pitch" min="5" max="90"><output id="pitchOut"></output></label>
@@ -126,25 +128,28 @@
  <div id="badgeDesk" hidden></div>
 
  <div id="rink"><canvas aria-label="빙판 위에서 훈련하는 피겨 선수"></canvas></div>
- <section id="matchScore" aria-label="악보" hidden>
-  <div class="scoreNow"></div><div class="scoreAhead"></div>
- </section>
- <section id="meters">
-  <div><svg><use href="#speed"/></svg>속도 <b id="speedVal">75</b></div>
-  <div class="meter" role="meter" aria-label="속도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="speedBar"></div></div>
-  <div><svg><use href="#bolt"/></svg>체력 <b id="energyVal">100</b></div>
-  <div class="meter" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="energyBar"></div></div>
-  <p id="jumpOptions" hidden><span id="jumpCaption">가능한 점프</span><strong id="jumpNames"></strong></p>
- </section>
+ <div id="rinkHud">
+  <section id="meters">
+   <div><svg><use href="#speed"/></svg><span>속도</span><b id="speedVal">75</b></div>
+   <div class="meter" role="meter" aria-label="속도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="speedBar"></div></div>
+   <div class="stamina"><svg><use href="#bolt"/></svg><span>체력</span><b id="energyVal">100</b></div>
+   <div class="meter stamina" role="meter" aria-label="체력" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="energyBar"></div></div>
+   <p id="jumpOptions" hidden><span id="jumpCaption">가능한 점프</span><strong id="jumpNames"></strong></p>
+  </section>
+  <section id="matchScore" aria-label="악보" hidden>
+   <div class="scoreNow"></div><div class="scoreAhead"></div>
+  </section>
+ </div>
  <aside>
   <div class="sideTop">
    <strong id="listName">기술 순서</strong>
-   <button id="mobileList" hidden aria-controls="moves" aria-expanded="false">기술 순서</button>
+   <button id="mobileList" hidden aria-controls="moves" aria-expanded="false"><span>기술 순서</span></button>
    <div id="board" hidden></div>
    <button class="guideOpen">기술표</button>
   </div>
   <div id="moves"></div><div id="drill" hidden><div id="badgeTrial" hidden></div></div>
  </aside>
+ <div id="flight" hidden></div>
  <button id="keys" title="키 설정" aria-label="키 설정"></button>
  <div id="paused" hidden>
   <span role="status"><svg aria-hidden="true"><use href="#pause"/></svg>일시 정지</span>
@@ -227,6 +232,7 @@
  <div id="padGuide" translate="no"></div>
  <div id="directions" class="bindingRow"></div><div id="bindings"></div>
  <div id="footAlias" class="roleNote footAlias"></div>
+ <div class="inputLegend"><span><b class="inputPlus">+</b>동시 입력</span><span><b class="inputThen">›</b>순차 입력</span><span><b class="inputSeparator">»</b>다음 동작</span></div>
  <div class="roleNote"><b class="moveToken upper">Pose</b><span>활주 중 방향 입력 없이 길게 누르면 안무로 체력을 더 빨리 회복합니다.</span></div>
  <div class="roleNote"><b class="moveToken upper">Arm</b><span>공중에서 누르면 축을 잡고 놓으면 풉니다. 자세에 따라 자유발을 잡습니다.</span></div>
  <hr>
@@ -251,6 +257,7 @@
  </section>
 </section></dialog>
 <dialog id="book" aria-label="기술표"><section><h2>기술표<button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
+ <div class="inputLegend"><span><b class="inputPlus">+</b>동시 입력</span><span><b class="inputThen">›</b>순차 입력</span><span><b class="inputSeparator">»</b>다음 동작</span></div>
  <input type="search" id="find" placeholder="기술 또는 커맨드 검색" aria-label="기술 검색">
  <div id="cats" class="choiceTabs"></div><div id="entries"></div>
 </section></dialog>
@@ -380,9 +387,10 @@
   </div>
   <div class="planMeta">
    <div id="planHead">
-    <div id="planFormat" role="radiogroup" aria-label="경기 종목">
+    <div id="planFormat" role="radiogroup" aria-label="프로그램 종류">
      <label title="쇼트 프로그램"><input type="radio" name="segment" id="planSP" value="SP" aria-label="쇼트 프로그램"><b>SP</b><small>2:40</small></label>
      <label title="프리 스케이팅"><input type="radio" name="segment" id="planFS" value="FS" aria-label="프리 스케이팅"><b>FS</b><small id="freeTime">4:00</small></label>
+     <label title="갈라쇼"><input type="radio" name="segment" id="planEX" value="EX" aria-label="갈라쇼"><b>EX</b><small>갈라쇼</small></label>
     </div>
     <label id="titleField" for="planName"><span>제목</span>
      <input type="text" id="planName" aria-label="프로그램 이름" autocomplete="off">
@@ -430,7 +438,7 @@
    <div id="presetTabs" class="choiceTabs">
     <button data-preset-group="SP" title="쇼트 프로그램" aria-label="쇼트 프로그램">SP</button>
     <button data-preset-group="FS" title="프리 스케이팅" aria-label="프리 스케이팅">FS</button>
-    <button data-preset-group="practice">연습</button>
+    <button data-preset-group="EX" title="갈라쇼" aria-label="갈라쇼">EX</button>
    </div>
    <div id="preset"></div>
   </section>
@@ -463,6 +471,7 @@
  <h2><span id="creditsTitle">크레딧</span><button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></h2>
  <div id="creditScroll" class="dialogBody">
   <div class="byline"><span>제작</span><b>theeluwin</b></div>
+  <!-- languages -->
   <div id="creditList"></div>
  </div>
 </section></dialog>
@@ -472,6 +481,7 @@
   <p id="filmInfo"></p>
   <fieldset id="filmSettings">
    <label>시점<select id="filmCamera"><option value="auto" selected>자동 시점</option><option value="current">현재 각도 고정</option><option value="default">기본 시점 고정</option><option value="0">측면 고정</option><option value="30">사선 고정</option></select></label>
+   <label id="filmLightsOption" hidden><input id="filmLights" type="checkbox" checked>자동 조명</label>
    <label><input id="filmMusic" type="checkbox" checked>음악</label>
    <label><input id="filmIce" type="checkbox" checked>빙상장 소리</label>
   </fieldset>

@@ -1,11 +1,16 @@
 import {backdropClicks} from './ui.mjs';
 import {markChoice} from './choices.mjs';
-import {tracksFor,trackName,trackOf,artist} from './catalog.mjs';
-import {showcases} from './showcase.mjs';
-import {presets} from './plan.mjs';
+import {tracksFor,trackName,trackOf,artist,trackTime} from './catalog.mjs';
+import {showcases,galaSample} from './showcase.mjs';
 import {language,t} from './i18n.mjs';
 
 const $=id=>document.getElementById(id);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function sample(song){
+ const length=song.program==='EX'?'<time>'+trackTime(song.durationSec)+'</time>':'';
+ return '<button data-example="'+song.id+'"><b>'+esc(trackName(song,language))+'</b>'+
+  '<small>'+esc(artist(song,language))+'</small>'+length+'</button>';
+}
 
 // Keep selector state local. Replacing a draft is a single undoable edit.
 export function samplePicker({format,replaceable,apply}){
@@ -14,11 +19,7 @@ export function samplePicker({format,replaceable,apply}){
   for(const b of $('presetTabs').children){
    markChoice(b,b.dataset.presetGroup===group);
   }
-  const sample=(id,label,credit='')=>'<button data-example="'+id+'"><b>'+label+'</b>'+(credit?'<small>'+credit+'</small>':'')+'</button>';
-  $('preset').innerHTML=group==='practice'?
-   presets.map(([name,,segment],i)=>sample(i,t(name),segment)).join(''):
-   tracksFor(group)
-    .map(song=>sample(song.id,trackName(song,language),artist(song,language))).join('');
+  $('preset').innerHTML=tracksFor(group).map(sample).join('');
   $('preset').scrollTop=0;
  }
  // Keep the original list and scroll position behind the replacement question.
@@ -33,8 +34,7 @@ export function samplePicker({format,replaceable,apply}){
    $('cancelSample').focus();
   }
  }
- function openSamples(group){sampleMode();presetDialog.showModal();samples(group)}
- $('loadPreset').onclick=()=>openSamples(format());
+ $('loadPreset').onclick=()=>{sampleMode();presetDialog.showModal();samples(format())};
  $('presetTabs').onclick=e=>{if(e.target.dataset.presetGroup)samples(e.target.dataset.presetGroup)};
  presetDialog.querySelector('.close').onclick=()=>presetDialog.close();
  presetDialog.addEventListener('click',e=>{
@@ -51,17 +51,18 @@ export function samplePicker({format,replaceable,apply}){
  });
  $('preset').onclick=ev=>{
   const button=ev.target.closest('[data-example]'),id=button?.dataset.example;
-  if(id===undefined)return;
+  if(!trackOf(id))return;
   if(replaceable())return applySample(id);
   sampleMode({id,button,name:button.querySelector('b').textContent});
  };
  $('confirmSample').onclick=()=>{if(pendingSample)applySample(pendingSample.id)};
  function applySample(id){
   const track=trackOf(id);
-  const [title,items,segment]=track?[id,showcases[id],track.program]:presets[Number(id)];
-  // Both the scoring clock and the music belong to the chosen sample.
-  // A practice example must not inherit the last open FS or its track.
+  // An EX sample always enters gala mode. While already in that mode the
+  // SP and FS tabs offer the matching exhibition adaptations as before.
+  const segment=format()==='EX'?'EX':track.program;
+  const items=segment==='EX'?galaSample(id):showcases[id];
   pendingSample=null;presetDialog.close();
-  apply({items,format:segment,music:track?.id??'',defaultName:title,index:0});
+  apply({items,format:segment,music:id,defaultName:id,index:0});
  }
 }

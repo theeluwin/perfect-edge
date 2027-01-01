@@ -2,13 +2,14 @@ import {workspace} from './generated/session.mjs';
 // The editable format is independent of the replay rules. Only replay files
 // carry a simulation version. Files omit the archive ID and refer to music by ID only.
 import {load,dump,JSON_SCHEMA} from 'js-yaml';
-import {authored,byCode,motions,paths,presets,durationValue,gapItem,simulate} from './plan.mjs';
+import {authored,byCode,motions,paths,durationValue,gapItem,simulate} from './plan.mjs';
 import {isSpin,customSpin,maxStages,spinIssue} from './spins.mjs';
 import {MAX_STEPS,stepSpec} from './steps.mjs';
 import {maxMoves,movement} from './choreography.mjs';
 import {musicLimit,trackOf} from './catalog.mjs';
+import {maxElements,programFormat,validDefaultName} from './draft.mjs';
 import {LIMITS} from './game.mjs';
-import {supported,coachRecord,rejudge,stream} from './replay.mjs';
+import {supported,supportedRecord,coachRecord,rejudge,stream} from './replay.mjs';
 import {TICKS} from './time.mjs';
 
 export const MAX_BYTES=2*1024*1024;
@@ -50,7 +51,7 @@ function unchanged(raw,canonical){
  check(raw&&raw.k===canonical.k);
  check(Object.entries(raw).every(([k,v])=>typeof v!=='object'&&has(canonical,k)&&canonical[k]===v));
 }
-function element(raw){
+function element(raw,format){
  const k=raw?.k;
  check(typeof k==='string'&&(has(motions,k)||has(byCode,k)));
  if(has(byCode,k)){
@@ -65,7 +66,7 @@ function element(raw){
    fields(spin,'reverse flying stages');
    check(list(spin.stages,1,maxStages));
    const canonical=customSpin(k,spin);
-   check(!spinIssue(k,canonical));
+   check(!spinIssue(k,canonical,format));
    for(const flag of ['reverse','flying'])if(has(spin,flag))check(spin[flag]===canonical[flag]);
    spin.stages.forEach((stage,i)=>{
     fields(stage,'pose turns change tight hop');
@@ -94,25 +95,25 @@ function element(raw){
  }
  return item;
 }
-function sequence(items){
- check(list(items,1,workspace.maxElements));
- return items.map(element);
+function sequence(items,format){
+ check(list(items,1,maxElements(format)));
+ return items.map(raw=>element(raw,format));
 }
 function metadata(data){
- check(data.format==='SP'||data.format==='FS');
+ check(programFormat(data.format));
  const {music='',name=''}=data;
  check(short(name,workspace.titleLength)&&short(music,96));
- check(!music||/^local:[\w.-]+$/.test(music)||/^(SP|FS)\d{2}$/.test(music));
- if(trackOf(music))check(trackOf(music).program===data.format);
+ check(!music||/^local:[\w.-]+$/.test(music)||/^(SP|FS|EX)\d{2}$/.test(music));
+ if(data.format!=='EX'&&trackOf(music))check(trackOf(music).program===data.format);
  return {format:data.format,name,music};
 }
 function draft(data){
  fields(data,'kind v format name music defaultName index items');
  check(data.kind==='program'&&data.v===programVersion);
- const meta=metadata(data),items=sequence(data.items);
+ const meta=metadata(data),items=sequence(data.items,meta.format);
  const {index=0,defaultName=trackOf(meta.music)?.id||'내 구성'}=data;
  check(integer(index,0,items.length-1));
- check(defaultName==='내 구성'||trackOf(defaultName)||presets.some(p=>p[0]===defaultName));
+ check(validDefaultName(defaultName));
  return {...meta,defaultName,index,items};
 }
 
@@ -141,15 +142,16 @@ function readSource(text,fallbackFormat){
  check(plan!==has(data,'events'));
  fields(data,'kind v date format name music limit end score '+(plan?'items':'events rows stoppedAt'));
  const {v,date=Date.now(),end,score}=data,meta=metadata(data);
- const limit=data.limit===undefined?musicLimit(meta.music)??LIMITS[meta.format]:data.limit;
- check(integer(date,0,8640000000000000)&&integer(limit,1,LIMITS[meta.format]));
- check(score===undefined||range(score,0,100000));
+ const cap=LIMITS[meta.format];
+ const limit=data.limit===undefined?Math.min(cap,musicLimit(meta.music,meta.format)??cap):data.limit;
+ check(integer(date,0,8640000000000000)&&integer(limit,1,cap));
+ check(score===undefined||range(score,0,meta.format==='EX'?0:100000));
  // Only an input recording needs the end clock. The player can stop before
  // the music limit, and a final landing can run beyond the cut.
  check(plan&&end===undefined||range(end,0,limit+(plan?0:10*TICKS)));
  const base={v,kind:plan?'plan':'match',date,...meta,limit,end,score};
  if(!has(data,'music'))delete base.music;
- const judged=plan?rejudge({...base,items:sequence(data.items)}):match({...base,
+ const judged=plan?rejudge({...base,items:sequence(data.items,meta.format)}):match({...base,
   events:data.events,rows:data.rows,stoppedAt:data.stoppedAt});
  // Derived fields can be omitted in shared files. Verify them whenever
  // supplied and always use the local simulation's score and timeline.
@@ -221,12 +223,13 @@ export function readProgram(text,fallbackFormat='SP',{routeMatch=false}={}){
 export function writeReplay(record){
  const {id,...data}=record;
  checkReplayVersion(data.v);
+ check(supportedRecord(data));
  return encode(data);
 }
 export function readReplay(text,fallbackFormat='SP'){
  const data=readSource(text,fallbackFormat);
  if(data.kind)return data;
  const {items,format,name,music}=data;
- const run=simulate(items,{format,limit:musicLimit(music)});
+ const run=simulate(items,{format,limit:musicLimit(music,format)});
  return {...coachRecord(run,name),music};
 }

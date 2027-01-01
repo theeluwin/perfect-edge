@@ -99,6 +99,8 @@ test('the compiler rejects invalid physics, timings and unaffordable jumps',t=>{
   [b=>b.jump.cost.scale=null,/jump\.cost\.scale/],
   [b=>b.jump.lock.quad=[[75,4]],/jump\.lock\.quad/],
   [b=>b.input.turnChordTicks=1,/input\.turnChordTicks/],
+  [b=>b.input.spinButtonTicks=20,/input\.spinButtonTicks/],
+  [b=>b.input.spinButtonTicks=73,/input\.spinButtonTicks/],
   [b=>b.input.trailTicks=3,/input\.trailTicks/],
   [b=>b.input.unsteadyLinkTicks=13,/input\.unsteadyLinkTicks/],
   [b=>b.input.unsteadyLinkTicks=43,/input\.unsteadyLinkTicks/],

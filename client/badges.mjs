@@ -5,13 +5,12 @@ import {families} from './generated/interface.mjs';
 import {engraving} from './families.mjs';
 import {badgeSession,fields,inField,family} from './badge-session.mjs';
 import {coach} from './badge-coach.mjs';
-import {armCue,armMeter} from './badge-arm.mjs';
 import {attemptFraction} from './badge-goals.mjs';
 import {lessons,badgeTiming} from './generated/badges.mjs';
 import {position} from './game.mjs';
 import {liveMetric} from './training.mjs';
 import {t,msg,points,positionText,suffix} from './i18n.mjs';
-import {commandLine,moveToken} from './inputs.mjs';
+import {commandLine,moveToken,nextMove} from './inputs.mjs';
 import {blade,lessonCards,taskDetails,goalText,taskNumber} from './badge-lessons.mjs';
 import {jumps} from './generated/elements.mjs';
 import {resourceUnits} from './rules.mjs';
@@ -39,14 +38,10 @@ export function emblem(field,passed){
   '<circle class="enamel" r="27" stroke="none"/>'+engraving(field)+'</svg>';
 }
 const check=()=>'<span class="passDot" aria-hidden="true">'+icon('checkMark')+'</span>';
-const cmd=word=>{
- const action=word.replace(/ (홀드|해제)$/,'');
- if(word.endsWith(' 해제'))return moveToken(action,t(word),action==='Arm')+' '+t('놓기');
- if(word.endsWith(' 홀드'))return commandLine(action)+' '+t('유지');
- return commandLine(word);
-};
+const cmd=word=>commandLine(t(word));
 const token=word=>'<span class="drillKey">'+cmd(word)+'</span>';
-const route=words=>words.map(token).join('<span class="drillThen" aria-hidden="true">›</span>');
+const between='<span class="drillThen" aria-hidden="true">'+nextMove+'</span>';
+const route=words=>words.map(token).join(between);
 const free=run=>run.game.rule.kind==='free';
 const countText=(n,total)=>n+' / '+total;
 const targets=r=>r.kind==='entries'?r.jumps.length:r.required;
@@ -106,26 +101,28 @@ function liveRoute(g,info){
  const header=goal+'<div class="entryChecks">'+checks.join('')+'</div>';
  if(state.resetting)return {header,inputs:''};
  const correction=fix.length?'<span class="entryFix"><span class="drillKey isCurrent" aria-current="step">'+cmd(fix[0])+'</span>'+
-  (fix.length>1?'<span class="drillThen" aria-hidden="true">›</span>'+route(fix.slice(1)):'')+'</span>':'';
- // Keep the two physical input events in the lesson and the simulator.
+  (fix.length>1?between+route(fix.slice(1)):'')+'</span>':'';
+ // Keep both physical input events in the preview and the simulator.
  // Only the live jump guide combines them into one stationary cue.
  const pair=(r.kind==='jump'||r.kind==='spinJump')&&words.at(-2)==='Arm 홀드'&&words.at(-1)==='Arm 해제';
  const steps=pair?words.slice(0,-1):words;
+ const timed=pair&&stage>=steps.length-1;
  const cues=steps.map((word,index)=>{
-  if(pair&&index===steps.length-1)return armCue(stage>=index);
+  if(pair&&index===steps.length-1)return '<span class="drillKey armStep'+
+    (timed?' isCurrent" aria-current="step':'')+'">'+moveToken('Arm')+'</span>';
   const done=index<stage;
   // Let the current spin segment settle before cueing the next key.
   const active=index===stage&&!fix.length&&!info.wait;
   return '<span class="drillKey'+(done?' checked':active?' isCurrent':'')+'"'+(active?' aria-current="step"':'')+'>'+
-   (done?icon('checkMark'):'')+cmd(word)+(active&&hold&&!word.endsWith(' 홀드')?'<small>'+t('유지')+'</small>':'')+'</span>';
- }).join('<span class="drillThen" aria-hidden="true">›</span>');
- return {header,inputs:correction+cues};
+   (done?icon('checkMark'):'')+cmd(word)+(active&&hold&&!/ (홀드|해제)$/.test(word)?'<small>'+t('자세 유지')+'</small>':'')+'</span>';
+ }).join(between);
+ return {header,inputs:correction+cues,timed};
 }
 
 export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performance.now(),...options}){
  const progress=badgeSession({saved,save}),shelf=$('badgeShelf'),desk=$('badgeDesk'),trial=$('badgeTrial');
  let run=null,cue=null,statusKey='',routeKey='',lastInputs=null,lastFraction=-1,lastHold=-1,announced=0,showAt=null,hints=false;
- let paintArm=null;
+ let timing=false,visibleCues=false;
  const cards=lessonCards({...options,emblem,progress,chime,begin:()=>start('live'),back,choose(id){
   progress.select(id);open();showLesson();
  }});
@@ -153,7 +150,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
  }
  const field=()=>family(progress.selected);
  function tabs(){
-  shelf.innerHTML='<div role="tablist" aria-label="'+t('뱃지 테스트')+'" class="badgeStrip choiceTabs">'+fields.map(f=>{
+  shelf.innerHTML='<div role="tablist" aria-label="'+t('테스트')+'" class="badgeStrip choiceTabs">'+fields.map(f=>{
    const name=t(families[f].label),active=f===field();
    return '<button role="tab" style="--inkBadge:'+families[f].color+'" aria-controls="badgeTasks" aria-selected="'+active+
     '" tabindex="'+(active?0:-1)+'" id="tab-'+f+'" data-field="'+f+'" aria-label="'+name+' · '+countText(progress.count(f),inField(f).length)+'">'+
@@ -189,7 +186,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
     '<div id="trialCues" class="sampleRoute drillRoute"></div></div>'+
    '<small id="taskStorage" hidden>'+t('현재 세션에서만 사용할 수 있습니다.')+'</small>';
   $('drill').scrollTop=0;
-  statusKey=routeKey='';lastInputs=paintArm=null;lastFraction=lastHold=-1;
+  statusKey=routeKey='';lastInputs=null;timing=false;lastFraction=lastHold=-1;
  }
  function render(){
   if(!run)return;
@@ -217,7 +214,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
   home();
  }
  function close(){
-  run=null;showAt=paintArm=null;cards.restoreRink();delete document.body.dataset.finishing;
+  run=null;showAt=null;timing=false;cards.restoreRink();delete document.body.dataset.finishing;
   for(const el of [shelf,desk,trial]){el.hidden=true;el.replaceChildren()}
   delete document.body.dataset.badge;
   document.body.style.removeProperty('--badgeInk');
@@ -297,7 +294,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
     setHints(!recall||hints);
    }
   }
-  if(complete){finish();return}
+  if(complete){timing=false;finish();return}
   // Foot transfers expose their destination before the move is judged.
   // Keep the original instruction until the same tick as the check.
   // In an Axel sequence the next takeoff can be buffered during the transfer.
@@ -310,20 +307,18 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
     g.foot,g.edge,g.back,entry?.foot,entry?.edge,entry?.back].join('|');
    if(routeKey!==next){
     routeKey=next;
-    const {header,inputs}=liveRoute(g,info);
+    const {header,inputs,timed=false}=liveRoute(g,info);
+    timing=timed;
     $('liveRoute').innerHTML=header;
     // Updating the speed readout must not rebuild or scroll the strip.
     if(inputs!==lastInputs){
      lastInputs=inputs;
      const strip=$('trialCues');
      strip.innerHTML=inputs;
-     const meter=strip.querySelector('.armCue.isCurrent');
-     paintArm=meter?armMeter(meter):null;
      centerLiveCue();
     }
    }
   }
-  paintArm?.(g);
  }
  function advance(ticks){
   run.advance(ticks);
@@ -336,6 +331,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
  // The cue strip keeps its size and scroll position. A recall hides the
  // commands from both sighted players and assistive technology.
  function setHints(visible){
+  visibleCues=visible;
   $('showHint').setAttribute('aria-pressed',String(visible));
   $('trialCues').setAttribute('aria-hidden',String(!visible));
  }
@@ -370,6 +366,7 @@ export function badgeDesk({saved,save,scene,home,chime=()=>{},now=()=>performanc
  };
  return {open,close,back,render,update,advance,finish,revealResult,showAward:cards.showAward,
   restoreRink(){cards.restoreRink();cue=null},
+  get timing(){return timing&&visibleCues&&!gallery()&&!competition()},
   get closing(){return !!run&&!gallery()&&!competition()&&!!run.game.outro},
   retry(){if(competition()&&run.finished)start('live')},
   get competition(){return competition()},get name(){return taskDetails(run.id)[0]},

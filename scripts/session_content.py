@@ -8,7 +8,7 @@ def session_settings(tracks, commands):
     check(data.keys() == {"defaultTracks", "timing", "workspace", "practice"}, "session.yml: sections")
     by_id = {song["id"]: song for song in tracks}
     defaults = data["defaultTracks"]
-    check(defaults.keys() == {"SP", "FS"} and
+    check(defaults.keys() == {"SP", "FS", "EX"} and
           all(by_id.get(key, {}).get("program") == fmt for fmt, key in defaults.items()),
           "session.yml: defaultTracks must match program format")
     # Bounds prevent unbounded files or timers caused by unit errors.

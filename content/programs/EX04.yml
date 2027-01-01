@@ -1,0 +1,95 @@
+# Can-Can
+# 발끝을 구르며 시작해 양쪽 하이 킥을 교차한다. 마지막 총주에서는 백플립을 두 번 뛴다.
+- {k: gap, n: 1.7, phrase: salute, lead: L, gesture: reach, gaze: lead, accent: early, join: snap}
+- {k: connect, n: 2.6, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: toeStep, glide: 12}
+    - {k: toeStep, glide: 12}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 12}
+    - {k: crossRoll, glide: 15}
+    - {k: crossRoll, glide: 15}
+    - {k: choctaw, glide: 13}
+    - {k: twizzle, glide: 13, revs: 2}
+    - {k: chasse, glide: 12}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 16}
+- {k: gap, n: 1.8, phrase: developpe, lead: R, gesture: fan, gaze: lead, accent: late}
+- {k: connect, n: 2.4, path: quick}
+- {k: Lz, n: 3, variant: tanoR}
+- {k: T, n: 2, link: true, variant: tanoL}
+- {k: T, n: 2, link: true, variant: tanoR}
+- {k: connect, n: 2.6, path: quick}
+- k: choreo
+  n: 8.9
+  moves:
+    - {k: fan, hold: 117, side: R}
+    - {k: fan, hold: 117, join: toeStep, side: L}
+    - {k: fan, hold: 113, join: chasse, side: R}
+    - {k: fan, hold: 113, join: toeStep, side: L}
+- {k: gap, n: 1.9, phrase: burst, lead: L, gesture: star, gaze: high, accent: pulse}
+- {k: connect, n: 2.5, path: quick}
+- k: flySit
+  n: 5
+  spin:
+    flying: true
+    stages:
+      - {pose: low, turns: 4, tight: true}
+      - {pose: broken, turns: 3, hop: true}
+      - {pose: pancake, turns: 4, change: true}
+      - {pose: low, turns: 4, tight: true}
+- {k: gap, n: 1.6, phrase: pull, lead: L, gesture: arrow, gaze: lead, accent: early}
+- {k: connect, n: 2.5, path: quick}
+- {k: A, n: 3}
+- {k: Eu, n: 1, link: true}
+- {k: F, n: 3, link: true}
+- {k: gap, n: 1.7, phrase: turnHead, lead: L, gesture: frame, gaze: away, accent: pulse}
+- {k: connect, n: 2.6, path: quick}
+- k: steps
+  n: 0
+  steps:
+    - {k: chasse, glide: 10}
+    - {k: crossRoll, glide: 12}
+    - {k: crossRoll, glide: 12}
+    - {k: three, glide: 13}
+    - {k: mohawk, glide: 16}
+    - {k: counter, glide: 12}
+    - {k: bracket, glide: 12}
+    - {k: rocker, glide: 12}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 10}
+    - {k: toeStep, glide: 6}
+    - {k: toeStep, glide: 10}
+    - {k: choctaw, glide: 13}
+    - {k: twizzle, glide: 9, revs: 3, reverse: true}
+    - {k: twizzle, glide: 15, revs: 3}
+- {k: gap, n: 1.7, phrase: fan, lead: R, gesture: fan, gaze: away, accent: late}
+- {k: connect, n: 2.5, path: quick}
+- k: choreo
+  n: 9.4
+  moves:
+    - {k: Y, hold: 135, side: R}
+    - {k: lunge, hold: 90, join: three, side: L}
+    - {k: Y, hold: 135, join: push, side: L}
+    - {k: fan, hold: 129, join: reverse, side: R}
+- {k: connect, n: 2.5, path: quick}
+- k: comb
+  n: 6
+  spin:
+    stages:
+      - {pose: camel, turns: 4}
+      - {pose: low, turns: 4, change: true}
+      - {pose: up, turns: 3, hop: true}
+      - {pose: scratch, turns: 7}
+- {k: gap, n: 1.8, phrase: salute, lead: R, gesture: reach, gaze: lead, accent: pulse}
+- {k: connect, n: 2.7, path: quick}
+- {k: backflip, n: 0}
+- {k: gap, n: 1.7, phrase: passe, lead: L, gesture: crown, gaze: lead, accent: early}
+- {k: connect, n: 2.3, path: quick}
+- {k: backflip, n: 0}
+- {k: gap, n: 4.7, phrase: burst, lead: L, gesture: star, gaze: high, accent: early, ending: beat, freeze: 1.6}

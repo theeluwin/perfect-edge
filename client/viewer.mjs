@@ -7,8 +7,8 @@ import {t} from './i18n.mjs';
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const wrap=x=>((x+180)%360+360)%360-180;
-export function orbit(stage,invalidate,initial=defaultAngle,onMatchTap=()=>{}){
- const panel=$('cameraPanel'),canvas=stage.canvas,auto=$('autoView');
+export function orbit(stage,invalidate,initial=defaultAngle,onMatchTap=()=>{},saveLights=()=>{}){
+ const panel=$('cameraPanel'),canvas=stage.canvas,auto=$('autoView'),lights=$('galaLights');
  const yawInput=$('yaw'),pitchInput=$('pitch'),zoomInput=$('magnification');
  pitchInput.min=camera.minPitch;
  pitchInput.max=camera.maxPitch;
@@ -44,6 +44,8 @@ export function orbit(stage,invalidate,initial=defaultAngle,onMatchTap=()=>{}){
  const start=(layout,plan=null)=>{
   locked=title=fixed=false;tap=null;points.clear();panel.hidden=true;
   reset();stage.plan=plan;
+  $('galaLightsOption').hidden=plan?.format!=='EX';
+  lights.checked=stage.galaLights!==false;
   fixed=layout==='badge';locked=fixed||layout==='match';title=layout==='home';
   live=liveShot();rail=null;last=-1;
   auto.checked=layout==='match'||layout==='plan'&&
@@ -80,6 +82,12 @@ export function orbit(stage,invalidate,initial=defaultAngle,onMatchTap=()=>{}){
   if(!panel.hidden)sync();
  };
  auto.onchange=()=>{if(locked){auto.checked=!fixed;return}catchUp=auto.checked;invalidate()};
+ lights.onchange=()=>{
+  if(stage.plan?.format!=='EX')return;
+  stage.galaLights=lights.checked;
+  saveLights(lights.checked);
+  invalidate();
+ };
  const toggleZoom=()=>set(stage.yaw,stage.magnification>1?1:1.35);
  yawInput.oninput=()=>set(+yawInput.value,stage.magnification);
  pitchInput.oninput=()=>set(stage.yaw,stage.magnification,+pitchInput.value);

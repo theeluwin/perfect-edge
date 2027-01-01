@@ -17,7 +17,7 @@ const url=(name,path)=>'https://cdn.jsdelivr.net/npm/'+name+'@'+dependencies[nam
 const sha384=bytes=>'sha384-'+createHash('sha384').update(bytes).digest('base64');
 const geometry='three/addons/utils/BufferGeometryUtils.js';
 
-// Only the browser uses these facades. Their fallback URLs are page-relative
+// Only the browser uses these facades. Their fallback URLs are module-relative
 // so the same output works at the site root or in a GitHub Pages subdirectory.
 export async function prepareAssets(root){
  const dev=root==='client';
@@ -58,12 +58,13 @@ export async function prepareAssets(root){
  const fontSource="src:url('"+face.remote+"') format('woff2'),url('"+face.local+"') format('woff2')";
  const fonts='@font-face{font-family:Pretendard;'+fontSource+';font-weight:100 900;font-display:swap}'+
   '@font-face{font-family:RateMark;'+fontSource+';font-weight:100 900;unicode-range:U+00D7;size-adjust:128%;font-display:swap}';
- function page(html){
+ function page(html,prefix='./'){
+  const paths=Object.fromEntries(Object.entries(imports).map(([k,v])=>[k,prefix+v.slice(2)]));
   return html.replace('<!-- dependencies -->',[
-   '<script type="importmap">'+JSON.stringify({imports,integrity})+'</script>',
+   '<script type="importmap">'+JSON.stringify({imports:paths,integrity})+'</script>',
    '<link rel="preload" href="'+face.remote+'" as="font" type="font/woff2" crossorigin integrity="'+integrity[face.remote]+'">',
    ...Object.keys(integrity).filter(x=>x!==face.remote).map(x=>'<link rel="modulepreload" href="'+x+'" crossorigin integrity="'+integrity[x]+'">'),
-   '<style>'+fonts+'</style>'
+   '<style>'+fonts.replaceAll(face.local,prefix+face.local.slice(2))+'</style>'
   ].join('\n'));
  }
  return {alias,page};

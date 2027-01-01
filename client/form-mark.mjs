@@ -9,6 +9,7 @@ export function rememberForm(g,now=g.now){
  const s=g.spin,t=g.twizzle;
  list.push({
   now,finishWeight:finishWeight(g),finishFrom:g.finishFrom,foot:g.foot,back:g.back,edge:g.edge,speed:g.speed,
+  distance:g.distance,track:g.track&&{heading:g.track.heading},
   spinExit:g.spinExit,pose:g.pose,poseAt:g.poseAt,arms:{...g.arms},
   spin:s&&{start:s.start,turns:s.turns,entryRate:s.entryRate,rpm:s.rpm,hop:s.hop,flying:s.flying,sign:s.sign},
   twizzle:t&&{start:t.start,turns:t.turns,sign:t.sign,single:t.single},

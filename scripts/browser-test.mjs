@@ -5,6 +5,19 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const url=process.argv[2]||'http://127.0.0.1:4173/';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,
  args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+async function localPage(options,errors=[]){
+ const page=await browser.newPage({reducedMotion:'reduce',...options});
+ const {origin}=new URL(url);
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(url))errors.push(r.url())});
+ // Exercise the packaged resources without sending automated traffic to analytics.
+ await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ page.setDefaultTimeout(15000);
+ await page.goto(url);
+ await page.waitForSelector('html:not(.boot)');
+ await page.evaluate(()=>document.fonts.ready);
+ return page;
+}
 const viewports=[
  [320,568],[360,640],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],
  [768,1024],[820,1180],[1024,768],[1180,820],[1280,720],[1440,900],[1920,1080]
@@ -21,9 +34,13 @@ async function verifyLabels(page){
  const language=page.locator('#languages select');
  const languages=await language.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value));
  await page.setViewportSize({width:320,height:568});
- let wrapped=0;
  for(const id of languages){
   await language.selectOption(id);
+  await page.evaluate(()=>document.fonts.ready);
+  const tools=await page.locator('header .homeLabel:visible').evaluateAll(names=>names.map(el=>
+   el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=parseFloat(getComputedStyle(el).lineHeight)*2+1));
+  assert.equal(tools.length,5,id+' · toolbar');
+  assert.ok(tools.every(Boolean),id+' · toolbar captions fit in two lines');
   await page.locator('#mode [data-mode=badge]').tap();
   await page.locator('#badgeDesk [data-badge=start]').tap();
   const footer=()=>page.locator('#badgeLesson .actions button:visible').evaluateAll(nodes=>
@@ -40,12 +57,11 @@ async function verifyLabels(page){
    const label=button.querySelector('span'),style=getComputedStyle(label);
    return {aligned:['start','left'].includes(style.textAlign),
     fits:button.scrollWidth<=button.clientWidth+1&&label.scrollWidth<=label.clientWidth+1,
-    wraps:label.clientHeight>parseFloat(style.lineHeight)*1.5,
+    lines:Math.round(label.clientHeight/parseFloat(style.lineHeight)),
     icon:button.querySelector('svg use')?.getAttribute('href')};
   }));
   assert.deepEqual(report.map(item=>item.icon),['#medal','#cup','#edit','#boot']);
-  assert.ok(report.every(item=>item.aligned&&item.fits),id+' · menu labels');
-  wrapped+=report.filter(item=>item.wraps).length;
+  assert.ok(report.every(item=>item.aligned&&item.fits&&item.lines<=2),id+' · menu labels');
   await page.locator('#mode [data-mode=plan]').tap();await page.locator('#newProgram').tap();
   assert.ok(await page.locator('#planner .planActions').evaluate(row=>{
    const first=row.firstElementChild;
@@ -55,9 +71,13 @@ async function verifyLabels(page){
   }),id+' · mobile editor actions');
   const summary=page.locator('#totals');
   assert.ok(await summary.evaluate(el=>el.scrollWidth<=el.clientWidth+2),id+' · mobile editor summary');
+  await page.locator('#planEX').check();
+  await page.locator('#planner.exhibition #totals .showInfo').waitFor();
+  assert.ok(await summary.evaluate(el=>el.scrollWidth<=el.clientWidth+2),id+' · EX summary');
+  await page.locator('#planSP').check();
   await page.locator('#exitPlanner').tap();await page.locator('#archiveView .close').tap();
  }
- assert.ok(wrapped>0,'exercise a real two-line menu label');
+ console.log(languages.length+' languages · menu, test card and SP/EX editor labels passed');
  await page.setViewportSize({width:390,height:844});
 }
 
@@ -107,10 +127,41 @@ async function fits(page,selector){
   rect.y+rect.height<=height+1,selector+' '+width+'×'+height);
 }
 
+async function verifyCommandLabels(page){
+ const click=selector=>page.locator(selector).first().click();
+ await page.locator('#languages select').selectOption('ko');
+ await click('#mode [data-mode=practice]');
+ await click('.guideOpen');
+ const labels=selector=>page.locator(selector+' .inputChord').evaluateAll(nodes=>
+  nodes.filter(el=>/^Arm (홀드|해제)$/.test(el.textContent)).map(el=>{
+   const style=getComputedStyle(el);
+   return {label:el.textContent,weight:style.fontWeight,color:style.color,
+    current:!!el.closest('.isCurrent')};
+  }));
+ const guide=await labels('#entries .guideInputs');
+ const reference=guide[0];
+ assert.ok(reference&&Number(reference.weight)<600);
+ const separator=await page.locator('#entries .inputSeparator').first().evaluate(el=>getComputedStyle(el).color);
+ assert.notEqual(separator,reference.color);
+ await click('#book .close');
+ await click('#goHome');
+ await click('#mode [data-mode=badge]');
+ await click('#tab-spin');
+ await click('[data-task=spin4]');
+ const preview=await labels('#badgeCues');
+ await click('#badgeDesk [data-badge=start]');
+ for(const cues of [guide,preview,await labels('#lessonCues')]){
+  assert.deepEqual([...new Set(cues.map(c=>c.label))].sort(),['Arm 해제','Arm 홀드']);
+  for(const cue of cues){
+   assert.equal(cue.weight,reference.weight);
+   if(!cue.current)assert.equal(cue.color,reference.color);
+  }
+ }
+}
+
 async function verifyDesktopKeys(){
- const page=await browser.newPage({hasTouch:false,reducedMotion:'reduce'});
- await page.goto(url);
- await page.waitForSelector('html:not(.boot)');
+ const errors=[];
+ const page=await localPage({hasTouch:false},errors);
  await page.click('#manual');
  await page.setViewportSize({width:390,height:844});
  assert.ok(await page.locator('#padGuide').isHidden());
@@ -123,6 +174,10 @@ async function verifyDesktopKeys(){
  await page.keyboard.press('Escape');
  await page.waitForSelector('#keyView',{state:'hidden'});
  await fits(page,'#helpView');
+ await page.keyboard.press('Escape');
+ await page.waitForSelector('#helpView',{state:'hidden'});
+ await verifyCommandLabels(page);
+ assert.deepEqual(errors,[]);
  await page.close();
 }
 
@@ -220,17 +275,9 @@ async function verifySheet(page){
 }
 
 async function verify(lang){
- const page=await browser.newPage({isMobile:true,hasTouch:true,reducedMotion:'reduce',
-  viewport:{width:390,height:844}});
  const errors=[];
- page.on('pageerror',e=>errors.push(e.message));
- page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(url))errors.push(r.url())});
- // Offline fallback fonts and local assets must support all the controls.
- await page.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/,route=>route.abort());
- page.setDefaultTimeout(15000);
+ const page=await localPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}},errors);
  const tap=selector=>page.locator(selector).first().tap();
- await page.goto(url);
- await page.waitForSelector('html:not(.boot)');
  if(lang==='ko')await verifyLabels(page);
  await page.locator('#languages select').selectOption(lang);
  assert.equal(await page.locator('h1 strong').innerText(),'Perfect Edge');
@@ -370,5 +417,9 @@ async function verify(lang){
 }
 try{
  await verifyDesktopKeys();
- for(const lang of Object.keys(titles))await verify(lang);
+ const selected=process.argv.slice(3);
+ for(const lang of selected.length?selected:Object.keys(titles)){
+  assert.ok(Object.hasOwn(titles,lang),lang);
+  await verify(lang);
+ }
 }finally{await browser.close()}

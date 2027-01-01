@@ -63,7 +63,7 @@ test('reading, replaying and seeking a score never affect the original simulatio
 
 test('every sample score is ordered and bounded by each original row',()=>{
  for(const [id,items] of Object.entries(showcases)){
-  const plan=trace(items,{format:id.slice(0,2),limit:musicLimit(id)});
+  const plan=trace(items,{format:id.slice(0,2),limit:musicLimit(id,id.slice(0,2))});
   let prev=0;
   for(const {at,cmd,row} of scoreCues(plan)){
    const {start,end}=plan.rows[row];

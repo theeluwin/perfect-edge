@@ -1,11 +1,11 @@
 import {showcases} from './showcase.mjs';
 import {trackOf,tracksFor} from './catalog.mjs';
 import {musicName} from './music-ui.mjs';
-import {readSnapshot} from './draft.mjs';
+import {readSnapshot,matchFormat} from './draft.mjs';
 import {t} from './i18n.mjs';
 
 export function fitsProgram(data,format,chapter,available){
- if(!data?.items?.length||!data.music||data.format!==format)return false;
+ if(!matchFormat(format)||!data?.items?.length||!data.music||data.format!==format)return false;
  if(chapter&&(chapter.format!==format||chapter.music!==data.music))return false;
  const track=trackOf(data.music);
  return track?track.program===format:data.music.startsWith('local:')&&!!available?.(data.music);

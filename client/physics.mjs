@@ -33,18 +33,21 @@ export function launch(code,speed,stamina,comboIndex=0,variant='normal') {
   speed = clamp(speed,0,100);
   stamina = clamp(stamina,0,100);
   comboIndex = Math.max(0,Math.floor(comboIndex));
+  // Exhibition chains can outlast the calibrated three-jump approach.
+  // Keep the real index, but don't shrink successive lifts toward zero.
+  const load = Math.min(comboIndex,scoring.maxJumpChain-1);
   // Stamina affects axis formation and landing control only.
   const v=speed/100;
   const {efficiency,liftBoost=0,launch:t=tuning}=jumps[code];
   const push = Math.sqrt(t.standing**2+v*v*(t.full**2-t.standing**2))+liftBoost;
-  const velocity = push/Math.sqrt(1+tuning.combinationLiftLoss*comboIndex);
+  const velocity = push/Math.sqrt(1+tuning.combinationLiftLoss*load);
   const min=tuning.standingFraction;
   return {
     code,speed,stamina,comboIndex,variant,velocity,
     half:code==='A'?.5:0,
     apex:velocity**2/(2*gravity),
     frames:2*velocity/gravity*hz,
-    rate:tuning.rotationRate*(min+(1-min)*v)*efficiency/Math.sqrt(1+tuning.combinationTurnLoss*comboIndex)
+    rate:tuning.rotationRate*(min+(1-min)*v)*efficiency/Math.sqrt(1+tuning.combinationTurnLoss*load)
   };
 }
 export function heightAt(jump,frame) {

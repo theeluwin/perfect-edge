@@ -37,7 +37,7 @@ test('a sit foot change folds the free knee and passes through a low two-blade p
  }
 });
 
-test('the combination lesson shows a balanced exchange and three settled sit turns on the second foot',()=>{
+test('the combination spin test demo shows a balanced exchange and three settled sit turns on the second foot',()=>{
  const {game:g}=createTrial('spin6',{demo:true});
  const width=()=>at('Hand.L').distanceTo(at('Hand.R'));
  let initialWidth,settled,last,pivot=false;

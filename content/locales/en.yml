@@ -3,10 +3,24 @@
 # Keep action particles (Pull In, Take Off), edge names and codes intact.
 # Keep prose, placeholders and units (f, s, rev, pts) in their original case.
 name: English
+search:
+  genre: "Figure Skating Simulation Game"
+  description: "Control jumps and spins, choreograph your own programs to music, and compete in this 3D figure skating simulator."
 messages:
+  "동시 입력": "Together"
+  "순차 입력": "Then"
+  "다음 동작": "Next Move"
+  "자동 조명": "Auto Lighting"
+  "민소매": "Sleeveless Top"
+  "재킷": "Jacket"
+  "갈라쇼": "Gala"
+  "프로그램 종류": "Program Type"
+  "자유 구성": "Free Layout"
+  "갈라쇼는 음악의 처음 {time}까지 재생됩니다.": "Gala playback stops at {time}."
+  "테스트": "Tests"
+  "인형": "Plushies"
+  "외형": "Style"
   "왼쪽 방향판을 누르거나 드래그하세요. 오른쪽 버튼은 동시에 누르거나 길게 누를 수 있습니다.": "Tap or drag on the left pad. You can hold down the buttons on the right or press several at once."
-  "종목과 지정곡이 일치하는 프로그램을 선택하세요.": "Choose a program that matches the segment and the assigned track."
-  "이 기기에서 재생할 수 있는 음악이 포함된 프로그램을 선택하세요.": "Choose a program with music available on this device."
   "악보": "Program Guide"
   "새 프로그램": "New Program"
   "프로그램 목록": "Programs"
@@ -107,7 +121,7 @@ messages:
   "피부색": "Skin Tone"
   "상의": "Top"
   "셔츠": "Shirt"
-  "경기복": "Skating Top"
+  "연습복": "Practice Top"
   "하의": "Bottoms"
   "바지": "Pants"
   "레깅스": "Leggings"
@@ -200,28 +214,21 @@ messages:
   "실제 해제": "Actual Release"
   "회전수": "Revolutions"
   "공통 도약 입력": "Shared Takeoff Input"
-  "놓기": "Release"
   "회전 속도": "Spin Speed"
-  Turn 해제: Release Turn
-  Pose 해제: Release Pose
-  ←+Arm 홀드: Hold ←+Arm
   Turn으로 스핀을 마치세요.: Use Turn to exit the spin.
   한 손만 사용해 자유발을 잡으세요.: Catch the free foot with one hand only.
   "토루프가 뜨면 모호크와 악셀을 미리 입력하세요. 두 점프 모두 Arm은 쓰지 않습니다.": "Queue the Mohawk and Axel while the Toe Loop is in the air. Do not press Arm on either jump."
   "악셀의 착지 엣지에서 오일러를 뛰면 플립의 진입 엣지로 착지합니다. 세 점프 모두 Arm을 누르지 마세요.": "Take off for the Euler from the Axel landing edge and land on the Flip takeoff edge. Do not press Arm on any of the three jumps."
   스텝 사이의 간격을 줄이세요.: Shorten the gap between steps.
   "스핀을 마친 뒤 속도가 부족하면 다시 가속하세요.": "If you need more speed, build it up again after the spin."
-  "뱃지 테스트": "Badge Tests"
   "목록": "All Tasks"
   "다시 하기": "Retry"
   "통과": "Passed"
   "완료": "Complete"
   "내 연기 보기": "Watch My Performance"
-  "쇼트 연습": "Practice SP"
   "뱃지 획득": "Badge Earned"
   "시범 보기": "Watch Demo"
   "시범 중": "Demo"
-  "싱글 연습": "Single Jump Practice"
   "조작 예시": "Example Inputs"
   "이탈": "Exit"
   "현재 자세": "Position"
@@ -322,14 +329,6 @@ messages:
   활주 자세: Glide Positions
   양발 기술: Two-Foot Moves
   연속기: Linked Moves
-  Arm 홀드: Hold Arm
-  Arm 해제: Release Arm
-  Arm 홀드 › Arm 해제: Hold Arm › Release Arm
-  ↖+Arm 홀드 / ↗+Arm 홀드: Hold ↖+Arm / Hold ↗+Arm
-  ↑+Arm 홀드 › Arm 해제: Hold ↑+Arm › Release Arm
-  ↓↘→+Turn 홀드: ↓↘→+Turn (Hold)
-  ↓↙←+Turn 홀드: ↓↙←+Turn (Hold)
-  ↓+Arm 홀드: Hold ↓+Arm
   기본: Standard
   싯: Sit
   후굴 싯: Layback Sit
@@ -682,6 +681,7 @@ messages:
   아웃 엣지: Outside
   플랫 엣지: Flat
   '{n}회전': '{n} rev'
+  "{key} 홀드": "Hold {key}"
   '{key} 해제': Release {key}
   플라잉 {spin}: Flying {spin}
   '{pose} 스핀': '{pose} Spin'
@@ -799,7 +799,6 @@ messages:
   팔을 높이 뻗기: High Reach
   앞으로 다리 뻗기: Front Extension
   기본 활주: Simple Glide
-  곡별 예제: Examples by Track
   기초 원리: Fundamentals
   소리: Sound
   음악: Music
@@ -872,7 +871,6 @@ messages:
   측면 고정: Fixed · Side View
   사선 고정: Fixed · Three-Quarter View
   활주 중 방향 입력 없이 길게 누르면 안무로 체력을 더 빨리 회복합니다.: While gliding, hold Pose without pressing a direction to perform choreo and recover stamina faster.
-  Pose 홀드: Hold Pose
   파세: Passé
   쿠드피에: Cou-De-Pied
   앞으로 발끝 뻗기: Point Toe Forward

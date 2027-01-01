@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readoutsFixture} from '../support/readouts.mjs';
 import {Game} from '../../client/game.mjs';
 import {backflip} from '../../client/backflip.mjs';
+import {near} from '../support/assertions.mjs';
 
 function gauges(ctx,reduced=false){
  const {view,tracks}=readoutsFixture(ctx,{reduced});
@@ -11,6 +12,55 @@ function gauges(ctx,reduced=false){
   return tracks.map(el=>Number(el.style['--shortage-tint']??0));
  };
 }
+
+test('free practice reports each element’s cost at match rates without spending stamina',ctx=>{
+ const {view,get}=readoutsFixture(ctx);
+ for(const perform of [
+  g=>g.act('Turn',4),
+  g=>{g.act('Turn',6,'236');g.act('Turn');g.advance(27)},
+  g=>{g.act('Jump',6,'236');g.advance(g.air.lift+g.air.jump.frames)},
+  g=>{g.act('Jump',6,'236');g.advance(g.air.lift+1);g.hand(true);g.advance(g.air.jump.frames-1)},
+  g=>{g.back=true;g.speed=backflip.minimumSpeed;g.act('Jump',8,backflip.seq);g.advance(g.air.lift+g.air.jump.frames)},
+  g=>{g.act('Fly',4,'214');g.advance(54);g.act('RK');g.act('Jump');g.hand(true);g.advance(60);g.endSpin()}
+ ]){
+  const live=new Game('match'),g=new Game();
+  g.startPractice();live.speed=g.speed;
+  perform(live);perform(g);
+  assert.ok(live.stamina<100);
+  near(g.lastAction.staminaDelta,live.stamina-100);
+  assert.equal(g.stamina,100);
+  assert.equal(live.lastAction.staminaDelta,undefined);
+  view.result(g.lastAction);
+  assert.match(get('result').innerHTML,/#bolt.*−[0-9]/);
+  view.result(g.lastAction,true);
+  assert.doesNotMatch(get('result').innerHTML,/energyDelta/);
+  const initial=g.lastAction.staminaDelta;
+  g.advance(220);
+  near(g.lastAction.staminaDelta,initial);
+ }
+});
+
+test('a held pose updates the same recovery reading and a new step gets its own cost',ctx=>{
+ const {view,get,writes}=readoutsFixture(ctx);
+ const g=new Game(),live=new Game('match');
+ g.startPractice();live.speed=g.speed;live.stamina=65;
+ for(const h of [g,live]){h.act('Pose',6);h.advance(60)}
+ const call=g.lastAction;
+ near(call.staminaDelta,live.stamina-65);
+ view.result(call);
+ const first=get('result').innerHTML;
+ assert.match(first,/energyDelta gain.*\+[0-9]/);
+ view.result(call);
+ assert.equal(writes.length,1);
+ for(const h of [g,live])h.advance(120);
+ assert.equal(g.lastAction,call);
+ near(call.staminaDelta,live.stamina-65);
+ view.result(call);assert.notEqual(get('result').innerHTML,first);
+ const recovery=call.staminaDelta,before=live.stamina;
+ for(const h of [g,live])h.act('Turn',4);
+ near(g.lastAction.staminaDelta,live.stamina-before);
+ assert.equal(call.staminaDelta,recovery);
+});
 
 test('the shortage tint follows the playback clock, including a paused or repeated frame',ctx=>{
  const paint=gauges(ctx);

@@ -1,4 +1,5 @@
 import {projectSlug} from './project.mjs';
+import {resource} from './site.mjs';
 import {trackOf,tracks,trackGain} from './catalog.mjs';
 import {buttonChimes} from './button-chimes.mjs';
 
@@ -25,14 +26,14 @@ export function lobby(sound){
  const queue=playlist(tracks.map(x=>x.id));
  const song=new Audio();
  song.preload='none';
- song.src=trackOf(queue.id).file;
+ song.src=resource(trackOf(queue.id).file);
  if(queue.offset>0)song.currentTime=queue.offset;
  song.addEventListener('ended',()=>{
-  queue.next();song.src=trackOf(queue.id).file;refresh();
+  queue.next();song.src=resource(trackOf(queue.id).file);refresh();
  });
  song.addEventListener('pause',()=>{if(!song.ended)queue.save(song.currentTime)});
  window.addEventListener('pagehide',()=>queue.save(song.currentTime));
- let wanted=false,attempting=false,pausedByPolicy=false,chimes;
+ let wanted=false,attempting=null,pausedByPolicy=false,chimes;
  function volume(){
   chimes?.volume();
   song.volume=.38*sound.level*trackGain(queue.id);
@@ -41,10 +42,13 @@ export function lobby(sound){
  function refresh(){
   const canPlay=wanted&&!document.hidden&&!sound.muted&&sound.level>0;
   volume();
-  if(!canPlay){song.pause();return}
+  if(!canPlay){attempting=null;if(!song.paused)song.pause();return}
   if(!song.paused||attempting||pausedByPolicy)return;
-  attempting=true;
-  song.play().catch(e=>{pausedByPolicy=e.name==='NotAllowedError'}).finally(()=>{attempting=false});
+  // A fast return can precede rejection of the previous play request.
+  const request=attempting=song.play();
+  request.catch(e=>{
+   if(attempting===request)pausedByPolicy=e.name==='NotAllowedError';
+  }).finally(()=>{if(attempting===request)attempting=null});
  }
  function preload(){
   const ctx=sound.unlock();
@@ -59,7 +63,10 @@ export function lobby(sound){
  },true);
  document.addEventListener('click',e=>{
   // Some touch devices grant audio only when the gesture finishes.
-  if(e.isTrusted&&chimes?.context.state!=='running')preload();
+  if(e.isTrusted){
+   if(chimes?.context.state!=='running')preload();
+   if(pausedByPolicy){pausedByPolicy=false;refresh()}
+  }
   chimes?.click(e);
  },true);
  document.addEventListener('input',e=>{
@@ -74,7 +81,10 @@ export function lobby(sound){
  for(const event of ['pointerover','focusin','click']){
   menu.addEventListener(event,e=>choose(e.target.closest('button')));
  }
- return {menuMusic(on){wanted=on;refresh()},
+ return {menuMusic(mode,auditioning){
+   wanted=!auditioning&&(mode==='home'||mode==='badge');
+   refresh();
+  },
   editorChime:kind=>chimes?.press(kind),badgeChime:kind=>chimes?.progress(kind)};
 }
 

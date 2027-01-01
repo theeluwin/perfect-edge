@@ -1,3 +1,4 @@
+import {resource} from './site.mjs';
 import {projectSlug} from './project.mjs';
 import {audio as settings} from './generated/interface.mjs';
 import {trackOf,trackGain,wizard} from './catalog.mjs';
@@ -233,7 +234,7 @@ export class Soundtrack{
   // must not restart either a live song or the replay clock.
   return this.loading=Promise.all(sources.map(async id=>{
    try{
-    const res=await fetch('audio/'+id+(id==='arena-air'?'.mp3':'.flac'));
+    const res=await fetch(resource('audio/'+id+(id==='arena-air'?'.mp3':'.flac')));
     if(!res.ok)throw Error(id);
     return [id,await ctx.decodeAudioData(await res.arrayBuffer())];
    }catch{console.warn('No rink audio:',id)}
@@ -256,7 +257,7 @@ export class Soundtrack{
   const task=(async()=>{
    const song=id===wizard.id?wizard:trackOf(id);
    // An updated performance can keep the same catalog slot.
-   const data=song?await fetch(song.file+'?v='+song.sha256.slice(0,12)):(memory.get(id)||await tx('readonly',s=>s.get(id)))?.file;
+   const data=song?await fetch(resource(song.file)+'?v='+song.sha256.slice(0,12)):(memory.get(id)||await tx('readonly',s=>s.get(id)))?.file;
    if(!data||data.ok===false)throw Error('missing');
    const audio=await ctx.decodeAudioData(await data.arrayBuffer());
    musicLevels.set(audio,trackGain(id));

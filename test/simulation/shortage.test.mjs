@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {Game,SHORTAGE_TICKS,SPIN_HOP_TICKS} from '../../client/game.mjs';
 import {TICKS} from '../../client/time.mjs';
 import {tricks} from '../../client/physics.mjs';
-import {roll,down,up} from '../support/input.mjs';
+import {roll,down,up,chord} from '../support/input.mjs';
 import {motionRig} from '../support/rig.mjs';
 import {spin,glide,jump} from '../../client/generated/balance.mjs';
 import {recordGame,stream} from '../../client/replay.mjs';
@@ -183,3 +183,30 @@ for(const {name,spins,resources,joints} of [
   }
  });
 }
+
+test('a two-foot spin in free practice checks the turn without a warning, debit or input lock',()=>{
+ for(const side of ['ArrowRight','ArrowLeft'])for(const keys of [
+  ['KeyG'],['KeyD','KeyF'],['KeyG','Space'],['KeyD','KeyF','Space']
+ ]){
+  const g=new Game();g.startPractice();
+  g.act('AK');g.advance(30);
+  g.notify('한 발로 진입하세요.');
+  const before=[g.speed,g.stamina,g.score,g.log.length,g.falls];
+  down(g,'ArrowDown');down(g,side);up(g,'ArrowDown');chord(g,keys);up(g,side);
+  const check=g.shortage;
+  assert.deepEqual(check,{at:g.now,reason:'support',sign:side==='ArrowRight'?1:-1});
+  assert.deepEqual([g.note,g.noteResource,g.busy,g.spin,g.air,g.queue.length],['',null,false,null,null,0]);
+  assert.deepEqual([g.speed,g.stamina,g.score,g.log.length,g.falls],before);
+  g.advance(9);g.act('AK',6,'236');
+  assert.equal(g.shortage,check);
+  g.act('LK');assert.equal(g.motion.toFoot,'L');
+  g.advance(g.motion.duration);g.act('AK',6,'236');
+  assert.ok(g.spin&&g.now<check.at+SHORTAGE_TICKS);
+ }
+ const training=new Game();training.foot=null;
+ training.act('AK',6,'236');
+ assert.equal(training.note,'한 발로 진입하세요.');
+ training.startPractice();training.act('Turn',4,'214');
+ assert.equal(training.note,'한 발로 진입하세요.');
+ assert.equal(training.shortage,null);
+});

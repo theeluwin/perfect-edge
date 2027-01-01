@@ -1,6 +1,7 @@
 // Orthographic fallback for the standalone studio when WebGL2 is unavailable.
 // Geometry, shape keys and skeleton are shared with the hardware path.
 import { Matrix4 } from 'three'
+import { finishFor } from './vertex.mjs'
 const { sqrt, max, min, floor, ceil, abs } = Math
 const srgb = Uint8Array.from({ length: 8193 }, (_, i) => {
   const c = i / 8192
@@ -11,8 +12,13 @@ const smooth = (x) => (x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x))
 function layer(mesh) {
   const g = mesh.geometry,
     a = g.attributes
+  const finish = finishFor(mesh.name)
   return {
     mesh,
+    finish,
+    inside: finish.lining ? new Uint8Array(a.position.count * 6) : null,
+    response: a.iceWeight?.array,
+    flow: a.iceStrand?.array,
     p: a.position.array,
     n: a.normal.array,
     c: a.color.array,
@@ -21,13 +27,21 @@ function layer(mesh) {
     f: g.index.array,
     out: new Float32Array(a.position.count * 6),
     morphs: (g.morphAttributes.position || []).map((x) => x.array),
-    mode: { Runners: 0, Expression: 0, FaceBase: 1, SkinSurface: 2, Hair: 3, Twintails: 3, Shirt: 4 }[mesh.name] ?? 5,
   }
 }
-function project(l, mat, w, h, sx, sy, ox, oy, centerDepth) {
-  const { p, n, c, weights, bones, out, morphs, mode } = l,
+function project(l, mat, w, h, sx, sy, ox, oy, pivot, lights) {
+  const { p, n, c, weights, bones, out, morphs, finish, response } = l,
     fac = l.mesh.morphTargetInfluences
-  const lit = mode === 1 || mode === 3
+  const { kind, ambient, gloss, power, rim } = finish
+  const centerDepth = pivot[14]
+  const lit = kind === 'face' || kind === 'hair'
+  const dark = kind === 'dark'
+  const show = lights && kind !== 'flat'
+  const strand = show && l.flow
+  const faceDepth = kind === 'face' ? 0.085 : 0.275
+  const key = lights?.key.value
+  const colors = lights?.colors.value, directions = lights?.directions.value
+  const half = show ? 1 / sqrt(2 + 2 * key.z) : 0
   let xMin = w,
     yMin = h,
     xMax = 0,
@@ -52,7 +66,8 @@ function project(l, mat, w, h, sx, sy, ox, oy, centerDepth) {
       zz = 0,
       nx = 0,
       ny = 0,
-      nz = 0
+      nz = 0,
+      tx = 0, ty = 0, tz = 0
     for (let index = j; index < j + 4; index++) {
       const wt = weights[index]
       if (!wt) break
@@ -60,12 +75,19 @@ function project(l, mat, w, h, sx, sy, ox, oy, centerDepth) {
       xx += wt * (mat[u] * x + mat[u + 4] * y + mat[u + 8] * z + mat[u + 12])
       yy += wt * (mat[u + 1] * x + mat[u + 5] * y + mat[u + 9] * z + mat[u + 13])
       zz += wt * (mat[u + 2] * x + mat[u + 6] * y + mat[u + 10] * z + mat[u + 14])
-      if (lit) {
+      if (lit || show) {
         nx += wt * (mat[u] * a + mat[u + 4] * b + mat[u + 8] * d)
         ny += wt * (mat[u + 1] * a + mat[u + 5] * b + mat[u + 9] * d)
         nz += wt * (mat[u + 2] * a + mat[u + 6] * b + mat[u + 10] * d)
       }
+      if (strand) {
+        const x = strand[j], y = strand[j + 1], z = strand[j + 2]
+        tx += wt * (mat[u] * x + mat[u + 4] * y + mat[u + 8] * z)
+        ty += wt * (mat[u + 1] * x + mat[u + 5] * y + mat[u + 9] * z)
+        tz += wt * (mat[u + 2] * x + mat[u + 6] * y + mat[u + 10] * z)
+      }
     }
+    const dx = xx - pivot[12], dy = yy - pivot[13]
     xx = xx * sx + ox
     yy = yy * sy + oy
     out[k] = xx
@@ -78,25 +100,71 @@ function project(l, mat, w, h, sx, sy, ox, oy, centerDepth) {
     let r = c[i],
       g = c[i + 1],
       bl = c[i + 2]
-    if (lit) {
+    if (lit && !show) {
       const q = (nz < 0 ? -1 : 1) / sqrt(max(1e-10, nx * nx + ny * ny + nz * nz))
       const key = (-0.356 * nx + 0.58 * ny + 0.731 * nz) * q
       const shade = 1 - smooth((key + 0.06) / 0.24)
-      const f = 1 - shade * (mode === 1 ? 0.085 : 0.275)
+      const f = 1 - shade * faceDepth
       r *= f
       g *= f + 0.034 * shade
       bl *= f + 0.095 * shade
-    } else if (mode) {
+    } else if (!lit && kind !== 'flat') {
       // A small depth contrast distinguishes crossed limbs.
-      const depth = (1 - smooth((zz - centerDepth + 135) / 220)) * (mode === 5 ? 0.32 : 0.15)
+      const depth = (1 - smooth((zz - centerDepth + 135) / 220)) * (dark ? 0.32 : 0.15)
       r *= 1 - depth
       g *= 1 - depth * 0.82
       bl *= 1 - depth * 0.6
-      if (mode === 5) {
+      if (dark) {
         const near = smooth((zz - centerDepth + 90) / 228)
         r += 0.005 * near
         g += 0.007 * near
         bl += 0.013 * near
+      }
+    }
+    if (show) {
+      // Same soft spotlight, fabric sheen and four coloured fills as WebGL.
+      const q = (nz < 0 ? -1 : 1) / sqrt(max(1e-10, nx * nx + ny * ny + nz * nz))
+      nx *= q
+      ny *= q
+      nz *= q
+      if (response) {
+        // Same smooth field as the GPU. Only the fabric between joints
+        // picks up a contribution from its own surface normals.
+        const x = .007 * dx, y = .0017 * dy, local = .48 * response[i / 3] / 255
+        const broad = (1 - local) / sqrt(x * x + y * y + 1)
+        nx = nx * local + x * broad
+        ny = ny * local + y * broad
+        nz = nz * local + broad
+        const inv = 1 / sqrt(nx * nx + ny * ny + nz * nz)
+        nx *= inv
+        ny *= inv
+        nz *= inv
+      }
+      const dot = nx * key.x + ny * key.y + nz * key.z
+      const shade = (1.18 - ambient) * (1 - smooth((dot + 0.32) / 1.32))
+      const reflection = min(1, max(0, (dot + nz) * half))
+      let shine
+      if (strand) {
+        // An elongated highlight across the locks, narrow along them.
+        const along = (tx * key.x + ty * key.y + tz * (1 + key.z)) * half / sqrt(max(1e-10, tx * tx + ty * ty + tz * tz))
+        shine = gloss * strand[j + 3] * reflection * reflection * max(0, 1 - along * along) ** power
+      } else shine = gloss * reflection ** power
+      const edge = rim * (1 - 0.76 * nz)
+      r += r * (0.18 - shade) + shine
+      g += g * (0.14 - 0.87 * shade) + 0.95 * shine
+      bl += bl * (0.11 - 0.63 * shade) + 0.88 * shine
+      for (let lamp = 0; lamp < 4; lamp++) {
+        const dir = directions[lamp], color = colors[lamp]
+        const incidence = max(0, nx * dir.x + ny * dir.y + nz * dir.z)
+        const strength = incidence * incidence * edge
+        r += color.x * strength
+        g += color.y * strength
+        bl += color.z * strength
+      }
+      if (l.inside) {
+        l.inside[k + 3] = encode(r * finish.lining)
+        l.inside[k + 4] = encode(g * finish.lining)
+        l.inside[k + 5] = encode(bl * finish.lining)
       }
     }
     out[k + 3] = encode(r)
@@ -109,7 +177,7 @@ function project(l, mat, w, h, sx, sy, ox, oy, centerDepth) {
   l.y1 = yMax
   return !(xMin > w || yMin > h || xMax < 0 || yMax < 0)
 }
-function triangles({ out: a, f }, w, h, z, rgba) {
+function triangles({ out: a, f }, { w, h, stride, z, rgba }, origin, inside) {
   for (let i = 0; i < f.length; i += 3) {
     const A = f[i] * 6,
       B = f[i + 1] * 6,
@@ -126,6 +194,9 @@ function triangles({ out: a, f }, w, h, z, rgba) {
       yC = cy - ay,
       den = xB * yC - xC * yB
     if (abs(den) < 1e-9) continue
+    // Screen Y points down. Decide which side of the moving hem is visible
+    // from the deformed triangle, not from the rest-pose vertex normals.
+    const rgb = inside && den > 0 ? inside : a
     const x0 = max(0, ceil(min(ax, bx, cx))),
       x1 = min(w - 1, floor(max(ax, bx, cx)))
     if (x0 > x1) continue
@@ -173,15 +244,15 @@ function triangles({ out: a, f }, w, h, z, rgba) {
       }
       let u = (left - ax) * du - (y - ay) * xC * inv,
         v = (left - ax) * dv + (y - ay) * xB * inv
-      for (let x = left, idx = y * w + left; x <= right; x++, idx++, u += du, v += dv) {
+      for (let x = left, idx = y * stride + left - origin; x <= right; x++, idx++, u += du, v += dv) {
         const t = 1 - u - v
         if (u < -0.0000001 || v < -0.0000001 || t < -0.0000001) continue
         const depth = a[A + 2] + zu * u + zv * v
         if (depth <= z[idx]) continue
         z[idx] = depth
-        const r = a[A + 3] * t + a[B + 3] * u + a[C + 3] * v + 0.5
-        const g = a[A + 4] * t + a[B + 4] * u + a[C + 4] * v + 0.5
-        const b = a[A + 5] * t + a[B + 5] * u + a[C + 5] * v + 0.5
+        const r = rgb[A + 3] * t + rgb[B + 3] * u + rgb[C + 3] * v + 0.5
+        const g = rgb[A + 4] * t + rgb[B + 4] * u + rgb[C + 4] * v + 0.5
+        const b = rgb[A + 5] * t + rgb[B + 5] * u + rgb[C + 5] * v + 0.5
         rgba[idx] = 0xff000000 | (b << 16) | (g << 8) | r
       }
     }
@@ -211,29 +282,32 @@ export class SoftwareRenderer {
   }
   getBuffer(high) {
     const slot = high ? 1 : 0
-    let f = this.passes[slot]
-    if (f) return f
+    if (this.passes[slot]) return this.passes[slot]
     const res = min(
       high ? this.dpr * 2 : min(1.12, this.dpr),
       sqrt((high ? 3720000 : 660000) / (this.w * this.h)),
     )
     const w = max(1, Math.round(this.w * res)),
       h = max(1, Math.round(this.h * res))
-    const surface = document.createElement('canvas')
-    surface.width = w
-    surface.height = h
-    const ctx = surface.getContext('2d', { alpha: true }),
-      img = ctx.createImageData(w, h)
-    this.passes[slot] = f = {
-      w,
-      h,
-      surface,
-      ctx,
-      img,
-      z: new Float32Array(w * h),
-      rgba: new Uint32Array(img.data.buffer),
+    const direct = w === this.canvas.width && h === this.canvas.height
+    const surface = direct ? null : document.createElement('canvas')
+    const ctx = direct ? this.ctx : surface.getContext('2d', { alpha: true })
+    this.passes[slot] = { w, h, stride: 0, rows: 0, surface, ctx }
+    return this.passes[slot]
+  }
+  // The lens spans the whole rink but only the figure needs colour and
+  // depth storage. Grow each pass in coarse steps, never per motion pixel.
+  reserve(f, width, height) {
+    if (width <= f.stride && height <= f.rows) return
+    f.stride = min(f.w, max(f.stride, ceil(width / 64) * 64))
+    f.rows = min(f.h, max(f.rows, ceil(height / 64) * 64))
+    if (f.surface) {
+      f.surface.width = f.stride
+      f.surface.height = f.rows
     }
-    return f
+    f.img = f.ctx.createImageData(f.stride, f.rows)
+    f.z = new Float32Array(f.stride * f.rows)
+    f.rgba = new Uint32Array(f.img.data.buffer)
   }
   resetModel() {
     // Rebuild references to the active geometry on the next draw.
@@ -281,7 +355,19 @@ export class SoftwareRenderer {
     const sameFrame = this.offsetX === proj[12] && this.offsetY === proj[13]
     // A flat-to-edge change can alter only the blade material.
     const steel = this.layers.find((l) => l.mesh.name === 'Runners')?.mesh.geometry.attributes.color.version
-    if (sameFrame && high && this.lastHigh && visibleMotion < 0.18 && this.morph === morph && this.steel === steel) return
+    // Moving lights change a held pose, including the first frame after switch-off.
+    const lights = this.lights?.enabled.value > 0.5 ? this.lights : null
+    const lamps = lights && [lights.key.value, ...lights.colors.value, ...lights.directions.value]
+    if (sameFrame && high && this.lastHigh && visibleMotion < 0.18 && this.morph === morph && this.steel === steel) {
+      const sameLights = lights
+        ? this.lastShow && lamps.every((v, i) => this.lastShow[i].equals(v))
+        : !this.lastShow
+      if (sameLights) return
+    }
+    if (lights) {
+      if (!this.lastShow) this.lastShow = lamps.map(v => v.clone())
+      else lamps.forEach((v, i) => this.lastShow[i].copy(v))
+    } else this.lastShow = null
     this.offsetX = proj[12]
     this.offsetY = proj[13]
     this.steel = steel
@@ -289,25 +375,24 @@ export class SoftwareRenderer {
     this.savedScale = scale
     this.morph = morph
     this.lastHigh = high
-    const { w, h, surface, ctx, img, z, rgba } = this.getBuffer(high)
-    rgba.fill(0)
-    z.fill(-1e9)
+    const buffer = this.getBuffer(high)
+    const { w, h } = buffer
     const sx = w * 0.5 * proj[0],
       sy = -h * 0.5 * proj[5],
       ox = w * 0.5 * (1 + proj[12]) - 0.5,
       oy = h * 0.5 * (1 - proj[13]) - 0.5
-    const centerDepth = this.tmp.multiplyMatrices(view, this.pelvis.matrixWorld).elements[14]
+    const pivot = this.tmp.multiplyMatrices(view, this.pelvis.matrixWorld).elements
     let left = w,
       right = 0,
       top = h,
       bottom = 0
     for (const l of this.layers) {
-      if (!l.mesh.visible || !project(l, mat, w, h, sx, sy, ox, oy, centerDepth)) continue
+      l.visible = l.mesh.visible && project(l, mat, w, h, sx, sy, ox, oy, pivot, lights)
+      if (!l.visible) continue
       left = min(left, l.x0)
       right = max(right, l.x1)
       top = min(top, l.y0)
       bottom = max(bottom, l.y1)
-      triangles(l, w, h, z, rgba)
     }
     // Send only the figure's projected rectangle to the canvas. A small
     // transparent apron prevents stale texels at filtered crop boundaries.
@@ -318,28 +403,39 @@ export class SoftwareRenderer {
       x1 = min(w, ceil(right) + 5)
     const y0 = max(0, floor(top) - 4),
       y1 = min(h, ceil(bottom) + 5)
-    if (this.lastRect) c.clearRect(...this.lastRect)
+    if (this.lastRect) {
+      c.clearRect(...this.lastRect)
+      this.lastRect = null
+    }
     if (x1 <= x0 || y1 <= y0) return
+    const width = x1 - x0, height = y1 - y0
+    this.reserve(buffer, width, height)
+    const { surface, ctx, img, z, rgba, stride } = buffer
+    rgba.fill(0)
+    z.fill(-1e9)
+    // Keep barycentrics in screen coordinates. Only the destination
+    // index changes, so sub-pixel coverage is independent of the crop.
+    const origin = y0 * stride + x0
+    for (const l of this.layers) {
+      if (l.visible) triangles(l, buffer, origin, lights && l.inside)
+    }
     const X = floor((x0 * W) / w),
       Y = floor((y0 * H) / h)
     this.lastRect = [X, Y, ceil((x1 * W) / w) - X + 1, ceil((y1 * H) / h) - Y + 1]
-    if (w === W && h === H) {
-      c.putImageData(img, 0, 0, x0, y0, x1 - x0, y1 - y0)
-      return
-    }
-    ctx.putImageData(img, 0, 0, x0, y0, x1 - x0, y1 - y0)
+    ctx.putImageData(img, surface ? 0 : x0, surface ? 0 : y0, 0, 0, width, height)
+    if (!surface) return
     c.imageSmoothingEnabled = true
     c.imageSmoothingQuality = high ? 'high' : 'low'
     c.drawImage(
       surface,
-      x0,
-      y0,
-      x1 - x0,
-      y1 - y0,
+      0,
+      0,
+      width,
+      height,
       (x0 * W) / w,
       (y0 * H) / h,
-      ((x1 - x0) * W) / w,
-      ((y1 - y0) * H) / h,
+      (width * W) / w,
+      (height * H) / h,
     )
   }
 }

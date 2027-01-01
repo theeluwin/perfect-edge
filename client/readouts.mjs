@@ -20,7 +20,7 @@ function shortageTint(age,reduced){
 export function createReadouts($,set,f){
  const moves=$('moves'),meters=$('meters');
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
- let selected,lastEvent,lastCount,lastCompact,historyLanguage,lastAction,resultLanguage,lastChallenge;
+ let selected,lastEvent,lastCount,lastCompact,historyLanguage,lastAction,resultLanguage,lastChallenge,lastDelta;
  function meter(id,key){
   const bar=$(id+'Bar'),track=bar.parentElement;
   let value,warning='',alpha=0;
@@ -86,7 +86,12 @@ export function createReadouts($,set,f){
   set('records',row);
  }
  function result(r,challenge=false){
-  if(r===lastAction&&language===resultLanguage&&challenge===lastChallenge)return;
+  // Recovery continues while holding a scored pose. Refresh only when
+  // the displayed tenth changes, even if the score object is unchanged.
+  const raw=challenge?0:r?.staminaDelta??0;
+  const delta=Math.sign(raw)*Math.round(Math.abs(raw)*10+1e-9)/10;
+  if(r===lastAction&&language===resultLanguage&&challenge===lastChallenge&&delta===lastDelta)return;
+  lastDelta=delta;
   lastAction=r;resultLanguage=language;lastChallenge=challenge;
   if(!r){
    // Some tasks explicitly forbid pushing. Keep general practice advice out of their verdicts.
@@ -99,8 +104,11 @@ export function createReadouts($,set,f){
   const clean=r.kind==='jump'&&(r.quality==='perfect'||r.quality==='good');
   const detail=[measurements,clean?'':msg(r.tip)].filter(Boolean).join('<br>');
   const bonus=r.bonus?'<small class="bonus">×'+secondHalfMultiplier+' </small>':'';
+  const signed=(delta>0?'+':'−')+Math.abs(delta);
+  const change=delta?'<span class="energyDelta'+(delta>0?' gain':'')+'" aria-live="off" title="'+t('체력')+'">'+
+   '<svg role="img" aria-label="'+t('체력')+'"><use href="#bolt"/></svg>'+signed+'</span>':'';
   set('result','<div><b>'+msg(r.label)+(r.arm?' '+t(r.arm):'')+'</b>'+
-   '<em class="'+verdictTone(r)+'">'+msg(r.verdict)+'</em><span class="score">'+bonus+r.score.toFixed(2)+'</span></div><p>'+detail+'</p>');
+   '<em class="'+verdictTone(r)+'">'+msg(r.verdict)+'</em><span class="score">'+bonus+r.score.toFixed(2)+'</span></div><p>'+change+detail+'</p>');
  }
  return {select,history,result,meters(g){
   const low=g.now<g.noteEnd&&g.noteResource;

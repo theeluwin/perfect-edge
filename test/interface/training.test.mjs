@@ -34,6 +34,13 @@ test('every guide entry has a repeatable demonstration resolved through real inp
   assert.ok(!g.pending&&!g.air&&!g.spin&&!g.twizzle);
  }
 });
+test('practice demonstrations show the hold before releasing raised arms',()=>{
+ for(const [name,hold] of [['축 형성 · 해제','Arm 홀드'],['타노','↖+Arm 홀드'],['리폰','↑+Arm 홀드']]){
+  const cues=demonstration(named(name)).practiceCues.map(step=>step.cmd);
+  assert.deepEqual(cues.slice(-2),[hold,'Arm 해제'],name);
+ }
+});
+
 test('practice checks rotation, jump identity and real combination status',()=>{
  for(const d of drills.filter(d=>d.code))for(const goal of d.code==='Eu'?[1]:[1,2,3,4]){
   const {g,counts}=perform(d.name,2,goal);
@@ -260,14 +267,19 @@ test('a drill keeps each diagonal in the command, with remapped keys only in its
   assert.match(chord,/>→↘↓<.*>Jump</);
   return chord;
  };
- assert.match(read(),/title="→ › ↓ \+ → › ↓ \+ Space"/);
+ assert.match(read(),/title="→ › ↓ \+ → › ↓ › Space"/);
  layout=controlLegend({Down:'KeyS',Right:'KeyD',Jump:'KeyJ'});
- assert.match(read(),/title="D › S \+ D › S \+ J"/);
+ assert.match(read(),/title="D › S \+ D › S › J"/);
  document.body={classList:{contains:cls=>cls==='phoneControls'}};
  assert.doesNotMatch(read(),/title=/);
  assert.equal(g.pinned.code,'Lo');
  trainer.select(named('팔 올리기').index);trainer.paint(g);
  assert.equal(command.children.length,1);
+ trainer.select(named('러츠 · 오일러 · 살코').index);trainer.paint(g);
+ const [first,...rest]=command.children[0].children;
+ assert.match(first.children[0].innerHTML,/>→<.*>\+<.*>LK</);
+ assert.deepEqual(rest.map(step=>step.children[0].textContent),['»','»','»','»']);
+ assert.match(rest[1].lastElementChild.children[0].innerHTML,/>→↘↓↙←<.*>›<.*>Jump</);
 });
 
 test('jump checks track each requirement independently and never award the target',ctx=>{

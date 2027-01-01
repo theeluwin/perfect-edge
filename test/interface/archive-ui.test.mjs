@@ -222,6 +222,39 @@ test('program edit keeps identity and only competition replays expose playback',
  assert.match(replay.find(b=>b.dataset.action==='내보내기').innerHTML,/exportIcon/);
 });
 
+test('EX saves stay editable and show only their duration outside the competition picker',t=>{
+ isolateLocale(t);setLocale('ko');
+ const {records,list,edited,click}=archiveFixture(t);
+ const run=simulate([entry('push',4),entry('A',2)],{format:'EX'});
+ const save=()=>records.savePlan(run,'Curtain call','FS12').rec;
+ const first=save(),latest=save();
+ assert.equal(latest.id,first.id);
+ assert.deepEqual(records.programs(),[]);
+ records.open();
+ assert.equal(list.children.length,1);
+ const [row]=list.children;
+ assert.equal(row.children[0].className,'segment EX');
+ assert.equal(row.children[0].title,'갈라쇼');
+ assert.deepEqual(row.children[2].children.map(node=>node.textContent),[clockTenths(run.end)]);
+ click('편집',row);
+ assert.deepEqual(edited,[latest]);
+});
+
+test('a gala adaptation saves separately and later edits stay on the copy',t=>{
+ const {records,list}=archiveFixture(t);
+ const save=(format,id,n)=>records.savePlan(simulate([entry('push',n)],{format}),'Encore','SP01',id).rec;
+ const original=save('SP',null,3),gala=save('EX',original.id,3);
+ assert.notEqual(original.id,gala.id);
+ const edited=save('EX',gala.id,5);
+ assert.equal(edited.id,gala.id);
+ assert.deepEqual(records.programs(),[original]);
+ records.open();
+ assert.equal(list.children.length,2);
+ assert.notEqual(save('SP',edited.id,5).id,edited.id);
+ records.open();
+ assert.equal(list.children.length,3);
+});
+
 test('program rows keep their song, score and duration while editing',t=>{
  const {records,localStorage,list,actions:buttons,click}=archiveFixture(t);
  const run=simulate(showcases.SP12),total=evaluatePCS(run).total;

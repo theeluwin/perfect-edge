@@ -16,7 +16,7 @@ body.fitting>main{position:absolute;inset:0 var(--side) 0 0}
  background:var(--over-fill,#edf4fa);border:2px solid transparent;--highlight:#dfedf8}
 .fitPresets button[aria-pressed=true]{background:#dff3ff;border-color:#1685c7;color:#005f93}
 .fitPresets svg{width:25px;height:25px;stroke:#12324d42;stroke-width:1.4}
-.fitNav,.fitBar,.fitHair,.fitSwatches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.fitNav,.fitBar,.fitHair,.fitTops,.fitSwatches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .fitNav{margin:0 var(--gutter);border-bottom:1px solid #d4e4ef;gap:4px}
 #wardrobe button{text-align:center;line-height:1.23;hyphens:auto}
 .fitNav button{position:relative;color:var(--over-ink,#547286);border:0;padding:12px 3px;font-weight:660;
@@ -31,10 +31,13 @@ body.fitting>main{position:absolute;inset:0 var(--side) 0 0}
 .fitBar button{padding:8px 5px;min-height:38px;font-size:.95rem;color:var(--over-ink,#33526b);border-radius:11px;--highlight:#f2f9ff}
 .fitBar button[aria-pressed=true]{background:var(--action,#174e79);color:white}
 .fitEmblems svg{width:26px;height:26px;stroke:none;fill:currentColor}
-.fitHair{gap:clamp(4px,.54vw,10px)}
-.fitHair button{padding:3px;aspect-ratio:.9;background:var(--over-fill,#e8f2f9);border:2px solid transparent;--highlight:#d8ebf8}
-.fitHair button[aria-pressed=true]{background:#dff3ff;border-color:#1685c7}
+.fitHair,.fitTops{gap:clamp(4px,.54vw,10px)}
+.fitHair button,.fitTops button{padding:3px;background:var(--over-fill,#e8f2f9);border:2px solid transparent;--highlight:#d8ebf8}
+.fitHair button[aria-pressed=true],.fitTops button[aria-pressed=true]{background:#dff3ff;border-color:#1685c7}
+.fitHair button{aspect-ratio:.9}
 .fitHair svg{width:100%;height:auto;fill:var(--hair);stroke:none;overflow:visible}
+.fitTops button{height:clamp(46px,7.6dvh,66px)}
+.fitTops svg{width:100%;height:100%;stroke:#14385552;stroke-width:1.5;stroke-linejoin:round;fill:var(--tie)}
 .fitSwatches{margin-inline:-4px}
 .fitSwatches button{background:none;min-height:38px;position:relative;padding:0;border:0}
 .fitSwatches button::before{content:"";width:min(74%,36px);aspect-ratio:1;border-radius:100%;
@@ -95,8 +98,9 @@ html.tabNav .fitDrag:focus-visible{outline:2px solid #2679a8;outline-offset:-4px
  .fitPoses{max-width:295px}
  .fitTip{font-size:.8rem}
  .fitScroll [data-page=clothes]{gap:9px}
- .fitScroll :is([data-group=top],[data-group=bottom]){display:grid;grid-template-columns:19% 1fr;gap:4px;align-items:center}
- .fitScroll :is([data-group=top],[data-group=bottom]) .fitLabel{margin-bottom:0}
+ .fitScroll [data-group=bottom]{display:grid;grid-template-columns:19% 1fr;gap:4px;align-items:center}
+ .fitScroll [data-group=bottom] .fitLabel{margin-bottom:0}
+ .fitTops button{height:46px}
  .fitHair button{max-height:63px;aspect-ratio:auto}
  .fitHair svg{max-height:52px}
 }

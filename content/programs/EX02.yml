@@ -1,0 +1,45 @@
+# Prelude in F major
+# 피아노의 짧은 분산화음 위에 두 발의 열린 곡선과 짧은 도약을 띄운 뒤, 마지막 음에 양팔을 거둔다.
+- {k: gap, n: 2.1, phrase: bloom, lead: L, gesture: unfurl, gaze: lead, accent: gentle, join: soft}
+- {k: connect, n: 2.5, path: arc}
+- {k: eagle, n: 3.2}
+- {k: connect, n: 2.4, path: arc}
+- {k: A, n: 2, variant: tanoL}
+- {k: gap, n: 1.8, phrase: butterfly, lead: R, gesture: flutter, gaze: lead, accent: gentle}
+- {k: connect, n: 2.7, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: chasse, glide: 17}
+    - {k: crossRoll, glide: 26}
+    - {k: crossRoll, glide: 20}
+    - {k: mohawk, glide: 13}
+    - {k: three, glide: 21}
+    - {k: chasse, glide: 12}
+    - {k: twizzle, glide: 17, revs: 2}
+    - {k: toeStep, glide: 10}
+    - {k: toeStep, glide: 12}
+    - {k: choctaw, glide: 24}
+    - {k: twizzle, glide: 20, revs: 2, reverse: true}
+- {k: gap, n: 1.6, phrase: current, lead: R, gesture: ripple, gaze: lead, accent: late}
+- {k: connect, n: 2.4, path: quick}
+- k: choreo
+  n: 9.1
+  moves:
+    - {k: spiral, hold: 163, side: R}
+    - {k: fan, hold: 138, join: stroke, side: L}
+    - {k: bauer, hold: 189, join: three, side: R}
+- {k: gap, n: 2.1, phrase: developpe, lead: L, gesture: sweep, gaze: high, accent: late}
+- {k: connect, n: 2.7, path: arc}
+- {k: Lo, n: 2, variant: tanoR}
+- {k: T, n: 2, link: true, variant: tanoL}
+- {k: gap, n: 1.8, phrase: halo, lead: L, gesture: circle, gaze: sweep, accent: held}
+- {k: connect, n: 2.5, path: turns}
+- k: lay
+  n: 4.7
+  spin:
+    stages:
+      - {pose: lean, turns: 4}
+      - {pose: layback, turns: 5}
+      - {pose: biellmann, turns: 5}
+- {k: gap, n: 4.3, phrase: reflect, lead: L, gesture: embrace, gaze: low, accent: gentle, ending: beat, freeze: 2.4}

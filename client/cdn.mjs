@@ -7,6 +7,6 @@ export async function loadModule(remote,local,timeoutMs=3500){
    timer=setTimeout(reject,timeoutMs);
   })]);
  }catch{
-  return import(new URL(local,document.baseURI).href);
+  return import(new URL(local,import.meta.url).href);
  }finally{clearTimeout(timer)}
 }

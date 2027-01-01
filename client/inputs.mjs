@@ -2,10 +2,15 @@ import {t} from './i18n.mjs';
 
 // A skating input always has the same name, regardless of the bound key.
 // Render only the canonical vocabulary, never whole translated sentences.
-const symbols=/(\+?)([↖↑↗←→↙↓↘]+|\b(?:LK\s*\+\s*RK|RK\s*\+\s*LK|LK|RK|Pose|Arm|Jump|Turn)\b)/g;
-// Normalize both spellings before choosing the keyboard or pad label.
-// The display choice never changes saved drill IDs or the input tape.
+const symbols=/([+›]?)([↖↑↗←→↙↓↘]+|\b(?:LK|RK|AK|Pose|Arm|Jump|Turn)\b)/g;
+// Keep the authored grammar intact for saved drill IDs, demos and the
+// simulation. In the UI a roll completes before the button, while a
+// single held direction is simultaneous. A double chevron starts a move.
+export const nextMove='»';
 export const expandFeet=text=>text.replace(/\bAK\b/g,'LK+RK');
+export const compactFeet=text=>text.replace(/\b(?:LK\s*\+\s*RK|RK\s*\+\s*LK)\b/g,'AK');
+export const displayInput=text=>compactFeet(text).replaceAll(' › ',' '+nextMove+' ')
+ .replace(/([↖↑↗←→↙↓↘]{2,})\s*\+\s*(?=(?:LK|RK|AK|Pose|Arm|Jump|Turn)\b)/g,'$1›');
 const escape=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function tokenClass(key){
  if(key==='Arm'||key==='Pose')return 'upper';
@@ -18,29 +23,27 @@ export function moveToken(key,label='',released=false){
  const description=label?' aria-label="'+name+'" title="'+name+'"':'';
  return '<span class="moveToken '+group+(released?' released':'')+'"'+description+'>'+escape(key)+'</span>';
 }
-export function inputText(text,source=text,released=false,shortFeet=false){
+export function inputText(text,source=text,released=''){
  // In translated hints, a verb such as “Turn” can also be ordinary prose.
- const roles=expandFeet(source);
- return escape(expandFeet(text)).replace(symbols,(raw,plus,key)=>{
-  // Only an explicit two-foot chord shares a bubble. Consecutive taps stay separate.
-  const [first,second]=key.split(/\s*\+\s*/);
-  if(!roles.includes(first)||second&&!roles.includes(second))return raw;
-  const token=second&&!shortFeet?
-   '<span class="moveToken skate">'+first+'<span class="footPlus">+</span>'+second+'</span>':
-   moveToken(second?'AK':key,'',released&&key==='Arm');
-  return (plus?'<span class="inputPlus">+</span>':'')+token;
+ const roles=compactFeet(source);
+ return escape(displayInput(text)).replace(symbols,(raw,join,key)=>{
+  if(!roles.includes(key))return raw;
+  const separator=join==='›'?'<span class="inputThen">›</span>':join?'<span class="inputPlus">+</span>':'';
+  return separator+moveToken(key,'',released===key);
  });
 }
 export function commandLine(text,hint){
  // Chords stay together. A sequence may wrap between distinct inputs.
- const release=t('Arm 해제');
- // Name the key visible on the touch pad in drills and badge cues.
- // The help panel still explicitly teaches AK = LK + RK.
- const shortFeet=globalThis.document?.body?.classList?.contains('touchDevice');
- return text.split(/( › | \/ )/).map((part,i)=>{
-  if(i%2)return '<span class="inputSeparator">'+part+'</span>';
+ const parts=text.split(/( › | \/ )/);
+ return parts.map((part,i)=>{
+  if(i%2)return '';
   const keys=hint?.(part);
   const title=keys?' title="'+escape(keys)+'"':'';
-  return '<span class="inputChord"'+title+'>'+inputText(part,part,part===release,shortFeet)+'</span>';
+  const key=part.match(/\b(?:Arm|Turn|Pose)\b/)?.[0];
+  const released=key&&part===t('{key} 해제',{key})?key:'';
+  const chord='<span class="inputChord"'+title+'>'+inputText(part,part,released)+'</span>';
+  if(!i)return chord;
+  const separator=parts[i-1]===' › '?nextMove:'/';
+  return '<span class="inputStep"><span class="inputSeparator"> '+separator+' </span>'+chord+'</span>';
  }).join('');
 }

@@ -3,17 +3,69 @@ import {isolateLocale} from '../support/locale.mjs';
 import assert from 'node:assert/strict';
 import {documentFixture as fixture} from '../support/browser.mjs';
 import {setLocale,t as translate} from '../../client/i18n.mjs';
-import {creditTracks,tracks} from '../../client/catalog.mjs';
+import {creditTracks,tracks,musicLimit,trackTime,trackOf} from '../../client/catalog.mjs';
 import {musicUI,credits,musicName} from '../../client/music-ui.mjs';
 import {film,cancelFilm} from '../../client/film.mjs';
 
 test.beforeEach(isolateLocale);
 
+test('gala offers the full catalog and follows the duration of imported music',async t=>{
+ const get=fixture(t),local={id:'local:ex-test',duration:301.25,name:'Gala',persisted:true};
+ const ui=musicUI({import:async()=>local},{save(){},saved:()=>({})});
+ await ui.loaded;
+ const changed=[];
+ const setTrack=ui.attach('planAudio',id=>changed.push(id));
+ setTrack('EX','FS11');
+ const [,select,,,file,status]=get('planAudio').children;
+ assert.equal(select.value,'FS11');
+ const groups=select.children;
+ assert.deepEqual(groups.map(g=>g.label),['갈라쇼','쇼트 프로그램','프리 스케이팅'].map(k=>translate(k)));
+ assert.equal(groups.flatMap(g=>g.children).length,tracks.length);
+ for(const [i,format] of ['EX','SP','FS'].entries()){
+  const options=groups[i].children;
+  assert.equal(options.length,tracks.filter(x=>x.program===format).length);
+  assert.ok(options.every(o=>trackOf(o.value).program===format&&o.text.startsWith(trackTime(trackOf(o.value).durationSec)+' · ')));
+ }
+ assert.equal(groups.at(-1).children.at(-1).value,'FS11');
+ assert.equal(groups[0].children.length,12);
+ for(const option of groups[0].children){
+  const song=trackOf(option.value);
+  assert.equal(musicLimit(song.id),musicLimit(song.id,'EX'));
+  assert.ok(option.text.includes(song.surname));
+  assert.ok(['cc0','public-domain'].includes(song.sourceType),song.id);
+  assert.match(song.sourceUrl,/^https:\/\/(archive\.org|commons\.wikimedia\.org)\//);
+  const license=song.sourceType==='cc0'?/CC0/:/public domain/i;
+  assert.match(song.sourceLabel,license);
+  assert.match(song.licenseNote,license);
+ }
+ for(const song of tracks){
+  assert.equal(ui.resolve('EX',song.id),song.id);
+  assert.equal(musicLimit(song.id,'EX'),Math.round(song.durationSec*60));
+ }
+ assert.equal(ui.resolve('SP','FS11',''),'');
+ assert.equal(ui.resolve('EX','removed'),'EX01');
+ for(const format of ['FS','SP']){
+  assert.equal(ui.resolve(format,'EX01',''),'');
+  assert.equal(ui.resolve(format,'EX01'),format+'01');
+  assert.equal(musicLimit('EX01',format),undefined);
+ }
+ file.files=[{}];await file.onchange();
+ assert.deepEqual(changed,[local.id]);
+ assert.equal(select.value,local.id);
+ assert.equal(select.children[0].children[0].value,'EX01');
+ assert.equal(select.children[1].label,translate('내 음악'));
+ assert.equal(select.children[1].children[0].value,local.id);
+ assert.equal(select.children.at(-1).children.at(-1).value,'FS11');
+ assert.equal(musicLimit(local.id,'EX'),301.25*60);
+ assert.equal(musicLimit(local.id,'FS'),undefined);
+ assert.ok(status.hidden);
+});
+
 
 function auditionFixture(t) {
  const get=fixture(t),sources=[];
  const connect=target=>target;
- const ctx={currentTime:3,destination:{},createGain:()=>({connect,gain:{}}),
+ const ctx={currentTime:3,destination:{},createGain:()=>({connect,gain:{setValueAtTime(){},linearRampToValueAtTime(){}}}),
   createBufferSource:()=>({connect,start(...args){this.args=args;sources.push(this)},stop(){this.stopped=true}})};
  const sound={ctx,unlock(){},get:async()=>({duration:160})};
  const ui=musicUI(sound,{save(){},saved:()=>({})});
@@ -54,6 +106,45 @@ test('both music pickers pause and resume the same excerpt, then reset on end or
   ui.silence();
   assert.ok(sources.at(-1).stopped);
  }
+});
+test('a program preview returns to the editor excerpt, preserving both position and explicit pause',async t=>{
+ const {get,ui,ctx,sources}=auditionFixture(t);
+ await ui.loaded;
+ const button=get('planAudio').children[2],mark=tracks.find(song=>song.id==='SP01').previewSec;
+ assert.equal(ui.suspend(),undefined);
+ await button.onclick();
+ ctx.currentTime+=7;
+ const restore=ui.suspend();
+ assert.ok(sources[0].stopped);assert.equal(ui.previewing,false);
+ ctx.currentTime+=90;
+ await restore();
+ sources[0].onended();
+ assert.deepEqual(sources[1].args,[ctx.currentTime,mark+7,13]);
+ assert.equal(button.title,translate('일시 정지'));
+ ctx.currentTime+=3;
+ await button.onclick();
+ const paused=ui.suspend();
+ ctx.currentTime+=60;
+ await paused();
+ assert.equal(sources.length,2);assert.equal(ui.previewing,true);
+ assert.equal(button.title,translate('계속하기'));
+ await button.onclick();
+ assert.deepEqual(sources[2].args,[ctx.currentTime,mark+10,10]);
+ sources[2].onended();assert.equal(ui.previewing,false);
+});
+test('an editor decode leaves title music running and cannot leak across a program preview or song change',async t=>{
+ const {get,ui,sound,sources}=auditionFixture(t);
+ await ui.loaded;
+ const [,select,button]=get('planAudio').children;
+ let settle;
+ sound.get=()=>new Promise(resolve=>settle=resolve);
+ const loading=button.onclick();
+ assert.equal(ui.previewing,false);
+ const restore=ui.suspend();
+ settle({duration:160});await loading;
+ select.value='SP02';select.onchange();
+ await restore();
+ assert.equal(sources.length,0);assert.equal(ui.previewing,false);
 });
 test('a paused decode cannot begin playing or override the next preview',async t=>{
  const {get,ui,sound,sources}=auditionFixture(t);
@@ -122,8 +213,14 @@ test('Me closes all music choices and credits, with Wizard Waltz reserved for ba
  const get=fixture(t);
  const ui=musicUI({},{save(){},saved:()=>({})});
  for(const key of ['matchAudio','planAudio']){
-  const setTrack=ui.attach(key,()=>{});setTrack('FS','FS11');
+  const setTrack=ui.attach(key,()=>{});
   const select=get(key).children[1];
+  for(const format of ['SP','FS']){
+   setTrack(format,'EX01');
+   assert.equal(select.value,format+'01');
+   assert.ok(select.children.every(o=>o.value.startsWith('local:')||trackOf(o.value)?.program===format));
+  }
+  setTrack('FS','FS11');
   assert.deepEqual(select.children.slice(-2).map(o=>o.value),['FS12','FS11']);
   assert.equal(select.value,'FS11');
   assert.ok(!select.children.some(option=>option.value==='Wizard-Waltz'));
@@ -139,7 +236,7 @@ test('Me closes all music choices and credits, with Wizard Waltz reserved for ba
  }
  credits();
  const songs=get('creditList').children;
- assert.equal(songs.length,25);
+ assert.equal(songs.length,tracks.length+1);
  assert.equal(songs.at(-2).lastElementChild.id,'credit-Wizard-Waltz');
  assert.equal(songs.at(-1).lastElementChild.id,'credit-FS11');
  assert.equal(songs.at(-1).children[0].children[0].textContent,'Me');
@@ -175,8 +272,10 @@ test('Japanese credits use the localized subtitle and finish with attribution an
    assert.equal(body.children[0].textContent,creditTracks[i].subtitleJa);
   }
   const info=body.lastElementChild;
+  assert.equal(info.children[0].textContent,creditTracks[i].credit);
   assert.equal(info.children.length,3);
-  assert.ok(info.lastElementChild.href);
+  assert.match(creditTracks[i].sourceUrl,/^https:\/\//);
+  assert.equal(info.lastElementChild.href,creditTracks[i].sourceUrl);
  }
 });
 

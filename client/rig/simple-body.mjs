@@ -1,6 +1,7 @@
 import { Color, Quaternion, Vector3 } from 'three'
 import { body } from './body.mjs'
 import { chestEmblem } from './emblems.mjs'
+import { halter, royal } from './gala-costumes.mjs'
 import { gold, skin } from './simple-palette.mjs'
 import { makeSkirt } from './skirt.mjs'
 
@@ -73,7 +74,8 @@ function sleeve({ part, s, side, shoulder, upper, fore, bind, lerp }) {
   const slim = this.skating
   const cuff = lerp(elbow, bind.Hand, slim ? 0.73 : 0.19)
   link(sleeve, pivot, elbow, 27.1, slim ? 22.6 : 25.7, upper, white, 18)
-  link(sleeve, elbow, cuff, slim ? 22.1 : 25, slim ? 17.3 : 24.8, fore, white, 18, true)
+  const frame = link(sleeve, elbow, cuff, slim ? 22.1 : 25, slim ? 17.3 : 24.8, fore, white, 18, true)
+  this.cuff?.(sleeve, fore, frame)
   sleeve.done()
 }
 // Forearm and palm share one surface. Overlap the cuff inside so it remains closed
@@ -339,13 +341,16 @@ export function simpleBody(api) {
   const look = api.look ?? {}
   const color = look.topColor ?? white, pants = look.bottomColor ?? ink, boots = look.bootColor ?? boot
   const accent = look.accentColor ?? gold, skirt = look.skirtColor ?? pants
-  const skating = look.top === 'skating', layered = look.bottom === 'skirt'
+  const skating = ['skating', 'sleeveless', 'royal'].includes(look.top), layered = look.bottom === 'skirt'
+  const top = skating ? skatingTop() : oxford(color)
+  if (look.top === 'sleeveless') Object.assign(top, halter(top.shirtRows, bare, link))
+  if (look.top === 'royal') Object.assign(top, royal(top.shirtRows, color, accent))
   const waist = layered ? skirt : pants
   body(api, {
     skin: look.skinColor ?? skin,
     white: color, skating, emblem: look.emblem ?? 'star',
     shirtRows, sleeve, bare, dressFront, finishSleeve,
-    ...(skating ? skatingTop() : oxford(color)),
+    ...top,
     ...bootColours(boots), steel, laces,
     ink: pants, fitted: layered || look.bottom === 'leggings', legs, buckle,
     highlight: pants === ink ? '#263151' : tint(pants, .055, '#9da6c1'),

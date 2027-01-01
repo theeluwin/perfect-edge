@@ -2,7 +2,7 @@
 import {jump} from '../generated/balance.mjs';
 import {PRE} from '../game.mjs';
 import {createBackflip} from './backflip.mjs';
-import {heightAt,angleAt,tuckAt} from '../physics.mjs';
+import {heightAt,angleAt} from '../physics.mjs';
 import {groundPose} from './move-bindings.mjs';
 import {updateLegs} from './ice-contact.mjs';
 import {METRES} from './model.mjs';
@@ -13,8 +13,8 @@ const {PI,sin,min,max}=Math;
 const {compactSpeed,fullSpeed,kneeOut}=jump.pickReach;
 const airKeys={rippon:'rippon',tanoL:'tano',tanoR:'tanoR',normal:'jump'};
 
-export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollThrough}){
- const windJoints=['Spine','Chest','UpperChest','Neck','Head',...arms];
+export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollThrough,gather}){
+ const windJoints=['Spine','Chest','UpperChest','Neck','Head'];
  const legJoints=Object.fromEntries(['L','R'].map(side=>[side,['Thigh.','Shin.','Foot.'].map(k=>k+side)]));
  function jumpPose(a,source,dest,event,u,seconds,support,params={}){
   const state={a:source==='launch'||dest==='launch'||dest==='load'?event.take:
@@ -30,6 +30,26 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
  }
 
  const somersault=createBackflip({b,unit,bank,profile,target,blendTo});
+ // The judge integrates a tight axis over the original input window. A
+ // physical arm cannot stop at key-up or jump straight to the landing pose.
+ // Convolve the hold with a finite, smooth velocity profile: the difference
+ // of two identical step responses is causal, even on a one-tick tap.
+ function airborneArms(a,frame,launch,touch,air){
+  const n=a.jump.frames,start=ease(frame/min(14,.52*n));
+  const check=n-9,contact=ease((frame-check)/14);
+  const close=a.close==null?Infinity:max(2,a.close);
+  const open=min(a.open??Infinity,check);
+  const span=air==='jump'?11:14;
+  const axis=close<open?ease((frame-close)/span)-ease((frame-open)/span):0;
+  for(const k of arms){
+   const q=b[k].quaternion;
+   // Once the blade touches, finish the check against the absorbing
+   // shoulder rather than returning to the old contact target.
+   if(frame<n)q.slerpQuaternions(launch[k],bank.uprightGlide[k],start).slerp(touch[k],contact);
+   else q.slerp(bank.uprightGlide[k],1-contact);
+   if(axis)q.slerp(bank[air][k],axis);
+  }
+ }
  function jumping(g,a,from){
   if(a.trick.code==='BF'){
    if(!a.fall)return somersault(g,a,from);
@@ -49,6 +69,7 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
   if(frame<=0){
    const loaded=trick.pick?-6:-7,elapsed=frame+PRE;
    const before=from?.q||bank[groundPose(g)];
+   const extended=from&&/^(fan|ispin|yspin|ycross|yboth|arabesque|charlotte|catch|hydro|biellmann|sideways)/.test(from.key);
    // Keep the plant point fixed. On a slow approach the free knee
    // absorbs the reach that would otherwise pull the pelvis backwards.
    const approach=trick.pick?launch.pick.clone().sub(profile['load'+take].pick):null;
@@ -58,7 +79,13 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
    if(frame<loaded){
     const wind=profile['wind'+take]?.q;
     const prepare=loaded+PRE;
-    if(take==='loop'){
+    if(extended&&trick.pick){
+     // A leg already above the hip cannot hit the wind-up, then the
+     // pick, in eight ticks. Use the whole approach to lower the boot.
+     const t=elapsed/prepare;
+     pair(before,profile['load'+take].q,mix(t,ease(t),.27));
+     gather(event.from,.72*sin(PI*t)**2);
+    }else if(take==='loop'){
      pair(before,profile.loadloop.q,ease(elapsed/prepare));
     }else if(wind&&elapsed<prepare*.45){
      const u=ease(elapsed/(prepare*.45));
@@ -66,18 +93,26 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
     }else if(wind){
      jumpPose(a,'wind','load',event,sat((elapsed/prepare-.45)/.55),prepare*.55/60,trick.foot);
     }else{
-     pair(before,profile['load'+take].q,ease(elapsed/prepare),from?.key||groundPose(g),take);
+     // Carry the Charlotte's descending leg through the Axel setup
+     // instead of stopping it and dropping it in the middle of the load.
+     const t=elapsed/prepare,split=take==='axel'?from?.splitReach??0:0;
+     pair(before,profile['load'+take].q,mix(ease(t),t,.9*split),from?.key||groundPose(g),take);
     }
     const u=ease(elapsed/prepare);
     if(trick.pick){
-     // Sweep the free leg and arms across the full entry. Only the toe
-     // needs to approach the high point of the wind-up closely. The
-     // support knee still follows the compression curve from jumpPose.
-     const load=profile['load'+take].q;
-     rollThrough(before,wind,u,windJoints,load);
-     const free=legJoints[event.from];
-     rollThrough(before,wind,u,free,load);
-     blendTo(wind,.42*sin(PI*elapsed/prepare)**2,free);
+     if(!extended){
+      const load=profile['load'+take].q;
+      rollThrough(before,wind,u,windJoints,load);
+      const free=legJoints[event.from];
+      // A rocker or backward push leaves the skate ahead of the hips.
+      // Fold the knee early, so the toe can clear the supporting boot.
+      const forward=ease((from?.stride?.[event.from]?.[1]??0)/140);
+      const reach=max(take==='lutz'?from?.rockerReach??0:0,forward);
+      const t=elapsed/prepare,bend=sin(PI*t)**2;
+      rollThrough(before,wind,mix(u,t*t,reach),free,load);
+      blendTo(wind,.42*(1-reach)*bend,free);
+      if(reach)gather(event.from,1.2*reach*bend+.46*forward*sin(PI*t)*(1-t));
+     }
      if(carry<1){
       updateLegs(b);
       const side=event.from;
@@ -109,10 +144,35 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
     }
     jumpPose(a,'load','launch',event,u,-loaded/60,event.from,params);
    }
-   if(take==='loop'&&frame<0){
-    // Carry the free skate through compression in one sweep from the
-    // actual entry pose. Only the skating leg bottoms out at mid-push.
-    rollThrough(before,profile.loadloop.q,ease(elapsed/PRE),legJoints.L,launch.q);
+   // The shoulders can start their forward swing while the supporting
+   // leg is still loading. A short entry need not strike every key pose.
+   const load=profile['load'+take].q,wind=ease(elapsed/9),drive=ease((elapsed-3)/(PRE-3));
+   const wide=extended||['UpperArm.L','UpperArm.R'].some(k=>Math.abs(before[k].dot(load[k]))<.7);
+   if(wide)rollThrough(before,load,ease(elapsed/PRE),arms,launch.q);
+   else for(const k of arms)b[k].quaternion.slerpQuaternions(before[k],load[k],wind).slerp(launch.q[k],drive);
+   // Gather the free leg as the skating knee compresses. A descending
+   // split already spends the full approach reaching the takeoff edge.
+   if(extended&&!trick.pick&&!(take==='axel'&&from.splitReach)&&frame<0){
+    const free=trick.foot==='L'?'R':'L',u=elapsed/PRE;
+    rollThrough(before,load,mix(u,ease(u),.6),legJoints[free],launch.q);
+    gather(free,.71*sin(PI*u)**2,.13*sin(PI*u)**2);
+   }else if(take==='loop'&&frame<0){
+    // Only the skating leg bottoms out at mid-push.
+    rollThrough(before,load,ease(elapsed/PRE),legJoints.L,launch.q);
+   }else if((take==='axel'||take==='salchow')&&!from?.splitReach&&frame<0){
+    for(const k of legJoints.R)b[k].quaternion.slerpQuaternions(before[k],load[k],wind).slerp(launch.q[k],drive);
+    const sweep=4*drive*(1-drive);
+    gather('R',(take==='axel'?.68:.56)*sweep,.15*sweep);
+   }
+   const freeUntil=trick.pick?loaded:0;
+   if(extended&&frame<freeUntil){
+    // The leg sweeps under the pelvis on a low or sideways entry.
+    // Cushion only the unloaded skate and preserve the planted edge.
+    updateLegs(b);
+    const free=trick.foot==='L'?'R':'L';
+    const support=floorContact(b,unit,trick.foot),other=floorContact(b,unit,free);
+    const clear=24*sin(PI*elapsed/(PRE+freeUntil))**2;
+    if(other-support<unit*clear)plant(b,free,unit,-support/unit-clear);
    }
    return state;
   }
@@ -123,22 +183,16 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
    if(frame<inTicks)jumpPose(a,'launch',null,event,frame/inTicks,inTicks/60,'air');
    else if(frame>n-outTicks)jumpPose(a,null,'touch',event,1-(n-frame)/outTicks,outTicks/60,'air');
    else setQuats(b,bank[air]);
-   // Reach and release are tied to the player's actual close/open ticks.
-   // The arms remain spread for singles; a held axis continues to touchdown.
    if(!euler){
-    const axis=open==null||frame<=open?tuckAt(j,close,null,frame):
-     tuckAt(j,close,null,open)*(1-ease((frame-open)/7));
-    // Sample the open arm line independently of the leg crossover.
     const start=ease(frame/inTicks),end=ease((n-frame)/outTicks);
     // In a loop the leading skate is already over the tracing. Let the
     // right boot trail its blade through the cross, then reach for the ice.
     if(take==='loop')b['Thigh.R'].rotateX(.09*start*end);
-    for(const k of arms){
-     const r=b[k].quaternion;
-     r.slerpQuaternions(launch.q[k],bank.uprightGlide[k],start);
-     r.slerp(bank[air][k],axis);
-     r.slerp(touch.q[k],1-end);
-    }
+    airborneArms(a,frame,launch.q,touch.q,air);
+   }else{
+    // In a short Euler a full extension would interrupt the check.
+    const spread=ease(t*2),returning=ease(2*t-1);
+    for(const k of arms)b[k].quaternion.slerpQuaternions(launch.q[k],bank.euler[k],spread).slerp(touch.q[k],returning);
    }
    state.key=air;state.kind='jump';state.support=null;state.airborne=true;
    state.altitude=mix(launch.y,touch.y,t)+heightAt(j,frame)/100/METRES;
@@ -154,7 +208,9 @@ export function createFlight({b,unit,bank,profile,arms,target,blendTo,pair,rollT
   const lastRate=min(.24,TAU*(rotation-angleAt(j,close,open,n-1)));
   const follow=lastRate*age*(1-u)**4;
   state.angle=PI+shortest(state.angle-PI)*(1-ease(u))+follow;
-  return landing(g,a,state,age,event,follow);
+  landing(g,a,state,age,event,follow);
+  if(!euler&&age<5)airborneArms(a,frame,launch.q,touch.q,air);
+  return state;
  }
 
  function landing(g,a,state,age,event,follow=0){

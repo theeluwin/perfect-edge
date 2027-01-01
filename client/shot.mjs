@@ -145,8 +145,17 @@ export function replayShot(plan){
  const rails=values.map((v,i)=>path(v,i,finish));
  const sample=now=>{
   const f=clamp(now,0,plan.end)/interval;
-  const i=Math.floor(f);
-  return rails.map(v=>mix(v[i],v[i+1]??v[i],f-i));
+  const i=Math.floor(f),t=f-i;
+  // Uniform cubic B-spline. The old straight joins changed velocity on
+  // every tenth tick, most visibly against a stationary spin axis. Each
+  // derivative is a convex combination of the bounded rail differences.
+  const l=(1-t)**3/6,r=t**3/6;
+  return rails.map(v=>{
+   if(i===v.length-1)return v[i];
+   const a=v[i],b=v[i+1];
+   const before=v[i-1]??2*a-b,after=v[i+2]??2*b-a;
+   return mix(a,b,t)+l*(before-2*a+b)+r*(a-2*b+after);
+  });
  };
  shots.set(plan,sample);
  return sample;
@@ -164,8 +173,14 @@ export function liveShot(){
   last=now;
   if((g.limit-now)/TICKS<abs(camera[0]-settle[0])/12+1.3||g.outro||g.finishing)closing=true;
   const target=closing?settle:take(g,camera[0]);
+  // Avoid a sudden change in tracking speed at takeoff, landing, or the
+  // first revolution. The slow camera continues moving through the cue.
+  const takeoff=g.air?ease((g.now-(g.air.lift??g.now)+14)/14):0;
+  const landing=g.last?ease(1-(g.now-g.last.at)/28):0;
+  const pivot=g.spin?ease((g.now-g.spin.start)/12)*ease(1-(g.now-g.spin.start-12)/35):0;
+  const hold=max(takeoff||0,landing||0,pivot||0);
   for(let i=0;i<camera.length;i++){
-   const top=speed[i]*(closing?.85:g.air?.16:.68);
+   const top=speed[i]*(closing?.85:mix(.68,.16,hold));
    const dest=i===0||closing?target[i]:mix(initial[i],target[i],.78);
    const aim=clamp((dest-camera[i])*(closing?2.15:1.22),-top,top);
    velocity[i]=mix(velocity[i],aim,-Math.expm1(-dt*(closing?7:3.4)));

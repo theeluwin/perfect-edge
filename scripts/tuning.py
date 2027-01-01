@@ -28,13 +28,14 @@ def validate_balance(data):
 
     group("initial", "practiceSpeed matchSpeed stamina")
     timing = group("input", "chordTicks turnChordTicks diagonalTicks directionTicks historyTicks buttonTicks "
-                   "trailingTicks armBufferTicks linkTicks programLinkTicks unsteadyLinkTicks "
+                   "spinButtonTicks trailingTicks armBufferTicks linkTicks programLinkTicks unsteadyLinkTicks "
                    "stepLinkTicks choreographyHoldTicks", 0, 600, integer=True)
     require(timing["turnChordTicks"] >= timing["chordTicks"], "input.turnChordTicks")
     # Leave at least the 14-tick landing check before the next command.
     require(14 <= timing["unsteadyLinkTicks"] <= min(timing["linkTicks"], timing["programLinkTicks"]),
             "input.unsteadyLinkTicks")
     require(timing["trailingTicks"] <= timing["buttonTicks"] <= timing["historyTicks"], "input.buttonTicks")
+    require(timing["buttonTicks"] <= timing["spinButtonTicks"] <= timing["historyTicks"], "input.spinButtonTicks")
     score = group("scoring", "secondHalfBonus combinationBonus mixedStepBonus pose")
     group("scoring", "soloRepeat", 0, 1)
     group("scoring", "maxJumpChain", 1, 8, integer=True)

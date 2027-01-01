@@ -9,7 +9,7 @@ export const defaultLook=Object.freeze({
 });
 export const styles={
  hair:{short:'숏컷',bob:'단발',bun:'올림머리',pony:'포니테일',twins:'트윈테일'},
- top:{shirt:'셔츠',skating:'경기복'},bottom:{pants:'바지',leggings:'레깅스',skirt:'치마'},
+ top:{shirt:'셔츠',skating:'연습복',sleeveless:'민소매',royal:'재킷'},bottom:{pants:'바지',leggings:'레깅스',skirt:'치마'},
  emblem:{none:'장식 없음',star:'별',snowflake:'눈꽃',moon:'초승달',heart:'하트'}
 };
 const cloth=['#fffcf5','#202846','#7784e9','#79bfdb','#23bd9c',gold,'#ffb4d8','#ff4967'];
@@ -28,7 +28,7 @@ export function cleanLook(source,fallback=defaultLook){
  const look={...fallback};
  for(const k of Object.keys(look)){
   const saved=source?.[k];
-  const value=k==='top'&&saved==='sleeveless'?'skating':previousDyes.get(saved)??saved;
+  const value=previousDyes.get(saved)??saved;
   if(styles[k]?typeof value==='string'&&Object.hasOwn(styles[k],value):
      swatches[k]?swatches[k].includes(value):typeof value==='boolean')look[k]=value;
  }

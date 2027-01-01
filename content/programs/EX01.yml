@@ -1,0 +1,35 @@
+# Prelude in C major
+# 한 번도 뛰지 않고, 발끝에서 팔 끝까지 파문이 번지듯 큰 원을 그린다.
+- {k: gap, n: 2.4, phrase: current, lead: L, gesture: ripple, gaze: sweep, accent: gentle, join: soft}
+- {k: connect, n: 2.6, path: arc}
+- k: choreo
+  n: 8.8
+  moves:
+    - {k: spiral, hold: 175, side: L}
+    - {k: catch, hold: 134, side: L}
+    - {k: bauer, hold: 162, join: three, side: R}
+- {k: gap, n: 2.2, phrase: butterfly, lead: R, gesture: flutter, gaze: lead, accent: late}
+- {k: connect, n: 2.5, path: turns}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 16}
+    - {k: crossRoll, glide: 16}
+    - {k: three, glide: 23}
+    - {k: chasse, glide: 13}
+    - {k: mohawk, glide: 18}
+    - {k: crossRoll, glide: 24}
+    - {k: rocker, glide: 15}
+    - {k: counter, glide: 22}
+    - {k: bracket, glide: 15}
+    - {k: twizzle, glide: 31, revs: 2}
+- {k: gap, n: 2.2, phrase: lift, lead: R, gesture: sweep, gaze: high, accent: held}
+- {k: connect, n: 2.7, path: arc}
+- k: lay
+  n: 3.7
+  spin:
+    stages:
+      - {pose: lean, turns: 3}
+      - {pose: layback, turns: 5}
+      - {pose: hair, turns: 3}
+- {k: gap, n: 4.2, phrase: bloom, lead: R, gesture: unfurl, gaze: high, accent: gentle, ending: beat, freeze: 1.9}

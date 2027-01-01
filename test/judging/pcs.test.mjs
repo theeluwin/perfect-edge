@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {showcases} from '../../client/showcase.mjs';
 import {musicLimit} from '../../client/catalog.mjs';
-import {simulate,entry,presets} from '../../client/plan.mjs';
+import {simulate,entry} from '../../client/plan.mjs';
 import {evaluatePCS,scoreFeatures} from '../../client/pcs.mjs';
 import {recordGame,coachRecord,stream,recordComponents,recordTotal,archive,replayVersion} from '../../client/replay.mjs';
 import {readReplay,writeReplay} from '../../client/exchange.mjs';
@@ -15,7 +15,7 @@ import {scoreSheet} from '../../client/result.mjs';
 import {cents,checkLedger} from '../support/judging.mjs';
 import {pcs} from '../../client/generated/balance.mjs';
 
-const songs=Object.entries(showcases).map(([id,items])=>[id,items,id.slice(0,2)]);
+const songs=Object.entries(showcases).filter(([id])=>!id.startsWith('EX')).map(([id,items])=>[id,items,id.slice(0,2)]);
 test('free skate and a same-length match agree on TES, components, total and report',()=>{
  const {events}=demoTape('link6');
  for(const until of [0,909,1800,2880]){
@@ -38,8 +38,8 @@ test('free skate and a same-length match agree on TES, components, total and rep
  }
 });
 
-test('every sample round-trips with the same components, score pins and totals',()=>{
- for(const [name,items,format='SP'] of [...songs,...presets]){
+test('every competition sample round-trips with the same components, score pins and totals',()=>{
+ for(const [name,items,format='SP'] of songs){
   const p=simulate(items,{format,limit:musicLimit(name)}),g=p.play(p.end);
   const s=evaluatePCS(p);
   assert.equal(s,evaluatePCS(p));
@@ -52,7 +52,7 @@ test('every sample round-trips with the same components, score pins and totals',
   assert.ok([s.CO,s.PR,s.SS].every(v=>v>=0&&v<=10),name);
   if(s.features.completion>.99)assert.ok(s.mean>7.5&&s.mean<9.8,name);
   for(const r of g.log.filter(r=>r.stepKey==='three'))assert.deepEqual([r.score,r.repeat],[0,1]);
-  if(showcases[name])assert.equal(g.log.filter(r=>r.stepBonus).length,1,name);
+  assert.equal(g.log.filter(r=>r.stepBonus).length,1,name);
   const copy=readReplay(writeReplay(coachRecord(p,name)));
   assert.deepEqual(recordComponents(copy),s,name);
   assert.equal(recordTotal(copy),s.total,name);

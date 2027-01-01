@@ -1,16 +1,28 @@
 import {workspace} from './generated/session.mjs';
 import {editor as defaults} from './generated/interface.mjs';
 import {trackOf} from './catalog.mjs';
-import {entry,motions,presets,durationValue,maxDuration,gapItem,paths,byCode} from './plan.mjs';
+import {entry,motions,durationValue,maxDuration,gapItem,paths,byCode} from './plan.mjs';
 import {customMovements} from './choreography.mjs';
 import {customSteps} from './steps.mjs';
 import {isSpin,customSpin} from './spins.mjs';
 
+export const matchFormat=format=>format==='SP'||format==='FS';
+export const programFormat=format=>format==='EX'||matchFormat(format);
+// Exhibitions have no row quota. Playback is bounded by the song and
+// the file codec still bounds the total bytes, depth and nodes on import.
+export const maxElements=format=>format==='EX'?Infinity:workspace.maxElements;
+
+// These labels remain valid in saved v1 files even though the exercises
+// are no longer included in the sample picker.
+const retiredNames=['쿼드 연결','더블 연습','오일러 연결','쇼트 구성','변형 스핀'];
+export const validDefaultName=name=>name==='내 구성'||!!trackOf(name)||retiredNames.includes(name);
+
 // Restore local drafts tolerantly. Exchange files go through the strict file codec.
 export function readSnapshot(data){
  if(!Array.isArray(data?.items))return null;
+ const format=programFormat(data.format)?data.format:'SP';
  const items=[];
- for(const raw of data.items.slice(0,workspace.maxElements)){
+ for(const raw of data.items.slice(0,maxElements(format))){
   if(!raw||(!Object.hasOwn(motions,raw.k)&&!Object.hasOwn(byCode,raw.k)))return null;
   const e=entry(raw.k);
   if(maxDuration(e.k))e.n=durationValue(raw.k,raw.n??e.n);
@@ -32,8 +44,8 @@ export function readSnapshot(data){
   }
   items.push(e);
  }
- const defaultName=(trackOf(data.defaultName)||presets.some(p=>p[0]===data.defaultName))?data.defaultName:'내 구성';
- return {items,defaultName,index:Math.max(0,Math.min(items.length-1,Number.isInteger(data.index)?data.index:0)),music:typeof data.music==='string'?data.music:'',format:data.format==='FS'?'FS':'SP',name:String(data.name||'').slice(0,workspace.titleLength)};
+ const defaultName=validDefaultName(data.defaultName)?data.defaultName:'내 구성';
+ return {items,defaultName,index:Math.max(0,Math.min(items.length-1,Number.isInteger(data.index)?data.index:0)),music:typeof data.music==='string'?data.music:'',format,name:String(data.name||'').slice(0,workspace.titleLength)};
 }
 export const adjacentJumps=(items,i)=>!!(byCode[items[i]?.k]&&byCode[items[i-1]?.k]);
 

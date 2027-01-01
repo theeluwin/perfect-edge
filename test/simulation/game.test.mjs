@@ -315,11 +315,12 @@ test('fixed practice locks both resources through pushes, coasting and spin reco
 });
 test('SP and FS cut input on time and allow only a live match to complete its last jump',()=>{
   assert.equal(LIMIT,160*TICKS);
-  assert.deepEqual(LIMITS,{SP:160*TICKS,FS:240*TICKS});
+  assert.deepEqual(LIMITS,{SP:160*TICKS,FS:240*TICKS,EX:600*TICKS});
   assert.equal(new Game('match').format,'SP');
   assert.equal(new Game('plan','FS').limit,240*TICKS);
   assert.equal(new Game('practice','FS').limit,Infinity);
-  for(const mode of ['match','plan'])for(const [format,limit] of Object.entries(LIMITS)){
+  for(const mode of ['match','plan'])for(const format of ['SP','FS']){
+    const limit=LIMITS[format];
     const g=new Game(mode,format);
     assert.equal(g.format,format);
     assert.equal(g.limit,limit);

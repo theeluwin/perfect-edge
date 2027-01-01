@@ -127,7 +127,7 @@ body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
   top:6px;right:max(10px,env(safe-area-inset-right));width:var(--keys);height:auto;
   max-height:calc(100cqh - var(--pad-height) - var(--pad-bottom) - 13px)
  }
- body.touchPlay #meters{left:max(10px,env(safe-area-inset-left));width:var(--disc);max-width:150px}
+ body.touchPlay:where([data-mode=practice]) #meters{left:max(10px,env(safe-area-inset-left));width:var(--disc);max-width:150px}
  body.touchPlay #drill .drillTitle{font-size:.9rem}
  body.touchPlay #drill p{display:none}
  /* Keep the current cue above the scrollable challenge details. */
@@ -152,7 +152,7 @@ body.touchPlay:not([data-badge]) aside:has(#drill:not([hidden])){height:auto}
  }
 }
 @media (orientation:landscape) and (max-height:360px){
- body.touchPlay #meters{top:5px;padding-block:4px}
+ body.touchPlay:where([data-mode=practice]) #meters{top:5px;padding-block:4px}
  body.touchPlay #jumpOptions{margin-top:3px;padding-top:3px}
 }
 body:not(.touchDevice) .padHelp{display:none}
@@ -188,8 +188,8 @@ body.phoneControls #padGuide{
  }
  body.phoneControls #drill .drillCommand{margin-inline:0}
  body.phoneControls #drill .drillCommand .drillKey{padding-inline:0}
- body.phoneControls #drill .drillCommand .drillKey b{padding-inline:0}
+ body.phoneControls #drill .drillCommand .guideInputs{padding-inline:0}
  body.phoneControls #drill .drillCommand .direction{padding-inline:.08em}
- body.phoneControls #drill .drillCommand .inputPlus{padding-inline:.07em}
+ body.phoneControls #drill .drillCommand :is(.inputPlus,.inputThen){padding-inline:.07em}
  body.phoneControls #drill .drillCommand .moveToken:not(.direction){padding-inline:.32em}
 }

@@ -31,7 +31,7 @@ export function demonstration(drill,goal=practice.defaultTurns,{speed=100,stamin
    const {close,open}=window;
    wait(a.lift+close-sim.now);
    const raised=drill.variant==='tano'?'↖':drill.variant==='rippon'?'↑':'';
-   cue(raised?raised+'+Arm':'Arm 홀드');
+   cue((raised?raised+'+':'')+'Arm 홀드');
    aim(raised);
    input('Arm',true);aim('');
    wait(open-close);cue('Arm 해제');input('Arm',false);

@@ -3,6 +3,8 @@ import {isolateLocale} from '../support/locale.mjs';
 import assert from 'node:assert/strict';
 import {Game,CHORD,currentSpinSegment} from '../../client/game.mjs';
 import {recordGame,stream} from '../../client/replay.mjs';
+import {readReplay,writeReplay} from '../../client/exchange.mjs';
+import {input} from '../../client/generated/balance.mjs';
 import {simulate,entry} from '../../client/plan.mjs';
 import {spinTiming} from '../../client/spins.mjs';
 import {drills,monitor} from '../../client/training.mjs';
@@ -12,6 +14,58 @@ import {documentFixture} from '../support/browser.mjs';
 import {down,up,tap,roll,chord} from '../support/input.mjs';
 
 test.beforeEach(isolateLocale);
+
+// A negative lag puts the action before the final release of Down.
+function spinRoll(g,side,buttons,lag){
+ down(g,'ArrowDown');g.advance(3);down(g,side);g.advance(3);
+ if(lag>=0){up(g,'ArrowDown');g.advance(lag)}
+ for(const key of buttons)down(g,key);
+ if(lag<0){g.advance(-lag);up(g,'ArrowDown')}
+ g.advance(CHORD);
+ for(const key of buttons)up(g,key);
+ up(g,side);
+}
+
+test('a spin accepts either skate chord just before completion and through its own button window',()=>{
+ for(const side of ['ArrowRight','ArrowLeft'])for(const keys of [['KeyG'],['KeyD','KeyF'],['KeyF','KeyD']]){
+  const right=side==='ArrowRight';
+  for(const lag of [-CHORD,-CHORD+1,-1,0,input.buttonTicks+1,input.spinButtonTicks,input.spinButtonTicks+1]){
+   const g=new Game();
+   spinRoll(g,side,keys,lag);
+   if(lag===-CHORD)assert.equal(g.pose,right?'lungeR':'lungeL');
+   else if(lag>input.spinButtonTicks)assert.equal(g.pose,right?'bauerR':'bauerL');
+   else assert.equal(g.spin?.sign,right?1:-1,keys+' '+side+' '+lag);
+  }
+  const both=new Game();both.startPractice();both.foot=null;
+  spinRoll(both,side,keys,input.spinButtonTicks);
+  assert.equal(both.spin,null);assert.equal(both.shortage.reason,'support');
+  const direct=new Game();chord(direct,[right?'ArrowDownRight':'ArrowDownLeft',...keys]);
+  assert.equal(direct.pose,right?'lungeR':'lungeL');
+ }
+});
+
+test('the extra spin window is never available to Jump, Turn, single skates or Pose',()=>{
+ for(const code of ['Space','ShiftLeft','KeyD','KeyF','KeyA']){
+  const g=new Game();
+  spinRoll(g,'ArrowRight',[code],input.buttonTicks+1);
+  assert.equal(g.spin,null);assert.equal(g.air,null);assert.equal(g.twizzle,null);
+  assert.notEqual(g.motion?.stepKey,'curve');
+ }
+});
+
+test('replaying or sharing the same arrows uses the spin tolerance of the original tape',()=>{
+ for(const lag of [-1,input.buttonTicks+1]){
+  const take=recordGame('SP');
+  spinRoll(take.game,'ArrowRight',['KeyD','KeyF'],lag);
+  const current=take.snapshot();
+  for(let v=21;v<=current.v;v++){
+   const copy=readReplay(writeReplay({...current,v})),g=stream(copy).play(copy.end);
+   assert.equal(copy.v,v);
+   if(v<25)assert.equal(g.pose,lag<0?'lungeR':'bauerR');
+   else assert.deepEqual(g.spin,take.game.spin);
+  }
+ }
+});
 
 function flying(g){
  chord(g,['ArrowRight','KeyA']);

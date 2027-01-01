@@ -59,7 +59,7 @@ export function editSpin(items,index,settings,commit){
   operation('delete').disabled=stages.length<=1;
   // Insufficient speed or stamina is a program issue and can also be
   // remedied by editing the approach. A hard duration limit cannot.
-  const issue=spinIssue(k,draft.spin)||(draft.spin&&row.issue==='스핀 시간 초과'?row.issue:'');
+  const issue=spinIssue(k,draft.spin,settings.format)||(draft.spin&&row.issue==='스핀 시간 초과'?row.issue:'');
   warning.textContent=t(issue);
   operation('apply').disabled=!!issue;
   detail(keepInput);
@@ -79,7 +79,7 @@ export function editSpin(items,index,settings,commit){
  function detail(keepInput=false){
   if(!keepInput)panel.innerHTML=fields(spin.stages[active])+'<div class="spinFeedback"></div>';
   const p=row.spinParts?.[active];
-  const result=row.rotations!=null?t('총 {n}회전',{n:row.rotations.toFixed(2)})+' · '+points(row.score):'';
+  const result=row.rotations!=null?t('총 {n}회전',{n:row.rotations.toFixed(2)})+(settings.format==='EX'?'':' · '+points(row.score)):'';
   const prep=p&&p.poseStart-p.start;
   const duration=p?seconds(p.end-p.poseStart)+(prep?' · '+t('진입 준비')+' +'+seconds(prep):''):'—';
   const feedback=row.issue&&!warning.textContent?'<span class="warn">'+msg(row.issue)+'</span>':'';

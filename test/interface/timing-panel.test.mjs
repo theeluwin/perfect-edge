@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import {documentFixture} from '../support/browser.mjs';
 import {jump} from '../../client/generated/balance.mjs';
 import {Game} from '../../client/game.mjs';
+import {resourceUnits} from '../../client/rules.mjs';
 import {createAnalysisPanel} from '../../client/analysis-panel.mjs';
 import {createTrainer,drills} from '../../client/training.mjs';
 import {createTimingPanel} from '../../client/timing-panel.mjs';
 import {setLocale,t} from '../../client/i18n.mjs';
-import {simulate} from '../../client/plan.mjs';
+import {simulate,entry} from '../../client/plan.mjs';
 import {showcases} from '../../client/showcase.mjs';
 
 test.beforeEach(isolateLocale);
@@ -104,7 +105,51 @@ test('the same panel follows a practice drill, a live spin, a preview and a demo
  assert.doesNotMatch(get('hint').innerHTML,/시범|일시 정지/);
 });
 
-test('touch practice follows the real pose and latest call independently of a saved Side Bend lesson',ctx=>{
+test('match resources stay live without the practice tips, and retire with the final pose',ctx=>{
+ const get=documentFixture(ctx),g=new Game('match');
+ for(const id of ['speed','energy'])get(id+'Bar').parentElement=get(id+'Meter');
+ const panel=createAnalysisPanel({$:get,set:(id,value)=>get(id).textContent=value});
+ const meters=get('meters');
+ meters.hidden=true;get('jumpOptions').hidden=false;
+ for(const [speed,energy] of [[0,100],[80.8,67.7],[9,0]]){
+  g.speed=speed;g.stamina=energy;
+  panel.match(g);
+  assert.equal(meters.hidden,false);
+  assert.equal(get('speedVal').textContent,String(resourceUnits(speed)));
+  assert.equal(get('energyMeter')['aria-valuenow'],resourceUnits(energy));
+  assert.equal(get('speedBar').style.width,resourceUnits(speed)+'%');
+  assert.equal(get('jumpOptions').hidden,true);
+  assert.equal(get('records').textContent,'');
+ }
+ g.outro=true;panel.match(g);
+ assert.equal(meters.hidden,true);
+ panel.match(new Game('match'));
+ assert.equal(meters.hidden,false);
+ g.outro=false;g.ended=true;panel.match(g);
+ assert.equal(meters.hidden,true);
+});
+
+test('EX preview follows the actual speed and selected technique during playback and seeks',ctx=>{
+ const get=documentFixture(ctx),moves=get('moves');
+ for(const id of ['speed','energy'])get(id+'Bar').parentElement=get(id+'Meter');
+ const panel=createAnalysisPanel({$:get,set:(id,value)=>get(id).textContent=value});
+ const plan=simulate([entry('push',4),entry('A',2),entry('gap',5)],{format:'EX'});
+ const speeds=new Set();
+ moves.append(...plan.rows.map(r=>get('row'+r.index)));
+ get('jumpOptions').hidden=false;
+ for(const i of [0,1,2,0]){
+  const player=plan.play(plan.rows[i].start);
+  panel.paint(player,plan,false);
+  assert.equal(get('jumpOptions').hidden,true);
+  assert.equal(get('speedMeter')['aria-valuenow'],resourceUnits(player.speed));
+  speeds.add(get('speedVal').textContent);
+  assert.deepEqual(moves.children.filter(row=>row['aria-current']==='step'),[moves.children[i]]);
+  assert.equal(get('records').textContent,'');
+ }
+ assert.ok(speeds.size>1);
+});
+
+test('touch practice follows the real pose and latest call independently of a saved Side Bend drill',ctx=>{
  const get=documentFixture(ctx),g=new Game();
  setLocale('ko');
  document.body=get('body');
@@ -181,5 +226,67 @@ test('the timing guide hides impossible takeoff cues and restores them at speed'
   assert.equal(get('info').innerHTML.includes(t('속도 부족')),blocked);
   for(const name of ['lift','land'])assert.equal(get(name).hidden,blocked);
   if(blocked)for(const name of ['window','lock','release'])assert.ok(get(name).hidden);
+ }
+});
+
+function touchCue(ctx){
+ const get=documentFixture(ctx);
+ setLocale('ko');
+ document.body=get('body');
+ document.body.classList.contains=key=>key==='touchPlay';
+ for(const id of ['speedBar','energyBar'])get(id).parentElement=get(id+'Meter');
+ const trainer={paint:()=>({hint:''}),canSetGoal:()=>false};
+ const panel=createAnalysisPanel({$:get,set:(id,html)=>get(id).innerHTML=html,trainer});
+ return {panel,read(g){panel.paint(g,null,false);return get('hint').innerHTML}};
+}
+
+test('a checked spin leaves the touch strip on the current stance instead of the previous call',ctx=>{
+ const {read}=touchCue(ctx),g=new Game();
+ g.startPractice();
+ g.act('Jump',6,'236');g.advance(130);
+ assert.equal(read(g),'1A · 악셀');
+ const hit=g.lastAction;
+ g.act('AK');g.advance(12);g.act('AK',6,'236');
+ assert.equal(read(g),'후진 양발');
+ g.advance(35);
+ assert.equal(read(g),'후진 양발');
+ assert.equal(g.lastAction,hit);
+});
+
+test('finishing or interrupting a held Pose clears the previous touch cue and preserves its score',ctx=>{
+ const {panel,read}=touchCue(ctx);
+ for(const exit of ['complete','release','interrupt']){
+  const g=new Game(),hint=()=>read(g);
+  g.act('Jump',6,'236');g.advance(130);
+  const previous=g.log[0],score=g.score;
+  assert.equal(hint(),'1A · 악셀');
+  // A tap that never starts choreography should leave the latest call alone.
+  g.input('KeyA',true);g.input('KeyA',false);
+  assert.equal(hint(),'1A · 악셀');
+  g.notify('한 발로 진입하세요.');
+  g.input('KeyA',true);g.advance(12);
+  assert.ok(g.choreo?.manual);
+  assert.equal(hint(),g.stateName);
+  if(exit==='complete'){
+   g.advance(g.choreo.start+g.choreo.duration-g.now);
+   assert.ok(g.held.has('KeyA'));
+   assert.equal(hint(),'후진 오른발 아웃');
+   g.advance(10);
+  }
+  if(exit!=='interrupt'){
+   g.input('KeyA',false);
+   panel.reset();
+   assert.equal(hint(),'후진 오른발 아웃');
+   assert.equal(g.score,score);
+   assert.equal(g.lastAction,previous);
+  }
+  // A new call can coincide with the very tick on which Pose ends.
+  g.act('Turn');
+  assert.equal(g.choreo,null);
+  assert.equal(g.log[1],previous);
+  assert.equal(hint(),'쓰리턴');
+  g.input('KeyA',false);
+  g.advance(70);
+  assert.equal(hint(),'쓰리턴');
  }
 });

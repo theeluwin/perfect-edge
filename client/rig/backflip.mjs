@@ -37,7 +37,7 @@ export function createBackflip({b,unit,bank,profile,target,blendTo}){
 
  // Angles are in the skater's local sagittal plane. Positive knee
  // flexion closes each shin towards its own thigh, clear of the head.
- function shape(load,drive,tuck){
+ function shape(load,drive,tuck,swing=drive){
   setQuats(b,bank.rest);
   const bend=.45*load-.12*drive+.58*tuck;
   b.Spine.rotation.x=.53*bend;
@@ -50,7 +50,7 @@ export function createBackflip({b,unit,bank,profile,target,blendTo}){
    b['Thigh'+side].rotation.set(-.5*knee-1.08*tuck,0,.068*sign*tuck);
    b['Shin'+side].rotation.x=knee;
    b['Foot'+side].rotation.set(-.5*knee+.23*drive+1.32*tuck,-.13*sign,0);
-   b['UpperArm'+side].rotation.set(.62*load-2.67*drive-1.91*tuck,0,sign*(.15+.19*drive+.17*tuck));
+   b['UpperArm'+side].rotation.set(.62*load-2.67*swing-1.91*tuck,0,sign*(.15+.19*swing+.17*tuck));
    b['Forearm'+side].rotation.set(-.21+1.42*tuck,0,-sign*(.12+.31*tuck));
   }
  }
@@ -99,7 +99,8 @@ export function createBackflip({b,unit,bank,profile,target,blendTo}){
   if(g.now<=a.lift){
    const phase=(g.now-a.start)/(a.lift-a.start);
    const drive=ease((phase-.52)/.48);
-   shape(1-drive,drive,0);
+   // Begin the arm swing during the dip without advancing the leg drive.
+   shape(1-drive,drive,0,ease((phase-.27)/.73));
    const hand=1-ease(phase/.60);
    if(hand&&from){
     blendTo(from.q,hand);

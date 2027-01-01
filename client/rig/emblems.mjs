@@ -68,8 +68,9 @@ function curved(outline, mesh, vertex) {
 export function chestEmblem({part, shirtWeight}) {
   if (!Object.hasOwn(shapes, this.emblem)) return
   const mesh = part('Shirt • ' + this.emblem)
+  const [cx, cy] = this.emblemCenter ?? [43, 854]
   const vertex = (dx, dy) => {
-    const x = 43 + dx, y = 854 + dy
+    const x = cx + dx, y = cy + dy
     const i = this.shirtRows.findIndex(row => row[0] <= y)
     const a = this.shirtRows[i - 1], b = this.shirtRows[i]
     const t = (a[0] - y) / (a[0] - b[0])

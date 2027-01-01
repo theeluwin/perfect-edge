@@ -1,3 +1,5 @@
+import {showcases} from '../../client/showcase.mjs';
+import {musicLimit,tracks} from '../../client/catalog.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
@@ -10,8 +12,9 @@ import {guide} from '../../client/guide.mjs';
 import {input,recovery} from '../../client/generated/balance.mjs';
 import {tricks,launch,evaluate} from '../../client/physics.mjs';
 import {poseNames,glides,position} from '../../client/game.mjs';
-import {entry,presets,groups,simulate,motions} from '../../client/plan.mjs';
+import {entry,groups,simulate,motions} from '../../client/plan.mjs';
 import {rowLabel} from '../../client/builder.mjs';
+import {styles} from '../../client/appearance.mjs';
 import {t,locales,initialLanguage,setLocale,msg,positionText,suffix} from '../../client/i18n.mjs';
 
 test.beforeEach(isolateLocale);
@@ -71,8 +74,9 @@ for(const id of translations){
 
 test('all sample and variation results can be read in every translation',()=>{
  const variations=Object.keys(motions).map(k=>[motions[k],[entry('push',4),entry(k)]]);
- for(const [title,items,format] of [...presets,...variations]){
-  const sim=simulate(items,{format}),g=sim.play(sim.end);
+ const samples=tracks.map(({id,program})=>[id,showcases[id],program,musicLimit(id,program)]);
+ for(const [title,items,format,limit] of [...samples,...variations]){
+  const sim=simulate(items,{format,limit}),g=sim.play(sim.end);
   for(const id of translations){
    setLocale(id);
    translated(t(title));
@@ -174,21 +178,56 @@ test('the skating manual separates controls, edges, resources and shortcuts with
  assert.doesNotMatch(controls.slice(controls.indexOf('class="playbackHelp"')),/<hr>/);
 });
 
-test('the badge menu, concise controls and scored free skate share localized terminology',()=>{
- const title=page.match(/<button[^>]+data-mode="badge"[^>]*>.*?<span>([^<]+)<\/span>/)[1];
+test('the test shelf, home button, hover title and result share one localized mode name',()=>{
+ const [,tooltip,title]=page.match(/<button[^>]+data-mode="badge"[^>]*title="([^"]+)"[^>]*>.*?<span>([^<]+)<\/span>/);
+ assert.equal(tooltip,'테스트');
+ assert.equal(title,tooltip);
+ for(const file of ['main.mjs','badges.mjs','result.mjs'])assert.ok(source(file).includes("t('테스트')"),file);
+ for(const [id,name] of Object.entries({ko:'테스트',en:'Tests',ja:'テスト','zh-Hans':'测试','zh-Hant':'測驗'})){
+  setLocale(id);
+  assert.equal(t(title),name);
+ }
+});
+
+test('home buttons, game modes and program types have distinct labels in every language',()=>{
+ const header=page.match(/<header>([\s\S]*?)<\/header>/)[1];
+ const captions=[...header.matchAll(/<span class="homeLabel"[^>]*>([^<]+)<\/span>/g)].map(m=>m[1]);
+ assert.deepEqual(captions,['인형','외형','언어','소리','도움말']);
+ const menu=page.match(/<nav id="mode">([\s\S]*?)<\/nav>/)[1];
+ const modes=[...menu.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]);
+ const types=[...page.matchAll(/<input[^>]+name="segment"[^>]+aria-label="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(modes.includes('테스트')&&modes.includes('프로그램'));
+ assert.deepEqual(types,['쇼트 프로그램','프리 스케이팅','갈라쇼']);
+ for(const id of Object.keys(locales)){
+  setLocale(id);
+  for(const keys of [captions,modes,types]){
+   const labels=keys.map(key=>t(key).normalize().toLocaleLowerCase(id));
+   assert.equal(new Set(labels).size,labels.length,id+' · '+labels.join(', '));
+   for(const text of labels)assert.ok(text.trim()&&!text.includes('\n'),id+' · '+text);
+  }
+ }
+});
+
+test('the practice top retains its saved style id in every locale',()=>{
+ assert.equal(styles.top.skating,'연습복');
+ for(const id of translations){
+  setLocale(id);
+  translated(t(styles.top.skating));
+ }
+});
+
+test('concise controls and scored free skate share localized terminology',()=>{
  const controls=page.match(/<dialog id="helpView"[^>]*>([\s\S]*?)<\/dialog>/)[1];
  const toggle=controls.match(/class="edgeKey".*?<\/div>\s*<p>([^<]+)<\/p>/)[1];
  const resources=[...controls.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)];
  assert.deepEqual(resources.map(m=>m[1]),['속도','체력']);
  for(const id of Object.keys(locales)){
   setLocale(id);
-  assert.equal(t(title),t('뱃지 테스트'));
   assert.notEqual(t(toggle),t(lessons.glide4.extra),id);
   assert.match(t(lessons.link6.concept),/TES.*PCS/,id);
   for(const key of [toggle,lessons.link6.extra,...resources.map(m=>m[2])])assert.ok(locales[id].messages[key],id+' · '+key);
  }
  setLocale('ko');
- assert.equal(t(title),'뱃지 테스트');
  assert.doesNotMatch(t(toggle),/방향키/);
  assert.match(t(lessons.glide4.extra),/방향키/);
 });

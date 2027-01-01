@@ -1,0 +1,118 @@
+# An der schönen blauen Donau
+# 보이지 않는 파트너에게 손을 내밀며 시작한다. 세 박자의 교차와 큰 호를 거울처럼 바꾸고, 마지막 왈츠는 양팔을 크게 펼친다.
+- {k: gap, n: 3.5, phrase: present, lead: R, gesture: offering, gaze: lead, accent: gentle, join: soft}
+- {k: gap, n: 2.5, phrase: tendu, lead: L, gesture: reach, gaze: away, accent: held}
+- {k: connect, n: 3.1, path: arc}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 25}
+    - {k: crossRoll, glide: 25}
+    - {k: chasse, glide: 12}
+    - {k: three, glide: 28}
+    - {k: crossRoll, glide: 25}
+    - {k: crossRoll, glide: 25}
+    - {k: chasse, glide: 12}
+    - {k: mohawk, glide: 28}
+    - {k: crossRoll, glide: 25}
+    - {k: crossRoll, glide: 25}
+    - {k: chasse, glide: 12}
+    - {k: curve, glide: 40}
+    - {k: twizzle, glide: 19, revs: 3}
+- {k: gap, n: 2.6, phrase: port, lead: R, gesture: sweep, gaze: lead, accent: gentle, join: soft}
+- {k: connect, n: 2.8, path: arc}
+- {k: A, n: 2, variant: tanoL}
+- {k: gap, n: 2.6, phrase: attitude, lead: R, gesture: crown, gaze: level, accent: held}
+- {k: connect, n: 3, path: arc}
+- k: choreo
+  n: 12.5
+  moves:
+    - {k: eagle, hold: 195, side: R}
+    - {k: spiral, hold: 168, join: crossRoll, side: R}
+    - {k: catch, hold: 149, side: R}
+    - {k: bauer, hold: 164, join: three, side: L}
+- {k: gap, n: 2.9, phrase: moon, lead: R, gesture: crescent, gaze: lead, accent: held}
+- {k: connect, n: 3.1, path: turns}
+- k: upright
+  n: 6
+  spin:
+    stages:
+      - {pose: attitude, turns: 4}
+      - {pose: up, turns: 3, change: true}
+      - {pose: Y, turns: 4}
+      - {pose: I, turns: 3}
+      - {pose: scratch, turns: 4}
+- {k: gap, n: 2.8, phrase: tendu, lead: R, gesture: reach, gaze: lead, accent: gentle, join: soft}
+- {k: connect, n: 3.2, path: arc}
+- {k: Lo, n: 3, variant: tanoR}
+- {k: Lo, n: 2, link: true, variant: tanoL}
+- {k: gap, n: 2.7, phrase: bow, lead: R, gesture: circle, gaze: high, accent: late}
+- {k: connect, n: 2.9, path: turns}
+- k: choreo
+  n: 13.7
+  moves:
+    - {k: spiral, hold: 190, side: L}
+    - {k: eagle, hold: 184, join: three, side: L}
+    - {k: charlotte, hold: 170, join: stroke, side: R}
+    - {k: bauer, hold: 201, join: reverse, side: R}
+- {k: gap, n: 2.6, phrase: fall, lead: R, gesture: trail, gaze: low, accent: gentle, join: soft}
+- {k: gap, n: 2.8, phrase: bloom, lead: L, gesture: unfurl, gaze: level, accent: late}
+- {k: connect, n: 3, path: turns}
+- k: lay
+  n: 6.7
+  spin:
+    reverse: true
+    stages:
+      - {pose: lean, turns: 5}
+      - {pose: layback, turns: 6}
+      - {pose: hair, turns: 5}
+      - {pose: biellmann, turns: 4}
+- {k: gap, n: 2.7, phrase: present, lead: L, gesture: offering, gaze: lead, accent: gentle}
+- {k: gap, n: 2.5, phrase: tendu, lead: R, gesture: reach, gaze: away, accent: pulse}
+- {k: connect, n: 2.7, path: quick}
+- {k: Lz, n: 3}
+- {k: T, n: 2, link: true}
+- {k: A, n: 2, link: true, variant: tanoR}
+- {k: gap, n: 2.5, phrase: attitude, lead: L, gesture: crown, gaze: high, accent: held}
+- {k: connect, n: 3.3, path: arc}
+- k: steps
+  n: 0
+  steps:
+    - {k: crossRoll, glide: 20}
+    - {k: crossRoll, glide: 20}
+    - {k: chasse, glide: 10}
+    - {k: twizzle, glide: 19, revs: 2}
+    - {k: crossRoll, glide: 20}
+    - {k: crossRoll, glide: 20}
+    - {k: chasse, glide: 10}
+    - {k: twizzle, glide: 19, revs: 2, reverse: true}
+    - {k: counter, glide: 20}
+    - {k: rocker, glide: 20}
+    - {k: bracket, glide: 20}
+    - {k: choctaw, glide: 16}
+    - {k: twizzle, glide: 18, revs: 3}
+- {k: gap, n: 2.8, phrase: halo, lead: L, gesture: circle, gaze: sweep, accent: late}
+- {k: connect, n: 2.9, path: arc}
+- k: choreo
+  n: 10
+  moves:
+    - {k: fan, hold: 127, side: L}
+    - {k: Y, hold: 134, join: twizzle, side: L}
+    - {k: fan, hold: 127, join: push, side: R}
+    - {k: Y, hold: 132, join: reverse, side: R}
+- {k: gap, n: 2.4, phrase: lift, lead: L, gesture: diagonal, gaze: high, accent: pulse}
+- {k: connect, n: 2.9, path: quick}
+- {k: A, n: 3, variant: rippon}
+- {k: connect, n: 2.7, path: arc}
+- k: flyComb
+  n: 8.3
+  spin:
+    flying: true
+    stages:
+      - {pose: camel, turns: 4}
+      - {pose: sidecamel, turns: 4}
+      - {pose: low, turns: 4, change: true}
+      - {pose: attitude, turns: 4}
+      - {pose: up, turns: 3, hop: true}
+      - {pose: scratch, turns: 6}
+- {k: gap, n: 4.7, phrase: sky, lead: R, gesture: wings, gaze: high, accent: held, ending: beat, freeze: 2.0}

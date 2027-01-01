@@ -63,8 +63,11 @@ test('portraits follow the current costume and accept only palette colours',()=>
   for(const key of ['skinColor','hairColor','topColor'])assert.ok(svg.includes(look[key]));
   assert.doesNotMatch(svg,/undefined|NaN|\bid=|\bhref=/);
  }
- const outfit=emblem=>portrait({...defaultLook,hair:'short',top:'skating',emblem});
- const badges=Object.keys(styles.emblem).map(outfit);
- assert.equal(new Set(badges).size,badges.length);
+ assert.equal(new Set(Object.keys(styles.top).map(top=>portrait({...defaultLook,top}))).size,4);
+ for(const top of ['skating','sleeveless','royal']){
+  const outfit=emblem=>portrait({...defaultLook,hair:'short',top,emblem});
+  const badges=Object.keys(styles.emblem).map(outfit);
+  assert.equal(new Set(badges).size,badges.length);
+ }
  assert.equal(portrait({hair:'constructor',skinColor:'"><script>',topColor:'url(x)'}),portrait(defaultLook));
 });
